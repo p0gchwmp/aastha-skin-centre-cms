@@ -26,7 +26,15 @@
             </div>
           </a>
         {% empty %}
-          <article class="cms-empty-state"><h2>No pages yet</h2><p>Add a child page from the admin. It will appear here automatically.</p></article>
+          <article class="cms-empty-state">
+            {% if page.index_kind == "conditions" and not has_published_entries %}
+              <h2>No condition guides are currently available.</h2>
+              <p>If you have a skin concern, request a dermatology consultation for individual assessment.</p>
+            {% else %}
+              <h2>No pages are currently available.</h2>
+              <p>This directory has no published pages at this time.</p>
+            {% endif %}
+          </article>
         {% endfor %}
       </div>
       {% if entries.paginator.num_pages > 1 %}

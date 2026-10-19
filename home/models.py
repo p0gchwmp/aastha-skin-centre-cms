@@ -847,6 +847,7 @@ class ContentIndexPage(BaseFlexiblePage):
             entries = entries.order_by("title")
         else:
             entries = entries.order_by("path")
+        context["has_published_entries"] = entries.exists()
         context["entries"] = Paginator(
             entries.specific(),
             self.cards_per_page,

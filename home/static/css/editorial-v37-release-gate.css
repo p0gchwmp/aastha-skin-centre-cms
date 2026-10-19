@@ -42,6 +42,10 @@ html.editorial-v37 body.release-v24 main#main-content.v37-clinic-page .v37-clini
 html.editorial-v37 body.release-v24 main#main-content.v37-clinic-page .v37-clinic-card :where(h2,h3,p,address,strong) {
   color: #fffaf6 !important;
 }
+html.editorial-v37 body.release-v24 main#main-content.v37-clinic-page .v37-clinic-card address {
+  color: #fffaf6 !important;
+  opacity: 1 !important;
+}
 html.editorial-v37 body.release-v24 main#main-content.v37-clinic-page .v37-clinic-card .v37-kicker {
   color: #f0d7a8 !important;
 }

@@ -2,6 +2,71 @@
 
 See `RELEASE_NOTES_V28.md` for the imported-content, editor and QA totals.
 
+## Reproducible local development
+
+The maintained CMS is Django/Wagtail with a small Vite frontend build. Python
+3.12 is pinned in `.python-version` and Node 22.12.0 is pinned in `.nvmrc`.
+The frontend lockfile is `frontend/package-lock.json`.
+
+### Setup
+
+On Linux or macOS, from the repository root:
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install --requirement requirements.txt
+npm --prefix frontend ci --no-audit --no-fund
+```
+
+Copy `.env.example` to `.env` only when local overrides are needed. Never put
+production credentials, patient data or database dumps in `.env` or Git.
+
+### Run locally
+
+```bash
+export DJANGO_SETTINGS_MODULE=aastha_cms.settings.dev
+python manage.py migrate --noinput
+python manage.py runserver 127.0.0.1:8000
+```
+
+Open `http://127.0.0.1:8000/` or `http://127.0.0.1:8000/admin/`. The disposable
+SQLite database is ignored by Git. For the editorial frontend, set
+`AASTHA_EDITORIAL_V37=1` in the environment before starting the server.
+
+### Test and build
+
+The bounded offline regression command is:
+
+```bash
+make test
+```
+
+It uses the repository's installed Python dependencies and a disposable test
+database; it does not call external services. To rebuild the frontend from the
+lockfile:
+
+```bash
+make frontend-build
+```
+
+The Docker image installs the Python and Node dependencies, builds the Vite
+islands, collects static files and starts Gunicorn:
+
+```bash
+docker build --tag aastha-skin-centre-cms:local .
+docker run --publish 8000:8000 --env-file .env aastha-skin-centre-cms:local
+```
+
+### Deployment boundary
+
+Do not deploy from this local workflow. The approved deployment path is the
+staging/production sequence in `EDITORIAL_V37_ROLLOUT.md` and
+`docs/editorial-v37-cutover.md`: review the isolated branch, obtain explicit
+owner approval, back up production database/media, deploy staging first, verify
+the noindex and route/SEO/booking gates, and only then promote. Production
+keeps `AASTHA_EDITORIAL_V37=0` until that approval.
+
 This is the editable successor to the static website. It imports the verified
 v28 content into a Wagtail 7.4 LTS control centre while preserving the public
 URLs.

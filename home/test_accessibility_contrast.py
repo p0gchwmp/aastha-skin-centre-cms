@@ -66,3 +66,21 @@ class AccessibilityContrastContractTests(SimpleTestCase):
         self.assertGreaterEqual(self.contrast_ratio("#f2a8c0", "#1b1519"), 4.5)
         self.assertGreaterEqual(self.contrast_ratio("#f2a8c0", "#21191c"), 4.5)
         self.assertGreaterEqual(self.contrast_ratio("#ffffff", "#9a1f49"), 4.5)
+
+    def test_karan_nagar_clinic_address_uses_opaque_inverse_palette(self):
+        assets = self.read("home/templates/home/partials/editorial_v37_assets.html")
+        release_gate = self.read("home/static/css/editorial-v37-release-gate.css")
+        address_selector = (
+            "html.editorial-v37 body.release-v24 "
+            "main#main-content.v37-clinic-page .v37-clinic-card address"
+        )
+        rule_start = release_gate.index(address_selector)
+        address_rule = release_gate[rule_start : release_gate.index("}", rule_start)]
+
+        self.assertGreater(
+            assets.index("editorial-v37-release-gate.css"),
+            assets.index("editorial-v37-dark-final.css"),
+        )
+        self.assertIn("color: #fffaf6 !important;", address_rule)
+        self.assertIn("opacity: 1 !important;", address_rule)
+        self.assertGreaterEqual(self.contrast_ratio("#fffaf6", "#681431"), 4.5)

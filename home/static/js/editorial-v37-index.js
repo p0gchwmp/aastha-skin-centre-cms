@@ -8,6 +8,8 @@
     const cards = [...grid.querySelectorAll("[data-v37-directory-card]")];
     const count = document.querySelector("[data-v37-directory-count]");
     const empty = document.querySelector("[data-v37-directory-empty]");
+    const hasPublishedEntries =
+      grid.dataset.v37DirectoryHasPublishedEntries === "true";
 
     const update = () => {
       const query = input.value.trim().toLowerCase();
@@ -19,7 +21,9 @@
         if (match) visible += 1;
       });
       if (count) count.textContent = `${visible} shown`;
-      if (empty) empty.hidden = visible !== 0;
+      const hasSearchNoMatch =
+        hasPublishedEntries && cards.length > 0 && visible === 0;
+      if (empty) empty.hidden = !hasSearchNoMatch;
     };
 
     input.addEventListener("input", update);

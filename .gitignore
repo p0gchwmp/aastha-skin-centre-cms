@@ -4,6 +4,8 @@
 .venv/
 .cms-venv/
 venv/
+frontend/node_modules/
+home/static/ui/
 db.sqlite3
 *.sqlite3
 media/

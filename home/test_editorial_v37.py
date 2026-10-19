@@ -6,13 +6,16 @@ from unittest.mock import patch
 
 from django.contrib.staticfiles import finders
 from django.template.loader import get_template, render_to_string
-from django.test import SimpleTestCase
+from django.test import RequestFactory, SimpleTestCase
+from wagtail.models import Page, Site
+from wagtail.test.utils import WagtailPageTestCase
 
 from home.context_processors import _env_flag
 from home.management.commands.qa_cms_release import (
     EXPECTED_BLOG_PATHS,
     UNRESOLVED_TEMPLATE_PATTERN,
 )
+from home.models import ConditionPage, ContentIndexPage, HomePage
 from home.templatetags.editorial_v37 import EDITORIAL_V37_TEMPLATES
 
 
@@ -128,7 +131,18 @@ class EditorialV37RolloutTests(SimpleTestCase):
         self.assertIn('home/editorial_v37/index.html', source)
         self.assertIn("data-v37-directory-search", directory)
         self.assertIn("data-v37-directory-card", directory)
+        self.assertIn("data-v37-directory-has-published-entries", directory)
         self.assertIn("{% pageurl entry %}", directory)
+
+    def test_directory_search_empty_state_requires_published_entries(self):
+        root = Path(__file__).resolve().parents[1] / "home"
+        script = (root / "static" / "js" / "editorial-v37-index.js").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(
+            "hasPublishedEntries && cards.length > 0 && visible === 0",
+            " ".join(script.split()),
+        )
 
     def test_priority_routes_have_dedicated_editorial_templates(self):
         expected = {
@@ -279,6 +293,67 @@ class EditorialV37RolloutTests(SimpleTestCase):
             source = (root / filename).read_text(encoding="utf-8")
             with self.subTest(filename=filename):
                 self.assertIn("{{ block.super }}", source)
+
+
+class ConditionsDirectoryEmptyStateTests(WagtailPageTestCase):
+    def setUp(self):
+        root = Page.get_first_root_node()
+        self.home = HomePage.objects.first()
+        if self.home is None:
+            self.home = HomePage(title="Home", slug="conditions-empty-state-home")
+            root.add_child(instance=self.home)
+        site = Site.objects.filter(is_default_site=True).first()
+        if site is None:
+            Site.objects.create(
+                hostname="testserver",
+                root_page=self.home,
+                is_default_site=True,
+            )
+        else:
+            site.hostname = "testserver"
+            site.root_page = self.home
+            site.save(update_fields=["hostname", "root_page"])
+        self.conditions = ContentIndexPage(
+            title="Conditions",
+            slug="conditions-empty-state",
+            index_kind="conditions",
+        )
+        self.home.add_child(instance=self.conditions)
+        self.conditions.save_revision().publish()
+
+    def test_empty_conditions_directory_uses_public_copy_with_or_without_v37(self):
+        for flag in ("0", "1"):
+            with self.subTest(editorial_v37=flag), patch.dict(
+                os.environ, {"AASTHA_EDITORIAL_V37": flag}
+            ):
+                response = self.client.get(self.conditions.url)
+
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, "No condition guides are currently available.")
+            self.assertContains(
+                response,
+                "request a dermatology consultation for individual assessment.",
+            )
+            self.assertNotContains(response, "Add or publish")
+            self.assertNotContains(response, "from the admin")
+
+    def test_context_counts_only_live_public_children(self):
+        request = RequestFactory().get(self.conditions.url)
+        self.assertFalse(self.conditions.get_context(request)["has_published_entries"])
+
+        draft = ConditionPage(title="Draft condition", slug="draft-condition")
+        self.conditions.add_child(instance=draft)
+        draft.live = False
+        draft.save(update_fields=["live"])
+        self.assertFalse(self.conditions.get_context(request)["has_published_entries"])
+
+        published = ConditionPage(
+            title="Published condition",
+            slug="published-condition",
+        )
+        self.conditions.add_child(instance=published)
+        published.save_revision().publish()
+        self.assertTrue(self.conditions.get_context(request)["has_published_entries"])
 
 
 class EditorialV37ReleaseQaContractTests(SimpleTestCase):

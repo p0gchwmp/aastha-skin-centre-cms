@@ -38,7 +38,7 @@
         <span class="v37-index-count" data-v37-directory-count>{{ entries|length }} shown</span>
       </header>
 
-      <div class="v37-index-grid" data-v37-directory-grid>
+      <div class="v37-index-grid" data-v37-directory-grid data-v37-directory-has-published-entries="{{ has_published_entries|yesno:'true,false' }}">
         {% for entry in entries %}
           <a class="v37-index-card" href="{% pageurl entry %}" data-v37-directory-card data-search="{{ entry.title }} {{ entry.introduction|default:entry.search_description }} {{ entry.eyebrow }}">
             <figure>
@@ -58,11 +58,19 @@
             </div>
           </a>
         {% empty %}
-          <article class="v37-index-empty"><h3>No pages yet.</h3><p>Add or publish a child page in Wagtail and it will appear here automatically.</p></article>
+          <article class="v37-index-empty">
+            {% if page.index_kind == "conditions" and not has_published_entries %}
+              <h3>No condition guides are currently available.</h3>
+              <p>If you have a skin concern, request a dermatology consultation for individual assessment.</p>
+            {% else %}
+              <h3>No pages are currently available.</h3>
+              <p>This directory has no published pages at this time.</p>
+            {% endif %}
+          </article>
         {% endfor %}
       </div>
 
-      <p class="v37-index-empty-filter" data-v37-directory-empty hidden>No matching pages on this directory page. Try a broader search.</p>
+      <p class="v37-index-empty-filter" data-v37-directory-empty hidden>{% if page.index_kind == "conditions" %}No matching condition guides. Try a broader search.{% else %}No matching pages on this directory page. Try a broader search.{% endif %}</p>
 
       {% if entries.paginator.num_pages > 1 %}
         <nav class="v37-index-pagination" aria-label="Directory pages">
