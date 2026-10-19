@@ -2,7 +2,7 @@
 
 **Updated:** 19 October 2026
 **Working branch:** `omnirush/website-renovation`
-**Base commit at start of this milestone:** `906c3bf`
+**Current commit:** `7b48f2c` (`fix: stabilize editorial directory states and contrast`)
 **Deployment status:** local-only; no Render or production changes
 
 ## Current milestone
@@ -206,10 +206,9 @@ installed and these are environment limitations, not application failures.
 
 ## Next milestone and approval needed
 
-Next: run the focused contrast and Conditions tests in the repository environment,
-run the frontend build/static checks, review the combined diff, and commit this
-bounded Milestone A change without deploying. Then pause for owner feedback on
-the creative direction above before substantial homepage redesign work.
+Next: pause for owner feedback on the creative direction above before substantial
+homepage redesign work. The bounded Milestone A fix is committed locally and has
+not been deployed.
 
 **Approval required:** choose whether to proceed with the “editorial clinical
 atlas” homepage direction and its current Motion-only toolkit. No production,
