@@ -2,7 +2,7 @@
 
 **Prepared:** 25 October 2026
 **Branch:** `omnirush/website-renovation`
-**Checkpoint HEAD when prepared:** `8e0b0b3`
+**Checkpoint HEAD:** `f798f85`
 **Deployment:** local-only; do not push or deploy
 
 ## What is already done

@@ -2,7 +2,7 @@
 
 **Updated:** 25 October 2026
 **Working branch:** `omnirush/website-renovation`
-**Current commit before the pending local checkpoint commit:** `8e0b0b3` (`docs: record Aastha milestone status`)
+**Current commit:** `f798f85` (`feat: refine editorial homepage hero`)
 **Deployment status:** local-only; no Render or production changes
 
 ## Current milestone
@@ -19,7 +19,8 @@ pass. The legacy rollback renderer remains intact.
 ### Branch and change boundaries
 
 - Branch: `omnirush/website-renovation`.
-- HEAD at the start of this checkpoint: `8e0b0b3`.
+- HEAD at the start of this checkpoint: `8e0b0b3`; verified hero source checkpoint:
+  `f798f85`.
 - No staged changes at checkpoint start; all implementation changes were in the
   working tree and were preserved.
 - Production `main`, Render staging, DNS, deployment settings, databases,
