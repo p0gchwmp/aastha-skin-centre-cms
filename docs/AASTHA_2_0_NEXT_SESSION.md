@@ -1,0 +1,103 @@
+# Aastha 2.0 — next session restart plan
+
+**Prepared:** 25 October 2026
+**Branch:** `omnirush/website-renovation`
+**Checkpoint HEAD when prepared:** `8e0b0b3`
+**Deployment:** local-only; do not push or deploy
+
+## What is already done
+
+The homepage hero has been refined inside the existing Wagtail/Django CMS to
+match the strongest visual qualities of the static editorial concept:
+
+- Concept-aligned headline: “Dermatology, with clarity.”
+- Scoped v37 homepage header: quieter 66px navigation, hidden utility topbar,
+  quiet Explore control and gold Book control.
+- Approved real Dr. Cheena Langer portrait retained, displayed as uncropped
+  responsive WebP renditions (`max-420x900` / `max-596x900`).
+- Hero desktop/mobile composition, CTA hierarchy, caption and whitespace refined.
+- Local Cormorant Garamond and Manrope font files loaded without Google Fonts.
+- Motion 13.4 remains the only hero animation runtime; reduced motion is intact.
+- Existing homepage interactions, booking, WhatsApp, keyboard selection and mobile
+  quick actions remain functional.
+
+Do not redesign the concern explorer, treatment rail, atlas notes, care process,
+doctor, locations, footer or other page families until the owner approves the
+hero.
+
+## Exact files to inspect first
+
+```text
+AGENTS.md
+docs/AASTHA_2_0_CREATIVE_DEVELOPMENT_BRIEF.md
+docs/OMNIRUSH_HANDOFF_2026-10-19.md
+EDITORIAL_V37_ROLLOUT.md
+home/templates/home/editorial_v37/homepage.html
+home/templates/home/home_page.html
+home/templates/home/partials/editorial_v37_assets.html
+home/static/css/editorial-v37-home.css
+home/static/css/editorial-v37-shell.css
+frontend/src/motion-runtime.js
+home/test_homepage_performance.py
+home/test_homepage_interactions.py
+```
+
+Also inspect the current working tree before changing anything. Preserve
+`audit-artifacts/`, `.lighthouseci/`, and any unrelated work. Never run `git clean`,
+`git reset --hard`, destructive checkout or rebase.
+
+## Restart local preview
+
+From the repository root:
+
+```bash
+DJANGO_SETTINGS_MODULE=aastha_cms.settings.dev AASTHA_EDITORIAL_V37=1 SECRET_KEY=local-development-only ".venv/Scripts/python.exe" manage.py runserver 127.0.0.1:8001 --noreload
+```
+
+Verify `http://127.0.0.1:8001/` returns `200` and is the CMS v37 page, not the
+older port-8000 preview. Confirm the rendered hero requests local fonts, the
+approved local portrait and `/assets/ui/motion-runtime.js`.
+
+## Existing evidence
+
+Hero comparison captures:
+
+```text
+audit-artifacts/hero-final-viewport-concept-desktop.png
+audit-artifacts/hero-final-viewport-cms-desktop.png
+audit-artifacts/hero-final-viewport-concept-mobile.png
+audit-artifacts/hero-final-viewport-cms-mobile.png
+audit-artifacts/hero-final-comparison-metadata.json
+audit-artifacts/hero-final-functionality.json
+audit-artifacts/hero-final-axe.json
+```
+
+Latest targeted Lighthouse reports are untracked local files:
+
+```text
+.lighthouseci/lhr-1792924740927.json  # desktop: performance 0.98, LCP 1002ms
+.lighthouseci/lhr-1792925047935.json  # mobile: performance 0.73, LCP 5017ms
+```
+
+Mobile Lighthouse still misses the 2.5s LCP target. Do not claim that target is
+met. Investigate only after hero approval, beginning with the simulated mobile
+render delay and critical CSS/image preload behavior.
+
+## Checks to reuse, not repeat broadly
+
+```bash
+DJANGO_SETTINGS_MODULE=aastha_cms.settings.quality AASTHA_EDITORIAL_V37=1 PUBLIC_SITE_URL= SECRET_KEY=quality-gate-only-not-for-production ".venv/Scripts/python.exe" manage.py test home.test_homepage_performance home.test_homepage_interactions home.test_editorial_v37 home.test_accessibility_contrast
+DJANGO_SETTINGS_MODULE=aastha_cms.settings.quality AASTHA_EDITORIAL_V37=1 PUBLIC_SITE_URL= SECRET_KEY=quality-gate-only-not-for-production ".venv/Scripts/python.exe" manage.py check
+node --check home/static/js/site.js && node --check home/static/js/editorial-v37.js && node --check home/static/js/editorial-v37-home.js && node --check home/static/js/editorial-v37-index.js
+npm --prefix frontend run build
+```
+
+The focused Django suite passed with **38 tests**. `make test` was attempted but
+GNU Make is unavailable on this Windows workstation; use the exact Django command
+above. Do not install a global replacement just for this checkpoint.
+
+## Next authorized action
+
+Wait for explicit owner visual approval of the hero. After approval, compare and
+improve exactly one next section using the same evidence-first workflow. If the
+hero is rejected, make only the requested hero correction; do not broaden scope.

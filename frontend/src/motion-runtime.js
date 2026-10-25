@@ -8,7 +8,10 @@ if (document.documentElement.classList.contains("editorial-v37")) {
   if (!reduced) {
     const hero = document.querySelector(".v37-home .v37-editorial-hero, .v37-detail .v37-detail-hero");
     if (hero) {
-      const parts = [...hero.querySelectorAll(".v37-kicker, h1, p, .v37-actions a, .v37-actions button")];
+      /* Keep the semantic hero heading painted immediately so it remains the
+         LCP candidate. Supporting copy and controls can enter gently without
+         hiding the first useful clinical proposition behind motion. */
+      const parts = [...hero.querySelectorAll(".v37-kicker, .v37-hero-copy > p, .v37-actions a, .v37-actions button")];
       if (parts.length) {
         animate(parts, { opacity: [0, 1], y: [18, 0] }, {
           duration: 0.62,

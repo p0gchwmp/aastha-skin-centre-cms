@@ -111,7 +111,10 @@
   const approach = document.querySelector("#approach");
   const chapters = approach ? [...approach.querySelectorAll(".process-chapter")] : [];
   const processButtons = approach ? [...approach.querySelectorAll(".process-nav button")] : [];
-  if (chapters.length && processButtons.length) {
+  /* The homepage runtime owns its richer progress choreography. Keep this
+     fallback for imported/exact layouts without registering duplicate scroll
+     listeners on the CMS homepage. */
+  if (!document.querySelector(".v37-home") && chapters.length && processButtons.length) {
     processButtons.forEach((button, index) => {
       button.addEventListener("click", () => {
         chapters[index]?.scrollIntoView({

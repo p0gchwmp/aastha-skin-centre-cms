@@ -93,6 +93,11 @@ html.editorial-v37[data-theme="dark"] .v37-index-card .v37-index-card-copy > spa
 html.editorial-v37[data-theme="dark"] .v37-pin {
   background: #fffaf4 !important;
 }
+html.editorial-v37[data-theme="dark"] .v37-pin-media {
+  background: #fffaf4 !important;
+}
+html.editorial-v37[data-theme="dark"] .v37-pin-glyph { color: #21191c !important; }
+html.editorial-v37[data-theme="dark"] .v37-pin-glyph small { color: #761236 !important; }
 html.editorial-v37[data-theme="dark"] .v37-pin-copy small { color: #761236 !important; }
 html.editorial-v37[data-theme="dark"] .v37-pin-copy strong { color: #21191c !important; }
 html.editorial-v37[data-theme="dark"] .v37-pin-copy span { color: #5b5356 !important; }

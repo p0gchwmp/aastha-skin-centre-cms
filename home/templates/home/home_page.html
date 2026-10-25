@@ -1,10 +1,16 @@
 {% extends "base.html" %}
-{% load static wagtailcore_tags exact_pages %}
+{% load static wagtailcore_tags wagtailimages_tags exact_pages %}
 {% block body_class %}cms-home-page{% endblock %}
 {% block extra_head %}
   {% if editorial_v37_enabled %}
-    {% if not page.hero_image %}
-      <link rel="preload" as="image" href="{% static 'images/visual-cues/personalised-plan-512.webp' %}" fetchpriority="high" media="(max-width: 780px)">
+    {% if page.hero_image %}
+      {% image page.hero_image max-420x900 format-webp as homepage_hero_sm %}
+      {% image page.hero_image max-596x900 format-webp as homepage_hero_lg %}
+      <link rel="preload" as="image" href="{{ homepage_hero_lg.url }}" imagesrcset="{{ homepage_hero_sm.url }} 420w, {{ homepage_hero_lg.url }} 596w" imagesizes="(max-width: 780px) calc(100vw - 28px), 40vw" fetchpriority="high">
+    {% elif active_doctors.0.photo %}
+      {% image active_doctors.0.photo max-420x900 format-webp as homepage_hero_sm %}
+      {% image active_doctors.0.photo max-596x900 format-webp as homepage_hero_lg %}
+      <link rel="preload" as="image" href="{{ homepage_hero_lg.url }}" imagesrcset="{{ homepage_hero_sm.url }} 420w, {{ homepage_hero_lg.url }} 596w" imagesizes="(max-width: 780px) calc(100vw - 28px), 40vw" fetchpriority="high">
     {% endif %}
     {% include "home/partials/editorial_v37_assets.html" %}
   {% else %}

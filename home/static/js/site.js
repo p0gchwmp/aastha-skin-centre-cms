@@ -182,7 +182,7 @@
     const p2 = digits(config.contact.secondary_mobile);
     return `
       <a class="skip-link" href="#main-content">Skip to content</a>
-      <div class="topbar">
+      <aside class="topbar" aria-label="Clinic contact information">
         <div class="container topbar-inner">
           <span>Consultation fee: <strong data-global-fee>${fee}</strong></span>
           <span class="topbar-contact">Call/WhatsApp:
@@ -194,7 +194,7 @@
             ${socialLink(config.social.youtube, "YouTube")}
           </span>
         </div>
-      </div>
+      </aside>
       <header class="site-header">
         <div class="container nav-shell">
           <a class="brand" href="/" aria-label="${config.clinic.name} home">
@@ -313,11 +313,11 @@
           </nav>
         </div>
       </footer>
-      <div class="mobile-actions" aria-label="Quick contact">
+      <nav class="mobile-actions" aria-label="Quick contact">
         <a href="tel:+91${p1}">Call</a>
         <a href="https://wa.me/91${wa}" target="_blank" rel="noopener">WhatsApp</a>
         <a href="/book-appointment/">Book</a>
-      </div>
+      </nav>
     `;
   }
 

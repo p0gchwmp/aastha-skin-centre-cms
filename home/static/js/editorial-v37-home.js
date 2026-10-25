@@ -15,20 +15,33 @@
   /* Concern explorer: accessible navigation only, never diagnosis. */
   const explorer = root.querySelector("[data-v37-concern-explorer]");
   if (explorer) {
+    const tablist = explorer.querySelector("[role=tablist]");
     const tabs = [...explorer.querySelectorAll("[data-v37-concern]")];
     const stage = explorer.querySelector(".v37-concern-stage");
     const title = explorer.querySelector("[data-v37-concern-title]");
     const copy = explorer.querySelector("[data-v37-concern-copy]");
     const link = explorer.querySelector("[data-v37-concern-link]");
 
+    tablist?.setAttribute("aria-orientation", "vertical");
     if (stage) {
       stage.id ||= "v37-concern-panel";
       stage.setAttribute("role", "tabpanel");
+      stage.setAttribute("aria-live", "polite");
+      stage.setAttribute("aria-atomic", "true");
     }
 
-    const selectConcern = (tab, { focus = false } = {}) => {
+    let selectedIndex = -1;
+    let touchStart = null;
+    let touchSwipe = false;
+
+    const selectConcern = (tab, { focus = false, announce = true } = {}) => {
+      if (!tab) return;
+      const nextIndex = tabs.indexOf(tab);
+      const changed = selectedIndex >= 0 && nextIndex !== selectedIndex;
+      const direction = nextIndex >= selectedIndex ? "forward" : "backward";
       tabs.forEach((item, index) => {
         item.id ||= `v37-concern-tab-${index + 1}`;
+        item.setAttribute("role", "tab");
         item.setAttribute("aria-selected", String(item === tab));
         item.setAttribute("tabindex", item === tab ? "0" : "-1");
         if (stage) item.setAttribute("aria-controls", stage.id);
@@ -36,9 +49,18 @@
       if (stage && tab?.id) stage.setAttribute("aria-labelledby", tab.id);
       if (title) title.textContent = tab.dataset.title || "Explore care";
       if (copy) copy.textContent = tab.dataset.copy || "";
-      if (link) link.href = tab.dataset.href || "/conditions/";
-      notifyMotion(stage, "swap");
-      if (focus) tab.focus();
+      if (link) {
+        link.href = tab.dataset.href || "/conditions/";
+        link.setAttribute("aria-label", `Explore ${tab.dataset.title || "this concern"}`);
+      }
+      if (stage) {
+        stage.dataset.v37ConcernState = tab.dataset.title || "care";
+        stage.dataset.v37ConcernIndex = String(Math.max(nextIndex, 0));
+        if (changed) stage.dataset.v37ConcernDirection = direction;
+      }
+      selectedIndex = nextIndex;
+      if (announce && changed) notifyMotion(stage, "swap");
+      if (focus) tab.focus({ preventScroll: true });
     };
 
     tabs.forEach((tab, index) => {
@@ -56,8 +78,34 @@
       });
     });
 
+    /* A horizontal swipe changes the same state as a tab click without hijacking vertical scroll. */
+    if (stage && tabs.length > 1) {
+      stage.addEventListener("touchstart", (event) => {
+        const touch = event.changedTouches[0];
+        if (!touch) return;
+        touchStart = { x: touch.clientX, y: touch.clientY };
+        touchSwipe = false;
+      }, { passive: true });
+      stage.addEventListener("touchend", (event) => {
+        const touch = event.changedTouches[0];
+        if (!touch || !touchStart) return;
+        const deltaX = touch.clientX - touchStart.x;
+        const deltaY = touch.clientY - touchStart.y;
+        touchStart = null;
+        if (Math.abs(deltaX) < 36 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+        const next = (selectedIndex + (deltaX < 0 ? 1 : -1) + tabs.length) % tabs.length;
+        touchSwipe = true;
+        selectConcern(tabs[next]);
+      }, { passive: true });
+      stage.addEventListener("click", (event) => {
+        if (!touchSwipe) return;
+        event.preventDefault();
+        touchSwipe = false;
+      }, true);
+    }
+
     const initial = tabs.find((tab) => tab.getAttribute("aria-selected") === "true") || tabs[0];
-    if (initial) selectConcern(initial);
+    if (initial) selectConcern(initial, { announce: false });
   }
 
   /* Route finder: area-specific educational navigation, never diagnosis. */
@@ -266,20 +314,67 @@
     }, true);
   }
 
-  /* Care-process navigation: buttons scroll to chapters and follow reading position. */
+  /* Care-process navigation: buttons scroll to chapters and follow a focused reading choreography. */
   const processStage = root.querySelector("#approach .process-stage");
   if (processStage) {
     const buttons = [...processStage.querySelectorAll(".process-nav button")];
     const chapters = [...processStage.querySelectorAll(".process-chapter")];
+    const processContent = processStage.querySelector(".process-content");
+    const progressTrack = document.createElement("div");
+    const progressFill = document.createElement("span");
+    let activeIndex = -1;
+    let storyFrame = 0;
+
+    /* A quiet progress line makes the five-step story legible without pinning or hijacking scroll. */
+    processStage.style.position = "relative";
+    progressTrack.className = "v37-process-progress";
+    progressTrack.setAttribute("aria-hidden", "true");
+    progressFill.className = "v37-process-progress-fill";
+    Object.assign(progressTrack.style, {
+      position: "absolute",
+      inset: "0 0 auto",
+      height: "3px",
+      overflow: "hidden",
+      background: "var(--v37-line)",
+      pointerEvents: "none",
+      zIndex: "1",
+    });
+    Object.assign(progressFill.style, {
+      display: "block",
+      width: "100%",
+      height: "100%",
+      background: "var(--v37-wine)",
+      transform: "scaleX(0)",
+      transformOrigin: "left center",
+    });
+    progressTrack.append(progressFill);
+    processStage.prepend(progressTrack);
 
     const activate = (index) => {
+      const nextIndex = Math.max(0, Math.min(index, Math.max(buttons.length, chapters.length) - 1));
+      const changed = activeIndex >= 0 && activeIndex !== nextIndex;
       buttons.forEach((button, buttonIndex) => {
-        const active = buttonIndex === index;
+        const active = buttonIndex === nextIndex;
         button.classList.toggle("is-active", active);
         if (active) button.setAttribute("aria-current", "step");
         else button.removeAttribute("aria-current");
+        if (chapters[buttonIndex]?.id) button.setAttribute("aria-controls", chapters[buttonIndex].id);
       });
+      chapters.forEach((chapter, chapterIndex) => {
+        chapter.dataset.v37ProcessState = chapterIndex === nextIndex ? "active" : "inactive";
+      });
+      if (changed) notifyMotion(chapters[nextIndex], "swap");
+      activeIndex = nextIndex;
     };
+
+    chapters.forEach((chapter, index) => {
+      chapter.id ||= `v37-process-chapter-${index + 1}`;
+      const heading = chapter.querySelector("h3");
+      if (heading) {
+        heading.id ||= `v37-process-heading-${index + 1}`;
+        chapter.setAttribute("aria-labelledby", heading.id);
+      }
+    });
 
     buttons.forEach((button, index) => {
       button.addEventListener("click", () => {
@@ -313,6 +408,47 @@
       });
       chapters.forEach((chapter) => observer.observe(chapter));
     }
+
+    const clamp = (value, minimum = 0, maximum = 1) => Math.min(maximum, Math.max(minimum, value));
+    const updateStoryProgress = () => {
+      storyFrame = 0;
+      const contentRect = (processContent || processStage).getBoundingClientRect();
+      const focusY = window.innerHeight * 0.46;
+      const progress = clamp((focusY - contentRect.top) / Math.max(contentRect.height, 1));
+      progressFill.style.transform = `scaleX(${progress})`;
+      processStage.dataset.v37ProcessProgress = progress.toFixed(3);
+
+      let closestIndex = activeIndex < 0 ? 0 : activeIndex;
+      let closestDistance = Infinity;
+      chapters.forEach((chapter, index) => {
+        const rect = chapter.getBoundingClientRect();
+        const center = rect.top + (rect.height / 2);
+        const visible = rect.bottom > 0 && rect.top < window.innerHeight;
+        if (visible && Math.abs(center - focusY) < closestDistance) {
+          closestDistance = Math.abs(center - focusY);
+          closestIndex = index;
+        }
+
+        if (!reducedMotion) {
+          const focus = clamp(1 - Math.abs(center - focusY) / Math.max(window.innerHeight * 0.8, 1));
+          const drift = (1 - focus) * 12;
+          const heading = chapter.querySelector("h3");
+          const copy = chapter.querySelector("p");
+          if (heading) heading.style.transform = `translate3d(0, ${drift.toFixed(2)}px, 0)`;
+          if (copy) copy.style.transform = `translate3d(0, ${(drift * 0.45).toFixed(2)}px, 0)`;
+        }
+      });
+      if (closestDistance < Infinity && closestIndex !== activeIndex) activate(closestIndex);
+    };
+    const scheduleStoryProgress = () => {
+      if (storyFrame) return;
+      const schedule = window.requestAnimationFrame || ((callback) => window.setTimeout(callback, 0));
+      storyFrame = schedule(updateStoryProgress);
+    };
+
+    window.addEventListener("scroll", scheduleStoryProgress, { passive: true });
+    window.addEventListener("resize", scheduleStoryProgress, { passive: true });
+    scheduleStoryProgress();
 
     activate(0);
   }

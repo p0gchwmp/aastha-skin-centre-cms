@@ -66,6 +66,20 @@ html.editorial-v37 body.release-v24 .primary-nav[data-v37-shell="true"] .v37-boo
   background: #c8aa7d !important;
 }
 
+/* The homepage opening uses the quieter concept-style Explore control; keep
+ * the shared shell's stronger utility treatment on other v37 page families. */
+html.editorial-v37 body.cms-home-page .primary-nav[data-v37-shell="true"] .v37-explore-trigger {
+  margin-left: 8px !important;
+  padding-inline: 10px !important;
+  border: 0 !important;
+  color: var(--v37-ink) !important;
+  background: transparent !important;
+}
+html.editorial-v37 body.cms-home-page .primary-nav[data-v37-shell="true"] .v37-explore-trigger:hover {
+  color: var(--v37-wine) !important;
+  background: transparent !important;
+}
+
 body.v37-explore-open { overflow: hidden !important; }
 .v37-explore[hidden] { display: none !important; }
 .v37-explore {

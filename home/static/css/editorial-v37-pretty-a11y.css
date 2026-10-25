@@ -141,10 +141,7 @@ html.editorial-v37 .v37-visual-journal {
   overflow: clip;
   padding: clamp(72px,9vw,140px) 0;
   border-bottom: 1px solid var(--v37-line);
-  background:
-    radial-gradient(circle at 12% 16%, rgba(134,22,63,.08), transparent 28%),
-    radial-gradient(circle at 86% 82%, rgba(185,151,102,.12), transparent 26%),
-    var(--v37-paper-2);
+  background: var(--v37-paper-2);
 }
 html.editorial-v37 .v37-visual-journal::before {
   content: "SKIN  /  HAIR  /  TEXTURE  /  TONE";

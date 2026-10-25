@@ -69,8 +69,10 @@ class EditorialV37RolloutTests(SimpleTestCase):
         ):
             self.assertRegex(markup, rf"{asset}(?:\.[0-9a-f]+)?\.js")
         self.assertIn("editorialVersion='37'", markup)
-        self.assertIn("Cormorant+Garamond", markup)
+        self.assertIn("Cormorant Garamond", markup)
+        self.assertIn("fonts/cormorant-garamond-latin", markup)
         self.assertIn("Manrope", markup)
+        self.assertIn("fonts/manrope-latin-variable", markup)
 
     def test_editorial_assets_exist_and_are_scoped(self):
         assets = {

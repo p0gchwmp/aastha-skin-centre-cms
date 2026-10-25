@@ -1,15 +1,183 @@
 # Aastha 2.0 progress
 
-**Updated:** 19 October 2026
+**Updated:** 25 October 2026
 **Working branch:** `omnirush/website-renovation`
-**Current commit:** `7b48f2c` (`fix: stabilize editorial directory states and contrast`)
+**Current commit before the pending local checkpoint commit:** `8e0b0b3` (`docs: record Aastha milestone status`)
 **Deployment status:** local-only; no Render or production changes
 
 ## Current milestone
 
-Milestone A is focused on two confirmed public defects. The v37 visual system and
-the legacy rollback renderer remain intact. The creative direction below is a
-proposal for the approval checkpoint; no broad visual redesign has been started.
+Milestone C is now narrowed to the homepage hero. The concept preview remains the
+minimum visual reference, and the workflow is now permanently one section at a
+time: compare, improve, test, capture evidence, receive owner approval, then move
+to the next section. The concern explorer, treatment rail, doctor section,
+locations, footer and other page families were not redesigned in the current hero
+pass. The legacy rollback renderer remains intact.
+
+## 25 October 2026 — hero refinement checkpoint
+
+### Branch and change boundaries
+
+- Branch: `omnirush/website-renovation`.
+- HEAD at the start of this checkpoint: `8e0b0b3`.
+- No staged changes at checkpoint start; all implementation changes were in the
+  working tree and were preserved.
+- Production `main`, Render staging, DNS, deployment settings, databases,
+  credentials and billing were not touched.
+- `audit-artifacts/` and `.lighthouseci/` are intentionally untracked and must
+  remain local evidence only.
+- The temporary Playwright/Lighthouse installation remains outside the repository
+  at `C:\Users\GIGABYTE\AppData\Local\Temp\agent-tmp\aastha-playwright`.
+
+### Hero changes completed
+
+- Replaced the CMS hero proposition with the concept-aligned, medically credible
+  headline **“Dermatology, with clarity.”** while keeping the approved doctor-led
+  supporting copy and working booking/concern links.
+- Removed the extra hero index, stamp and decorative framing from the visible
+  composition; retained the meaningful clinic caption and approved portrait.
+- Matched the concept's two-column desktop and stacked mobile proportions:
+  66px editorial header, generous left-side whitespace, wide portrait panel,
+  two-line display headline, gold primary CTA and quiet outlined secondary CTA.
+- Scoped the homepage header refinement to v37: the heavy utility topbar is hidden
+  on the homepage, the Explore control is quiet, and the Book control remains
+  prominent and gold. Other v37 page families keep the shared shell treatment.
+- Changed the hero to uncropped, self-hosted WebP Wagtail renditions using the
+  genuine approved portrait (`max-420x900` / `max-596x900`) with responsive
+  `srcset`, `sizes`, intrinsic dimensions, eager loading and a matching preload.
+- Kept the existing Motion 13.4 runtime and reduced-motion behavior. The hero
+  remains server-rendered; no new animation dependency was introduced.
+- Self-hosted the Latin Cormorant Garamond and Manrope font files so the v37 hero
+  no longer depends on Google Fonts at runtime.
+- Kept `personalised-plan-512.webp` out of the hero path and verified it is absent
+  from the rendered homepage.
+
+### Source files changed or added
+
+Tracked modified source files:
+
+```text
+aastha_cms/templates/base.html
+frontend/src/motion-runtime.js
+home/static/css/editorial-v37-dark-final.css
+home/static/css/editorial-v37-home.css
+home/static/css/editorial-v37-pretty-a11y.css
+home/static/css/editorial-v37-shell.css
+home/static/js/editorial-v37-home.js
+home/static/js/editorial-v37.js
+home/static/js/site.js
+home/templates/home/editorial_v37/homepage.html
+home/templates/home/home_page.html
+home/templates/home/partials/editorial_v37_assets.html
+home/test_editorial_v37.py
+```
+
+New intentional source/test files:
+
+```text
+home/static/fonts/cormorant-garamond-latin.woff2
+home/static/fonts/manrope-latin-variable.woff2
+home/test_homepage_interactions.py
+home/test_homepage_performance.py
+```
+
+Generated/untracked files deliberately excluded from commits:
+
+```text
+.lighthouseci/
+audit-artifacts/
+home/static/ui/  # generated Vite output; repository ignore rules apply
+```
+
+### Verification record
+
+Successful checks on the current implementation:
+
+```text
+DJANGO_SETTINGS_MODULE=aastha_cms.settings.quality AASTHA_EDITORIAL_V37=1 PUBLIC_SITE_URL= SECRET_KEY=quality-gate-only-not-for-production ".venv/Scripts/python.exe" manage.py test home.test_homepage_performance home.test_homepage_interactions home.test_editorial_v37 home.test_accessibility_contrast
+Ran 38 tests in 1.661s — OK
+
+DJANGO_SETTINGS_MODULE=aastha_cms.settings.quality AASTHA_EDITORIAL_V37=1 PUBLIC_SITE_URL= SECRET_KEY=quality-gate-only-not-for-production ".venv/Scripts/python.exe" manage.py check
+System check identified no issues (10 silenced).
+
+node --check home/static/js/site.js && node --check home/static/js/editorial-v37.js && node --check home/static/js/editorial-v37-home.js && node --check home/static/js/editorial-v37-index.js
+passed
+
+npm --prefix frontend run build
+passed — Vite 8.2.2, 2192 modules transformed
+
+git diff --check
+passed — only expected Windows LF/CRLF conversion warnings
+```
+
+`make test` was attempted as requested but cannot run on this Windows workstation:
+`/usr/bin/bash: line 1: make: command not found`. The equivalent focused Django
+command passed. Docker was not installed and was not invoked.
+
+Bounded local Playwright evidence passed for: the approved hero image and local
+font loading, no Google Fonts request, Motion 13.4 detection, no fallback asset,
+concern click and keyboard selection, scalp/hair-fall route finding, treatment
+rail counter movement, booking and WhatsApp destinations, one mobile quick-action
+bar, and reduced motion. The final report is
+`audit-artifacts/hero-final-functionality.json`.
+
+Initial homepage Axe runs under reduced motion had zero blocking violations on
+desktop and mobile, with 45 passes each. Axe still reports incomplete existing
+checks for the treatment-rail `aria-label` on a plain div and contrast analysis on
+partially obscured/offscreen elements. After advancing the treatment rail, one
+existing contrast violation is exposed on `button[data-v37-rail-next]`; this is
+outside the hero and was not changed during this bounded pass. The initial Axe
+record is `audit-artifacts/hero-final-axe.json`.
+
+Targeted Lighthouse homepage measurements after the hero change:
+
+- Desktop report: `.lighthouseci/lhr-1792924740927.json` — performance `0.98`,
+  accessibility `1.00`, best practices `1.00`, SEO `0.69`; FCP `715 ms`, LCP
+  `1002 ms`, CLS `0`, TBT `0 ms`.
+- Mobile report: `.lighthouseci/lhr-1792925047935.json` — performance `0.73`,
+  accessibility `1.00`, best practices `1.00`, SEO `0.69`; FCP `3326 ms`, LCP
+  `5017 ms`, CLS `0`, TBT `126 ms`. Mobile LCP is now the responsive approved
+  portrait; it remains above the 2.5s target because the local simulated run
+  still reports approximately `1726 ms` load delay and `2488 ms` render delay.
+  This is documented as an open performance blocker, not claimed fixed.
+
+### Hero comparison evidence
+
+Fresh matching viewport captures at 1440×1000 and 390×844:
+
+```text
+audit-artifacts/hero-final-viewport-concept-desktop.png
+audit-artifacts/hero-final-viewport-cms-desktop.png
+audit-artifacts/hero-final-viewport-concept-mobile.png
+audit-artifacts/hero-final-viewport-cms-mobile.png
+audit-artifacts/hero-final-concept-desktop.png
+audit-artifacts/hero-final-cms-desktop.png
+audit-artifacts/hero-final-concept-mobile.png
+audit-artifacts/hero-final-cms-mobile.png
+audit-artifacts/hero-final-comparison-metadata.json
+```
+
+The CMS result now tracks the concept's headline scale, image placement,
+portrait aspect ratio, hero whitespace, mobile image start and CTA hierarchy while
+remaining CMS-rendered and using the local approved portrait. The local source
+portrait is approximately 596×900; a future replacement should be an owner-
+approved portrait at least 1200px wide (ideally 1600px wide), with the same
+vertical framing and a clean, high-resolution original. No generated replacement
+was used.
+
+### Remaining work and approval gate
+
+- Await explicit owner visual approval of the hero before touching the concern
+  explorer, treatment library, doctor section, locations, footer or other page
+  families.
+- Do not claim the concept and CMS are pixel-identical: the CMS uses its approved
+  local portrait and CMS header/quick-action behavior, while the reference uses
+  its own static assets and `/concept/` links.
+- Mobile Lighthouse remains below the project target; investigate only after hero
+  visual approval, beginning with CSS critical-path/render delay and the simulated
+  mobile image preload behavior.
+- The existing post-interaction treatment-rail contrast issue and incomplete
+  `aria-prohibited-attr` check remain outside this hero checkpoint.
 
 ## Completed in this milestone
 
@@ -57,9 +225,10 @@ proposal for the approval checkpoint; no broad visual redesign has been started.
 ## Established remaining QA debt
 
 These items remain from the existing Phase 1 evidence and are not claimed fixed
-by this milestone:
+by this milestone unless noted in the current checkpoint above:
 
-- homepage hero can fall back to `personalised-plan-512.webp` locally;
+- the homepage hero's non-photo fallback remains the non-photographic
+  `home/static/images/professional/hero-care.svg` and still needs owner review;
 - homepage desktop CLS was measured around 0.206;
 - representative mobile LCP exceeded the 2.5s target;
 - Lighthouse SEO was reported at 69 and needs root-cause investigation;
@@ -206,10 +375,8 @@ installed and these are environment limitations, not application failures.
 
 ## Next milestone and approval needed
 
-Next: pause for owner feedback on the creative direction above before substantial
-homepage redesign work. The bounded Milestone A fix is committed locally and has
-not been deployed.
-
-**Approval required:** choose whether to proceed with the “editorial clinical
-atlas” homepage direction and its current Motion-only toolkit. No production,
-Render staging, DNS, database, or deployment action is requested.
+The next action is owner review of the hero comparison captures. Do not begin the
+next homepage section until the owner explicitly approves this hero. The permanent
+workflow is: one section → visual comparison → focused improvement → tests →
+screenshots → owner approval → next section. No production, Render staging, DNS,
+database or deployment action is requested.
