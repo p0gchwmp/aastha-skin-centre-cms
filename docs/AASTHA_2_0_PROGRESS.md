@@ -1,8 +1,8 @@
 # Aastha 2.0 progress
 
-**Updated:** 25 October 2026
+**Updated:** 26 October 2026
 **Working branch:** `omnirush/website-renovation`
-**Current commit:** `f798f85` (`feat: refine editorial homepage hero`)
+**Implementation commit:** `26ff5f4` (`feat: refine editorial homepage hero round two`)
 **Deployment status:** local-only; no Render or production changes
 
 ## Current milestone
@@ -165,6 +165,65 @@ portrait is approximately 596×900; a future replacement should be an owner-
 approved portrait at least 1200px wide (ideally 1600px wide), with the same
 vertical framing and a clean, high-resolution original. No generated replacement
 was used.
+
+## 26 October 2026 — hero refinement round 2
+
+This pass stayed within the approved hero/header boundary. The concern explorer,
+treatments, doctor section, locations, footer and other page families were not
+modified.
+
+### Targeted refinements completed
+
+- Reduced the desktop opening chapter from approximately 970px to 754px at the
+  1440×1000 review viewport by removing the oversized copy offset and tightening
+  the hero rhythm without changing the headline or medical supporting copy.
+- Restored a controlled bordeaux/wine atmosphere with a restrained linear tonal
+  shift. The old center seam pseudo-element remains disabled rather than being
+  masked with decoration.
+- Reduced the desktop portrait slot from approximately 844px to 641px and the
+  mobile portrait slot to approximately 499px while retaining the approved
+  portrait and its existing responsive WebP candidates. The panel now uses a
+  warm, quiet surface instead of a visually oversized white block.
+- Reasserted a clear three-bar, 44px mobile menu control on the v37 homepage,
+  including an accessible open/close cross state. The rule covers touch widths
+  through 820px so compact tablet layouts do not inherit the broken inline-flex
+  presentation.
+- Hid the duplicate legacy mobile action bar only on the v37 homepage and kept
+  the same CMS-backed Call, WhatsApp and Book destinations in the styled v37
+  quickbar. No contact route or appointment-request behavior changed.
+- Preserved the Motion 13.4 runtime, reduced-motion behavior, local fonts,
+  server-rendered Wagtail structure, responsive image loading and rollback flag.
+
+### Round 2 evidence and checks
+
+Fresh local evidence is intentionally untracked:
+
+```text
+audit-artifacts/hero-round2-desktop.png
+audit-artifacts/hero-round2-mobile.png
+audit-artifacts/hero-round2-functionality.json
+audit-artifacts/hero-round2-axe.json
+```
+
+The bounded Playwright check passed at 1440×1000 and 390×844 for hero geometry,
+local fonts, no document overflow, wine background, hidden seam, CTA routes,
+quickbar destinations, approved portrait loading and reduced motion. Mobile
+touch and keyboard menu open/close behavior both passed. Axe found zero blocking
+violations on both viewports; it still reports two incomplete existing analyses
+(`aria-prohibited-attr` on `.v37-rail-controls` and contrast analysis on
+partially obscured/offscreen treatment-rail content), which remain outside this
+hero-only pass.
+
+The latest Lighthouse collection is preserved in the local `.lighthouseci/`
+directory:
+
+- Desktop `lhr-1793004461761.json`: performance `0.98`, FCP `695 ms`, LCP
+  `1003 ms`, CLS `0`, TBT `0 ms`.
+- Mobile `lhr-1793004481557.json`: performance `0.75`, FCP `3325 ms`, LCP
+  `4999 ms`, CLS `0`, TBT `0 ms`.
+
+Mobile LCP remains above the 2.5s project target and is still an open
+performance blocker. The visual refinement does not claim to have fixed it.
 
 ### Remaining work and approval gate
 

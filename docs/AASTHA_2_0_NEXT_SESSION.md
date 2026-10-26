@@ -1,8 +1,8 @@
 # Aastha 2.0 — next session restart plan
 
-**Prepared:** 25 October 2026
+**Prepared:** 26 October 2026
 **Branch:** `omnirush/website-renovation`
-**Checkpoint HEAD:** `f798f85`
+**Implementation checkpoint:** `26ff5f4`
 **Deployment:** local-only; do not push or deploy
 
 ## What is already done
@@ -20,6 +20,11 @@ match the strongest visual qualities of the static editorial concept:
 - Motion 13.4 remains the only hero animation runtime; reduced motion is intact.
 - Existing homepage interactions, booking, WhatsApp, keyboard selection and mobile
   quick actions remain functional.
+- Round 2 tightened the desktop hero, restored controlled wine depth, removed the
+  visible seam, reduced the portrait panel height, fixed the homepage hamburger
+  geometry through 820px, and replaced the duplicate legacy mobile action bar
+  with the styled v37 quickbar. The approved portrait and all clinical copy are
+  unchanged.
 
 Do not redesign the concern explorer, treatment rail, atlas notes, care process,
 doctor, locations, footer or other page families until the owner approves the
@@ -72,11 +77,20 @@ audit-artifacts/hero-final-functionality.json
 audit-artifacts/hero-final-axe.json
 ```
 
+Round 2 evidence:
+
+```text
+audit-artifacts/hero-round2-desktop.png
+audit-artifacts/hero-round2-mobile.png
+audit-artifacts/hero-round2-functionality.json
+audit-artifacts/hero-round2-axe.json
+```
+
 Latest targeted Lighthouse reports are untracked local files:
 
 ```text
-.lighthouseci/lhr-1792924740927.json  # desktop: performance 0.98, LCP 1002ms
-.lighthouseci/lhr-1792925047935.json  # mobile: performance 0.73, LCP 5017ms
+.lighthouseci/lhr-1793004461761.json  # desktop: performance 0.98, LCP 1003ms
+.lighthouseci/lhr-1793004481557.json  # mobile: performance 0.75, LCP 4999ms
 ```
 
 Mobile Lighthouse still misses the 2.5s LCP target. Do not claim that target is
@@ -96,8 +110,9 @@ The focused Django suite passed with **38 tests**. `make test` was attempted but
 GNU Make is unavailable on this Windows workstation; use the exact Django command
 above. Do not install a global replacement just for this checkpoint.
 
-## Next authorized action
+## Current approval gate
 
-Wait for explicit owner visual approval of the hero. After approval, compare and
-improve exactly one next section using the same evidence-first workflow. If the
-hero is rejected, make only the requested hero correction; do not broaden scope.
+Round 2 is complete locally. Wait for explicit owner visual approval of the
+hero/header before touching the concern explorer, treatment rail, atlas notes,
+care process, doctor, locations, footer or other page families. If the hero is
+rejected, make only the requested hero correction; do not broaden scope.
