@@ -1,8 +1,9 @@
 # Aastha 2.0 progress
 
-**Updated:** 26 October 2026
+**Updated:** 27 October 2026
 **Working branch:** `omnirush/website-renovation`
-**Implementation commit:** `26ff5f4` (`feat: refine editorial homepage hero round two`)
+**Current milestone:** service marquee restoration (commit containing this entry)
+**Starting HEAD:** `bbf5aba`; previous hero implementation: `26ff5f4`
 **Deployment status:** local-only; no Render or production changes
 
 ## Current milestone
@@ -13,6 +14,127 @@ time: compare, improve, test, capture evidence, receive owner approval, then mov
 to the next section. The concern explorer, treatment rail, doctor section,
 locations, footer and other page families were not redesigned in the current hero
 pass. The legacy rollback renderer remains intact.
+
+## 27 October 2026 — restore the running editorial line
+
+Owner-authorized scope: hero → service marquee → existing clinic facts only.
+Starting tree contained only the two intentionally untracked evidence directories.
+Local concept reference HEAD: `9b449c4`. Read `concept/index.html` and both
+`assets/css/editorial-concept-v{1,2}.css` / `assets/js/editorial-concept-v{1,2}.js`.
+The live reference also loads an experience bundle and v26; its rendered hero
+differs from the raw local v1 HTML. Screenshots therefore use the actual live
+benchmark, while the marquee implementation derives from the inspected v2 code.
+
+### Review discipline and design decision
+
+Read the official [Impeccable README](https://github.com/pbakaus/impeccable) and
+`skill/reference/{critique,bolder,animate,polish,layout,typeset,audit}.md`, plus
+the [Hallmark README](https://github.com/Nutlope/hallmark) and
+`skills/hallmark/references/{redesign,gates}.md` as reference material. Neither
+tool was installed or executed; this is not a claimed formal linter certification.
+
+Applied: amplify the incumbent identity, preserve content/wiring, compare real
+browser output, and give continuous motion user control. Kept the established
+Cormorant/Manrope pairing, italic hero, wine palette and approved portrait.
+External blanket rules about eyebrows, serif palettes or word budgets did not
+override the owner's brand. No new images, claims, libraries, hooks or fonts.
+
+Motion thesis: one continuous line introduces the breadth of care, connecting
+the portrait's personal welcome to the clinic facts. The strip uses the concept's
+two-set translation and gold separators, a solid deep wine surface and a slower
+48-second linear cycle (original: 30 seconds). No entrance delay, fades, bounce,
+scroll hijacking or new decoration. Informational categories avoid moving link
+targets; the established concern explorer remains the navigation destination.
+
+### Interaction preservation inventory
+
+Status combines source inspection with bounded browser probes, not assumed intent.
+
+| Experience / original source | CMS status and evidence | Next action |
+|---|---|---|
+| Service marquee — v2 JS lines 4–18; v2 CSS lines 8–15 | **Missing → restored here.** Exactly one strip directly after hero; six existing care categories. | Review this milestone. |
+| Scroll-progress line — v1 JS lines 4–17 | **Preserved and working.** One `.v37-progress`; measured width changes with scroll. The care-process progress is separate and local to that story. | Keep; no duplicate indicator added. Existing global line animates width, a later optimization opportunity. |
+| Statistics count-up / hover — v2 JS lines 20–45; CSS lines 75–77 | **Missing / visually weakened.** Concept's 20+ and 2 count once; CMS retains static facts and a Motion entrance, with smaller figures and no count-up. | Priority 3: deliberate facts entrance; retain final text and verified values. |
+| Section reveals — v1 `[data-reveal]` | **Superseded in part.** Motion 13.4 owns selected facts, rail and process entrances; text is present before motion. Many original section-wide reveals are absent. | Keep selective sequencing; don't reinstate blanket fade-ins. |
+| Treatment drag rail — v1 JS lines 33–89 | **Present but degraded.** In desktop probe, mouse drag ended at scrollLeft 0; Next moved to 300px. Keyboard/native scrolling implementations exist; this probe does not certify touch dragging. | Priority 1: diagnose actual drag, then image-led composition and existing contrast/ARIA debt. No fix in this milestone. |
+| Concern explorer — v1 JS lines 91–110 | **Working, visually weakened.** Click changed to Pigmentation; ArrowDown selected Hair fall. CMS adds roving tabs, live panel, swipe logic and Motion state swaps. Original background changes are absent. Hover-only selection is replaced by deliberate click/keyboard selection. | Priority 2: restore meaningful visual differentiation without arbitrary gradients or accidental hover selection. |
+| Area-specific route finder — v2 JS lines 47–121 | **Preserved / improved semantics.** Scalp updates options and leads to `/treatments/hair-fall-treatment/`; live result and real public routes. | Keep; no restoration needed. |
+| Process story — v2 JS lines 123–138 | **Preserved with richer implementation.** Plan button sets `aria-current="step"`; measured story progress 0.650. Native scroll, local progress, gentle text motion. | Keep; later choreography review only. |
+| Hover / pointer detail — v1 buttons and ruled links; v2 panels | **Partly preserved.** CMS has portrait hover, card/pin hover and Motion pointer feedback. Some original link/column shifts and spotlight effects are absent. | Evaluate useful feedback individually; no blanket restoration. |
+| Clinic branch switch — v1 JS lines 112–129 | **Replaced.** Live concept has two tabs; CMS shows two complete branch cards, removing the need to switch to compare. Historical reason for replacement is not inferred. | Preserve working branch facts/links pending owner review. Do not import stale v1 hours. |
+| Section dock / cursor cue — v2 CSS lines 79–86 | **Source-only in v2:** these selectors are not mounted by v1/v2 JS or found under those names on live homepage. Later v3 supplies a separate side index visible in the concept. CMS has no matching side index. | Low priority: assess discoverable chapter navigation; don't revive tiny unlabeled dots or decorative cursor effects. |
+| Explore and quick actions — later concept layers | **Preserved.** CMS Ctrl+K opens one dialog; call/WhatsApp/booking remain available. | Keep. |
+| FAQ / timeline / symptom chips — v1/v2 shared source | Original homepage FAQ exists; current CMS homepage has no equivalent FAQ block. Timeline/pattern/symptom handlers also serve other page families, not proof of missing homepage content. | Separate content/page-family approval; not automatically restore every shared handler. |
+
+### Exact implementation changes
+
+- `home/templates/home/editorial_v37/homepage.html`: server-rendered list between
+  hero and facts; real categories already named in existing clinical copy; hidden
+  enhancement control. No route, medical copy, CMS field or revision changes.
+- `home/static/css/editorial-v37-home.css`: scoped `.v37-marquee` / original
+  `.marquee-track`, `.marquee-set`, `.marquee-item` structure; running
+  strip (approximately 63–73px in captures), 88px pause target, inverse palette,
+  focus ring, seamless transform only.
+  Reduced motion wraps the complete original list; duplicate/control disappear.
+- `home/static/js/editorial-v37-home.js`: guarded one-time enhancement; one inert,
+  aria-hidden visual clone, explicit Pause/Resume, visibility observer and live
+  reduced-motion preference listener. User pause persists through focus/hover
+  changes; loops suspend offscreen or in a hidden document. Without enhancement,
+  the single list is horizontally scrollable and no dead button appears.
+- `tools/check_service_marquee.cjs`: reusable real-browser regression checks using
+  the existing Playwright/axe installation, optionally resolved via `NODE_PATH`.
+- This document and `docs/AASTHA_2_0_NEXT_SESSION.md`: inventory and review gate.
+
+### Verification and evidence
+
+- Focused Django homepage/editorial/contrast suite: **38 tests passed with flag 1**
+  and separately **38 passed with flag 0** (focused rollback checks, not the full
+  legacy suite). Existing templates compiled through those tests and local render.
+- Node syntax check and Vite build passed (8.2.2, 2192 modules); no dependency changes.
+- Playwright: moving, hover pause, focus pause, keyboard and emulated touch
+  Pause/Resume, offscreen pause, loop boundary, duplicate initialization, live
+  reduced motion, all six labels visible, fallback without external scripts,
+  exactly one global progress line. Browser load CLS 0 in both test viewports.
+- Recorded speed approximately 36px/s desktop / 26px/s mobile; loop boundary
+  difference <0.04px. Reviewed sequential rendered frames and static captures;
+  real-device frame-rate testing remains unperformed.
+- Axe: 0 detected violations for marquee moving/paused/reduced and for the
+  initial full-page reduced-motion states. Incomplete contrast checks remain on
+  hero gradient text, decorative separator glyphs and offscreen content; existing
+  `.v37-rail-controls` ARIA incomplete also remains. This is not full-site AA signoff.
+- No page overflow at 320, 390, 768, 1024, 1920 or 2560px; each repeat fills at
+  least the visible window. Native keyboard focus remains visible.
+- Matched local mobile Lighthouse: **74 → 75**, LCP **4993 → 4978ms**; no meaningful
+  LCP improvement claimed. CLS **0 → 0.000576**, attributed by Lighthouse to the
+  existing hero font swap. Desktop after: **99**, LCP **974ms**, CLS **0.011583**,
+  likewise attributed to hero fonts. All remain below the CLS 0.1 budget.
+  Mobile LCP still fails 2500ms. Single-run lab samples, not field performance.
+- Lighthouse initially could not discover Chrome; supplied the existing
+  Playwright Chromium via `CHROME_PATH`, without installing a browser.
+
+Evidence stays local/untracked:
+
+```text
+audit-artifacts/marquee-review.html              # side-by-side review + videos
+audit-artifacts/marquee-{concept,cms}-{desktop,mobile}-transition.png
+audit-artifacts/marquee-{concept,cms}-{desktop,mobile}.webm
+audit-artifacts/marquee-cms-{desktop,mobile}-{paused,reduced}.png
+audit-artifacts/marquee-before-{desktop,mobile}-transition.png
+audit-artifacts/marquee-check/results.json
+audit-artifacts/marquee-check/desktop-motion-contact-sheet.png
+audit-artifacts/marquee-interaction-inventory.json
+audit-artifacts/marquee-{before,after}-mobile-lighthouse.json
+audit-artifacts/marquee-after-desktop-lighthouse.json
+```
+
+Preview: `http://127.0.0.1:8001/`; comparison and recordings:
+`http://127.0.0.1:8002/marquee-review.html`. Screenshots match 1440×1000 and
+390×844, with the hero boundary at 48% of the viewport to expose following facts.
+The raw local concept v1 HTML was not substituted for the live visual benchmark.
+
+**STOP:** owner review of this transition first. Recommended next order: treatment
+rail interaction repair; concern-state visual identity; restrained facts entrance;
+then chapter navigation assessment. None is authorized by this checkpoint.
 
 ## 25 October 2026 — hero refinement checkpoint
 

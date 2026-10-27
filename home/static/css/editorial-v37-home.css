@@ -13,6 +13,90 @@ html.editorial-v37 .v37-hero-art { position: relative; min-height: 590px; margin
 html.editorial-v37 .v37-hero-art img { width: 100%; height: 590px; object-fit: cover; display: block; filter: saturate(.9) contrast(1.02); }
 html.editorial-v37 .v37-hero-art figcaption { position: absolute; inset: auto 0 0; padding: 14px 18px; color: #fff; background: rgba(25,18,21,.82); font: 700 .53rem/1.4 var(--v37-sans); letter-spacing: .08em; text-transform: uppercase; }
 
+/* Concept v2's running editorial line: one unbroken wine boundary between
+   portrait and facts. The original list remains usable without JavaScript. */
+html.editorial-v37 .v37-marquee {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  color: #fffaf6;
+  background: #5b0d2a;
+  border-bottom: 1px solid rgba(255, 250, 246, .24);
+}
+html.editorial-v37 .v37-marquee-window { min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+html.editorial-v37 .v37-marquee .marquee-track { display: flex; width: max-content; }
+html.editorial-v37 .v37-marquee .marquee-set {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex: none;
+  min-width: calc(100vw - 88px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html.editorial-v37 .v37-marquee .marquee-item {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: clamp(20px, 2vw, 30px);
+  padding: 18px clamp(18px, 2vw, 28px);
+  color: inherit;
+  font: 500 clamp(1.4rem, 2.15vw, 2rem)/1.15 var(--v37-display);
+  letter-spacing: -.025em;
+  white-space: nowrap;
+}
+html.editorial-v37 .v37-marquee .marquee-item > span {
+  color: #e4c597;
+  font: 500 .65rem/1 var(--v37-sans);
+}
+html.editorial-v37 .v37-marquee-toggle {
+  width: 88px;
+  min-height: 48px;
+  padding: 10px;
+  border: 0;
+  border-left: 1px solid rgba(255, 250, 246, .3);
+  border-radius: 0;
+  color: inherit;
+  background: transparent;
+  font: 600 .75rem/1.4 var(--v37-sans);
+  cursor: pointer;
+}
+html.editorial-v37 .v37-marquee-toggle:hover { background: #43162b; }
+html.editorial-v37 body.release-v24 .v37-marquee :focus-visible {
+  outline: 2px solid #e4c597;
+  outline-offset: -5px;
+}
+html.editorial-v37 .v37-marquee.is-enhanced { grid-template-columns: minmax(0, 1fr) 88px; }
+html.editorial-v37 .v37-marquee.is-enhanced .v37-marquee-window { overflow: hidden; }
+html.editorial-v37 .v37-marquee.is-enhanced .marquee-track {
+  animation: v37-service-marquee 48s linear infinite paused;
+}
+html.editorial-v37 .v37-marquee.is-running .marquee-track {
+  animation-play-state: running;
+  will-change: transform;
+}
+html.editorial-v37 .v37-marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+  will-change: auto;
+}
+@media (hover: hover) {
+  html.editorial-v37 .v37-marquee:hover .marquee-track {
+    animation-play-state: paused;
+    will-change: auto;
+  }
+}
+@keyframes v37-service-marquee { to { transform: translateX(-50%); } }
+
+/* All categories remain visible at rest, rather than freezing a clipped word. */
+@media (prefers-reduced-motion: reduce) {
+  html.editorial-v37 .v37-marquee.is-enhanced { grid-template-columns: minmax(0, 1fr); }
+  html.editorial-v37 .v37-marquee .marquee-track { width: 100%; animation: none !important; transform: none; }
+  html.editorial-v37 .v37-marquee .marquee-set { min-width: 0; width: 100%; flex-wrap: wrap; justify-content: center; padding-block: 8px; }
+  html.editorial-v37 .v37-marquee .marquee-item { padding-block: 10px; white-space: normal; }
+  html.editorial-v37 .v37-marquee .marquee-set[aria-hidden],
+  html.editorial-v37 .v37-marquee-toggle { display: none; }
+}
+
 html.editorial-v37 .v37-facts { border-bottom: 1px solid var(--v37-line-strong); background: var(--v37-paper-2); }
 html.editorial-v37 .v37-facts-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); border-left: 1px solid var(--v37-line); }
 html.editorial-v37 .v37-facts-grid > div { min-height: 116px; padding: 22px; border-right: 1px solid var(--v37-line); display: flex; flex-direction: column; justify-content: space-between; }

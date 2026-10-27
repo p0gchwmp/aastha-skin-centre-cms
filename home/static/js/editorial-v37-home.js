@@ -5,6 +5,40 @@
 
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* Concept v2's two-set strip, progressively enhanced from one semantic list.
+     CSS owns the transform loop; JS only manages user/lifecycle pause states. */
+  const marquee = root.querySelector("[data-v37-marquee]");
+  if (marquee && !marquee.dataset.v37MarqueeReady) {
+    const track = marquee.querySelector(".marquee-track");
+    const set = track?.querySelector(".marquee-set");
+    const toggle = marquee.querySelector("[data-v37-marquee-toggle]");
+    if (set && toggle && "IntersectionObserver" in window) {
+      marquee.dataset.v37MarqueeReady = "true";
+      const duplicate = set.cloneNode(true);
+      duplicate.setAttribute("aria-hidden", "true");
+      duplicate.setAttribute("inert", "");
+      track.appendChild(duplicate);
+      const preference = matchMedia("(prefers-reduced-motion: reduce)");
+      let inView = false;
+      let paused = false;
+      const update = () => {
+        marquee.classList.toggle("is-running", inView && !document.hidden && !paused && !preference.matches);
+        toggle.textContent = paused ? "Resume" : "Pause";
+        toggle.setAttribute("aria-label", `${paused ? "Resume" : "Pause"} service marquee`);
+      };
+      toggle.hidden = false;
+      marquee.classList.add("is-enhanced");
+      toggle.addEventListener("click", () => { paused = !paused; update(); });
+      preference.addEventListener("change", update);
+      document.addEventListener("visibilitychange", update);
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        update();
+      }).observe(marquee);
+      update();
+    }
+  }
+
   const notifyMotion = (target, kind = "content") => {
     if (!target || reducedMotion) return;
     window.dispatchEvent(new CustomEvent("aastha:v37-motion", {

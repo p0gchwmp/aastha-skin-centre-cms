@@ -1,9 +1,39 @@
 # Aastha 2.0 — next session restart plan
 
-**Prepared:** 26 October 2026
+**Prepared:** 27 October 2026
 **Branch:** `omnirush/website-renovation`
-**Implementation checkpoint:** `26ff5f4`
+**Checkpoint:** service marquee restoration (commit containing this entry)
+**Previous checkpoint:** `bbf5aba` / hero source `26ff5f4`
 **Deployment:** local-only; do not push or deploy
+
+## Latest milestone — review before further implementation
+
+The concept-v2 service marquee is restored between hero and clinic facts. It uses
+one server-rendered list, one inert visual clone, a 48-second transform loop,
+hover/focus and explicit Pause/Resume, offscreen/hidden-document suspension and a
+wrapping static reduced-motion presentation. No library was added.
+
+- Working CMS: `http://127.0.0.1:8001/`
+- Before/concept/after screenshots and video player:
+  `http://127.0.0.1:8002/marquee-review.html`
+- Review artifact: `audit-artifacts/marquee-review.html`
+- Preservation inventory: `docs/AASTHA_2_0_PROGRESS.md`, 27 October entry.
+- Focused browser regression: `node tools/check_service_marquee.cjs`; if needed,
+  set `NODE_PATH` to the existing isolated Playwright installation below.
+- Browser evidence: `audit-artifacts/marquee-check/results.json`.
+- Current matched mobile Lighthouse: 74 → 75, LCP 4993 → 4978ms; essentially
+  unchanged and still outside target. Reports: `marquee-before-mobile-lighthouse.json`
+  and `marquee-after-mobile-lighthouse.json` under `audit-artifacts/`.
+
+Next candidates require approval: (1) treatment rail drag reliability and existing
+contrast/ARIA debt, (2) concern-state visual character, (3) facts entrance, then
+chapter navigation. The mouse drag probe ended at scrollLeft 0 while Next moved
+300px; do not describe the entire rail as verified working.
+
+The review-only file server can be restarted with:
+`python -m http.server 8002 --bind 127.0.0.1 --directory audit-artifacts`.
+The existing isolated browser tools are at
+`C:\Users\GIGABYTE\AppData\Local\Temp\agent-tmp\aastha-playwright\node_modules`.
 
 ## What is already done
 
@@ -13,8 +43,8 @@ match the strongest visual qualities of the static editorial concept:
 - Concept-aligned headline: “Dermatology, with clarity.”
 - Scoped v37 homepage header: quieter 66px navigation, hidden utility topbar,
   quiet Explore control and gold Book control.
-- Approved real Dr. Cheena Langer portrait retained, displayed as uncropped
-  responsive WebP renditions (`max-420x900` / `max-596x900`).
+- Approved real Dr. Cheena Langer portrait retained as responsive WebP renditions
+  (`max-420x900` / `max-596x900`), with Round 2's top-aligned viewport crop.
 - Hero desktop/mobile composition, CTA hierarchy, caption and whitespace refined.
 - Local Cormorant Garamond and Manrope font files loaded without Google Fonts.
 - Motion 13.4 remains the only hero animation runtime; reduced motion is intact.
@@ -86,7 +116,7 @@ audit-artifacts/hero-round2-functionality.json
 audit-artifacts/hero-round2-axe.json
 ```
 
-Latest targeted Lighthouse reports are untracked local files:
+Historical Round 2 Lighthouse reports (see latest milestone above):
 
 ```text
 .lighthouseci/lhr-1793004461761.json  # desktop: performance 0.98, LCP 1003ms
@@ -112,7 +142,7 @@ above. Do not install a global replacement just for this checkpoint.
 
 ## Current approval gate
 
-Round 2 is complete locally. Wait for explicit owner visual approval of the
-hero/header before touching the concern explorer, treatment rail, atlas notes,
-care process, doctor, locations, footer or other page families. If the hero is
-rejected, make only the requested hero correction; do not broaden scope.
+The hero-to-content marquee milestone is complete locally. Wait for explicit
+owner visual approval before implementing any inventory item or changing the
+concern explorer, treatment rail, atlas notes, care process, doctor, locations,
+footer or other page families.
