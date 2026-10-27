@@ -4,6 +4,7 @@
 **Branch:** `omnirush/website-renovation`
 **Checkpoint:** service marquee restoration (commit containing this entry)
 **Previous checkpoint:** `bbf5aba` / hero source `26ff5f4`
+**Marquee source:** `1ca42b5` (follow-up test waits for CSS animation pause readiness)
 **Deployment:** local-only; do not push or deploy
 
 ## Latest milestone — review before further implementation

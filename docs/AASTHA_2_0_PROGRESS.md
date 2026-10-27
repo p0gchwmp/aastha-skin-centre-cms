@@ -4,6 +4,8 @@
 **Working branch:** `omnirush/website-renovation`
 **Current milestone:** service marquee restoration (commit containing this entry)
 **Starting HEAD:** `bbf5aba`; previous hero implementation: `26ff5f4`
+**Marquee implementation commit:** `1ca42b5`; subsequent test checkpoint waits
+for the compositor's pending pause frame before asserting stationary position.
 **Deployment status:** local-only; no Render or production changes
 
 ## Current milestone

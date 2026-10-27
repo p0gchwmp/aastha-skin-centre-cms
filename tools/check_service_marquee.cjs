@@ -50,7 +50,15 @@ function contrast(foreground, background) {
       await page.mouse.move(1,1);
       await page.waitForTimeout(700);
       const x = () => track.evaluate(e => new DOMMatrixReadOnly(getComputedStyle(e).transform).m41);
-      const stable = async () => { const a=await x(); await page.waitForTimeout(250); assert(Math.abs(await x()-a)<.1,'Paused track moved'); };
+      const stable = async () => {
+        // CSS pause is committed asynchronously by the compositor. Wait for
+        // that pending frame, then verify a genuinely stationary animation.
+        await track.evaluate(async e => { await e.getAnimations()[0].ready; });
+        assert.equal(await track.evaluate(e=>getComputedStyle(e).animationPlayState),'paused');
+        const a=await x();
+        await page.waitForTimeout(250);
+        assert(Math.abs(await x()-a)<.1,'Paused track moved');
+      };
       const a=await x();
       await page.waitForTimeout(500);
       const b=await x();
