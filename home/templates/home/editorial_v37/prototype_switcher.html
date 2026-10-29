@@ -1,0 +1,106 @@
+{% load static %}
+<aside class="aastha-prototype-toolbar" aria-label="Aastha 2.0 Design Prototypes Reviewer">
+  <div class="prototype-toolbar-inner">
+    <div class="prototype-brand">
+      <span class="prototype-badge">Aastha 2.0 Review</span>
+      <span class="prototype-meta">Local CMS Preview · Dr. Cheena Langer, MD</span>
+    </div>
+    <nav class="prototype-links" aria-label="Prototype directions">
+      <a href="/" class="prototype-link {% if not request.GET.prototype %}is-active{% endif %}">Baseline (OmniRush)</a>
+      <a href="/?prototype=direction1" class="prototype-link {% if request.GET.prototype == 'direction1' or request.GET.prototype == 'atlas' %}is-active{% endif %}">Direction A: Living Clinical Atlas</a>
+      <a href="/?prototype=direction2" class="prototype-link {% if request.GET.prototype == 'direction2' or request.GET.prototype == 'atelier' %}is-active{% endif %}">Direction B: Bordeaux Monograph</a>
+    </nav>
+  </div>
+</aside>
+<style>
+.aastha-prototype-toolbar {
+  position: relative;
+  z-index: 950;
+  background: #161013;
+  border-bottom: 1px solid rgba(217, 182, 122, 0.32);
+  color: #FAF7F2;
+  font-family: "Manrope", system-ui, sans-serif;
+  font-size: 12px;
+  padding: 8px 16px;
+}
+.prototype-toolbar-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.prototype-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.prototype-badge {
+  background: #86163F;
+  color: #FAF7F2;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 3px;
+}
+.prototype-meta {
+  color: #D5C9CD;
+  font-size: 12px;
+}
+.prototype-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 3px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.prototype-link {
+  color: #E8DFD5;
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+.prototype-link:hover {
+  color: #FAF7F2;
+  background: rgba(255, 255, 255, 0.1);
+}
+.prototype-link:focus-visible {
+  outline: 2px solid #D9B67A;
+  outline-offset: 2px;
+}
+.prototype-link.is-active {
+  background: #D9B67A;
+  color: #171214;
+  font-weight: 700;
+}
+@media (max-width: 768px) {
+  .aastha-prototype-toolbar {
+    padding: 6px 12px;
+  }
+  .prototype-meta {
+    display: none;
+  }
+  .prototype-toolbar-inner {
+    gap: 6px;
+  }
+  .prototype-links {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .prototype-link {
+    font-size: 11px;
+    padding: 5px 7px;
+    flex: 1;
+    text-align: center;
+    white-space: nowrap;
+  }
+}
+</style>

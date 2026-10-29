@@ -1,0 +1,601 @@
+{% extends "home/editorial_v37/base.html" %}
+{% load static wagtailimages_tags %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/editorial-v37-prototype1.css' %}">
+{% endblock %}
+
+{% block body_class %}release-v24 prototype-direction-1{% endblock %}
+
+{% block content %}
+{% include "home/editorial_v37/prototype_switcher.html" with active_proto="direction1" %}
+
+<main id="main-content" class="v37-atlas" tabindex="-1">
+
+  {# ── SECTION 1: EDITORIAL MONOGRAPH HERO ── #}
+  <section class="atlas-hero" aria-labelledby="atlas-hero-title">
+    <div class="atlas-container atlas-hero-grid">
+      <div class="atlas-hero-narrative">
+        <div class="atlas-folio-tag">
+          <span class="folio-num">Monograph I</span>
+          <span class="folio-sep" aria-hidden="true"></span>
+          <span class="folio-label">Jammu &middot; Specialist Clinical Dermatology</span>
+        </div>
+
+        <h1 id="atlas-hero-title" class="atlas-hero-headline">
+          Clinical precision.<br>
+          <em>Restorative</em> calm.
+        </h1>
+
+        <p class="atlas-hero-lead">
+          Led by <strong>Dr. Cheena Langer</strong> (MD Dermatology, Venereology &amp; Leprology), Aastha Skin &amp;
+          Dermato-Cosmetic Centre pairs evidence-led medical diagnosis with measured procedural care across Karan Nagar
+          and Paloura.
+        </p>
+
+        <div class="atlas-hero-actions">
+          <a href="#booking-studio" class="atlas-btn atlas-btn-primary">
+            <span>Request Consultation</span>
+            <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+          <a href="#atlas-drawer" class="atlas-btn atlas-btn-editorial">
+            <span>Explore Clinical Atlas</span>
+          </a>
+        </div>
+
+        <dl class="atlas-hero-ledger" aria-label="Verified clinic practice details">
+          <div class="ledger-cell">
+            <dt>Karan Nagar Slot</dt>
+            <dd>11:00 AM &ndash; 3:00 PM</dd>
+          </div>
+          <div class="ledger-cell">
+            <dt>Paloura Slot</dt>
+            <dd>6:00 PM &ndash; 8:00 PM</dd>
+          </div>
+          <div class="ledger-cell">
+            <dt>Consultation Fee</dt>
+            <dd>&#8377;{{ settings.home.SiteSettings.consultation_fee|floatformat:"0"|default:"500" }} &middot; Same-Day
+              Confirmation</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="atlas-hero-visual">
+        <div class="atlas-arch-stage">
+          <figure class="atlas-arch-frame">
+            {% if page and page.doctor_image %}
+            {% image page.doctor_image max-596x900 format-webp as doctor_webp %}
+            <img src="{{ doctor_webp.url }}" width="{{ doctor_webp.width }}" height="{{ doctor_webp.height }}"
+              alt="{{ page.doctor_image_alt|default:'Dr. Cheena Langer, MD Dermatologist in Jammu' }}"
+              fetchpriority="high" decoding="async" class="atlas-arch-img">
+            {% else %}
+            <img src="/media/original_images/dr-cheena-langer-approved.webp" width="596" height="900"
+              alt="Dr. Cheena Langer, MD Dermatologist in Jammu" fetchpriority="high" decoding="async"
+              class="atlas-arch-img">
+            {% endif %}
+          </figure>
+
+          <aside class="atlas-specimen-card" aria-label="Principal specialist credential">
+            <span class="specimen-kicker">Principal Dermatologist</span>
+            <strong class="specimen-name">Dr. Cheena Langer</strong>
+            <span class="specimen-meta">MD Dermatology, Venereology &amp; Leprology &middot; Laser &amp; Hair-Transplant
+              Specialist</span>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    {# Pausable Silk Marquee Ribbon with non-overlapping dock #}
+    <div class="atlas-ribbon" data-marquee-root>
+      <div class="atlas-ribbon-viewport">
+        <div class="atlas-ribbon-track" data-marquee-track>
+          <div class="atlas-ribbon-group">
+            <span>MD Dermatology, Venereology &amp; Leprology</span><i aria-hidden="true">&bull;</i>
+            <span>Clinical Acne &amp; Scar Revision</span><i aria-hidden="true">&bull;</i>
+            <span>Melasma &amp; Pigment Protocols</span><i aria-hidden="true">&bull;</i>
+            <span>Medical Trichology &amp; Hair Restoration</span><i aria-hidden="true">&bull;</i>
+            <span>Pediatric &amp; Sensitive Eczema Care</span><i aria-hidden="true">&bull;</i>
+            <span>Dermatosurgery &amp; Laser Medicine</span><i aria-hidden="true">&bull;</i>
+          </div>
+          <div class="atlas-ribbon-group" aria-hidden="true">
+            <span>MD Dermatology, Venereology &amp; Leprology</span><i>&bull;</i>
+            <span>Clinical Acne &amp; Scar Revision</span><i>&bull;</i>
+            <span>Melasma &amp; Pigment Protocols</span><i>&bull;</i>
+            <span>Medical Trichology &amp; Hair Restoration</span><i>&bull;</i>
+            <span>Pediatric &amp; Sensitive Eczema Care</span><i>&bull;</i>
+            <span>Dermatosurgery &amp; Laser Medicine</span><i>&bull;</i>
+          </div>
+        </div>
+      </div>
+      <div class="atlas-ribbon-dock">
+        <button type="button" class="atlas-ribbon-toggle" data-marquee-toggle aria-pressed="false"
+          aria-label="Pause clinical specialties ticker">
+          Pause
+        </button>
+      </div>
+    </div>
+  </section>
+
+  {# ── SECTION 2: THE LIVING CONCERN DOSSIER DRAWER ── #}
+  <section id="atlas-drawer" class="atlas-section atlas-section-drawer" aria-labelledby="drawer-heading">
+    <div class="atlas-container">
+      <header class="atlas-section-header">
+        <div class="header-col-left">
+          <span class="atlas-kicker">Chapter 01 &mdash; Diagnostic Index</span>
+          <h2 id="drawer-heading" class="atlas-section-title">The Concern Atlas</h2>
+        </div>
+        <p class="atlas-section-sub">
+          Every treatment pathway begins with differential clinical assessment. Select a dermatological presentation to
+          inspect how Dr. Cheena Langer evaluates root causes and sequences care.
+        </p>
+      </header>
+
+      <div class="atlas-drawer-workspace" data-atlas-drawer>
+        <div class="atlas-index-list" role="tablist" aria-label="Dermatological concern dossiers">
+          <button type="button" class="atlas-index-item is-active" role="tab" aria-selected="true"
+            aria-controls="atlas-dossier-panel" id="atlas-tab-acne" data-concern-key="acne">
+            <span class="item-idx">01</span>
+            <span class="item-body">
+              <strong class="item-name">Acne &amp; Post-Acne Scarring</strong>
+              <span class="item-sub">Comedonal, nodulocystic, adult hormonal &amp; atrophic scars</span>
+            </span>
+            <span class="item-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+
+          <button type="button" class="atlas-index-item" role="tab" aria-selected="false"
+            aria-controls="atlas-dossier-panel" id="atlas-tab-pigmentation" data-concern-key="pigmentation">
+            <span class="item-idx">02</span>
+            <span class="item-body">
+              <strong class="item-name">Melasma &amp; Dyschromia</strong>
+              <span class="item-sub">Stubborn facial pigment, post-inflammatory marks &amp; photo-damage</span>
+            </span>
+            <span class="item-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+
+          <button type="button" class="atlas-index-item" role="tab" aria-selected="false"
+            aria-controls="atlas-dossier-panel" id="atlas-tab-hair" data-concern-key="hair">
+            <span class="item-idx">03</span>
+            <span class="item-body">
+              <strong class="item-name">Hair Loss &amp; Scalp Disorders</strong>
+              <span class="item-sub">Androgenetic thinning, telogen effluvium &amp; inflammatory scalp care</span>
+            </span>
+            <span class="item-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+
+          <button type="button" class="atlas-index-item" role="tab" aria-selected="false"
+            aria-controls="atlas-dossier-panel" id="atlas-tab-allergy" data-concern-key="allergy">
+            <span class="item-idx">04</span>
+            <span class="item-body">
+              <strong class="item-name">Eczema, Rosacea &amp; Barrier</strong>
+              <span class="item-sub">Atopic flares, contact dermatitis, urticaria &amp; reactive skin</span>
+            </span>
+            <span class="item-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+
+          <button type="button" class="atlas-index-item" role="tab" aria-selected="false"
+            aria-controls="atlas-dossier-panel" id="atlas-tab-ageing" data-concern-key="ageing">
+            <span class="item-idx">05</span>
+            <span class="item-body">
+              <strong class="item-name">Pro-Ageing &amp; Remodelling</strong>
+              <span class="item-sub">Collagen support, laxity, fine lines &amp; natural texture refinement</span>
+            </span>
+            <span class="item-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+
+          <button type="button" class="atlas-index-item" role="tab" aria-selected="false"
+            aria-controls="atlas-dossier-panel" id="atlas-tab-children" data-concern-key="children">
+            <span class="item-idx">06</span>
+            <span class="item-body">
+              <strong class="item-name">Pediatric &amp; Fungal Infections</strong>
+              <span class="item-sub">Childhood skin conditions, recalcitrant tinea &amp; viral lesions</span>
+            </span>
+            <span class="item-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+
+        <article class="atlas-dossier-stage" id="atlas-dossier-panel" role="tabpanel" aria-labelledby="atlas-tab-acne"
+          aria-live="polite" data-atlas-dossier>
+          <div class="dossier-media-col">
+            <figure class="dossier-figure">
+              <img src="{% static 'images/visual-cue-sources/acne.webp' %}"
+                alt="Clinical assessment for acne and post-acne scarring" width="640" height="480" loading="lazy"
+                data-dossier-img>
+              <figcaption class="dossier-badge" data-dossier-tag>Dossier 01 &middot; Follicular &amp; Dermal
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="dossier-content-col">
+            <span class="dossier-kicker" data-dossier-kicker>Clinical Observation</span>
+            <h3 class="dossier-title" data-dossier-title>Acne &amp; Post-Acne Scarring</h3>
+            <p class="dossier-desc" data-dossier-desc>
+              Active breakouts and tethered scars require distinct biological phases. We stabilise follicular
+              inflammation and barrier integrity first, then address rolling, boxcar, or ice-pick architecture according
+              to your skin phototype.
+            </p>
+
+            <div class="dossier-pillars">
+              <div class="pillar-box">
+                <span class="pillar-step">Phase I &middot; Stabilisation</span>
+                <strong data-dossier-p1-title>Medical Control &amp; Sebum Regulation</strong>
+                <p data-dossier-p1-desc>Targeted topical retinoids, antimicrobial stewardship, and controlled chemical
+                  exfoliation to halt new lesion formation.</p>
+              </div>
+              <div class="pillar-box">
+                <span class="pillar-step">Phase II &middot; Revision</span>
+                <strong data-dossier-p2-title>Staged Collagen Remodelling</strong>
+                <p data-dossier-p2-desc>Subcision, medical microneedling, and energy-assisted resurfacing timed
+                  carefully to minimise post-inflammatory hyperpigmentation.</p>
+              </div>
+            </div>
+
+            <div class="dossier-footer">
+              <a href="/concerns/acne-and-acne-scars/" class="atlas-link-cta" data-dossier-link>
+                <span>Read Clinical Dossier</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a href="#booking-studio" class="atlas-link-secondary">Book evaluation &rarr;</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  {# ── SECTION 3: ANATOMICAL SYMPTOM ROUTE FINDER ── #}
+  <section id="atlas-finder" class="atlas-section atlas-section-finder" aria-labelledby="finder-heading">
+    <div class="atlas-container">
+      <div class="atlas-finder-card">
+        <div class="finder-intro">
+          <span class="atlas-kicker">Chapter 02 &mdash; Guided Triage</span>
+          <h2 id="finder-heading" class="atlas-section-title">Not sure how to name what you are seeing?</h2>
+          <p class="finder-lead">
+            Select the anatomical area and the closest visual pattern below. Our route finder points you to the right
+            consultation pathway before you visit the clinic.
+          </p>
+        </div>
+
+        <div class="finder-interactive" data-atlas-route-finder>
+          <div class="finder-step-group">
+            <span class="step-label">Step 1 &mdash; Select Area</span>
+            <div class="finder-pills" role="group" aria-label="Anatomical zone">
+              <button type="button" class="finder-pill is-active" data-route-area="face" aria-pressed="true">Face &amp;
+                Neck</button>
+              <button type="button" class="finder-pill" data-route-area="scalp" aria-pressed="false">Scalp &amp;
+                Hairline</button>
+              <button type="button" class="finder-pill" data-route-area="body" aria-pressed="false">Body &amp;
+                Limbs</button>
+              <button type="button" class="finder-pill" data-route-area="child" aria-pressed="false">Child / Sensitive
+                Skin</button>
+            </div>
+          </div>
+
+          <div class="finder-step-group">
+            <span class="step-label">Step 2 &mdash; Primary Presentation</span>
+            <div class="finder-pills" role="group" aria-label="Primary visible symptom" data-route-symptoms>
+              <button type="button" class="finder-pill is-active" data-symptom-idx="0" aria-pressed="true">Breakouts or
+                pitted scars</button>
+              <button type="button" class="finder-pill" data-symptom-idx="1" aria-pressed="false">Uneven patches or
+                melasma</button>
+              <button type="button" class="finder-pill" data-symptom-idx="2" aria-pressed="false">Redness, burning, or
+                sensitivity</button>
+            </div>
+          </div>
+
+          <div class="finder-recommendation" aria-live="polite">
+            <div class="rec-text">
+              <span class="rec-kicker">Recommended Clinical Pathway</span>
+              <h3 class="rec-title" data-route-title>Acne &amp; Scar Evaluation</h3>
+              <p class="rec-copy" data-route-copy>
+                In-clinic lesion grading, trigger review, and a staged medical + procedural plan tailored to avoid
+                post-inflammatory marks.
+              </p>
+            </div>
+            <div class="rec-actions">
+              <a href="/concerns/acne-and-acne-scars/" class="atlas-btn atlas-btn-primary" data-route-link>
+                <span>Open Pathway Guide</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a href="#booking-studio" class="atlas-btn atlas-btn-editorial">Request Slot</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ── SECTION 4: KINETIC TREATMENT EXHIBITION RAIL ── #}
+  <section id="atlas-treatments" class="atlas-section atlas-section-rail" aria-labelledby="rail-heading">
+    <div class="atlas-container">
+      <header class="atlas-rail-header">
+        <div>
+          <span class="atlas-kicker">Chapter 03 &mdash; Procedural &amp; Medical Architecture</span>
+          <h2 id="rail-heading" class="atlas-section-title">Curated Clinical Modalities</h2>
+        </div>
+        <div class="atlas-rail-controls">
+          <span class="rail-counter" data-atlas-rail-counter aria-live="polite">01 / 06</span>
+          <button type="button" class="rail-nav-btn" data-atlas-rail-prev
+            aria-label="Previous modality card">&larr;</button>
+          <button type="button" class="rail-nav-btn" data-atlas-rail-next
+            aria-label="Next modality card">&rarr;</button>
+        </div>
+      </header>
+    </div>
+
+    <div class="atlas-rail-viewport" data-atlas-rail tabindex="0" role="region"
+      aria-label="Draggable clinical modalities gallery">
+      <div class="atlas-rail-track">
+        {% for t in featured_treatments|slice:":6" %}
+        <article class="atlas-modality-card">
+          <div class="modality-top">
+            <span class="modality-num">0{{ forloop.counter }}</span>
+            <span class="modality-cat">Specialist Protocol</span>
+          </div>
+          <figure class="modality-visual">
+            {% if forloop.counter == 1 %}
+            <img src="{% static 'images/visual-cues/laser-512.webp' %}" alt="" width="256" height="256" loading="lazy">
+            {% elif forloop.counter == 2 %}
+            <img src="{% static 'images/visual-cues/hair-512.webp' %}" alt="" width="256" height="256" loading="lazy">
+            {% elif forloop.counter == 3 %}
+            <img src="{% static 'images/visual-cues/scars-512.webp' %}" alt="" width="256" height="256" loading="lazy">
+            {% elif forloop.counter == 4 %}
+            <img src="{% static 'images/visual-cues/pigmentation-512.webp' %}" alt="" width="256" height="256"
+              loading="lazy">
+            {% elif forloop.counter == 5 %}
+            <img src="{% static 'images/visual-cues/dermatosurgery-512.webp' %}" alt="" width="256" height="256"
+              loading="lazy">
+            {% else %}
+            <img src="{% static 'images/visual-cues/ageing-512.webp' %}" alt="" width="256" height="256" loading="lazy">
+            {% endif %}
+          </figure>
+          <div class="modality-body">
+            <h3 class="modality-title">{{ t.title }}</h3>
+            <p class="modality-summary">{{ t.summary|default:t.search_description|truncatewords:22 }}</p>
+            <a href="{{ t.url }}" class="modality-link">
+              <span>Inspect Protocol</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </article>
+        {% empty %}
+        <article class="atlas-modality-card">
+          <div class="modality-top"><span class="modality-num">01</span><span class="modality-cat">Laser Medicine</span>
+          </div>
+          <figure class="modality-visual"><img src="{% static 'images/visual-cues/laser-512.webp' %}" alt="" width="256"
+              height="256" loading="lazy"></figure>
+          <div class="modality-body">
+            <h3 class="modality-title">Laser Hair Reduction &amp; Pigment Toning</h3>
+            <p class="modality-summary">Dermatologist-calibrated wavelengths chosen for Indian skin phototypes with
+              strict cooling and test-spot safeguards.</p>
+            <a href="/treatments/" class="modality-link"><span>Inspect Protocol</span><span
+                aria-hidden="true">&rarr;</span></a>
+          </div>
+        </article>
+        <article class="atlas-modality-card">
+          <div class="modality-top"><span class="modality-num">02</span><span class="modality-cat">Scar
+              Architecture</span></div>
+          <figure class="modality-visual"><img src="{% static 'images/visual-cues/scars-512.webp' %}" alt="" width="256"
+              height="256" loading="lazy"></figure>
+          <div class="modality-body">
+            <h3 class="modality-title">Acne Scar Revision &amp; Microneedling RF</h3>
+            <p class="modality-summary">Subcision, medical microneedling, and controlled resurfacing sequenced around
+              your skin's healing rhythm.</p>
+            <a href="/treatments/" class="modality-link"><span>Inspect Protocol</span><span
+                aria-hidden="true">&rarr;</span></a>
+          </div>
+        </article>
+        <article class="atlas-modality-card">
+          <div class="modality-top"><span class="modality-num">03</span><span class="modality-cat">Trichology &amp;
+              Surgery</span></div>
+          <figure class="modality-visual"><img src="{% static 'images/visual-cues/hair-512.webp' %}" alt="" width="256"
+              height="256" loading="lazy"></figure>
+          <div class="modality-body">
+            <h3 class="modality-title">Hair Transplant &amp; Regenerative PRP</h3>
+            <p class="modality-summary">Follicular evaluation, medical stabilisation, and surgical hair restoration
+              performed with natural hairline design.</p>
+            <a href="/treatments/" class="modality-link"><span>Inspect Protocol</span><span
+                aria-hidden="true">&rarr;</span></a>
+          </div>
+        </article>
+        <article class="atlas-modality-card">
+          <div class="modality-top"><span class="modality-num">04</span><span class="modality-cat">Epidermal
+              Renewal</span></div>
+          <figure class="modality-visual"><img src="{% static 'images/visual-cues/pigmentation-512.webp' %}" alt=""
+              width="256" height="256" loading="lazy"></figure>
+          <div class="modality-body">
+            <h3 class="modality-title">Medical Peels &amp; Melasma Care</h3>
+            <p class="modality-summary">Evidence-graded chemical peels paired with barrier repair and photoprotection
+              for recalcitrant facial pigment.</p>
+            <a href="/treatments/" class="modality-link"><span>Inspect Protocol</span><span
+                aria-hidden="true">&rarr;</span></a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="atlas-container">
+      <div class="atlas-rail-progress" aria-hidden="true">
+        <div class="progress-bar" data-atlas-rail-progress></div>
+      </div>
+    </div>
+  </section>
+
+  {# ── SECTION 5: THE CONSULTATION CHRONICLE & PRINCIPAL MONOGRAPH ── #}
+  <section class="atlas-section atlas-section-dark" aria-labelledby="monograph-heading">
+    <div class="atlas-container">
+      <div class="atlas-monograph-grid">
+        <div class="monograph-portrait-col">
+          <figure class="monograph-portrait-frame">
+            {% if page and page.doctor_image %}
+            {% image page.doctor_image max-596x900 format-webp as doc_portrait %}
+            <img src="{{ doc_portrait.url }}" width="{{ doc_portrait.width }}" height="{{ doc_portrait.height }}"
+              alt="Dr. Cheena Langer, MD Dermatology" loading="lazy">
+            {% else %}
+            <img src="/media/original_images/dr-cheena-langer-approved.webp" width="596" height="900"
+              alt="Dr. Cheena Langer, MD Dermatology" loading="lazy">
+            {% endif %}
+          </figure>
+        </div>
+
+        <div class="monograph-narrative-col">
+          <span class="atlas-kicker atlas-kicker-gold">Chapter 04 &mdash; Clinical Leadership</span>
+          <h2 id="monograph-heading" class="atlas-section-title">Diagnosis before intervention.</h2>
+          <p class="monograph-lead">
+            <strong>Dr. Cheena Langer</strong> (MD Dermatology, Venereology &amp; Leprology) leads clinical
+            consultations across both Jammu centres, combining medical dermatology with laser and hair-transplant
+            expertise.
+          </p>
+          <p class="monograph-body">
+            Rather than routing patients into generic aesthetic packages, every visit at Aastha begins with a thorough
+            clinical history, skin or scalp examination, and a transparent discussion of what requires prescription
+            medicine versus staged in-clinic procedures.
+          </p>
+
+          <div class="monograph-chronicle" aria-label="Five stages of a clinical consultation">
+            <div class="chronicle-row">
+              <span class="chronicle-num">01</span>
+              <div>
+                <strong>Clinical History &amp; Trigger Mapping</strong>
+                <p>Review of prior medications, symptom timeline, lifestyle exposures, and endocrine or barrier factors.
+                </p>
+              </div>
+            </div>
+            <div class="chronicle-row">
+              <span class="chronicle-num">02</span>
+              <div>
+                <strong>Skin &amp; Scalp Examination</strong>
+                <p>Direct dermatologist evaluation of lesion morphology, pigment depth, or follicular miniaturisation.
+                </p>
+              </div>
+            </div>
+            <div class="chronicle-row">
+              <span class="chronicle-num">03</span>
+              <div>
+                <strong>Staged Treatment Blueprint</strong>
+                <p>Clear separation between essential daily prescription care and optional in-clinic procedures.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="monograph-actions">
+            <a href="/doctors/dr-cheena-langer/" class="atlas-btn atlas-btn-gold">
+              <span>Read Doctor Profile</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ── SECTION 6: DUAL JAMMU BRANCH LEDGER & APPOINTMENT REQUEST STUDIO ── #}
+  <section id="booking-studio" class="atlas-section atlas-section-booking" aria-labelledby="booking-heading">
+    <div class="atlas-container">
+      <header class="atlas-section-header">
+        <div class="header-col-left">
+          <span class="atlas-kicker">Chapter 05 &mdash; Two Jammu Centres</span>
+          <h2 id="booking-heading" class="atlas-section-title">Visit &amp; Request a Slot</h2>
+        </div>
+        <p class="atlas-section-sub">
+          Public clinic hours are <strong>10:00 AM &ndash; 8:00 PM</strong>. Doctor consultation windows differ by
+          branch; submitting a request opens a prefilled WhatsApp message or direct reception call for same-day slot
+          confirmation.
+        </p>
+      </header>
+
+      <div class="atlas-branches-grid">
+        {% for loc in clinic_locations %}
+        <article class="atlas-branch-card">
+          <div class="branch-card-top">
+            <span class="branch-badge">Branch 0{{ forloop.counter }}</span>
+            <span class="branch-hours-pill">Clinic Open 10:00 AM &ndash; 8:00 PM</span>
+          </div>
+          <h3 class="branch-title">{{ loc.name }}</h3>
+          <address class="branch-address">{{ loc.address }}</address>
+          <div class="branch-slot-box">
+            <span class="slot-label">Dr. Cheena Langer Consultation Window</span>
+            <strong class="slot-time">
+              {% if "Paloura" in loc.name %}6:00 PM &ndash; 8:00 PM{% else %}11:00 AM &ndash; 3:00 PM{% endif %}
+            </strong>
+            <span class="slot-note">Please confirm same-day availability with reception before travel.</span>
+          </div>
+          <div class="branch-actions">
+            {% if loc.map_url %}
+            <a href="{{ loc.map_url }}" target="_blank" rel="noopener noreferrer" class="atlas-link-cta">
+              <span>Google Maps Directions</span>
+              <span aria-hidden="true">&nearr;</span>
+            </a>
+            {% endif %}
+            <a href="tel:+919796676541" class="atlas-link-secondary">Call 97966 76541</a>
+          </div>
+        </article>
+        {% empty %}
+        <article class="atlas-branch-card">
+          <div class="branch-card-top">
+            <span class="branch-badge">Branch 01 &middot; Central Jammu</span>
+            <span class="branch-hours-pill">Clinic Open 10:00 AM &ndash; 8:00 PM</span>
+          </div>
+          <h3 class="branch-title">Karan Nagar / Amphalla</h3>
+          <address class="branch-address">Opposite National Hospital, Karan Nagar, Jammu, J&amp;K 180005</address>
+          <div class="branch-slot-box">
+            <span class="slot-label">Dr. Cheena Langer Consultation Window</span>
+            <strong class="slot-time">11:00 AM &ndash; 3:00 PM</strong>
+            <span class="slot-note">Subject to same-day reception confirmation.</span>
+          </div>
+          <div class="branch-actions">
+            <a href="/contact/" class="atlas-link-cta"><span>Branch Details</span><span
+                aria-hidden="true">&rarr;</span></a>
+            <a href="tel:+919796676541" class="atlas-link-secondary">Call 97966 76541</a>
+          </div>
+        </article>
+        <article class="atlas-branch-card">
+          <div class="branch-card-top">
+            <span class="branch-badge">Branch 02 &middot; North Jammu</span>
+            <span class="branch-hours-pill">Clinic Open 10:00 AM &ndash; 8:00 PM</span>
+          </div>
+          <h3 class="branch-title">Paloura</h3>
+          <address class="branch-address">Near JK Bank, Main Paloura Road, Jammu, J&amp;K 181121</address>
+          <div class="branch-slot-box">
+            <span class="slot-label">Dr. Cheena Langer Consultation Window</span>
+            <strong class="slot-time">6:00 PM &ndash; 8:00 PM</strong>
+            <span class="slot-note">Subject to same-day reception confirmation.</span>
+          </div>
+          <div class="branch-actions">
+            <a href="/contact/" class="atlas-link-cta"><span>Branch Details</span><span
+                aria-hidden="true">&rarr;</span></a>
+            <a href="tel:+917006613362" class="atlas-link-secondary">Call 70066 13362</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <div class="atlas-closing-banner">
+        <div class="closing-copy">
+          <span class="atlas-kicker atlas-kicker-gold">Direct Reception Desk</span>
+          <h3 class="closing-title">Ready to schedule your clinical evaluation?</h3>
+          <p class="closing-sub">
+            Send a prefilled appointment request on WhatsApp (`+91 70066 13362`) or speak directly with our reception
+            desk (`97966 76541`) to confirm today&rsquo;s consultation slot.
+          </p>
+        </div>
+        <div class="closing-cta-group">
+          <a href="{{ settings.home.SiteSettings.whatsapp_url|default:'https://wa.me/917006613362' }}" target="_blank"
+            rel="noopener noreferrer" class="atlas-btn atlas-btn-gold">
+            <span>Request via WhatsApp</span>
+            <span aria-hidden="true">&nearr;</span>
+          </a>
+          <a href="tel:+919796676541" class="atlas-btn atlas-btn-outline-light">
+            <span>Call 97966 76541</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/editorial-v37-prototypes.js' %}" defer></script>
+{% endblock %}

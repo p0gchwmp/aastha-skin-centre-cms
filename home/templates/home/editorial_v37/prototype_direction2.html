@@ -1,0 +1,444 @@
+{% load static wagtailimages_tags %}
+{% include "home/editorial_v37/prototype_switcher.html" with active_proto="direction2" %}
+
+<main id="main-content" class="v37-atelier" tabindex="-1">
+
+  {# ── SPREAD 01: NOCTURNE MAGAZINE COVER HERO (DEEP BORDEAUX-NOIR) ── #}
+  <section class="mono-hero mono-theme-dark" aria-labelledby="mono-hero-title">
+    <div class="mono-container">
+      <div class="mono-masthead-rule">
+        <span>Volume XXXVII &middot; Jammu Dermatological Monograph</span>
+        <span>Karan Nagar &amp; Paloura Centres</span>
+        <span>Clinic Hours 10:00 AM &ndash; 8:00 PM</span>
+      </div>
+
+      <div class="mono-hero-spread">
+        <div class="mono-hero-editorial">
+          <p class="mono-overline">Aastha Skin &amp; Dermato-Cosmetic Centre</p>
+          <h1 id="mono-hero-title" class="mono-display-title">
+            Where Skin<br>
+            Science Becomes<br>
+            <span>Quiet Art.</span>
+          </h1>
+          <p class="mono-hero-deck">
+            Under the clinical stewardship of <strong>Dr. Cheena Langer</strong> (MD Dermatology, Venereology &amp; Leprology), we practice unhurried diagnostic dermatology, laser medicine, and surgical hair restoration for Jammu.
+          </p>
+
+          <div class="mono-cta-row">
+            <a href="#mono-dispatch" class="mono-btn mono-btn-champagne">
+              <span>Request Appointment</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+            <a href="#mono-matrix" class="mono-btn mono-btn-ghost">
+              <span>Inspect Diagnostic Matrix</span>
+            </a>
+          </div>
+
+          <div class="mono-vitals-strip" role="region" aria-label="Verified consultation schedule">
+            <div class="vital-item">
+              <span class="vital-label">Karan Nagar Consultation</span>
+              <strong class="vital-value">11:00 AM &ndash; 3:00 PM</strong>
+            </div>
+            <div class="vital-item">
+              <span class="vital-label">Paloura Consultation</span>
+              <strong class="vital-value">6:00 PM &ndash; 8:00 PM</strong>
+            </div>
+            <div class="vital-item">
+              <span class="vital-label">Standard Evaluation</span>
+              <strong class="vital-value">&#8377;{{ settings.home.SiteSettings.consultation_fee|floatformat:"0"|default:"500" }} &middot; Same-Day Confirm</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="mono-hero-plate">
+          <figure class="mono-portrait-card">
+            {% if page.hero_image %}
+              {% image page.hero_image max-596x900 format-webp as doctor_webp %}
+              <img src="{{ doctor_webp.url }}" width="{{ doctor_webp.width }}" height="{{ doctor_webp.height }}" alt="{{ page.hero_image.title|default:'Dr. Cheena Langer, MD Dermatologist in Jammu' }}" fetchpriority="high" decoding="async" class="mono-portrait-img">
+            {% elif active_doctors.0.photo %}
+              {% image active_doctors.0.photo max-596x900 format-webp as doctor_webp %}
+              <img src="{{ doctor_webp.url }}" width="{{ doctor_webp.width }}" height="{{ doctor_webp.height }}" alt="Dr. Cheena Langer, MD Dermatologist in Jammu" fetchpriority="high" decoding="async" class="mono-portrait-img">
+            {% else %}
+              <img src="/media/original_images/dr-cheena-langer-approved.webp" width="596" height="900" alt="Dr. Cheena Langer, MD Dermatologist in Jammu" fetchpriority="high" decoding="async" class="mono-portrait-img">
+            {% endif %}
+            <figcaption class="mono-portrait-caption">
+              <span class="cap-role">Principal Specialist</span>
+              <strong class="cap-name">Dr. Cheena Langer</strong>
+              <span class="cap-cred">MD Dermatology, Venereology &amp; Leprology &middot; Laser &amp; Hair-Transplant Specialist</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ── SPREAD 02: ANATOMICAL DIAGNOSTIC MATRIX (WARM EDITORIAL PARCHMENT) ── #}
+  <section id="mono-matrix" class="mono-section mono-theme-parchment" aria-labelledby="matrix-heading">
+    <div class="mono-container">
+      <header class="mono-spread-header">
+        <div>
+          <span class="mono-chapter-tag">Plate I &mdash; Anatomical Triage</span>
+          <h2 id="matrix-heading" class="mono-section-heading">Interactive Diagnostic Matrix</h2>
+        </div>
+        <p class="mono-section-intro">
+          Dermatological conditions rarely exist in isolation. Select an anatomical domain to examine the primary conditions treated at our Jammu centres and our clinical approach.
+        </p>
+      </header>
+
+      <div class="mono-matrix-grid" data-atelier-matrix>
+        <div class="mono-zone-selector" role="tablist" aria-label="Anatomical dermatology domains">
+          <button type="button" class="mono-zone-btn is-active" role="tab" aria-selected="true" data-matrix-zone="face">
+            <span class="zone-roman">I</span>
+            <span class="zone-label-wrap">
+              <strong>Facial Epidermis &amp; Dermis</strong>
+              <span>Acne vulgaris, melasma, post-acne scarring &amp; barrier rosacea</span>
+            </span>
+          </button>
+
+          <button type="button" class="mono-zone-btn" role="tab" aria-selected="false" data-matrix-zone="scalp">
+            <span class="zone-roman">II</span>
+            <span class="zone-label-wrap">
+              <strong>Scalp &amp; Follicular Unit</strong>
+              <span>Androgenetic alopecia, telogen shedding, PRP &amp; hair restoration</span>
+            </span>
+          </button>
+
+          <button type="button" class="mono-zone-btn" role="tab" aria-selected="false" data-matrix-zone="body">
+            <span class="zone-roman">III</span>
+            <span class="zone-label-wrap">
+              <strong>Body, Nails &amp; Immunology</strong>
+              <span>Eczema, psoriasis, chronic urticaria, fungal &amp; nail disorders</span>
+            </span>
+          </button>
+
+          <button type="button" class="mono-zone-btn" role="tab" aria-selected="false" data-matrix-zone="surgery">
+            <span class="zone-roman">IV</span>
+            <span class="zone-label-wrap">
+              <strong>Dermatosurgery &amp; Lasers</strong>
+              <span>Cyst/mole excision, scar subcision, vitiligo surgery &amp; laser toning</span>
+            </span>
+          </button>
+        </div>
+
+        <article class="mono-matrix-stage" data-matrix-stage aria-live="polite">
+          <div class="matrix-stage-media">
+            <img src="{% static 'images/visual-cue-sources/acne.webp' %}" alt="Facial Epidermis and Dermis clinical focus" width="640" height="480" loading="lazy" data-matrix-img>
+          </div>
+          <div class="matrix-stage-body">
+            <span class="stage-overline">Selected Clinical Domain</span>
+            <h3 class="stage-title" data-matrix-title>Facial Epidermis &amp; Dermis</h3>
+            <p class="stage-desc" data-matrix-desc>
+              Precision diagnostic care for inflammatory acne, hormonal breakouts, melasma, post-inflammatory hyperpigmentation, and atrophic acne scarring calibrated for Indian skin phototypes.
+            </p>
+            <ul class="stage-list" data-matrix-list>
+              <li>Medical Acne &amp; Isotretinoin Supervision</li>
+              <li>Melasma &amp; Pigment Stabilisation Protocols</li>
+              <li>Subcision &amp; Microneedling Scar Revision</li>
+              <li>Rosacea &amp; Compromised Barrier Recovery</li>
+            </ul>
+            <div class="stage-actions">
+              <a href="/concerns/acne-and-acne-scars/" class="mono-text-link" data-matrix-link>
+                <span>Explore Facial Concerns</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a href="#mono-dispatch" class="mono-text-link-muted">Request evaluation &rarr;</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  {# ── SPREAD 03: HORIZONTAL EXHIBITION FOLIO (DEEP WINE-NOIR) ── #}
+  <section id="mono-folio" class="mono-section mono-theme-dark" aria-labelledby="folio-heading">
+    <div class="mono-container">
+      <header class="mono-folio-header">
+        <div>
+          <span class="mono-chapter-tag mono-tag-champagne">Plate II &mdash; Clinical &amp; Procedural Index</span>
+          <h2 id="folio-heading" class="mono-section-heading">Treatment Exhibition Folio</h2>
+        </div>
+        <div class="mono-folio-controls">
+          <span class="folio-counter" data-folio-counter aria-live="polite">01 / 06</span>
+          <button type="button" class="folio-btn" data-folio-prev aria-label="Scroll treatment folio left">&larr;</button>
+          <button type="button" class="folio-btn" data-folio-next aria-label="Scroll treatment folio right">&rarr;</button>
+        </div>
+      </header>
+    </div>
+
+    <div class="mono-folio-viewport" data-atelier-folio tabindex="0" role="region" aria-label="Horizontal clinical treatments exhibition">
+      <div class="mono-folio-track">
+        {% for t in featured_treatments|slice:":6" %}
+        <article class="mono-folio-plate">
+          <div class="plate-meta">
+            <span class="plate-index">Folio 0{{ forloop.counter }}</span>
+            <span class="plate-tag">Dermatologist Led</span>
+          </div>
+          <div class="plate-artwork">
+            {% if forloop.counter == 1 %}
+              <img src="{% static 'images/visual-cue-sources/dermatosurgery.webp' %}" alt="" width="240" height="240" loading="lazy">
+            {% elif forloop.counter == 2 %}
+              <img src="{% static 'images/visual-cue-sources/hair.webp' %}" alt="" width="240" height="240" loading="lazy">
+            {% elif forloop.counter == 3 %}
+              <img src="{% static 'images/visual-cue-sources/scars.webp' %}" alt="" width="240" height="240" loading="lazy">
+            {% elif forloop.counter == 4 %}
+              <img src="{% static 'images/visual-cue-sources/pigmentation.webp' %}" alt="" width="240" height="240" loading="lazy">
+            {% elif forloop.counter == 5 %}
+              <img src="{% static 'images/visual-cue-sources/growths.webp' %}" alt="" width="240" height="240" loading="lazy">
+            {% else %}
+              <img src="{% static 'images/visual-cue-sources/ageing.webp' %}" alt="" width="240" height="240" loading="lazy">
+            {% endif %}
+          </div>
+          <div class="plate-copy">
+            <h3 class="plate-title">{{ t.title }}</h3>
+            <p class="plate-excerpt">{{ t.summary|default:t.search_description|truncatewords:22 }}</p>
+            <a href="{{ t.url }}" class="plate-cta">
+              <span>Read Monograph</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </article>
+        {% empty %}
+        <article class="mono-folio-plate">
+          <div class="plate-meta"><span class="plate-index">Folio 01</span><span class="plate-tag">Laser Medicine</span></div>
+          <div class="plate-artwork"><img src="{% static 'images/visual-cue-sources/dermatosurgery.webp' %}" alt="" width="240" height="240" loading="lazy"></div>
+          <div class="plate-copy">
+            <h3 class="plate-title">Laser Hair Reduction &amp; Toning</h3>
+            <p class="plate-excerpt">Calibrated fluence and epidermal cooling protocols designed specifically for Indian skin tones.</p>
+            <a href="/treatments/" class="plate-cta"><span>Read Monograph</span><span aria-hidden="true">&rarr;</span></a>
+          </div>
+        </article>
+        <article class="mono-folio-plate">
+          <div class="plate-meta"><span class="plate-index">Folio 02</span><span class="plate-tag">Scar Remodelling</span></div>
+          <div class="plate-artwork"><img src="{% static 'images/visual-cue-sources/scars.webp' %}" alt="" width="240" height="240" loading="lazy"></div>
+          <div class="plate-copy">
+            <h3 class="plate-title">Acne Scar Subcision &amp; MNRF</h3>
+            <p class="plate-excerpt">Multi-plane release of tethered scars paired with fractional radiofrequency collagen induction.</p>
+            <a href="/treatments/" class="plate-cta"><span>Read Monograph</span><span aria-hidden="true">&rarr;</span></a>
+          </div>
+        </article>
+        <article class="mono-folio-plate">
+          <div class="plate-meta"><span class="plate-index">Folio 03</span><span class="plate-tag">Trichology</span></div>
+          <div class="plate-artwork"><img src="{% static 'images/visual-cues/hair-scalp-care-512.webp' %}" alt="" width="240" height="240" loading="lazy"></div>
+          <div class="plate-copy">
+            <h3 class="plate-title">Hair Transplant &amp; PRP Therapy</h3>
+            <p class="plate-excerpt">Medical scalp stabilisation and natural-density follicular restoration supervised by Dr. Cheena Langer.</p>
+            <a href="/treatments/hair-transplant/" class="plate-cta"><span>Read Monograph</span><span aria-hidden="true">&rarr;</span></a>
+          </div>
+        </article>
+        <article class="mono-folio-plate">
+          <div class="plate-meta"><span class="plate-index">Folio 04</span><span class="plate-tag">Pigment Science</span></div>
+          <div class="plate-artwork"><img src="{% static 'images/visual-cue-sources/pigmentation.webp' %}" alt="" width="240" height="240" loading="lazy"></div>
+          <div class="plate-copy">
+            <h3 class="plate-title">Melasma &amp; Chemical Peels</h3>
+            <p class="plate-excerpt">Staged epidermal renewal and melanocyte stabilisation designed to prevent post-inflammatory rebound.</p>
+            <a href="/treatments/pigmentation-treatment/" class="plate-cta"><span>Read Monograph</span><span aria-hidden="true">&rarr;</span></a>
+          </div>
+        </article>
+        <article class="mono-folio-plate">
+          <div class="plate-meta"><span class="plate-index">Folio 05</span><span class="plate-tag">Dermatosurgery</span></div>
+          <div class="plate-artwork"><img src="{% static 'images/visual-cue-sources/growths.webp' %}" alt="" width="240" height="240" loading="lazy"></div>
+          <div class="plate-copy">
+            <h3 class="plate-title">Mole, Cyst &amp; Tag Excision</h3>
+            <p class="plate-excerpt">Precision minor surgical and radiofrequency procedures performed under sterile clinical conditions.</p>
+            <a href="/treatments/wart-mole-skin-tag-removal/" class="plate-cta"><span>Read Monograph</span><span aria-hidden="true">&rarr;</span></a>
+          </div>
+        </article>
+        <article class="mono-folio-plate">
+          <div class="plate-meta"><span class="plate-index">Folio 06</span><span class="plate-tag">Pro-Ageing</span></div>
+          <div class="plate-artwork"><img src="{% static 'images/visual-cue-sources/ageing.webp' %}" alt="" width="240" height="240" loading="lazy"></div>
+          <div class="plate-copy">
+            <h3 class="plate-title">Collagen &amp; Injectable Care</h3>
+            <p class="plate-excerpt">Conservative, anatomically guided rejuvenation that respects natural facial expression and barrier health.</p>
+            <a href="/treatments/botulinum-toxin-dermal-fillers/" class="plate-cta"><span>Read Monograph</span><span aria-hidden="true">&rarr;</span></a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="mono-container">
+      <div class="mono-folio-progress" aria-hidden="true">
+        <div class="folio-bar" data-folio-progress></div>
+      </div>
+    </div>
+  </section>
+
+  {# ── SPREAD 04: INTERACTIVE 5-CHAPTER CONSULTATION STORYBOARD (PARCHMENT) ── #}
+  <section class="mono-section mono-theme-parchment" aria-labelledby="storyboard-heading">
+    <div class="mono-container">
+      <div class="mono-storyboard-layout">
+        <div class="storyboard-left">
+          <span class="mono-chapter-tag">Plate III &mdash; The Patient Journey</span>
+          <h2 id="storyboard-heading" class="mono-section-heading">How an Aastha Consultation Unfolds</h2>
+          <p class="storyboard-lead">
+            Medical dermatology requires clarity before action. Click any chapter on the right to inspect what happens from your first inquiry to long-term skin maintenance.
+          </p>
+          <div class="storyboard-doctor-note">
+            <strong>Principal Specialist Commitment</strong>
+            <p>
+              Every treatment plan is anchored in clinical diagnosis by Dr. Cheena Langer (MD Dermatology, Venereology &amp; Leprology). Appointment requests via WhatsApp or phone are confirmed by reception according to same-day branch availability.
+            </p>
+          </div>
+        </div>
+
+        <div class="storyboard-accordion" data-storyboard>
+          <article class="storyboard-item is-open" data-storyboard-step>
+            <button type="button" class="sb-trigger" aria-expanded="true">
+              <span class="sb-num">01</span>
+              <span class="sb-title">Same-Day Branch Slot Confirmation</span>
+              <span class="sb-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="sb-panel">
+              <p>Choose Karan Nagar (11:00 AM &ndash; 3:00 PM) or Paloura (6:00 PM &ndash; 8:00 PM). Submitting a WhatsApp request sends your preferred branch and concern to reception, who confirm the exact time window for that day.</p>
+            </div>
+          </article>
+
+          <article class="storyboard-item" data-storyboard-step>
+            <button type="button" class="sb-trigger" aria-expanded="false">
+              <span class="sb-num">02</span>
+              <span class="sb-title">Clinical History &amp; Differential Diagnosis</span>
+              <span class="sb-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="sb-panel" hidden>
+              <p>Dr. Cheena Langer reviews your symptom timeline, prior topical or oral treatments, allergies, and triggers before examining the skin, hair, or nails directly.</p>
+            </div>
+          </article>
+
+          <article class="storyboard-item" data-storyboard-step>
+            <button type="button" class="sb-trigger" aria-expanded="false">
+              <span class="sb-num">03</span>
+              <span class="sb-title">Prescription Barrier &amp; Medical Stabilisation</span>
+              <span class="sb-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="sb-panel" hidden>
+              <p>Active inflammation, infection, or barrier compromise is calmed first with evidence-based prescription regimens and simplified daily skincare.</p>
+            </div>
+          </article>
+
+          <article class="storyboard-item" data-storyboard-step>
+            <button type="button" class="sb-trigger" aria-expanded="false">
+              <span class="sb-num">04</span>
+              <span class="sb-title">Staged Procedural Intervention (When Indicated)</span>
+              <span class="sb-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="sb-panel" hidden>
+              <p>When laser toning, chemical peels, scar subcision, dermatosurgery, or hair restoration are clinically appropriate, parameters and recovery intervals are explained transparently.</p>
+            </div>
+          </article>
+
+          <article class="storyboard-item" data-storyboard-step>
+            <button type="button" class="sb-trigger" aria-expanded="false">
+              <span class="sb-num">05</span>
+              <span class="sb-title">Measured Follow-Up &amp; Relapse Prevention</span>
+              <span class="sb-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="sb-panel" hidden>
+              <p>Chronic conditions like melasma, acne, eczema, and patterned hair loss are tracked over time so maintenance routines stay light, safe, and sustainable.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ── SPREAD 05: JAMMU BRANCH DISPATCH BOARD (DEEP WINE-NOIR) ── #}
+  <section id="mono-dispatch" class="mono-section mono-theme-dark" aria-labelledby="dispatch-heading">
+    <div class="mono-container">
+      <header class="mono-spread-header">
+        <div>
+          <span class="mono-chapter-tag mono-tag-champagne">Plate IV &mdash; Clinic Dispatch &amp; Booking</span>
+          <h2 id="dispatch-heading" class="mono-section-heading">Two Jammu Centres. One Standard of Care.</h2>
+        </div>
+        <p class="mono-section-intro">
+          Both branches operate from <strong>10:00 AM to 8:00 PM</strong>. Select your preferred branch below to call reception or send a prefilled WhatsApp consultation request.
+        </p>
+      </header>
+
+      <div class="mono-dispatch-grid">
+        {% for loc in clinic_locations %}
+        <article class="mono-dispatch-card">
+          <div class="dispatch-top">
+            <span class="dispatch-edition">Centre 0{{ forloop.counter }}</span>
+            <span class="dispatch-hours">Clinic Hours: 10:00 AM &ndash; 8:00 PM</span>
+          </div>
+          <h3 class="dispatch-branch-name">{{ loc.name }}</h3>
+          <address class="dispatch-address">{{ loc.address }}</address>
+
+          <div class="dispatch-window">
+            <span class="window-label">Doctor Consultation Slot</span>
+            <strong class="window-hours">
+              {% if "Paloura" in loc.name %}6:00 PM &ndash; 8:00 PM{% else %}11:00 AM &ndash; 3:00 PM{% endif %}
+            </strong>
+            <span class="window-caveat">Same-day confirmation required via reception desk.</span>
+          </div>
+
+          <div class="dispatch-links">
+            {% if loc.map_url %}
+            <a href="{{ loc.map_url }}" target="_blank" rel="noopener noreferrer" class="mono-btn mono-btn-champagne">
+              <span>Open in Google Maps</span>
+              <span aria-hidden="true">&nearr;</span>
+            </a>
+            {% endif %}
+            <a href="tel:+919796676541" class="mono-btn mono-btn-ghost">Call 97966 76541</a>
+          </div>
+        </article>
+        {% empty %}
+        <article class="mono-dispatch-card">
+          <div class="dispatch-top">
+            <span class="dispatch-edition">Centre 01 &middot; Karan Nagar</span>
+            <span class="dispatch-hours">Clinic Hours: 10:00 AM &ndash; 8:00 PM</span>
+          </div>
+          <h3 class="dispatch-branch-name">Karan Nagar / Amphalla</h3>
+          <address class="dispatch-address">Opposite National Hospital, Karan Nagar, Jammu, J&amp;K 180005</address>
+          <div class="dispatch-window">
+            <span class="window-label">Doctor Consultation Slot</span>
+            <strong class="window-hours">11:00 AM &ndash; 3:00 PM</strong>
+            <span class="window-caveat">Same-day confirmation required via reception desk.</span>
+          </div>
+          <div class="dispatch-links">
+            <a href="/contact/" class="mono-btn mono-btn-champagne"><span>Branch Details</span><span aria-hidden="true">&rarr;</span></a>
+            <a href="tel:+919796676541" class="mono-btn mono-btn-ghost">Call 97966 76541</a>
+          </div>
+        </article>
+        <article class="mono-dispatch-card">
+          <div class="dispatch-top">
+            <span class="dispatch-edition">Centre 02 &middot; Paloura</span>
+            <span class="dispatch-hours">Clinic Hours: 10:00 AM &ndash; 8:00 PM</span>
+          </div>
+          <h3 class="dispatch-branch-name">Paloura</h3>
+          <address class="dispatch-address">Near JK Bank, Main Paloura Road, Jammu, J&amp;K 181121</address>
+          <div class="dispatch-window">
+            <span class="window-label">Doctor Consultation Slot</span>
+            <strong class="window-hours">6:00 PM &ndash; 8:00 PM</strong>
+            <span class="window-caveat">Same-day confirmation required via reception desk.</span>
+          </div>
+          <div class="dispatch-links">
+            <a href="/contact/" class="mono-btn mono-btn-champagne"><span>Branch Details</span><span aria-hidden="true">&rarr;</span></a>
+            <a href="tel:+917006613362" class="mono-btn mono-btn-ghost">Call 70066 13362</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <div class="mono-concierge-bar">
+        <div>
+          <span class="mono-chapter-tag mono-tag-champagne">Appointment Request Desk</span>
+          <h3 class="concierge-heading">Prefill your consultation request on WhatsApp</h3>
+          <p class="concierge-copy">
+            Messages sent to <strong>+91 70066 13362</strong> are reviewed by clinic reception to confirm Dr. Cheena Langer&rsquo;s schedule for Karan Nagar or Paloura.
+          </p>
+        </div>
+        <div class="concierge-actions">
+          <a href="{{ settings.home.SiteSettings.whatsapp_url|default:'https://wa.me/917006613362' }}" target="_blank" rel="noopener noreferrer" class="mono-btn mono-btn-champagne">
+            <span>WhatsApp +91 70066 13362</span>
+            <span aria-hidden="true">&nearr;</span>
+          </a>
+          <a href="tel:+917006613362" class="mono-btn mono-btn-ghost">
+            <span>Call 70066 13362</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
