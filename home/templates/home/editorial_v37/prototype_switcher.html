@@ -2,13 +2,14 @@
 <aside class="aastha-prototype-toolbar" aria-label="Aastha 2.0 Design Prototypes Reviewer">
   <div class="prototype-toolbar-inner">
     <div class="prototype-brand">
-      <span class="prototype-badge">Aastha 2.0 Review</span>
-      <span class="prototype-meta">Local CMS Preview · Dr. Cheena Langer, MD</span>
+      <span class="prototype-badge">Aastha 2.0 Studio</span>
+      <span class="prototype-meta">First Two Screens Gate · Dr. Cheena Langer, MD</span>
     </div>
     <nav class="prototype-links" aria-label="Prototype directions">
-      <a href="/" class="prototype-link {% if not request.GET.prototype %}is-active{% endif %}">Baseline (OmniRush)</a>
-      <a href="/?prototype=direction1" class="prototype-link {% if request.GET.prototype == 'direction1' or request.GET.prototype == 'atlas' %}is-active{% endif %}">Direction A: Living Clinical Atlas</a>
-      <a href="/?prototype=direction2" class="prototype-link {% if request.GET.prototype == 'direction2' or request.GET.prototype == 'atelier' %}is-active{% endif %}">Direction B: Bordeaux Monograph</a>
+      <a href="/?prototype=living-skin" class="prototype-link {% if request.GET.prototype == 'living-skin' or request.GET.prototype == 'direction3' %}is-active{% endif %}">★ The Living Skin Editorial</a>
+      <a href="/" class="prototype-link {% if not request.GET.prototype %}is-active{% endif %}">Baseline</a>
+      <a href="/?prototype=direction1" class="prototype-link {% if request.GET.prototype == 'direction1' or request.GET.prototype == 'atlas' %}is-active{% endif %}">Old A (Rejected)</a>
+      <a href="/?prototype=direction2" class="prototype-link {% if request.GET.prototype == 'direction2' or request.GET.prototype == 'atelier' %}is-active{% endif %}">Old B (Rejected)</a>
     </nav>
   </div>
 </aside>
@@ -16,12 +17,12 @@
 .aastha-prototype-toolbar {
   position: relative;
   z-index: 950;
-  background: #161013;
-  border-bottom: 1px solid rgba(217, 182, 122, 0.32);
+  background: #140D10;
+  border-bottom: 1px solid rgba(217, 182, 122, 0.26);
   color: #FAF7F2;
   font-family: "Manrope", system-ui, sans-serif;
-  font-size: 12px;
-  padding: 8px 16px;
+  font-size: 11.5px;
+  padding: 6px 16px;
 }
 .prototype-toolbar-inner {
   max-width: 1440px;
@@ -30,75 +31,69 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 .prototype-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .prototype-badge {
-  background: #86163F;
+  background: #7A183A;
   color: #FAF7F2;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 3px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 2px;
 }
 .prototype-meta {
-  color: #D5C9CD;
-  font-size: 12px;
+  color: #C9B9BF;
+  font-size: 11.5px;
 }
 .prototype-links {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
-  background: rgba(255, 255, 255, 0.05);
-  padding: 3px;
-  border-radius: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  gap: 4px;
 }
 .prototype-link {
-  color: #E8DFD5;
+  color: #DECED4;
   text-decoration: none;
-  padding: 5px 10px;
-  border-radius: 4px;
-  font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 2px;
+  font-size: 11.5px;
   font-weight: 600;
   transition: color 0.18s ease, background-color 0.18s ease;
 }
 .prototype-link:hover {
   color: #FAF7F2;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
 }
 .prototype-link:focus-visible {
   outline: 2px solid #D9B67A;
   outline-offset: 2px;
 }
 .prototype-link.is-active {
-  background: #D9B67A;
+  background: #F4EFE6;
   color: #171214;
   font-weight: 700;
 }
 @media (max-width: 768px) {
   .aastha-prototype-toolbar {
-    padding: 6px 12px;
+    padding: 4px 10px;
   }
-  .prototype-meta {
+  .prototype-brand {
     display: none;
-  }
-  .prototype-toolbar-inner {
-    gap: 6px;
   }
   .prototype-links {
     width: 100%;
     justify-content: space-between;
   }
   .prototype-link {
-    font-size: 11px;
-    padding: 5px 7px;
-    flex: 1;
+    font-size: 10.5px;
+    padding: 4px 5px;
     text-align: center;
     white-space: nowrap;
   }

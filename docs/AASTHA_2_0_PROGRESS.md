@@ -1,14 +1,41 @@
 # Aastha 2.0 progress
 
-**Updated:** 27 October 2026
-**Working branch:** `omnirush/website-renovation`
-**Current milestone:** service marquee restoration (commit containing this entry)
-**Starting HEAD:** `bbf5aba`; previous hero implementation: `26ff5f4`
-**Marquee implementation commit:** `1ca42b5`; subsequent test checkpoint waits
-for the compositor's pending pause frame before asserting stationary position.
+**Updated:** 29 October 2026
+**Working branch:** `antigravity/living-skin-editorial-v1`
+**Current milestone:** The Living Skin Editorial — First Two Screens Gate (`?prototype=living-skin`)
+**Previous checkpoints:** `d7f6b7d` (Antigravity two-direction checkpoint), `a4d873d` (OmniRush handoff), `bbf5aba`
 **Deployment status:** local-only; no Render or production changes
 
-## Current milestone
+## 29 October 2026 — The Living Skin Editorial (First Two Screens Gate)
+
+Following the owner's rejection of the two earlier boxed prototypes (*The Living Clinical Atlas* `?prototype=direction1` and *The Bordeaux Monograph* `?prototype=direction2`), we created an isolated branch (`antigravity/living-skin-editorial-v1`) and implemented **The Living Skin Editorial** (`http://127.0.0.1:8003/?prototype=living-skin`), scoped strictly to the **first two screens (three connected experiences)**:
+
+1. **Experience A — Cover Hero (`.lse-cover`):**
+   - Replaces rectangular 50/50 split boxes with an overlapping 12-column editorial magazine cover on warm rag paper (`#F4EFE6` + SVG `feTurbulence` micro-grain).
+   - Monumental `Cormorant Garamond` display typography (`Every skin / carries a story. / Read it first.`) spans columns 1–7 (`z-index: 4`) and overlaps the orbital geometry of the portrait stage.
+   - Integrates the real approved Dr. Cheena Langer portrait (`dr-cheena-langer-approved.webp`, rendered at `<=352px` display width / `370×558` natural rendition so it is never upscaled beyond its `596×900` source) using `mix-blend-mode: multiply` over a warm radial paper plinth (`#FFFDF9 → #F4EFE6 → #E5DACB`), dissolving the harsh `#FFFFFF` studio backdrop into the rag paper without altering any facial pixels.
+   - Right-hand marginalia column (columns 10–12) presents Dr. Cheena Langer's consultation philosophy, direct `Book Consultation` (`/book-appointment/`) and `WhatsApp Clinic` CTAs, and verified branch consultation windows (`Karan Nagar 11:00 AM–3:00 PM`, `Paloura Chowk 6:00 PM–8:00 PM`).
+2. **Experience B — Kinetic Editorial Transition (`.lse-transition`):**
+   - Scroll-linked giant outline serif watermark (`Diagnosis before intervention · Evidence before procedure`) translates horizontally with scroll (`--lse-watermark-shift`).
+   - Deep wine (`#731C3A`) serif service marquee with gold diamond separators and an accessible `Pause / Resume` toggle (`[data-lse-marquee-toggle]`).
+   - Unboxed 4-column hairline clinical provenance strip (`20+` years in clinical medicine, `MD` Dermatology, Venereology & Leprology, `2` centres in Jammu `10:00 AM–8:00 PM`, `₹500` consultation with same-day slot confirmation).
+3. **Experience C — Signature Concern Explorer (`#lse-concerns` / `.lse-stage`):**
+   - Eliminates boxed tab buttons and cards in favor of six monumental full-bleed typographic concern rows (`01 Acne & Breakouts` through `06 Lasers & Pro-Ageing`) separated by hairline rules.
+   - Hover-intent dwell (`160ms`), click, or keyboard arrow keys shift the entire spread's ambient paper wash (`--stage-wash`), italic whisper subtitle, pinned sculptural specimen study (`visual-cues/*-512.webp`), clinical pull-quote, and 3 interactive symptom-refinement chips (`[data-lse-chip]`) that dynamically update the clinical micro-note and real Wagtail route link.
+   - Preserves crawlable Wagtail condition/treatment links below the stage and honors `@media (prefers-reduced-motion: reduce)`.
+
+### Files added or updated in this milestone
+
+- `home/templates/home/editorial_v37/prototype_living_skin.html`
+- `home/templates/home/editorial_v37/prototype_switcher.html`
+- `home/templates/home/home_page.html`
+- `home/static/css/editorial-v37-living-skin.css`
+- `home/static/js/editorial-v37-living-skin.js`
+- `tools/capture_living_skin.cjs`
+
+**STOP GATE:** Stopping after the first two screens for owner and ChatGPT visual review before building the remaining homepage sections (Treatment Atelier, Process Story, Doctor Feature, Two Jammu Centres, and Consultation Footer).
+
+## Previous milestone (27 October 2026)
 
 Milestone C is now narrowed to the homepage hero. The concept preview remains the
 minimum visual reference, and the workflow is now permanently one section at a

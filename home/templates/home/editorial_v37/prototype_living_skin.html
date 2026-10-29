@@ -1,0 +1,395 @@
+{% load static wagtailimages_tags %}
+{% include "home/editorial_v37/prototype_switcher.html" with active_proto="living-skin" %}
+
+<div class="lse-scroll-progress" data-lse-progress aria-hidden="true"></div>
+
+<main id="main-content" class="lse-main" data-lse-root tabindex="-1">
+
+  <section class="lse-cover" data-lse-cover aria-labelledby="lse-cover-title">
+    <div class="lse-orbit-ring" aria-hidden="true"></div>
+
+    <div class="lse-shell">
+      <div class="lse-dateline">
+        <span class="lse-dateline__item">
+          <strong>Issue XXXVII</strong> &middot; The Living Skin Monograph
+        </span>
+        <span class="lse-dateline__item lse-dateline__center">
+          Dr. Cheena Langer &middot; MBBS, MD Dermatology
+        </span>
+        <span class="lse-dateline__item lse-dateline__right">
+          Jammu &middot; Karan Nagar (11&ndash;3) &amp; Paloura (6&ndash;8)
+        </span>
+      </div>
+
+      <div class="lse-cover-canvas">
+
+        <div class="lse-cover-type">
+          <p class="lse-kicker">
+            <span class="lse-kicker__line" aria-hidden="true"></span>
+            <span>Dermatologist-Led Care &middot; Jammu</span>
+          </p>
+
+          <h1 id="lse-cover-title" class="lse-cover-headline">
+            <span class="lse-line lse-line--1">Every skin</span>
+            <span class="lse-line lse-line--2"><em>carries</em> a story.</span>
+            <span class="lse-line lse-line--3">Read it first.</span>
+          </h1>
+        </div>
+
+        <figure class="lse-portrait-stage">
+          <div class="lse-portrait-Crosshair" aria-hidden="true"></div>
+          <div class="lse-portrait-paper">
+            {% if page.hero_image %}
+              {% image page.hero_image max-420x900 format-webp as hero_sm %}
+              {% image page.hero_image max-596x900 format-webp as hero_lg %}
+              <img
+                src="{{ hero_lg.url }}"
+                srcset="{{ hero_sm.url }} 420w, {{ hero_lg.url }} 596w"
+                sizes="(max-width: 780px) 220px, 370px"
+                width="{{ hero_lg.width }}"
+                height="{{ hero_lg.height }}"
+                alt="Dr. Cheena Langer, Consultant Dermatologist at Aastha Skin Centre Jammu"
+                loading="eager"
+                decoding="async"
+                fetchpriority="high"
+                class="lse-portrait-img">
+            {% elif active_doctors.0.photo %}
+              {% image active_doctors.0.photo max-420x900 format-webp as hero_sm %}
+              {% image active_doctors.0.photo max-596x900 format-webp as hero_lg %}
+              <img
+                src="{{ hero_lg.url }}"
+                srcset="{{ hero_sm.url }} 420w, {{ hero_lg.url }} 596w"
+                sizes="(max-width: 780px) 220px, 370px"
+                width="{{ hero_lg.width }}"
+                height="{{ hero_lg.height }}"
+                alt="Dr. Cheena Langer, Consultant Dermatologist at Aastha Skin Centre Jammu"
+                loading="eager"
+                decoding="async"
+                fetchpriority="high"
+                class="lse-portrait-img">
+            {% else %}
+              <img
+                src="/media/original_images/dr-cheena-langer-approved.webp"
+                width="596"
+                height="900"
+                alt="Dr. Cheena Langer, Consultant Dermatologist at Aastha Skin Centre Jammu"
+                loading="eager"
+                decoding="async"
+                fetchpriority="high"
+                class="lse-portrait-img">
+            {% endif %}
+          </div>
+          <figcaption class="lse-portrait-caption">
+            <span class="lse-caption-vertical" aria-hidden="true">Principal Dermatologist &middot; MD</span>
+            <div class="lse-caption-foot">
+              <strong>Dr. Cheena Langer</strong>
+              <span>MBBS, MD Dermatology, Venereology &amp; Leprology</span>
+            </div>
+          </figcaption>
+        </figure>
+
+        <div class="lse-cover-marginalia">
+          <p class="lse-cover-deck">
+            Before any peel, laser or prescription comes a careful reading of your skin&rsquo;s history. Consult <strong>Dr. Cheena Langer</strong> across medical dermatology, acne &amp; scars, pigmentation, hair loss and calibrated aesthetic procedures.
+          </p>
+
+          <div class="lse-cover-actions">
+            <a href="/book-appointment/" class="lse-cta lse-cta--primary">
+              <span>Book consultation</span>
+              <span class="lse-cta__arrow" aria-hidden="true">&rarr;</span>
+            </a>
+            <a href="{{ settings.home.SiteSettings.whatsapp_url|default:'https://wa.me/917006613362' }}" target="_blank" rel="noopener noreferrer" class="lse-cta lse-cta--ghost">
+              <span>WhatsApp clinic</span>
+              <span aria-hidden="true">&nearr;</span>
+            </a>
+          </div>
+
+          <div class="lse-cover-colophon">
+            <div>
+              <span class="lse-colophon-label">Karan Nagar</span>
+              <strong>11:00 AM &ndash; 3:00 PM</strong>
+            </div>
+            <div>
+              <span class="lse-colophon-label">Paloura Chowk</span>
+              <strong>6:00 PM &ndash; 8:00 PM</strong>
+            </div>
+            <div>
+              <span class="lse-colophon-label">Index</span>
+              <a href="#lse-concerns" class="lse-scroll-cue">Explore concerns &darr;</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="lse-transition" aria-label="Clinical practice areas and credentials">
+    <div class="lse-watermark-rail" aria-hidden="true">
+      <div class="lse-watermark-track" data-lse-watermark>
+        <span>Diagnosis before intervention &middot;</span>
+        <span> Evidence before procedure &middot;</span>
+        <span> Individual care plans &middot;</span>
+      </div>
+    </div>
+
+    <div class="lse-marquee" data-lse-marquee>
+      <div class="lse-marquee__viewport">
+        <div class="lse-marquee__track" data-lse-marquee-track>
+          <div class="lse-marquee__set">
+            <span class="lse-marquee__item">Acne &amp; scar architecture <i>&diams;</i></span>
+            <span class="lse-marquee__item">Melasma &amp; pigment science <i>&diams;</i></span>
+            <span class="lse-marquee__item">Hair fall &amp; scalp diagnosis <i>&diams;</i></span>
+            <span class="lse-marquee__item">Medical dermatology <i>&diams;</i></span>
+            <span class="lse-marquee__item">Calibrated laser physics <i>&diams;</i></span>
+            <span class="lse-marquee__item">Karan Nagar &amp; Paloura Chowk <i>&diams;</i></span>
+            <span class="lse-marquee__item">Diagnosis before treatment <i>&diams;</i></span>
+          </div>
+          <div class="lse-marquee__set" aria-hidden="true">
+            <span class="lse-marquee__item">Acne &amp; scar architecture <i>&diams;</i></span>
+            <span class="lse-marquee__item">Melasma &amp; pigment science <i>&diams;</i></span>
+            <span class="lse-marquee__item">Hair fall &amp; scalp diagnosis <i>&diams;</i></span>
+            <span class="lse-marquee__item">Medical dermatology <i>&diams;</i></span>
+            <span class="lse-marquee__item">Calibrated laser physics <i>&diams;</i></span>
+            <span class="lse-marquee__item">Karan Nagar &amp; Paloura Chowk <i>&diams;</i></span>
+            <span class="lse-marquee__item">Diagnosis before treatment <i>&diams;</i></span>
+          </div>
+        </div>
+      </div>
+      <div class="lse-marquee__dock">
+        <button type="button" class="lse-marquee__btn" data-lse-marquee-toggle aria-pressed="false" aria-label="Pause scrolling dermatology specialties">
+          Pause
+        </button>
+      </div>
+    </div>
+
+    <div class="lse-shell">
+      <div class="lse-credentials-strip">
+        <div class="lse-cred-cell">
+          <strong class="lse-cred-figure" data-lse-count="20" data-lse-suffix="+">20+</strong>
+          <span class="lse-cred-label">Years in clinical medicine</span>
+        </div>
+        <div class="lse-cred-cell">
+          <strong class="lse-cred-figure">MD</strong>
+          <span class="lse-cred-label">Dermatology, Venereology &amp; Leprology</span>
+        </div>
+        <div class="lse-cred-cell">
+          <strong class="lse-cred-figure">2</strong>
+          <span class="lse-cred-label">Centres in Jammu &middot; 10:00 AM &ndash; 8:00 PM</span>
+        </div>
+        <div class="lse-cred-cell">
+          <strong class="lse-cred-figure">&#8377;{{ settings.home.SiteSettings.consultation_fee|floatformat:"0"|default:"500" }}</strong>
+          <span class="lse-cred-label">Consultation &middot; same-day slot confirmation</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="lse-concerns" class="lse-stage" data-lse-stage data-active-concern="acne" aria-labelledby="lse-stage-heading">
+    <div class="lse-stage__ambient" aria-hidden="true"></div>
+
+    <div class="lse-shell">
+      <header class="lse-stage__header">
+        <div class="lse-stage__eyebrow">
+          <span>01 / Interactive Concern Index</span>
+          <span class="lse-eyebrow-rule" aria-hidden="true"></span>
+          <span>Educational Navigation &middot; Not a Diagnosis</span>
+        </div>
+        <div class="lse-stage__intro-row">
+          <h2 id="lse-stage-heading" class="lse-stage__title">
+            What is your skin <em>asking</em> for?
+          </h2>
+          <p class="lse-stage__sub">
+            Glide across or select a concern below. Watch the clinical lens, common patterns, and dermatologist-led pathway shift in place.
+          </p>
+        </div>
+      </header>
+
+      <div class="lse-spread">
+        <div class="lse-index" role="tablist" aria-label="Skin and hair concerns">
+
+          <button
+            type="button"
+            role="tab"
+            id="lse-tab-acne"
+            aria-selected="true"
+            aria-controls="lse-stage-viewport"
+            class="lse-index__row is-active"
+            data-lse-concern="acne">
+            <span class="lse-index__num">01</span>
+            <span class="lse-index__headline">
+              <span class="lse-index__word">Acne &amp; Breakouts</span>
+              <em class="lse-index__whisper">&mdash; comedones, hormonal flares &amp; marks</em>
+            </span>
+            <span class="lse-index__arrow" aria-hidden="true">&nearr;</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            id="lse-tab-pigmentation"
+            aria-selected="false"
+            aria-controls="lse-stage-viewport"
+            class="lse-index__row"
+            data-lse-concern="pigmentation"
+            tabindex="-1">
+            <span class="lse-index__num">02</span>
+            <span class="lse-index__headline">
+              <span class="lse-index__word">Melasma &amp; Pigment</span>
+              <em class="lse-index__whisper">&mdash; uneven tone, sun spots &amp; post-acne marks</em>
+            </span>
+            <span class="lse-index__arrow" aria-hidden="true">&nearr;</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            id="lse-tab-hair"
+            aria-selected="false"
+            aria-controls="lse-stage-viewport"
+            class="lse-index__row"
+            data-lse-concern="hair"
+            tabindex="-1">
+            <span class="lse-index__num">03</span>
+            <span class="lse-index__headline">
+              <span class="lse-index__word">Hair Fall &amp; Scalp</span>
+              <em class="lse-index__whisper">&mdash; shedding, pattern thinning &amp; alopecia</em>
+            </span>
+            <span class="lse-index__arrow" aria-hidden="true">&nearr;</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            id="lse-tab-scars"
+            aria-selected="false"
+            aria-controls="lse-stage-viewport"
+            class="lse-index__row"
+            data-lse-concern="scars"
+            tabindex="-1">
+            <span class="lse-index__num">04</span>
+            <span class="lse-index__headline">
+              <span class="lse-index__word">Acne Scars &amp; Texture</span>
+              <em class="lse-index__whisper">&mdash; rolling, boxcar, ice-pick &amp; subcision</em>
+            </span>
+            <span class="lse-index__arrow" aria-hidden="true">&nearr;</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            id="lse-tab-medical"
+            aria-selected="false"
+            aria-controls="lse-stage-viewport"
+            class="lse-index__row"
+            data-lse-concern="medical"
+            tabindex="-1">
+            <span class="lse-index__num">05</span>
+            <span class="lse-index__headline">
+              <span class="lse-index__word">Rashes &amp; Medical Skin</span>
+              <em class="lse-index__whisper">&mdash; eczema, fungal tinea, psoriasis &amp; hives</em>
+            </span>
+            <span class="lse-index__arrow" aria-hidden="true">&nearr;</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            id="lse-tab-lasers"
+            aria-selected="false"
+            aria-controls="lse-stage-viewport"
+            class="lse-index__row"
+            data-lse-concern="lasers"
+            tabindex="-1">
+            <span class="lse-index__num">06</span>
+            <span class="lse-index__headline">
+              <span class="lse-index__word">Lasers &amp; Pro-Ageing</span>
+              <em class="lse-index__whisper">&mdash; hair reduction, toning &amp; skin quality</em>
+            </span>
+            <span class="lse-index__arrow" aria-hidden="true">&nearr;</span>
+          </button>
+
+        </div>
+
+        <article
+          id="lse-stage-viewport"
+          role="tabpanel"
+          aria-labelledby="lse-tab-acne"
+          aria-live="polite"
+          class="lse-lens"
+          data-lse-lens>
+
+          <div class="lse-lens__visual-wrap">
+            <div class="lse-lens__orbital" aria-hidden="true"></div>
+            <figure class="lse-lens__figure">
+              <img
+                src="{% static 'images/visual-cues/acne-care-512.webp' %}"
+                width="512"
+                height="512"
+                alt="Follicular acne inflammation and barrier care visual study"
+                loading="lazy"
+                decoding="async"
+                class="lse-lens__img"
+                data-lse-img>
+              <figcaption class="lse-lens__folio" data-lse-folio>
+                Folio 01 / Follicular &amp; Sebaceous Study
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="lse-lens__narrative">
+            <p class="lse-lens__kicker" data-lse-kicker>Clinical Perspective &middot; 01</p>
+            <h3 class="lse-lens__pull" data-lse-pull>
+              Control active breakouts first, so today&rsquo;s inflammation does not become tomorrow&rsquo;s scar.
+            </h3>
+            <p class="lse-lens__copy" data-lse-copy>
+              Recurring pimples, comedones, and adult jawline flares stem from distinct follicular and hormonal triggers. We stabilise the barrier and active lesions before sequencing any peel or scar revision.
+            </p>
+
+            <div class="lse-lens__patterns">
+              <span class="lse-patterns-label">Refine by what you notice:</span>
+              <div class="lse-patterns-row" role="group" aria-label="Specific presentation cues" data-lse-chips>
+                <button type="button" class="lse-chip is-selected" aria-pressed="true" data-lse-chip="0">
+                  Active pimples &amp; blackheads
+                </button>
+                <button type="button" class="lse-chip" aria-pressed="false" data-lse-chip="1">
+                  Adult / hormonal jawline flares
+                </button>
+                <button type="button" class="lse-chip" aria-pressed="false" data-lse-chip="2">
+                  Post-acne red or dark marks
+                </button>
+              </div>
+              <p class="lse-lens__micro-note" data-lse-chip-note>
+                Focuses on prescription comedolytic care, barrier-safe cleansers, and trigger review.
+              </p>
+            </div>
+
+            <div class="lse-lens__actions">
+              <a href="/treatments/acne-treatment/" class="lse-cta lse-cta--primary" data-lse-link>
+                <span data-lse-link-text>Explore Acne Treatment</span>
+                <span class="lse-cta__arrow" aria-hidden="true">&rarr;</span>
+              </a>
+              <a href="/book-appointment/" class="lse-lens__book-link">
+                Book consultation &nearr;
+              </a>
+            </div>
+          </div>
+
+        </article>
+      </div>
+
+      <nav class="lse-crawl-index" aria-label="Direct dermatology guides">
+        <span class="lse-crawl-index__label">Direct CMS Pathways:</span>
+        <a href="/treatments/acne-treatment/">Acne Treatment</a>
+        <a href="/treatments/pigmentation-treatment/">Pigmentation &amp; Melasma</a>
+        <a href="/treatments/hair-fall-treatment/">Hair Fall &amp; Scalp</a>
+        <a href="/treatments/acne-scar-treatment/">Acne Scar Revision</a>
+        <a href="/conditions/">Medical Skin Conditions</a>
+        <a href="/treatments/laser-hair-reduction/">Laser Dermatology</a>
+        <a href="/dr-cheena-langer/">Dr. Cheena Langer</a>
+        <a href="/book-appointment/">Book Appointment</a>
+      </nav>
+    </div>
+  </section>
+
+</main>

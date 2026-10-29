@@ -13,7 +13,9 @@
       <link rel="preload" as="image" href="{{ homepage_hero_lg.url }}" imagesrcset="{{ homepage_hero_sm.url }} 420w, {{ homepage_hero_lg.url }} 596w" imagesizes="(max-width: 780px) calc(100vw - 28px), 40vw" fetchpriority="high">
     {% endif %}
     {% include "home/partials/editorial_v37_assets.html" %}
-    {% if request.GET.prototype == 'direction1' or request.GET.prototype == 'atlas' %}
+    {% if request.GET.prototype == 'living-skin' or request.GET.prototype == 'direction3' %}
+      <link rel="stylesheet" href="{% static 'css/editorial-v37-living-skin.css' %}">
+    {% elif request.GET.prototype == 'direction1' or request.GET.prototype == 'atlas' %}
       <link rel="stylesheet" href="{% static 'css/editorial-v37-prototype1.css' %}">
     {% elif request.GET.prototype == 'direction2' or request.GET.prototype == 'atelier' %}
       <link rel="stylesheet" href="{% static 'css/editorial-v37-prototype2.css' %}">
@@ -27,7 +29,9 @@
 {% endblock %}
 {% block content %}
 {% if editorial_v37_enabled %}
-  {% if request.GET.prototype == 'direction1' or request.GET.prototype == 'atlas' %}
+  {% if request.GET.prototype == 'living-skin' or request.GET.prototype == 'direction3' %}
+    {% include "home/editorial_v37/prototype_living_skin.html" %}
+  {% elif request.GET.prototype == 'direction1' or request.GET.prototype == 'atlas' %}
     {% include "home/editorial_v37/prototype_direction1.html" %}
   {% elif request.GET.prototype == 'direction2' or request.GET.prototype == 'atelier' %}
     {% include "home/editorial_v37/prototype_direction2.html" %}
@@ -56,7 +60,9 @@
 {% endif %}
 {% endblock %}
 {% block extra_js %}
-  {% if editorial_v37_enabled and request.GET.prototype %}
+  {% if editorial_v37_enabled and request.GET.prototype == 'living-skin' or editorial_v37_enabled and request.GET.prototype == 'direction3' %}
+    <script src="{% static 'js/editorial-v37-living-skin.js' %}" defer></script>
+  {% elif editorial_v37_enabled and request.GET.prototype %}
     <script src="{% static 'js/editorial-v37-prototypes.js' %}" defer></script>
   {% endif %}
   {% if not editorial_v37_enabled %}

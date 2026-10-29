@@ -1,13 +1,22 @@
 # Aastha 2.0 — next session restart plan
 
-**Prepared:** 27 October 2026
-**Branch:** `omnirush/website-renovation`
-**Checkpoint:** service marquee restoration (commit containing this entry)
-**Previous checkpoint:** `bbf5aba` / hero source `26ff5f4`
-**Marquee source:** `1ca42b5` (follow-up test waits for CSS animation pause readiness)
+**Prepared:** 29 October 2026
+**Branch:** `antigravity/living-skin-editorial-v1`
+**Checkpoint:** The Living Skin Editorial — First Two Screens Gate (`?prototype=living-skin`)
+**Previous checkpoints:** `d7f6b7d` (Antigravity prototypes), `a4d873d` (OmniRush handoff), `bbf5aba`
 **Deployment:** local-only; do not push or deploy
 
-## Latest milestone — review before further implementation
+## Latest milestone — Living Skin Editorial (First Two Screens Gate)
+
+We implemented **The Living Skin Editorial** (`http://127.0.0.1:8003/?prototype=living-skin`), covering **Experience A (Cover Hero)**, **Experience B (Kinetic Editorial Transition)**, and **Experience C (Living Typographic Concern Stage)**. Both earlier rejected prototypes (`?prototype=direction1` and `?prototype=direction2`) and the baseline v37 homepage (`/`) remain preserved.
+
+- Working local preview: `http://127.0.0.1:8003/?prototype=living-skin`
+- Baseline CMS v37: `http://127.0.0.1:8003/`
+- Capture script: `node tools/capture_living_skin.cjs`
+- Local evidence directory: `audit-artifacts/living-skin/`
+- **Approval Gate:** Wait for owner and ChatGPT visual review of the first two screens before implementing the remaining homepage sections (Treatment Atelier, Process Story, Doctor Feature, Two Jammu Centres, and Consultation Footer).
+
+## Previous milestone (27 October 2026) — service marquee restoration
 
 The concept-v2 service marquee is restored between hero and clinic facts. It uses
 one server-rendered list, one inert visual clone, a 48-second transform loop,
