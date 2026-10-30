@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-30T19:26:30.318715+00:00",
+  "title": "Design System: Aastha V5 local review candidate",
+  "extensions": {
+    "colorMeta": {
+      "v5-white": {
+        "role": "neutral",
+        "displayName": "Clean white",
+        "tonalRamp": [
+          "oklch(15% 0.0012 308.43)",
+          "oklch(26% 0.0021 308.43)",
+          "oklch(38% 0.0028 308.43)",
+          "oklch(49% 0.0028 308.43)",
+          "oklch(61% 0.0028 308.43)",
+          "oklch(72% 0.0028 308.43)",
+          "oklch(84% 0.0018 308.43)",
+          "oklch(95% 0.0006 308.43)"
+        ]
+      },
+      "v5-petal": {
+        "role": "secondary",
+        "displayName": "Cool petal",
+        "tonalRamp": [
+          "oklch(15% 0.0058 314.76)",
+          "oklch(26% 0.0101 314.76)",
+          "oklch(38% 0.0136 314.76)",
+          "oklch(49% 0.0136 314.76)",
+          "oklch(61% 0.0136 314.76)",
+          "oklch(72% 0.0136 314.76)",
+          "oklch(84% 0.0087 314.76)",
+          "oklch(95% 0.0027 314.76)"
+        ]
+      },
+      "v5-wine": {
+        "role": "primary",
+        "displayName": "Aastha wine",
+        "tonalRamp": [
+          "oklch(15% 0.0440 359.60)",
+          "oklch(26% 0.0762 359.60)",
+          "oklch(38% 0.1026 359.60)",
+          "oklch(49% 0.1026 359.60)",
+          "oklch(61% 0.1026 359.60)",
+          "oklch(72% 0.1026 359.60)",
+          "oklch(84% 0.0657 359.60)",
+          "oklch(95% 0.0205 359.60)"
+        ]
+      },
+      "v5-ink": {
+        "role": "neutral",
+        "displayName": "Plum ink",
+        "tonalRamp": [
+          "oklch(15% 0.0134 335.56)",
+          "oklch(26% 0.0232 335.56)",
+          "oklch(38% 0.0313 335.56)",
+          "oklch(49% 0.0313 335.56)",
+          "oklch(61% 0.0313 335.56)",
+          "oklch(72% 0.0313 335.56)",
+          "oklch(84% 0.0200 335.56)",
+          "oklch(95% 0.0063 335.56)"
+        ]
+      },
+      "v5-muted": {
+        "role": "neutral",
+        "displayName": "Muted plum",
+        "tonalRamp": [
+          "oklch(15% 0.0128 334.32)",
+          "oklch(26% 0.0223 334.32)",
+          "oklch(38% 0.0300 334.32)",
+          "oklch(49% 0.0300 334.32)",
+          "oklch(61% 0.0300 334.32)",
+          "oklch(72% 0.0300 334.32)",
+          "oklch(84% 0.0192 334.32)",
+          "oklch(95% 0.0060 334.32)"
+        ]
+      },
+      "v5-gold": {
+        "role": "tertiary",
+        "displayName": "Muted gold",
+        "tonalRamp": [
+          "oklch(15% 0.0267 86.38)",
+          "oklch(26% 0.0463 86.38)",
+          "oklch(38% 0.0624 86.38)",
+          "oklch(49% 0.0624 86.38)",
+          "oklch(61% 0.0624 86.38)",
+          "oklch(72% 0.0624 86.38)",
+          "oklch(84% 0.0399 86.38)",
+          "oklch(95% 0.0125 86.38)"
+        ]
+      },
+      "v5-line": {
+        "role": "neutral",
+        "displayName": "Petal line",
+        "tonalRamp": [
+          "oklch(15% 0.0089 330.69)",
+          "oklch(26% 0.0154 330.69)",
+          "oklch(38% 0.0207 330.69)",
+          "oklch(49% 0.0207 330.69)",
+          "oklch(61% 0.0207 330.69)",
+          "oklch(72% 0.0207 330.69)",
+          "oklch(84% 0.0133 330.69)",
+          "oklch(95% 0.0041 330.69)"
+        ]
+      },
+      "v5-clear": {
+        "role": "neutral",
+        "displayName": "Clear (transparent; no meaningful tonal ramp)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Cover display",
+        "purpose": "V5 cover only; responsive overrides in DESIGN.md."
+      },
+      "headline": {
+        "displayName": "Discovery heading",
+        "purpose": "Opening concern section."
+      },
+      "title": {
+        "displayName": "Reading question",
+        "purpose": "Second-step published guide choices."
+      },
+      "body": {
+        "displayName": "Inherited-size body",
+        "purpose": "V5 establishes family and line-height, not an independent base font size."
+      },
+      "intro": {
+        "displayName": "Cover introduction",
+        "purpose": "Short physician and Jammu introduction."
+      },
+      "label": {
+        "displayName": "Consultation action label",
+        "purpose": "Action label, with mobile override."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "v5-ease",
+        "value": "cubic-bezier(.23, 1, .32, 1)",
+        "purpose": "Literal CSS token; script serializes equivalent cubic-bezier(.23,1,.32,1)."
+      },
+      {
+        "name": "selection-duration",
+        "value": "240ms",
+        "purpose": "Pointer-triggered selected-concern transition; keyboard and reduced-motion immediate."
+      },
+      {
+        "name": "scroll-resolution",
+        "value": "1 - Math.pow(1 - progress, 3)",
+        "purpose": "Cubic-out interpolation; progress clamped from -stage.top / 480, native scroll only."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-desktop-css",
+        "value": "1100px"
+      },
+      {
+        "name": "desktop-motion-min",
+        "value": "1000px"
+      },
+      {
+        "name": "mobile-navigation-max",
+        "value": "900px"
+      },
+      {
+        "name": "mobile-layout-max",
+        "value": "600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Consultation link",
+      "kind": "button",
+      "description": "Existing request route; reception confirms. Source has no hover recolour or transform.",
+      "html": "<div class=\"ds-v5\"><a class=\"ds-v5-primary\" href=\"/book-appointment/\">Request a consultation<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></a></div>",
+      "css": ".ds-v5{--v5-white:#fdfcfe;--v5-petal:#eee8f1;--v5-wine:#722c46;--v5-ink:#372733;--v5-muted:#655461;--v5-gold:#dbc79b;--v5-line:#d5c8d3;--v5-clear:transparent;--v5-font:\"Manrope\",sans-serif;font-family:var(--v5-font);color:var(--v5-ink);line-height:1.55}.ds-v5 svg{fill:none;stroke:currentColor;stroke-width:1.5;width:24px;height:24px;flex-shrink:0}.ds-v5 :where(a,button,summary):focus-visible{outline:3px solid var(--v5-wine);outline-offset:5px;transition:none}.ds-v5 :where(a,button,summary):active{text-decoration-thickness:2px}.ds-v5-primary{display:inline-flex;gap:32px;align-items:center;min-height:54px;padding:16px 24px;background:var(--v5-wine);color:var(--v5-white);border-radius:3px;text-decoration:none;font-size:14px;font-weight:600}.ds-v5-primary svg{width:21px;height:21px}@media(max-width:600px){.ds-v5-primary{min-height:48px;font-size:13px;padding:16px;gap:24px}}",
+      "refersTo": "consultation-link"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "description": "Source-derived desktop links and native mobile disclosure.",
+      "html": "<div class=\"ds-v5\"><nav class=\"ds-v5-links\" aria-label=\"Main navigation\"><a href=\"/treatments/\">Explore care</a><a href=\"/dr-cheena-langer/\">The doctor</a><a href=\"/locations/\">Our clinics</a></nav><details class=\"ds-v5-menu\"><summary>Menu</summary><nav aria-label=\"Mobile navigation\"><a href=\"/treatments/\">All treatments</a><a href=\"/dr-cheena-langer/\">The doctor</a></nav></details></div>",
+      "css": ".ds-v5{--v5-white:#fdfcfe;--v5-petal:#eee8f1;--v5-wine:#722c46;--v5-ink:#372733;--v5-muted:#655461;--v5-gold:#dbc79b;--v5-line:#d5c8d3;--v5-clear:transparent;--v5-font:\"Manrope\",sans-serif;font-family:var(--v5-font);color:var(--v5-ink);line-height:1.55}.ds-v5 svg{fill:none;stroke:currentColor;stroke-width:1.5;width:24px;height:24px;flex-shrink:0}.ds-v5 :where(a,button,summary):focus-visible{outline:3px solid var(--v5-wine);outline-offset:5px;transition:none}.ds-v5 :where(a,button,summary):active{text-decoration-thickness:2px}.ds-v5-links{display:flex;gap:32px;font-size:14px}.ds-v5-links a{color:inherit;text-decoration:none;padding-block:16px}.ds-v5-menu{display:none;font-size:13px;position:relative}.ds-v5-menu summary{padding-block:16px;cursor:pointer}.ds-v5-menu nav{position:absolute;right:0;top:52px;background:var(--v5-white);padding:24px;min-width:200px;z-index:100;border:1px solid var(--v5-line);display:grid;gap:16px}.ds-v5-menu a{color:inherit;text-underline-offset:5px}@media(hover:hover) and (pointer:fine){.ds-v5-links a:hover{text-decoration:underline}}@media(max-width:1100px){.ds-v5-links{gap:24px}}@media(max-width:900px){.ds-v5-links{display:none}.ds-v5-menu{display:block}}"
+    },
+    {
+      "name": "Concern link",
+      "kind": "custom",
+      "description": "Representative first concern; panel uses browse-all destination rather than simulating the chooser runtime. Actual destinations come from published CMS pages.",
+      "html": "<div class=\"ds-v5\"><a class=\"ds-v5-concern\" href=\"/treatments/\">Acne<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></a></div>",
+      "css": ".ds-v5{--v5-white:#fdfcfe;--v5-petal:#eee8f1;--v5-wine:#722c46;--v5-ink:#372733;--v5-muted:#655461;--v5-gold:#dbc79b;--v5-line:#d5c8d3;--v5-clear:transparent;--v5-font:\"Manrope\",sans-serif;font-family:var(--v5-font);color:var(--v5-ink);line-height:1.55}.ds-v5 svg{fill:none;stroke:currentColor;stroke-width:1.5;width:24px;height:24px;flex-shrink:0}.ds-v5 :where(a,button,summary):focus-visible{outline:3px solid var(--v5-wine);outline-offset:5px;transition:none}.ds-v5 :where(a,button,summary):active{text-decoration-thickness:2px}.ds-v5-concern{display:inline-flex;width:fit-content;max-width:100%;align-items:center;gap:16px;line-height:1.15;letter-spacing:-.04em;font-weight:400;color:var(--v5-wine);font-size:96px;text-decoration:none;transform-origin:left center}.ds-v5-concern svg{opacity:1}@media(max-width:1100px){.ds-v5-concern{font-size:54px}}@media(max-width:900px){.ds-v5-concern{font-size:68px}.ds-v5-concern svg{width:18px;height:18px}}@media(max-width:600px){.ds-v5-concern{font-size:clamp(30px,9vw,40px);line-height:1.2;width:100%;justify-content:space-between}}",
+      "refersTo": "concern-link"
+    },
+    {
+      "name": "Published guide row",
+      "kind": "custom",
+      "description": "Structural specimen with browse-all label; real titles and destinations are published Wagtail pages.",
+      "html": "<div class=\"ds-v5\"><a class=\"ds-v5-guide\" href=\"/treatments/\"><span>Browse all treatment guides</span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></a></div>",
+      "css": ".ds-v5{--v5-white:#fdfcfe;--v5-petal:#eee8f1;--v5-wine:#722c46;--v5-ink:#372733;--v5-muted:#655461;--v5-gold:#dbc79b;--v5-line:#d5c8d3;--v5-clear:transparent;--v5-font:\"Manrope\",sans-serif;font-family:var(--v5-font);color:var(--v5-ink);line-height:1.55}.ds-v5 svg{fill:none;stroke:currentColor;stroke-width:1.5;width:24px;height:24px;flex-shrink:0}.ds-v5 :where(a,button,summary):focus-visible{outline:3px solid var(--v5-wine);outline-offset:5px;transition:none}.ds-v5 :where(a,button,summary):active{text-decoration-thickness:2px}.ds-v5-guide{display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--v5-ink);font-size:16px;padding-block:16px;border-bottom:1px solid var(--v5-line);text-decoration:none;text-underline-offset:5px}@media(hover:hover) and (pointer:fine){.ds-v5-guide:hover{text-decoration:underline}}@media(max-width:600px){.ds-v5-guide{font-size:14px}}",
+      "refersTo": "guide-row"
+    },
+    {
+      "name": "Motion toggle",
+      "kind": "button",
+      "description": "Static specimen; V5 JavaScript manages pause/resume, aria-pressed and motion-capable visibility.",
+      "html": "<div class=\"ds-v5\"><button class=\"ds-v5-motion\" type=\"button\" aria-pressed=\"false\">Pause motion</button></div>",
+      "css": ".ds-v5{--v5-white:#fdfcfe;--v5-petal:#eee8f1;--v5-wine:#722c46;--v5-ink:#372733;--v5-muted:#655461;--v5-gold:#dbc79b;--v5-line:#d5c8d3;--v5-clear:transparent;--v5-font:\"Manrope\",sans-serif;font-family:var(--v5-font);color:var(--v5-ink);line-height:1.55}.ds-v5 svg{fill:none;stroke:currentColor;stroke-width:1.5;width:24px;height:24px;flex-shrink:0}.ds-v5 :where(a,button,summary):focus-visible{outline:3px solid var(--v5-wine);outline-offset:5px;transition:none}.ds-v5 :where(a,button,summary):active{text-decoration-thickness:2px}.ds-v5-motion{font:inherit;font-size:12px;color:var(--v5-ink);background:var(--v5-clear);border:0;text-decoration:underline;text-underline-offset:4px;padding:8px 0;cursor:pointer}",
+      "refersTo": "motion-toggle"
+    }
+  ],
+  "narrative": {
+    "northStar": "An open conversation with a real dermatologist",
+    "overview": "The candidate gives the real physician and clear, generous sans-serif language room to establish trust. A native-scroll care line resolves into an open field of concerns, then a deliberate selection offers published guide routes. These are information choices rather than diagnosis or treatment recommendations. The composition uses clean white, cool petal and wine, with muted gold confined to text selection in the current build.\n\nThis is a source extraction from `home/static/css/editorial-v37-v5.css`, `home/templates/home/editorial_v37/prototype_v5.html` and `home/static/js/editorial-v37-v5.js`, reconciled with `PRODUCT.md`, `docs/AASTHA_V5_DIRECTION.md` and `docs/AASTHA_IMAGE_LICENSE_MANIFEST.md`. The supplied finish-review verdict permits a local review package only: four findings resolved; originality remains partial and approval pending. That verdict is not a release certification.",
+    "keyCharacteristics": [
+      "A modest, recognizable physician portrait beside expressive upright type.",
+      "Spacious asymmetry on desktop; deliberately recomposed mobile cover.",
+      "Published-page links enhanced into a reversible two-step chooser.",
+      "Native scroll, visible focus, motion pause and a complete static alternative."
+    ],
+    "rules": [
+      {
+        "name": "The Scope Rule",
+        "body": "These tokens describe V5 only; do not propagate them to other prototype variants or production defaults.",
+        "section": "colors"
+      },
+      {
+        "name": "The Complete Static Field Rule",
+        "body": "Below the JavaScript motion breakpoint, with reduced motion, after keyboard entry or explicit exploration, expose the complete concern field without requiring scroll choreography. Focus must not move a pointer target between pointerdown and pointerup.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "**Do** treat V5 as a local review candidate pending owner and ChatGPT approval.",
+      "**Do** keep original CMS, Living Skin, V3 and V4 independent and available.",
+      "**Do** use the approved physician Wagtail Image and preserve its appearance and identity.",
+      "**Do** keep concern links useful without JavaScript and retain keyboard focus, pause and reduced-motion behavior.",
+      "**Do** keep consultation language as a request that reception confirms."
+    ],
+    "donts": [
+      "**Don't** promote this candidate into a site-wide design authority or change production defaults.",
+      "**Don't** add generated physician photography, stock patient surrogates or invented medical claims.",
+      "**Don't** extend the experiment beyond the cover, transition and concern chooser before approval.",
+      "**Don't** infer missing input, card or new-library conventions from this limited build.",
+      "**Don't** mistake the supplied local-review verdict for approval of originality or release readiness."
+    ]
+  }
+}

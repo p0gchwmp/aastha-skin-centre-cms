@@ -1,9 +1,16 @@
 {% extends "base.html" %}
-{% load static wagtailcore_tags wagtailimages_tags exact_pages %}
-{% block body_class %}cms-home-page{% endblock %}
+{% load static wagtailcore_tags wagtailimages_tags exact_pages editorial_v5 %}
+{% block body_class %}cms-home-page{% if editorial_v37_enabled and request.GET.prototype == 'v5' %} v5-preview{% endif %}{% endblock %}
 {% block extra_head %}
   {% if editorial_v37_enabled %}
-    {% if page.hero_image %}
+    {% if request.GET.prototype == 'v5' %}
+      {% v5_physician as v5_doctor %}
+      {% if v5_doctor.photo %}
+      {% image v5_doctor.photo max-300x460 format-webp as v5_portrait_sm %}
+      {% image v5_doctor.photo max-596x900 format-webp as v5_portrait_lg %}
+      <link rel="preload" as="image" href="{{ v5_portrait_sm.url }}" imagesrcset="{{ v5_portrait_sm.url }} {{ v5_portrait_sm.width }}w, {{ v5_portrait_lg.url }} {{ v5_portrait_lg.width }}w" imagesizes="(max-width: 600px) 180px, (max-width: 900px) 240px, (max-width: 1100px) 260px, 296px" fetchpriority="high">
+      {% endif %}
+    {% elif page.hero_image %}
       {% image page.hero_image max-420x900 format-webp as homepage_hero_sm %}
       {% image page.hero_image max-596x900 format-webp as homepage_hero_lg %}
       <link rel="preload" as="image" href="{{ homepage_hero_lg.url }}" imagesrcset="{{ homepage_hero_sm.url }} 420w, {{ homepage_hero_lg.url }} 596w" imagesizes="(max-width: 780px) calc(100vw - 28px), 40vw" fetchpriority="high">
@@ -13,7 +20,9 @@
       <link rel="preload" as="image" href="{{ homepage_hero_lg.url }}" imagesrcset="{{ homepage_hero_sm.url }} 420w, {{ homepage_hero_lg.url }} 596w" imagesizes="(max-width: 780px) calc(100vw - 28px), 40vw" fetchpriority="high">
     {% endif %}
     {% include "home/partials/editorial_v37_assets.html" %}
-    {% if request.GET.prototype == 'art-direction-v4' or request.GET.prototype == 'v4' %}
+    {% if request.GET.prototype == 'v5' %}
+      <link rel="stylesheet" href="{% static 'css/editorial-v37-v5.css' %}">
+    {% elif request.GET.prototype == 'art-direction-v4' or request.GET.prototype == 'v4' %}
       <link rel="stylesheet" href="{% static 'css/editorial-v37-v4.css' %}">
     {% elif request.GET.prototype == 'interactive-v3' or request.GET.prototype == 'v3' or request.GET.prototype == 'skin-seen-differently' %}
       <link rel="stylesheet" href="{% static 'css/editorial-v37-v3.css' %}">
@@ -33,7 +42,9 @@
 {% endblock %}
 {% block content %}
 {% if editorial_v37_enabled %}
-  {% if request.GET.prototype == 'art-direction-v4' or request.GET.prototype == 'v4' %}
+  {% if request.GET.prototype == 'v5' %}
+    {% include "home/editorial_v37/prototype_v5.html" %}
+  {% elif request.GET.prototype == 'art-direction-v4' or request.GET.prototype == 'v4' %}
     {% include "home/editorial_v37/prototype_v4.html" %}
   {% elif request.GET.prototype == 'interactive-v3' or request.GET.prototype == 'v3' or request.GET.prototype == 'skin-seen-differently' %}
     {% include "home/editorial_v37/prototype_v3.html" %}
@@ -68,7 +79,9 @@
 {% endif %}
 {% endblock %}
 {% block extra_js %}
-  {% if editorial_v37_enabled and request.GET.prototype == 'art-direction-v4' or editorial_v37_enabled and request.GET.prototype == 'v4' %}
+  {% if editorial_v37_enabled and request.GET.prototype == 'v5' %}
+    <script src="{% static 'js/editorial-v37-v5.js' %}" defer></script>
+  {% elif editorial_v37_enabled and request.GET.prototype == 'art-direction-v4' or editorial_v37_enabled and request.GET.prototype == 'v4' %}
     <script src="{% static 'js/editorial-v37-v4.js' %}" defer></script>
   {% elif editorial_v37_enabled and request.GET.prototype == 'interactive-v3' or editorial_v37_enabled and request.GET.prototype == 'v3' or editorial_v37_enabled and request.GET.prototype == 'skin-seen-differently' %}
     <script src="{% static 'js/editorial-v37-v3.js' %}" defer></script>
