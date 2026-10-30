@@ -122,3 +122,4 @@ All three open-source typography treatments are self-hosted in `home/static/font
    - Selecting any concern updates the large `4:5` curated photograph, honest caption (`Editorial visual study · Not a patient outcome`), Dr. Cheena Langer’s diagnostic pull-quote, clinical overview, and 3 clickable CMS monograph pathways.
 4. **Horizontal Treatment Folio Rail & Jammu Practice Colophon (`#v4-treatments` & `#v4-colophon`):**
    - Draggable Soft Stone rail of 6 Warm Ivory photographic folios (`Folio I`–`Folio VI`) with `7px` click-safe drag threshold and `Prev / Next` controls, followed by the two-branch Jammu consultation colophon (`Karan Nagar / Amphalla` and `Paloura Chowk`).
+
