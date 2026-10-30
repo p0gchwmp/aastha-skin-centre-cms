@@ -1,12 +1,24 @@
 # Aastha 2.0 — next session restart plan
 
-**Prepared:** 29 October 2026
-**Branch:** `antigravity/living-skin-editorial-v1`
-**Checkpoint:** The Living Skin Editorial — First Two Screens Gate (`?prototype=living-skin`)
-**Previous checkpoints:** `d7f6b7d` (Antigravity prototypes), `a4d873d` (OmniRush handoff), `bbf5aba`
+**Prepared:** 30 October 2026
+**Branch:** `antigravity/aastha-interactive-v3`
+**Current milestone:** Three-Way Creative Comparison Gate — Original Concept vs. Preserved *Living Skin Editorial* (`?prototype=living-skin`) vs. New *Interactive V3: Skin, Seen Differently* (`?prototype=interactive-v3`)
+**Previous checkpoints:** `8df898a` (pre-V3 checkpoint), `7fbbbf9` (*The Living Skin Editorial* on `antigravity/living-skin-editorial-v1`), `d7f6b7d` (Antigravity prototypes), `a4d873d` (OmniRush handoff), `bbf5aba`
 **Deployment:** local-only; do not push or deploy
 
-## Latest milestone — Living Skin Editorial (First Two Screens Gate)
+## Latest milestone — Interactive V3 (*Skin, Seen Differently*) & Protected Living Skin Comparison
+
+We implemented **Interactive V3 — *Skin, Seen Differently*** (`http://127.0.0.1:8003/?prototype=interactive-v3`) on an isolated branch (`antigravity/aastha-interactive-v3`) while preserving **The Living Skin Editorial** (`http://127.0.0.1:8003/?prototype=living-skin`) 100% intact.
+
+- Interactive V3 preview: `http://127.0.0.1:8003/?prototype=interactive-v3` (also aliased at `/?prototype=v3` and `/?prototype=skin-seen-differently`)
+- Protected Living Skin Editorial preview: `http://127.0.0.1:8003/?prototype=living-skin`
+- Baseline CMS v37: `http://127.0.0.1:8003/`
+- Earlier Antigravity prototypes: `http://127.0.0.1:8003/?prototype=direction1` and `/?prototype=direction2`
+- Capture scripts: `node tools/capture_v3_skin_seen_differently.cjs` and `node tools/capture_living_skin.cjs`
+- Portable review package: `audit-artifacts/v3-creative-review/` and `audit-artifacts/v3-creative-review.zip`
+- **Approval Gate:** Wait for owner and ChatGPT three-way comparison review (Original Concept vs. Living Skin vs. Interactive V3) before promoting a direction or building the remaining homepage sections.
+
+## Previous milestone (29 October 2026) — Living Skin Editorial (First Two Screens Gate)
 
 We implemented **The Living Skin Editorial** (`http://127.0.0.1:8003/?prototype=living-skin`), covering **Experience A (Cover Hero)**, **Experience B (Kinetic Editorial Transition)**, and **Experience C (Living Typographic Concern Stage)**. Both earlier rejected prototypes (`?prototype=direction1` and `?prototype=direction2`) and the baseline v37 homepage (`/`) remain preserved.
 

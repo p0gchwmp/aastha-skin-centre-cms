@@ -3,13 +3,14 @@
   <div class="prototype-toolbar-inner">
     <div class="prototype-brand">
       <span class="prototype-badge">Aastha 2.0 Studio</span>
-      <span class="prototype-meta">First Two Screens Gate · Dr. Cheena Langer, MD</span>
+      <span class="prototype-meta">Creative Comparison · Dr. Cheena Langer, MD</span>
     </div>
     <nav class="prototype-links" aria-label="Prototype directions">
-      <a href="/?prototype=living-skin" class="prototype-link {% if request.GET.prototype == 'living-skin' or request.GET.prototype == 'direction3' %}is-active{% endif %}">★ The Living Skin Editorial</a>
+      <a href="/?prototype=interactive-v3" class="prototype-link {% if request.GET.prototype == 'interactive-v3' or request.GET.prototype == 'v3' or request.GET.prototype == 'skin-seen-differently' %}is-active{% endif %}">★ Interactive V3</a>
+      <a href="/?prototype=living-skin" class="prototype-link {% if request.GET.prototype == 'living-skin' or request.GET.prototype == 'living-skin-v2' or request.GET.prototype == 'direction3' %}is-active{% endif %}">Living Skin Editorial</a>
       <a href="/" class="prototype-link {% if not request.GET.prototype %}is-active{% endif %}">Baseline</a>
-      <a href="/?prototype=direction1" class="prototype-link {% if request.GET.prototype == 'direction1' or request.GET.prototype == 'atlas' %}is-active{% endif %}">Old A (Rejected)</a>
-      <a href="/?prototype=direction2" class="prototype-link {% if request.GET.prototype == 'direction2' or request.GET.prototype == 'atelier' %}is-active{% endif %}">Old B (Rejected)</a>
+      <a href="/?prototype=direction1" class="prototype-link {% if request.GET.prototype == 'direction1' or request.GET.prototype == 'atlas' %}is-active{% endif %}">Direction 1</a>
+      <a href="/?prototype=direction2" class="prototype-link {% if request.GET.prototype == 'direction2' or request.GET.prototype == 'atelier' %}is-active{% endif %}">Direction 2</a>
     </nav>
   </div>
 </aside>

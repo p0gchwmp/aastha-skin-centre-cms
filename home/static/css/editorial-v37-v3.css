@@ -1,0 +1,1749 @@
+/* Hallmark · v2.0.0 · theme: custom · idea: "Three-plane dermatological monograph where clinical domains shift the atmospheric stage and anatomical specimen in real time" · vibe: "nocturnal bordeaux editorial dermatology" · posture: dark/roman-serif/warm · axes: dark/roman-serif/chromatic-rose · hero: "Overlapping three-plane bordeaux cover with tilted archival portrait plate, floating specimen stamp, and interactive clinical lens switcher" */
+/* Critique: Replaces flat two-column beige boxes with a three-plane nocturnal cover, interactive lens switcher, full-bleed atmospheric Skin Index stage (including Nocturne mode for lasers), and tactile drag exhibition. */
+
+:root {
+  --ssd-nocturne: #1A0810;
+  --ssd-nocturne-2: #2B0C19;
+  --ssd-wine: #6E1735;
+  --ssd-wine-deep: #4A0F24;
+  --ssd-gold: #DFC08E;
+  --ssd-gold-soft: rgba(223, 192, 142, 0.24);
+  --ssd-paper: #F5EFE6;
+  --ssd-paper-warm: #EDE3D5;
+  --ssd-white: #FFFDF9;
+  --ssd-ink: #171214;
+  --ssd-ink-soft: #43373B;
+  --ssd-ink-muted: #68595E;
+  --ssd-ivory: #F7F1E8;
+  --ssd-ivory-soft: #DECED4;
+  --ssd-line-light: rgba(247, 241, 232, 0.16);
+  --ssd-line-dark: rgba(23, 18, 20, 0.15);
+  --ssd-serif: "Cormorant Garamond", Georgia, serif;
+  --ssd-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --ssd-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ssd-progress: 0;
+  --ssd-watermark-shift: 0px;
+  --ssd-cover-aura: rgba(142, 29, 68, 0.42);
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+.ssd-main {
+  position: relative;
+  background-color: var(--ssd-paper);
+  color: var(--ssd-ink);
+  font-family: var(--ssd-sans);
+  caret-color: var(--ssd-wine);
+  overflow-x: clip;
+}
+
+.ssd-main ::selection {
+  background-color: var(--ssd-wine);
+  color: var(--ssd-white);
+}
+
+.ssd-main :focus-visible {
+  outline: 2px solid var(--ssd-gold);
+  outline-offset: 3px;
+}
+
+.ssd-shell {
+  width: min(calc(100% - 64px), 1380px);
+  margin-inline: auto;
+  position: relative;
+  z-index: 2;
+}
+
+.ssd-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  display: inline-block;
+}
+
+/* Global scroll progress using transform scaleX only */
+.ssd-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: var(--ssd-gold);
+  transform: scaleX(var(--ssd-progress, 0));
+  transform-origin: left center;
+  z-index: 1400;
+  pointer-events: none;
+}
+
+/* Right-edge Chapter Dock (Restored & Evolved from Original Concept) */
+.ssd-chapter-dock {
+  position: fixed;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 8px;
+  background-color: rgba(26, 8, 16, 0.84);
+  border: 1px solid var(--ssd-line-light);
+  backdrop-filter: blur(10px);
+}
+
+.ssd-chapter-dock__link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ssd-ivory-soft);
+  padding: 4px 2px;
+}
+
+.ssd-chapter-dock__pip {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--ssd-gold);
+  background-color: transparent;
+  transition: transform 0.25s var(--ssd-ease), background-color 0.25s var(--ssd-ease);
+}
+
+.ssd-chapter-dock__link.is-active .ssd-chapter-dock__pip {
+  background-color: var(--ssd-gold);
+  transform: scaleY(2.2);
+}
+
+.ssd-chapter-dock__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ssd-ivory);
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: opacity 0.22s var(--ssd-ease);
+}
+
+.ssd-chapter-dock:hover .ssd-chapter-dock__label,
+.ssd-chapter-dock:focus-within .ssd-chapter-dock__label {
+  max-width: 90px;
+  opacity: 1;
+  padding-left: 4px;
+}
+
+/* ==========================================================================
+   EXPERIENCE 01 — THE OPENING COVER (3-PLANE NOCTURNAL BORDEAUX STAGE)
+   ========================================================================== */
+.ssd-cover {
+  position: relative;
+  min-height: calc(100svh - 96px);
+  padding: 20px 0 28px;
+  background-color: var(--ssd-nocturne);
+  color: var(--ssd-ivory);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ssd-line-light);
+  overflow: clip;
+}
+
+.ssd-cover[data-cover-lens="acne"] {
+  --ssd-cover-aura: rgba(138, 26, 64, 0.48);
+}
+
+.ssd-cover[data-cover-lens="pigmentation"] {
+  --ssd-cover-aura: rgba(92, 42, 128, 0.46);
+}
+
+.ssd-cover[data-cover-lens="hair"] {
+  --ssd-cover-aura: rgba(28, 92, 68, 0.44);
+}
+
+.ssd-cover__aura {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(680px circle at 68% 42%, var(--ssd-cover-aura), transparent 68%),
+    radial-gradient(540px circle at 20% 25%, rgba(110, 23, 53, 0.32), transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+  transition: background 0.45s var(--ssd-ease);
+}
+
+.ssd-cover__grid-mesh {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(960px circle at 54% 48%, rgba(212, 169, 98, 0.08), transparent 72%);
+  border-left: 1px solid rgba(247, 241, 232, 0.06);
+  border-right: 1px solid rgba(247, 241, 232, 0.06);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ssd-cover__folio-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ssd-line-light);
+  font-size: 0.8rem;
+  color: var(--ssd-ivory-soft);
+}
+
+.ssd-cover__Stage,
+.ssd-cover__stage {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  align-items: center;
+  padding: clamp(22px, 3.2vh, 44px) 0;
+  position: relative;
+}
+
+.ssd-cover__type-plane {
+  grid-column: 1 / 8;
+  position: relative;
+  z-index: 4;
+}
+
+.ssd-main .ssd-masthead,
+.ssd-masthead {
+  margin: 0;
+  font-family: var(--ssd-serif);
+  font-weight: 400;
+  font-size: clamp(4.2rem, 8.6vw, 8.6rem);
+  line-height: 0.86;
+  letter-spacing: -0.04em;
+  color: var(--ssd-ivory) !important;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.ssd-main .ssd-masthead__row1,
+.ssd-masthead__row1 {
+  display: block;
+  color: var(--ssd-ivory) !important;
+}
+
+.ssd-main .ssd-masthead__row2,
+.ssd-masthead__row2 {
+  display: block;
+  padding-left: clamp(24px, 4.5vw, 84px);
+  font-style: italic;
+  color: var(--ssd-gold) !important;
+}
+
+.ssd-main .ssd-cover__deck,
+.ssd-cover__deck {
+  margin: 20px 0 0;
+  max-width: 56ch;
+  font-size: clamp(0.98rem, 1.15vw, 1.1rem);
+  line-height: 1.58;
+  color: var(--ssd-ivory-soft) !important;
+}
+
+.ssd-main .ssd-cover__deck strong,
+.ssd-cover__deck strong {
+  color: var(--ssd-ivory) !important;
+  font-weight: 600;
+}
+
+.ssd-cover__cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.ssd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 20px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.22s var(--ssd-ease), background-color 0.22s var(--ssd-ease), color 0.22s var(--ssd-ease), border-color 0.22s var(--ssd-ease);
+}
+
+.ssd-btn:hover {
+  transform: translateY(-2px);
+}
+
+.ssd-btn--gold {
+  background-color: var(--ssd-gold);
+  color: var(--ssd-ink);
+  border-color: var(--ssd-gold);
+}
+
+.ssd-btn--gold:hover {
+  background-color: var(--ssd-white);
+  border-color: var(--ssd-white);
+}
+
+.ssd-btn--ghost-light {
+  background-color: rgba(247, 241, 232, 0.06);
+  color: var(--ssd-ivory);
+  border-color: var(--ssd-line-light);
+}
+
+.ssd-btn--ghost-light:hover {
+  border-color: var(--ssd-gold);
+  color: var(--ssd-gold);
+}
+
+.ssd-cover__index-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  color: var(--ssd-gold);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Interactive Cover Lens Switcher */
+.ssd-cover-lens {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ssd-line-light);
+  max-width: 600px;
+}
+
+.ssd-cover-lens__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.ssd-cover-lens__title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ssd-gold);
+}
+
+.ssd-cover-lens__hint {
+  font-size: 0.78rem;
+  color: var(--ssd-ivory-soft);
+}
+
+.ssd-cover-lens__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ssd-cover-lens__btn {
+  padding: 8px 14px;
+  background-color: rgba(247, 241, 232, 0.05);
+  border: 1px solid var(--ssd-line-light);
+  color: var(--ssd-ivory);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ssd-ease), border-color 0.2s var(--ssd-ease), color 0.2s var(--ssd-ease), transform 0.2s var(--ssd-ease);
+}
+
+.ssd-cover-lens__btn:hover,
+.ssd-cover-lens__btn.is-active {
+  background-color: var(--ssd-wine);
+  border-color: var(--ssd-gold);
+  color: var(--ssd-white);
+  transform: translateY(-1px);
+}
+
+.ssd-main .ssd-cover-lens__live-note,
+.ssd-cover-lens__live-note {
+  margin: 10px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: var(--ssd-ivory-soft) !important;
+}
+
+/* Plane 1, 2 & 3: Protagonist Stage (Background Word + Portrait Plate + Specimen Stamp) */
+.ssd-cover__protagonist-plane {
+  grid-column: 8 / 13;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 3;
+}
+
+.ssd-cover__giant-word {
+  position: absolute;
+  left: -48px;
+  top: 22px;
+  font-family: var(--ssd-serif);
+  font-size: clamp(4rem, 6.8vw, 6.4rem);
+  font-weight: 600;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: rgba(223, 192, 142, 0.14);
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+.ssd-archival-plate {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  width: min(100%, 352px);
+  background-color: var(--ssd-paper);
+  padding: 12px 12px 16px;
+  border: 1px solid var(--ssd-gold-soft);
+  box-shadow: 0 28px 60px rgba(8, 2, 5, 0.58);
+  transform: rotate(-1.5deg) translate3d(var(--ssd-tilt-x, 0px), var(--ssd-tilt-y, 0px), 0);
+  transition: transform 0.35s var(--ssd-ease);
+}
+
+.ssd-cover__protagonist-plane:hover .ssd-archival-plate {
+  transform: rotate(0deg) translate3d(0, -4px, 0);
+}
+
+.ssd-archival-plate__mat {
+  background: radial-gradient(circle at 50% 28%, var(--ssd-white) 0%, var(--ssd-paper) 65%, var(--ssd-paper-warm) 100%);
+  overflow: hidden;
+}
+
+.ssd-archival-plate__img {
+  width: 100%;
+  height: auto;
+  max-height: 440px;
+  object-fit: contain;
+  object-position: bottom center;
+  display: block;
+  mix-blend-mode: multiply;
+}
+
+.ssd-archival-plate__caption {
+  padding-top: 12px;
+  color: var(--ssd-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ssd-archival-plate__caption strong {
+  font-family: var(--ssd-serif);
+  font-size: 1.32rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.ssd-archival-plate__caption span {
+  font-size: 0.76rem;
+  color: var(--ssd-ink-soft);
+}
+
+/* Floating 3D Specimen Stamp overlapping the Portrait Plate */
+.ssd-specimen-stamp {
+  position: absolute;
+  right: -8px;
+  bottom: -14px;
+  width: 176px;
+  background-color: var(--ssd-nocturne-2);
+  border: 1px solid var(--ssd-gold);
+  padding: 10px;
+  box-shadow: 0 18px 40px rgba(8, 2, 5, 0.64);
+  z-index: 5;
+  transform: rotate(2deg);
+  transition: transform 0.3s var(--ssd-ease);
+}
+
+.ssd-specimen-stamp:hover {
+  transform: rotate(0deg) scale(1.03);
+}
+
+.ssd-specimen-stamp__frame {
+  width: 100%;
+  height: 108px;
+  background-color: rgba(247, 241, 232, 0.94);
+  display: grid;
+  place-items: center;
+  padding: 6px;
+}
+
+.ssd-specimen-stamp__img {
+  width: 92px;
+  height: 92px;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.28s var(--ssd-ease), opacity 0.22s var(--ssd-ease);
+}
+
+.ssd-specimen-stamp__meta {
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ssd-specimen-stamp__tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ssd-gold);
+}
+
+.ssd-specimen-stamp__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--ssd-ivory);
+  text-decoration: none;
+}
+
+.ssd-specimen-stamp__link:hover {
+  color: var(--ssd-gold);
+}
+
+/* Cover Bottom Branch Ledger */
+.ssd-cover__branch-ledger {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ssd-line-light);
+}
+
+.ssd-branch-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ssd-branch-cell__name {
+  font-size: 0.76rem;
+  color: var(--ssd-ivory-soft);
+}
+
+.ssd-branch-cell__hours {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ssd-ivory);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   EXPERIENCE 02 — THE EDITORIAL TRANSITION
+   ========================================================================== */
+.ssd-transition {
+  background-color: var(--ssd-paper);
+  border-bottom: 1px solid var(--ssd-line-dark);
+  overflow: clip;
+}
+
+.ssd-marquee {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  background-color: var(--ssd-wine);
+  color: var(--ssd-white);
+  border-bottom: 1px solid var(--ssd-line-dark);
+}
+
+.ssd-marquee__viewport {
+  overflow: clip;
+  padding: 14px 0;
+}
+
+.ssd-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: ssd-marquee-scroll 42s linear infinite;
+}
+
+.ssd-marquee.is-paused .ssd-marquee__track,
+.ssd-marquee:hover .ssd-marquee__track {
+  animation-play-state: paused;
+}
+
+.ssd-marquee__set {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ssd-marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  font-family: var(--ssd-serif);
+  font-size: clamp(1.3rem, 2.1vw, 1.95rem);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ssd-marquee__item::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background-color: var(--ssd-gold);
+  transform: rotate(45deg);
+  display: inline-block;
+}
+
+@keyframes ssd-marquee-scroll {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.ssd-marquee__toggle {
+  margin: 0 16px;
+  padding: 7px 14px;
+  background-color: rgba(26, 8, 16, 0.35);
+  border: 1px solid rgba(255, 253, 249, 0.36);
+  color: var(--ssd-white);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ssd-watermark-band {
+  padding: 12px 0 4px;
+  border-bottom: 1px solid var(--ssd-line-dark);
+  overflow: clip;
+}
+
+.ssd-watermark-band__track {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  white-space: nowrap;
+  font-family: var(--ssd-serif);
+  font-size: clamp(3.6rem, 7.8vw, 7.4rem);
+  line-height: 0.92;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(110, 23, 53, 0.24);
+  transform: translate3d(var(--ssd-watermark-shift, 0px), 0, 0);
+}
+
+.ssd-provenance-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ssd-provenance-cell {
+  position: relative;
+  padding: 28px 24px;
+  border-right: 1px solid var(--ssd-line-dark);
+  isolation: isolate;
+  overflow: clip;
+}
+
+.ssd-provenance-cell:last-child {
+  border-right: 0;
+}
+
+.ssd-provenance-cell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background: radial-gradient(320px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(110, 23, 53, 0.1), transparent 65%);
+  transition: opacity 0.25s var(--ssd-ease);
+}
+
+.ssd-provenance-cell:hover::before {
+  opacity: 1;
+}
+
+.ssd-provenance-cell__num {
+  display: block;
+  font-family: var(--ssd-serif);
+  font-size: clamp(2.8rem, 4.6vw, 4.4rem);
+  font-weight: 500;
+  line-height: 0.92;
+  color: var(--ssd-wine);
+  font-variant-numeric: tabular-nums;
+}
+
+.ssd-provenance-cell__label {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--ssd-ink-soft);
+}
+
+/* ==========================================================================
+   EXPERIENCE 03 — THE SKIN INDEX (ATMOSPHERIC WORLD SHIFT + 3-PLANE STAGE)
+   ========================================================================== */
+.ssd-index-world {
+  --index-bg: #F3E6E3;
+  --index-ink: #1C1115;
+  --index-muted: #59444B;
+  --index-accent: #6E1735;
+  --index-line: rgba(28, 17, 21, 0.15);
+  --index-plate: #FFFDF9;
+  --index-watermark: rgba(110, 23, 53, 0.11);
+
+  position: relative;
+  padding: clamp(56px, 7vw, 96px) 0;
+  background-color: var(--index-bg);
+  color: var(--index-ink);
+  transition: background-color 0.45s var(--ssd-ease), color 0.45s var(--ssd-ease);
+  overflow: clip;
+}
+
+.ssd-index-world[data-active-concern="pigmentation"] {
+  --index-bg: #EAE3F2;
+  --index-ink: #1D1328;
+  --index-muted: #4E3F61;
+  --index-accent: #452163;
+  --index-line: rgba(29, 19, 40, 0.15);
+  --index-plate: #FAF7FF;
+  --index-watermark: rgba(69, 33, 99, 0.11);
+}
+
+.ssd-index-world[data-active-concern="hair"] {
+  --index-bg: #E3EFE8;
+  --index-ink: #11241B;
+  --index-muted: #3A5448;
+  --index-accent: #164632;
+  --index-line: rgba(17, 36, 27, 0.15);
+  --index-plate: #F7FCF9;
+  --index-watermark: rgba(22, 70, 50, 0.11);
+}
+
+.ssd-index-world[data-active-concern="medical"] {
+  --index-bg: #F3ECE0;
+  --index-ink: #22180E;
+  --index-muted: #5C4936;
+  --index-accent: #5C3214;
+  --index-line: rgba(34, 24, 14, 0.15);
+  --index-plate: #FFFDF8;
+  --index-watermark: rgba(92, 50, 20, 0.11);
+}
+
+/* Domain 05: Nocturnal Laser Calibration Mode (Dark Chiaroscuro World!) */
+.ssd-index-world[data-active-concern="laser"] {
+  --index-bg: #1E0B13;
+  --index-ink: #F7F1E8;
+  --index-muted: #D5C3C9;
+  --index-accent: #DFC08E;
+  --index-line: rgba(247, 241, 232, 0.18);
+  --index-plate: #2D121E;
+  --index-watermark: rgba(223, 192, 142, 0.12);
+}
+
+.ssd-index-world[data-active-concern="aesthetic"] {
+  --index-bg: #F4EAE2;
+  --index-ink: #211318;
+  --index-muted: #5B434B;
+  --index-accent: #681834;
+  --index-line: rgba(33, 19, 24, 0.15);
+  --index-plate: #FFFDF9;
+  --index-watermark: rgba(104, 24, 52, 0.11);
+}
+
+.ssd-index-header {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  align-items: end;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--index-line);
+}
+
+.ssd-index-header__title-col {
+  grid-column: 1 / 7;
+}
+
+.ssd-index-header__copy-col {
+  grid-column: 7 / 13;
+}
+
+.ssd-main .ssd-section-title,
+.ssd-section-title {
+  margin: 0;
+  font-family: var(--ssd-serif);
+  font-weight: 400;
+  font-size: clamp(3rem, 5.8vw, 5.4rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--index-ink) !important;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.ssd-main .ssd-section-title em,
+.ssd-section-title em {
+  color: var(--index-accent) !important;
+}
+
+.ssd-main .ssd-index-header__intro,
+.ssd-index-header__intro {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--index-muted) !important;
+}
+
+.ssd-mobile-concern-ribbon {
+  display: none;
+}
+
+.ssd-index-architecture {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 32px;
+  padding-top: 28px;
+  align-items: start;
+}
+
+/* Left Column: 6 Monumental Typographic Concern Rows */
+.ssd-index-list {
+  grid-column: 1 / 6;
+  display: flex;
+  flex-direction: column;
+}
+
+.ssd-index-row {
+  appearance: none;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--index-line);
+  padding: 20px 8px 20px 0;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 18px;
+  gap: 12px;
+  align-items: baseline;
+  text-align: left;
+  color: var(--index-ink);
+  cursor: pointer;
+  transition: transform 0.25s var(--ssd-ease), opacity 0.25s var(--ssd-ease);
+}
+
+.ssd-index-row:not(.is-active) {
+  opacity: 0.56;
+}
+
+.ssd-index-row:hover,
+.ssd-index-row.is-active {
+  opacity: 1;
+  transform: translateX(10px);
+}
+
+.ssd-index-row__num {
+  font-family: var(--ssd-serif);
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--index-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.ssd-index-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ssd-index-row__word {
+  font-family: var(--ssd-serif);
+  font-size: clamp(2rem, 3.3vw, 3.1rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  overflow-wrap: break-word;
+}
+
+.ssd-index-row.is-active .ssd-index-row__word {
+  font-weight: 600;
+  color: var(--index-accent);
+}
+
+.ssd-index-row__whisper {
+  font-size: 0.82rem;
+  color: var(--index-muted);
+  display: none;
+}
+
+.ssd-index-row.is-active .ssd-index-row__whisper {
+  display: block;
+}
+
+.ssd-index-row__indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: transparent;
+  border: 1px solid var(--index-accent);
+  align-self: center;
+}
+
+.ssd-index-row.is-active .ssd-index-row__indicator {
+  background-color: var(--index-accent);
+  transform: scale(1.25);
+}
+
+/* Right Column: 3-Plane NIRO-Inspired Protagonist Stage */
+.ssd-protagonist-stage {
+  grid-column: 6 / 13;
+  position: sticky;
+  top: 96px;
+  padding-left: clamp(20px, 3vw, 44px);
+  border-left: 1px solid var(--index-line);
+  transition: opacity 0.22s var(--ssd-ease), transform 0.22s var(--ssd-ease);
+}
+
+.ssd-protagonist-stage.is-switching {
+  opacity: 0.55;
+  transform: translateY(6px);
+}
+
+/* Plane 1: Giant Background Classification Word */
+.ssd-protagonist-stage__giant-word {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  font-family: var(--ssd-serif);
+  font-size: clamp(4.2rem, 8.2vw, 7.8rem);
+  font-weight: 600;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--index-watermark);
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+/* Plane 3: Edge-Peeking "Next Domain" Stamp (NIRO Inspiration) */
+.ssd-edge-stamp {
+  position: absolute;
+  right: 52px;
+  top: 4px;
+  z-index: 5;
+  background-color: var(--index-accent);
+  color: var(--ssd-white);
+  border: 1px solid var(--index-line);
+  border-radius: 999px;
+  padding: 10px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transform: rotate(3.5deg);
+  box-shadow: 0 12px 28px rgba(17, 8, 12, 0.16);
+  transition: transform 0.25s var(--ssd-ease), background-color 0.25s var(--ssd-ease), color 0.25s var(--ssd-ease);
+}
+
+.ssd-index-world[data-active-concern="laser"] .ssd-edge-stamp {
+  color: var(--ssd-ink);
+}
+
+.ssd-edge-stamp:hover {
+  transform: rotate(0deg) scale(1.04);
+}
+
+.ssd-edge-stamp__kicker {
+  font-size: 0.68rem;
+  opacity: 0.86;
+}
+
+.ssd-edge-stamp__target {
+  font-family: var(--ssd-serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+/* Plane 2: Foreground Sculptural Specimen Plate + Interactive Pins */
+.ssd-protagonist-stage__theater {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 24px;
+  align-items: end;
+  padding-top: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--index-line);
+}
+
+.ssd-protagonist-plate {
+  margin: 0;
+  position: relative;
+  width: 240px;
+  height: 240px;
+  background-color: var(--index-plate);
+  border: 1px solid var(--index-line);
+  padding: 18px;
+  box-shadow: 0 22px 48px rgba(23, 18, 20, 0.12);
+  transform: rotate(-1.2deg);
+  transition: transform 0.32s var(--ssd-ease), background-color 0.32s var(--ssd-ease);
+}
+
+.ssd-protagonist-plate:hover {
+  transform: rotate(0deg) translateY(-3px);
+}
+
+.ssd-protagonist-plate__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.ssd-pin {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background-color: var(--ssd-white);
+  color: var(--ssd-ink);
+  border: 1px solid var(--ssd-wine);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(23, 18, 20, 0.18);
+  transition: transform 0.2s var(--ssd-ease), background-color 0.2s var(--ssd-ease), color 0.2s var(--ssd-ease);
+}
+
+.ssd-pin--1 {
+  top: 14px;
+  left: -10px;
+}
+
+.ssd-pin--2 {
+  bottom: 14px;
+  right: -10px;
+}
+
+.ssd-pin.is-active,
+.ssd-pin:hover {
+  background-color: var(--ssd-wine);
+  color: var(--ssd-white);
+  transform: scale(1.04);
+}
+
+.ssd-pin__num {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.18);
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ssd-pin-readout {
+  padding-bottom: 4px;
+}
+
+.ssd-pin-readout__folio {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--index-accent);
+  margin-bottom: 8px;
+}
+
+.ssd-main .ssd-pin-readout__text,
+.ssd-pin-readout__text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--index-ink) !important;
+  padding: 12px 14px;
+  background-color: rgba(255, 255, 255, 0.42);
+  border-left: 2px solid var(--index-accent);
+}
+
+.ssd-index-world[data-active-concern="laser"] .ssd-pin-readout__text {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.ssd-protagonist-stage__editorial {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--index-line);
+}
+
+.ssd-main .ssd-protagonist-stage__pull,
+.ssd-protagonist-stage__pull {
+  margin: 0 0 10px;
+  font-family: var(--ssd-serif);
+  font-weight: 500;
+  font-size: clamp(1.65rem, 2.5vw, 2.3rem);
+  line-height: 1.08;
+  color: var(--index-ink) !important;
+}
+
+.ssd-main .ssd-protagonist-stage__summary,
+.ssd-protagonist-stage__summary {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 0.96rem;
+  line-height: 1.62;
+  color: var(--index-muted) !important;
+}
+
+.ssd-symptom-refiner {
+  padding: 18px 0;
+}
+
+.ssd-symptom-refiner__label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--index-muted);
+  margin-bottom: 10px;
+}
+
+.ssd-symptom-refiner__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ssd-chip {
+  padding: 8px 14px;
+  background-color: transparent;
+  border: 1px solid var(--index-line);
+  color: var(--index-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ssd-ease), color 0.2s var(--ssd-ease), border-color 0.2s var(--ssd-ease);
+}
+
+.ssd-chip:hover,
+.ssd-chip.is-selected {
+  background-color: var(--index-accent);
+  border-color: var(--index-accent);
+  color: var(--ssd-white);
+}
+
+.ssd-index-world[data-active-concern="laser"] .ssd-chip.is-selected {
+  color: var(--ssd-ink);
+}
+
+.ssd-symptom-refiner__note {
+  margin: 10px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--index-ink);
+}
+
+.ssd-protagonist-stage__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.ssd-btn--stage-primary {
+  background-color: var(--index-accent);
+  color: var(--ssd-white);
+  border-color: var(--index-accent);
+}
+
+.ssd-index-world[data-active-concern="laser"] .ssd-btn--stage-primary {
+  color: var(--ssd-ink);
+}
+
+.ssd-btn--stage-secondary {
+  background-color: transparent;
+  color: var(--index-ink);
+  border-color: var(--index-line);
+}
+
+/* ==========================================================================
+   EXPERIENCE 04 LEAD-IN — TREATMENT EXHIBITION & COLOPHON
+   ========================================================================== */
+.ssd-exhibition {
+  padding: clamp(56px, 7vw, 92px) 0 48px;
+  background-color: var(--ssd-nocturne);
+  color: var(--ssd-ivory);
+}
+
+.ssd-exhibition__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--ssd-line-light);
+}
+
+.ssd-main .ssd-exhibition__title,
+.ssd-exhibition__title {
+  margin: 0;
+  font-family: var(--ssd-serif);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 4.8vw, 4.4rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  color: var(--ssd-ivory) !important;
+}
+
+.ssd-main .ssd-exhibition__title em,
+.ssd-exhibition__title em {
+  color: var(--ssd-gold) !important;
+}
+
+.ssd-main .ssd-exhibition__sub,
+.ssd-exhibition__sub {
+  margin: 10px 0 0;
+  max-width: 58ch;
+  font-size: 0.96rem;
+  color: var(--ssd-ivory-soft) !important;
+}
+
+.ssd-exhibition__controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ssd-rail-btn {
+  width: 44px;
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+  background-color: transparent;
+  border: 1px solid var(--ssd-line-light);
+  color: var(--ssd-ivory);
+  cursor: pointer;
+  transition: background-color 0.2s var(--ssd-ease), border-color 0.2s var(--ssd-ease);
+}
+
+.ssd-rail-btn:hover {
+  background-color: var(--ssd-wine);
+  border-color: var(--ssd-gold);
+}
+
+.ssd-rail-counter {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ssd-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.ssd-exhibition__rail {
+  margin-top: 28px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(420px, 78vw);
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: inline mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+  padding-bottom: 12px;
+}
+
+.ssd-exhibition__rail::-webkit-scrollbar {
+  display: none;
+}
+
+.ssd-exhibition__rail.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+
+.ssd-folio {
+  scroll-snap-align: start;
+  min-height: 340px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid var(--ssd-line-light);
+  transition: transform 0.25s var(--ssd-ease);
+}
+
+.ssd-folio:hover {
+  transform: translateY(-4px);
+}
+
+.ssd-folio--paper,
+.ssd-main .ssd-folio--paper .ssd-folio__heading,
+.ssd-main .ssd-folio--paper .ssd-folio__copy,
+.ssd-main .ssd-folio--paper .ssd-folio__link {
+  background-color: var(--ssd-paper);
+  color: var(--ssd-ink) !important;
+}
+
+.ssd-folio--wine,
+.ssd-main .ssd-folio--wine .ssd-folio__heading,
+.ssd-main .ssd-folio--wine .ssd-folio__copy,
+.ssd-main .ssd-folio--wine .ssd-folio__link {
+  background-color: var(--ssd-wine-deep);
+  color: var(--ssd-ivory) !important;
+}
+
+.ssd-folio__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.ssd-folio__num {
+  font-family: var(--ssd-serif);
+  font-size: 1.1rem;
+  font-style: italic;
+}
+
+.ssd-folio__thumb {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  background-color: rgba(255, 255, 255, 0.72);
+  padding: 8px;
+  border: 1px solid var(--ssd-line-dark);
+}
+
+.ssd-folio__heading {
+  margin: 18px 0 8px;
+  font-family: var(--ssd-serif);
+  font-weight: 500;
+  font-size: clamp(1.85rem, 2.6vw, 2.4rem);
+  line-height: 0.96;
+}
+
+.ssd-folio__copy {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  opacity: 0.88;
+}
+
+.ssd-folio__link {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Colophon & Verified Jammu Branches */
+.ssd-colophon {
+  margin-top: 44px;
+  padding-top: 28px;
+  border-top: 1px solid var(--ssd-line-light);
+}
+
+.ssd-colophon__clinics {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 24px;
+  align-items: center;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--ssd-line-light);
+}
+
+.ssd-colophon__branch {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ssd-colophon__branch strong {
+  font-family: var(--ssd-serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--ssd-gold);
+}
+
+.ssd-colophon__branch span {
+  font-size: 0.84rem;
+  color: var(--ssd-ivory-soft);
+}
+
+.ssd-colophon__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ssd-colophon__tel,
+.ssd-colophon__wa,
+.ssd-colophon__book {
+  padding: 9px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--ssd-line-light);
+  color: var(--ssd-ivory);
+}
+
+.ssd-colophon__book {
+  background-color: var(--ssd-gold);
+  border-color: var(--ssd-gold);
+  color: var(--ssd-ink);
+}
+
+.ssd-colophon__routes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  padding-top: 18px;
+}
+
+.ssd-colophon__routes a {
+  font-size: 0.82rem;
+  color: var(--ssd-ivory-soft);
+  text-decoration: none;
+}
+
+.ssd-colophon__routes a:hover {
+  color: var(--ssd-gold);
+}
+
+/* Hide desktop floating quickbar so spreads remain unobstructed */
+@media (min-width: 861px) {
+  html.editorial-v37 body.cms-home-page .v37-quickbar,
+  .v37-quickbar {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   TABLET (768×1024) & MOBILE (390×844) RESPONSIVE ARCHITECTURE
+   ========================================================================== */
+@media (max-width: 1080px) {
+  .ssd-shell {
+    width: min(calc(100% - 40px), 1380px);
+  }
+
+  .ssd-chapter-dock {
+    display: none;
+  }
+
+  .ssd-cover__stage {
+    grid-template-columns: 1fr 300px;
+  }
+
+  .ssd-cover__type-plane {
+    grid-column: 1 / 2;
+  }
+
+  .ssd-cover__protagonist-plane {
+    grid-column: 2 / 3;
+  }
+
+  .ssd-cover__branch-ledger {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ssd-provenance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ssd-provenance-cell {
+    border-bottom: 1px solid var(--ssd-line-dark);
+  }
+
+  .ssd-index-header,
+  .ssd-index-architecture {
+    grid-template-columns: 1fr;
+  }
+
+  .ssd-index-header__title-col,
+  .ssd-index-header__copy-col,
+  .ssd-index-list,
+  .ssd-protagonist-stage {
+    grid-column: 1 / -1;
+  }
+
+  .ssd-protagonist-stage {
+    position: relative;
+    top: auto;
+    padding-left: 0;
+    padding-top: 28px;
+    border-left: 0;
+  }
+
+  .ssd-colophon__clinics {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .ssd-shell {
+    width: calc(100% - 28px);
+  }
+
+  .ssd-cover {
+    min-height: auto;
+    padding: 14px 0 22px;
+  }
+
+  .ssd-cover__folio-bar {
+    font-size: 0.72rem;
+    padding-bottom: 10px;
+  }
+
+  .ssd-cover__folio-item:nth-child(2),
+  .ssd-cover__folio-item:nth-child(3) {
+    display: none;
+  }
+
+  /* Intentional Mobile Magazine Cover Composition */
+  .ssd-cover__stage {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 12px;
+    align-items: start;
+    padding: 12px 0;
+  }
+
+  .ssd-cover__type-plane {
+    grid-column: 1 / -1;
+    display: contents;
+  }
+
+  .ssd-masthead {
+    grid-column: 1 / -1;
+    font-size: clamp(3rem, 13vw, 4.1rem);
+    margin-bottom: 6px;
+  }
+
+  .ssd-masthead__row2 {
+    padding-left: 16px;
+  }
+
+  .ssd-cover__deck {
+    grid-column: 1 / 2;
+    margin-top: 0;
+    font-size: 0.82rem;
+    line-height: 1.46;
+  }
+
+  .ssd-cover__protagonist-plane {
+    grid-column: 2 / 3;
+    grid-row: 2 / 4;
+    align-self: start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ssd-cover__giant-word {
+    display: none;
+  }
+
+  .ssd-archival-plate {
+    width: 100%;
+    padding: 6px 6px 10px;
+    transform: rotate(-1deg);
+  }
+
+  .ssd-archival-plate__img {
+    max-height: 205px;
+  }
+
+  .ssd-archival-plate__caption strong {
+    font-size: 0.92rem;
+  }
+
+  .ssd-archival-plate__caption span {
+    font-size: 0.65rem;
+  }
+
+  .ssd-specimen-stamp {
+    position: relative;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    width: 100%;
+    padding: 6px;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+    transform: none;
+  }
+
+  .ssd-specimen-stamp__frame {
+    height: 44px;
+    padding: 3px;
+  }
+
+  .ssd-specimen-stamp__img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .ssd-specimen-stamp__meta {
+    padding-top: 0;
+  }
+
+  .ssd-specimen-stamp__tag {
+    font-size: 0.66rem;
+    line-height: 1.2;
+  }
+
+  .ssd-specimen-stamp__link {
+    display: none;
+  }
+
+  .ssd-cover__cta-group {
+    grid-column: 1 / 2;
+    margin-top: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .ssd-btn {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 0.76rem;
+  }
+
+  .ssd-cover__index-jump {
+    display: none;
+  }
+
+  .ssd-cover-lens {
+    grid-column: 1 / -1;
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+
+  .ssd-cover-lens__hint {
+    display: none;
+  }
+
+  .ssd-cover-lens__btn {
+    padding: 6px 10px;
+    font-size: 0.74rem;
+  }
+
+  .ssd-cover__branch-ledger {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding-top: 12px;
+  }
+
+  .ssd-branch-cell__name {
+    font-size: 0.68rem;
+  }
+
+  .ssd-branch-cell__hours {
+    font-size: 0.76rem;
+  }
+
+  /* Mobile Skin Index: Sticky Tactile Concern Ribbon + Immediate Stage */
+  .ssd-mobile-concern-ribbon {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 14px 0 6px;
+    scrollbar-width: none;
+    position: sticky;
+    top: 64px;
+    z-index: 20;
+    background-color: var(--index-bg);
+  }
+
+  .ssd-mobile-concern-ribbon::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ssd-ribbon-pill {
+    flex: none;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--index-line);
+    background-color: rgba(255, 255, 255, 0.45);
+    color: var(--index-ink);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ssd-ribbon-pill.is-active {
+    background-color: var(--index-accent);
+    border-color: var(--index-accent);
+    color: var(--ssd-white);
+  }
+
+  .ssd-index-architecture {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 24px;
+  }
+
+  .ssd-protagonist-stage__theater {
+    grid-template-columns: 148px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .ssd-protagonist-plate {
+    width: 148px;
+    height: 148px;
+    padding: 12px;
+  }
+
+  .ssd-pin {
+    font-size: 0.64rem;
+    padding: 4px 7px;
+  }
+
+  .ssd-pin__title {
+    display: none;
+  }
+
+  .ssd-edge-stamp {
+    padding: 6px 12px;
+  }
+
+  .ssd-edge-stamp__target {
+    font-size: 0.88rem;
+  }
+
+  .ssd-exhibition__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ssd-marquee__track {
+    animation: none !important;
+  }
+
+  .ssd-archival-plate,
+  .ssd-specimen-stamp,
+  .ssd-watermark-band__track,
+  .ssd-protagonist-stage,
+  .ssd-protagonist-plate,
+  .ssd-index-row,
+  .ssd-folio,
+  .ssd-btn {
+    transition: none !important;
+    transform: none !important;
+  }
+}

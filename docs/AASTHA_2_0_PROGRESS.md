@@ -1,10 +1,44 @@
 # Aastha 2.0 progress
 
-**Updated:** 29 October 2026
-**Working branch:** `antigravity/living-skin-editorial-v1`
-**Current milestone:** The Living Skin Editorial — First Two Screens Gate (`?prototype=living-skin`)
-**Previous checkpoints:** `d7f6b7d` (Antigravity two-direction checkpoint), `a4d873d` (OmniRush handoff), `bbf5aba`
+**Updated:** 30 October 2026
+**Working branch:** `antigravity/aastha-interactive-v3`
+**Current milestone:** Interactive V3 — *Skin, Seen Differently* (`?prototype=interactive-v3`) alongside Preserved *Living Skin Editorial* (`?prototype=living-skin`)
+**Previous checkpoints:** `8df898a` (pre-V3 working-tree checkpoint), `7fbbbf9` (*The Living Skin Editorial* protected baseline), `d7f6b7d` (Antigravity two-direction checkpoint), `a4d873d` (OmniRush handoff), `bbf5aba`
 **Deployment status:** local-only; no Render or production changes
+
+## 30 October 2026 — Interactive V3 (*Skin, Seen Differently*) & Three-Way Comparison Gate
+
+Following the Creative Director's V3 brief and the owner's direction to **preserve *The Living Skin Editorial* (`?prototype=living-skin`) as a protected creative baseline** while exploring a bolder, Drink-NIRO-inspired interactive alternative on an isolated branch (`antigravity/aastha-interactive-v3`), we completed:
+
+1. **Stage 1 — Real Reference Deconstruction (`docs/AASTHA_V3_REFERENCE_DECONSTRUCTION.md`):**
+   - Probed **Drink NIRO** (`https://www.allthingsniro.com/`) and the **Original Aastha Editorial Concept** (`https://aastha-editorial-concept-preview.onrender.com/`) in Playwright, capturing NIRO's real interactive states (`niro-1-opening.png`, `niro-3-clicked-drink.png`, `niro-5-clicked-story.png`, `niro-6-drink-scrolled.png`) and the Original Concept's concern explorer and draggable rail (`concept-1-opening-1440x900.png` through `concept-5-treatment-rail.png`). Documented `allthingswtf.com`'s `ERR_CONNECTION_RESET` honestly without inventing observations.
+2. **Stage 2 — 5-Frame Visual Storyboard (`docs/AASTHA_V3_EXPERIENCE_STORYBOARD.md` + `audit-artifacts/v3/v3-experience-storyboard-5-frames.png`):**
+   - Designed and rendered a 5-frame storyboard mapping the cover opening, transition pulse, default concern index, active concern transformation (including Nocturne mode), and draggable treatment exhibition lead-in.
+3. **Stage 3 & 4 — Interactive V3 Browser Prototype (`http://127.0.0.1:8003/?prototype=interactive-v3`):**
+   - **Experience 01 — Nocturnal Cover (`#ssd-cover`):** Deep bordeaux-to-espresso cover (`#1A0810`) with 3-plane spatial layering: Plane 1 giant serif classification word (`FOLLICULAR` / `MELANOCYTIC` / `TRICHOLOGY`), Plane 2 tilted archival portrait plate of Dr. Cheena Langer (`337px` rendered width from the `340×514` / `596×900` approved WebP with `mix-blend-mode: multiply` over warm rag paper), and Plane 3 interactive Specimen Stamp (`[data-ssd-lens-img]`) controlled by the **Interactive Clinical Lens** switcher (`[data-ssd-lens-btn]`).
+   - **Experience 02 — Kinetic Editorial Transition (`#ssd-pulse`):** Running deep wine service marquee with `Pause / Resume` (`[data-ssd-marquee-toggle]`), scroll-linked outline watermark (`[data-ssd-watermark]`), and 4-column interactive provenance ledger with cursor spotlight and one-time count-up.
+   - **Experience 03 — The Skin Index (`#ssd-skin-index`):** Full-bleed color-shifting stage (`data-active-concern="acne|pigmentation|hair|medical|laser|aesthetic"`, including **Nocturnal Espresso-Wine Dark Mode for `05 Laser Dermatology`**), pairing 6 monumental typographic rows (`[data-ssd-concern]`) + mobile sticky ribbon (`[data-ssd-ribbon]`) with a **Drink-NIRO-inspired 3-Plane Protagonist Stage** (giant background classification word, foreground `240×240` tilted specimen plate with 2 interactive anatomical callout pins `[data-ssd-pin="1|2"]`, edge-peeking `Next Domain` oval stamp `[data-ssd-next-stamp]`, and 3 interactive symptom chips `[data-ssd-chip="1|2|3"]`).
+   - **Experience 04 Lead-In (`#ssd-exhibition` & `#ssd-consult`):** Click-safe draggable horizontal treatment exhibition (`[data-ssd-drag-rail]`) with `Prev`/`Next` controls, live `01 / 06` counter, and verified Jammu clinics colophon.
+4. **Preservation of All Earlier Variants:**
+   - `http://127.0.0.1:8003/` — Baseline CMS v37 (`HTTP 200`)
+   - `http://127.0.0.1:8003/?prototype=living-skin` — Protected *The Living Skin Editorial* (`HTTP 200`, untouched)
+   - `http://127.0.0.1:8003/?prototype=interactive-v3` — New *Interactive V3: Skin, Seen Differently* (`HTTP 200`)
+   - `http://127.0.0.1:8003/?prototype=direction1` & `/?prototype=direction2` — Earlier Antigravity prototypes (`HTTP 200`)
+
+### Files added or updated in this milestone
+
+- `docs/AASTHA_V3_REFERENCE_DECONSTRUCTION.md`
+- `docs/AASTHA_V3_EXPERIENCE_STORYBOARD.md`
+- `home/templates/home/editorial_v37/prototype_v3.html`
+- `home/static/css/editorial-v37-v3.css`
+- `home/static/js/editorial-v37-v3.js`
+- `home/templates/home/home_page.html`
+- `home/templates/home/editorial_v37/prototype_switcher.html`
+- `home/templates/home/editorial_v37/prototype_direction1.html`
+- `home/templates/home/editorial_v37/prototype_direction2.html`
+- `tools/capture_v3_skin_seen_differently.cjs`
+
+**STOP GATE:** Stopping for three-way comparison review (Original Editorial Concept vs. Preserved Living Skin Editorial vs. Interactive V3) by the owner and ChatGPT.
 
 ## 29 October 2026 — The Living Skin Editorial (First Two Screens Gate)
 

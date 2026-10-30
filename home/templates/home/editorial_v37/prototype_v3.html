@@ -1,0 +1,746 @@
+{% load static wagtailimages_tags %}
+{% include "home/editorial_v37/prototype_switcher.html" with active_proto="v3" %}
+
+<div class="ssd-scroll-progress" data-ssd-progress aria-hidden="true"></div>
+
+<nav class="ssd-chapter-dock" aria-label="Editorial chapters" data-ssd-dock>
+  <a href="#ssd-cover" class="ssd-chapter-dock__link is-active" data-ssd-dock-link="ssd-cover" aria-current="location">
+    <span class="ssd-chapter-dock__pip" aria-hidden="true"></span>
+    <span class="ssd-chapter-dock__label">Cover</span>
+  </a>
+  <a href="#ssd-pulse" class="ssd-chapter-dock__link" data-ssd-dock-link="ssd-pulse">
+    <span class="ssd-chapter-dock__pip" aria-hidden="true"></span>
+    <span class="ssd-chapter-dock__label">Pulse</span>
+  </a>
+  <a href="#ssd-skin-index" class="ssd-chapter-dock__link" data-ssd-dock-link="ssd-skin-index">
+    <span class="ssd-chapter-dock__pip" aria-hidden="true"></span>
+    <span class="ssd-chapter-dock__label">Skin Index</span>
+  </a>
+  <a href="#ssd-exhibition" class="ssd-chapter-dock__link" data-ssd-dock-link="ssd-exhibition">
+    <span class="ssd-chapter-dock__pip" aria-hidden="true"></span>
+    <span class="ssd-chapter-dock__label">Exhibition</span>
+  </a>
+  <a href="#ssd-consult" class="ssd-chapter-dock__link" data-ssd-dock-link="ssd-consult">
+    <span class="ssd-chapter-dock__pip" aria-hidden="true"></span>
+    <span class="ssd-chapter-dock__label">Clinics</span>
+  </a>
+</nav>
+
+<main id="main-content" class="ssd-main" data-ssd-root tabindex="-1">
+
+  <section id="ssd-cover" class="ssd-cover" data-ssd-cover data-cover-lens="acne" aria-labelledby="ssd-cover-title">
+    <div class="ssd-cover__aura" aria-hidden="true"></div>
+    <div class="ssd-cover__grid-mesh" aria-hidden="true"></div>
+
+    <div class="ssd-shell">
+      <div class="ssd-cover__folio-bar">
+        <span class="ssd-cover__folio-item">Aastha Skin &amp; Dermato-Cosmetic Centre, Jammu</span>
+        <span class="ssd-cover__folio-item">Dr. Cheena Langer, MBBS, MD Dermatology</span>
+        <span class="ssd-cover__folio-item">Karan Nagar (11:00 AM–3:00 PM) &amp; Paloura (6:00 PM–8:00 PM)</span>
+      </div>
+
+      <div class="ssd-cover__stage">
+        <div class="ssd-cover__type-plane">
+          <h1 id="ssd-cover-title" class="ssd-masthead">
+            <span class="ssd-masthead__row1">Dermatology,</span>
+            <span class="ssd-masthead__row2">with clarity.</span>
+          </h1>
+
+          <p class="ssd-cover__deck">
+            Consult <strong>Dr. Cheena Langer</strong>, MBBS, MD Dermatology, Venereology &amp; Leprology, for diagnosis-led care across medical dermatology, acne and scars, pigmentation, hair and scalp concerns, calibrated lasers and surgical hair restoration.
+          </p>
+
+          <div class="ssd-cover__cta-group">
+            <a href="/book-appointment/" class="ssd-btn ssd-btn--gold">
+              <span>Book Consultation</span>
+              <svg class="ssd-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            </a>
+            <a href="{{ settings.home.SiteSettings.whatsapp_url|default:'https://wa.me/917006613362' }}" target="_blank" rel="noopener noreferrer" class="ssd-btn ssd-btn--ghost-light">
+              <span>WhatsApp Request</span>
+              <svg class="ssd-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            </a>
+            <a href="#ssd-skin-index" class="ssd-cover__index-jump">
+              <span>Explore The Skin Index</span>
+              <svg class="ssd-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            </a>
+          </div>
+
+          <div class="ssd-cover-lens" role="group" aria-label="Interactive clinical focus preview">
+            <div class="ssd-cover-lens__header">
+              <span class="ssd-cover-lens__title">Interactive Clinical Lens</span>
+              <span class="ssd-cover-lens__hint">Select a focus to shift the cover specimen</span>
+            </div>
+            <div class="ssd-cover-lens__buttons">
+              <button type="button" class="ssd-cover-lens__btn is-active" data-ssd-lens-btn="acne" aria-pressed="true"
+                data-lens-word="FOLLICULAR"
+                data-lens-img="{% static 'images/visual-cues/acne-care-512.webp' %}"
+                data-lens-tag="Follicular &amp; Scar Study"
+                data-lens-note="Active breakouts and acne scars require calming follicular inflammation before any peel or laser resurfacing."
+                data-lens-href="/treatments/acne-treatment/">
+                <span>Follicular &amp; Acne</span>
+              </button>
+              <button type="button" class="ssd-cover-lens__btn" data-ssd-lens-btn="pigmentation" aria-pressed="false"
+                data-lens-word="MELANOCYTIC"
+                data-lens-img="{% static 'images/visual-cues/pigmentation-care-512.webp' %}"
+                data-lens-tag="Melanocytic &amp; Tone Study"
+                data-lens-note="Melasma and post-acne marks in Indian skin demand pigment-depth assessment before selecting chemical or laser toning."
+                data-lens-href="/treatments/melasma-treatment/">
+                <span>Pigment &amp; Melasma</span>
+              </button>
+              <button type="button" class="ssd-cover-lens__btn" data-ssd-lens-btn="hair" aria-pressed="false"
+                data-lens-word="TRICHOLOGY"
+                data-lens-img="{% static 'images/visual-cues/hair-scalp-care-512.webp' %}"
+                data-lens-tag="Trichology &amp; Follicular Study"
+                data-lens-note="Diffuse shedding, androgenetic thinning and transplant planning begin with scalp and follicular density evaluation."
+                data-lens-href="/treatments/hair-fall-treatment/">
+                <span>Hair &amp; Trichology</span>
+              </button>
+            </div>
+            <p class="ssd-cover-lens__live-note" data-ssd-lens-note aria-live="polite">
+              Active breakouts and acne scars require calming follicular inflammation before any peel or laser resurfacing.
+            </p>
+          </div>
+        </div>
+
+        <div class="ssd-cover__protagonist-plane" data-ssd-protagonist>
+          <div class="ssd-cover__giant-word" data-ssd-cover-word aria-hidden="true">FOLLICULAR</div>
+          <figure class="ssd-archival-plate">
+            <div class="ssd-archival-plate__mat">
+              {% if page.hero_image %}
+                {% image page.hero_image max-420x900 format-webp as doctor_sm %}
+                {% image page.hero_image max-596x900 format-webp as doctor_lg %}
+                <img
+                  src="{{ doctor_lg.url }}"
+                  srcset="{{ doctor_sm.url }} 420w, {{ doctor_lg.url }} 596w"
+                  sizes="(max-width: 767px) 220px, 340px"
+                  width="{{ doctor_lg.width }}"
+                  height="{{ doctor_lg.height }}"
+                  alt="{{ page.hero_image.title|default:'Dr. Cheena Langer, MD Dermatologist at Aastha Skin Centre Jammu' }}"
+                  fetchpriority="high"
+                  decoding="async"
+                  class="ssd-archival-plate__img"
+                >
+              {% elif active_doctors.0.photo %}
+                {% image active_doctors.0.photo max-420x900 format-webp as doctor_sm %}
+                {% image active_doctors.0.photo max-596x900 format-webp as doctor_lg %}
+                <img
+                  src="{{ doctor_lg.url }}"
+                  srcset="{{ doctor_sm.url }} 420w, {{ doctor_lg.url }} 596w"
+                  sizes="(max-width: 767px) 220px, 340px"
+                  width="{{ doctor_lg.width }}"
+                  height="{{ doctor_lg.height }}"
+                  alt="Dr. Cheena Langer, MD Dermatologist at Aastha Skin Centre Jammu"
+                  fetchpriority="high"
+                  decoding="async"
+                  class="ssd-archival-plate__img"
+                >
+              {% else %}
+                <img
+                  src="/media/original_images/dr-cheena-langer-approved.webp"
+                  width="596"
+                  height="900"
+                  alt="Dr. Cheena Langer, MD Dermatologist at Aastha Skin Centre Jammu"
+                  fetchpriority="high"
+                  decoding="async"
+                  class="ssd-archival-plate__img"
+                >
+              {% endif %}
+            </div>
+            <figcaption class="ssd-archival-plate__caption">
+              <strong>Dr. Cheena Langer</strong>
+              <span>MBBS, MD Dermatology, Venereology &amp; Leprology</span>
+            </figcaption>
+          </figure>
+
+          <aside class="ssd-specimen-stamp" aria-label="Active clinical lens specimen">
+            <div class="ssd-specimen-stamp__frame">
+              <img
+                src="{% static 'images/visual-cues/acne-care-512.webp' %}"
+                width="512"
+                height="512"
+                alt="Dermatological cross-section study"
+                class="ssd-specimen-stamp__img"
+                data-ssd-lens-img
+              >
+            </div>
+            <div class="ssd-specimen-stamp__meta">
+              <span class="ssd-specimen-stamp__tag" data-ssd-lens-tag>Follicular &amp; Scar Study</span>
+              <a href="/treatments/acne-treatment/" class="ssd-specimen-stamp__link" data-ssd-lens-link>
+                <span>Read clinical guide</span>
+                <svg class="ssd-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="ssd-cover__branch-ledger" aria-label="Verified Jammu clinic hours and consultation fee">
+        <div class="ssd-branch-cell">
+          <span class="ssd-branch-cell__name">Karan Nagar / Amphalla Branch</span>
+          <strong class="ssd-branch-cell__hours">Doctor Slots: 11:00 AM – 3:00 PM</strong>
+        </div>
+        <div class="ssd-branch-cell">
+          <span class="ssd-branch-cell__name">Paloura Chowk Branch</span>
+          <strong class="ssd-branch-cell__hours">Doctor Slots: 6:00 PM – 8:00 PM</strong>
+        </div>
+        <div class="ssd-branch-cell">
+          <span class="ssd-branch-cell__name">Clinic Reception (Both Centres)</span>
+          <strong class="ssd-branch-cell__hours">10:00 AM – 8:00 PM (Same-Day Confirmation)</strong>
+        </div>
+        <div class="ssd-branch-cell">
+          <span class="ssd-branch-cell__name">Standard Consultation</span>
+          <strong class="ssd-branch-cell__hours">&#8377;{{ settings.home.SiteSettings.consultation_fee|floatformat:"0"|default:"500" }} Consultation Fee</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ssd-pulse" class="ssd-transition" aria-label="Clinical philosophy and practice credentials">
+    <div class="ssd-marquee" data-ssd-marquee>
+      <div class="ssd-marquee__viewport">
+        <div class="ssd-marquee__track" data-ssd-marquee-track>
+          <ul class="ssd-marquee__set">
+            <li class="ssd-marquee__item">Acne &amp; scar architecture</li>
+            <li class="ssd-marquee__item">Melasma &amp; pigment science</li>
+            <li class="ssd-marquee__item">Hair fall &amp; scalp diagnosis</li>
+            <li class="ssd-marquee__item">Medical dermatology</li>
+            <li class="ssd-marquee__item">Calibrated laser medicine</li>
+            <li class="ssd-marquee__item">Dermatosurgery &amp; aesthetics</li>
+          </ul>
+          <ul class="ssd-marquee__set" aria-hidden="true">
+            <li class="ssd-marquee__item">Acne &amp; scar architecture</li>
+            <li class="ssd-marquee__item">Melasma &amp; pigment science</li>
+            <li class="ssd-marquee__item">Hair fall &amp; scalp diagnosis</li>
+            <li class="ssd-marquee__item">Medical dermatology</li>
+            <li class="ssd-marquee__item">Calibrated laser medicine</li>
+            <li class="ssd-marquee__item">Dermatosurgery &amp; aesthetics</li>
+          </ul>
+        </div>
+      </div>
+      <button type="button" class="ssd-marquee__toggle" data-ssd-marquee-toggle aria-pressed="false" aria-label="Pause scrolling service stream">
+        Pause
+      </button>
+    </div>
+
+    <div class="ssd-watermark-band" aria-hidden="true">
+      <div class="ssd-watermark-band__track" data-ssd-watermark>
+        <span>Diagnosis before intervention</span>
+        <span class="ssd-watermark-band__sep">&mdash;</span>
+        <span>Evidence before procedure</span>
+        <span class="ssd-watermark-band__sep">&mdash;</span>
+        <span>Individualised dermatology</span>
+      </div>
+    </div>
+
+    <div class="ssd-shell">
+      <div class="ssd-provenance-grid" data-ssd-spotlight-group>
+        <div class="ssd-provenance-cell" data-ssd-spotlight>
+          <strong class="ssd-provenance-cell__num" data-ssd-count="20" data-ssd-suffix="+">20+</strong>
+          <span class="ssd-provenance-cell__label">Years in clinical medicine &amp; dermatological care</span>
+        </div>
+        <div class="ssd-provenance-cell" data-ssd-spotlight>
+          <strong class="ssd-provenance-cell__num">MD</strong>
+          <span class="ssd-provenance-cell__label">Dermatology, Venereology &amp; Leprology specialist</span>
+        </div>
+        <div class="ssd-provenance-cell" data-ssd-spotlight>
+          <strong class="ssd-provenance-cell__num" data-ssd-count="2">2</strong>
+          <span class="ssd-provenance-cell__label">Jammu centres open 10:00 AM – 8:00 PM</span>
+        </div>
+        <div class="ssd-provenance-cell" data-ssd-spotlight>
+          <strong class="ssd-provenance-cell__num">&#8377;{{ settings.home.SiteSettings.consultation_fee|floatformat:"0"|default:"500" }}</strong>
+          <span class="ssd-provenance-cell__label">In-clinic consultation with reception slot confirmation</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ssd-skin-index" class="ssd-index-world" data-ssd-stage data-active-concern="acne" aria-labelledby="ssd-index-heading">
+    <div class="ssd-shell">
+      <header class="ssd-index-header">
+        <div class="ssd-index-header__title-col">
+          <h2 id="ssd-index-heading" class="ssd-section-title">
+            What is your skin <em>asking</em> for?
+          </h2>
+        </div>
+        <div class="ssd-index-header__copy-col">
+          <p class="ssd-index-header__intro">
+            Explore the six clinical domains below. Selecting a concern transforms the specimen stage, highlights anatomical targets, and reveals dermatologist-written guidance without pretending to diagnose online.
+          </p>
+        </div>
+      </header>
+
+      <div class="ssd-mobile-concern-ribbon" role="toolbar" aria-label="Quick concern switcher">
+        <button type="button" class="ssd-ribbon-pill is-active" data-ssd-ribbon="acne">Acne &amp; Scars</button>
+        <button type="button" class="ssd-ribbon-pill" data-ssd-ribbon="pigmentation">Pigmentation</button>
+        <button type="button" class="ssd-ribbon-pill" data-ssd-ribbon="hair">Hair &amp; Scalp</button>
+        <button type="button" class="ssd-ribbon-pill" data-ssd-ribbon="medical">Medical Skin</button>
+        <button type="button" class="ssd-ribbon-pill" data-ssd-ribbon="laser">Laser Nocturne</button>
+        <button type="button" class="ssd-ribbon-pill" data-ssd-ribbon="aesthetic">Aesthetics</button>
+      </div>
+
+      <div class="ssd-index-architecture">
+        <div class="ssd-index-list" role="listbox" aria-label="Dermatology concern domains">
+
+          <button
+            type="button"
+            role="option"
+            aria-selected="true"
+            class="ssd-index-row is-active"
+            data-ssd-concern="acne"
+            data-giant-word="FOLLICULAR"
+            data-next-label="Pigmentation"
+            data-next-key="pigmentation"
+            data-folio="Domain 01 — Follicular &amp; Scar Architecture"
+            data-title="Acne &amp; Scars"
+            data-pull="Control active breakouts first so today’s inflammation does not become tomorrow’s scar."
+            data-summary="Recurring pimples, comedones, hormonal jawline flares and depressed acne scars stem from distinct follicular and dermal triggers. Dr. Cheena Langer stabilises the skin barrier and active lesions before sequencing peels, microneedling or subcision."
+            data-img="{% static 'images/visual-cues/acne-care-512.webp' %}"
+            data-img-alt="3D cross-section of sebaceous follicle and acne care"
+            data-pin1-label="Epidermal &amp; Sebaceous Pore"
+            data-pin1-detail="Targeted medical retinoids, anti-inflammatory care and comedone control calm active pore congestion."
+            data-pin2-label="Dermal Collagen &amp; Scar Tether"
+            data-pin2-detail="Once active flares settle, rolling and boxcar scars are addressed with subcision, microneedling or fractional resurfacing."
+            data-route-href="/treatments/acne-treatment/"
+            data-route-label="Explore Acne &amp; Scar Pathway"
+            data-chip1-label="Recurring breakouts &amp; whiteheads"
+            data-chip1-note="Active inflammatory and comedonal acne responds best to structured prescription care before procedural peels."
+            data-chip1-href="/treatments/acne-treatment/"
+            data-chip2-label="Adult jawline &amp; hormonal flares"
+            data-chip2-note="Cyclical lower-face acne is evaluated for endocrine sensitivity alongside barrier-safe topical regimens."
+            data-chip2-href="/conditions/acne/"
+            data-chip3-label="Pitted acne scars &amp; uneven texture"
+            data-chip3-note="Depressed rolling, boxcar and ice-pick scars require collagen remodelling once active lesions are quiet."
+            data-chip3-href="/treatments/acne-scar-treatment/"
+          >
+            <span class="ssd-index-row__num">01</span>
+            <span class="ssd-index-row__main">
+              <span class="ssd-index-row__word">Acne &amp; Scars</span>
+              <span class="ssd-index-row__whisper">active breakouts, hormonal flares &amp; scar remodelling</span>
+            </span>
+            <span class="ssd-index-row__indicator" aria-hidden="true"></span>
+          </button>
+
+          <button
+            type="button"
+            role="option"
+            aria-selected="false"
+            class="ssd-index-row"
+            data-ssd-concern="pigmentation"
+            data-giant-word="MELANOCYTIC"
+            data-next-label="Hair &amp; Scalp"
+            data-next-key="hair"
+            data-folio="Domain 02 — Melanocytic &amp; Phototype Science"
+            data-title="Pigmentation"
+            data-pull="Treat the depth and trigger of pigment—never bleach or over-peel Indian skin."
+            data-summary="Melasma, sun-induced lentigines and post-inflammatory dark marks behave differently across Indian phototypes. Conservative melanocyte stabilisation, photoprotection and depth-appropriate protocols prevent rebound darkening."
+            data-img="{% static 'images/visual-cues/pigmentation-care-512.webp' %}"
+            data-img-alt="3D cross-section of epidermal and dermal melanin layers"
+            data-pin1-label="Epidermal Melanin Distribution"
+            data-pin1-detail="Superficial sun spots and post-acne marks respond to gentle medical brightening and calibrated superficial peels."
+            data-pin2-label="Dermal Vascular-Pigment Complex"
+            data-pin2-detail="Deep or mixed melasma requires strict UV/visible-light defence and low-fluence laser toning to avoid rebound."
+            data-route-href="/treatments/melasma-treatment/"
+            data-route-label="Explore Melasma &amp; Pigment Pathway"
+            data-chip1-label="Symmetric cheek or forehead melasma"
+            data-chip1-note="Hormonal and UV-triggered melasma needs barrier-gentle medical maintenance before any energy device."
+            data-chip1-href="/treatments/melasma-treatment/"
+            data-chip2-label="Dark marks left after acne heals"
+            data-chip2-note="Post-inflammatory hyperpigmentation fades predictably when active acne and harsh scrubbing are stopped."
+            data-chip2-href="/treatments/chemical-peels/"
+            data-chip3-label="Sun spots &amp; uneven facial tone"
+            data-chip3-note="Photodamage and dullness are assessed for pigment depth before selecting medical peels or laser toning."
+            data-chip3-href="/treatments/laser-toning/"
+          >
+            <span class="ssd-index-row__num">02</span>
+            <span class="ssd-index-row__main">
+              <span class="ssd-index-row__word">Pigmentation</span>
+              <span class="ssd-index-row__whisper">melasma, sun spots &amp; post-inflammatory marks</span>
+            </span>
+            <span class="ssd-index-row__indicator" aria-hidden="true"></span>
+          </button>
+
+          <button
+            type="button"
+            role="option"
+            aria-selected="false"
+            class="ssd-index-row"
+            data-ssd-concern="hair"
+            data-giant-word="TRICHOLOGY"
+            data-next-label="Medical Skin"
+            data-next-key="medical"
+            data-folio="Domain 03 — Trichology &amp; Hair Restoration"
+            data-title="Hair &amp; Scalp"
+            data-pull="Every hair restoration plan begins with the shedding pattern and scalp examination."
+            data-summary="Telogen effluvium, androgenetic pattern thinning, alopecia areata and scalp inflammation require distinct medical foundations before considering PRP, GFC or surgical hair transplantation."
+            data-img="{% static 'images/visual-cues/hair-scalp-care-512.webp' %}"
+            data-img-alt="3D cross-section of hair follicles and scalp dermis"
+            data-pin1-label="Scalp Surface &amp; Seborrheic Barrier"
+            data-pin1-detail="Flaking, folliculitis and scalp inflammation are cleared first to create a healthy follicular environment."
+            data-pin2-label="Follicular Bulb &amp; Growth Cycle"
+            data-pin2-detail="Miniaturised follicles are supported with medical therapy, PRP/GFC or surgical restoration when indicated."
+            data-route-href="/treatments/hair-fall-treatment/"
+            data-route-label="Explore Hair &amp; Scalp Pathway"
+            data-chip1-label="Diffuse shedding or sudden hair fall"
+            data-chip1-note="Post-illness, nutritional or stress-linked shedding is evaluated clinically before starting targeted therapy."
+            data-chip1-href="/treatments/hair-fall-treatment/"
+            data-chip2-label="Receding hairline or crown thinning"
+            data-chip2-note="Patterned thinning combines medical stabilisation with regenerative PRP/GFC or hair transplant evaluation."
+            data-chip2-href="/treatments/hair-transplant/"
+            data-chip3-label="Patchy hair loss or scalp scaling"
+            data-chip3-note="Coin-shaped alopecia areata patches and stubborn dandruff require direct dermatological diagnosis."
+            data-chip3-href="/conditions/hair-loss/"
+          >
+            <span class="ssd-index-row__num">03</span>
+            <span class="ssd-index-row__main">
+              <span class="ssd-index-row__word">Hair &amp; Scalp</span>
+              <span class="ssd-index-row__whisper">shedding, pattern thinning, PRP/GFC &amp; transplant</span>
+            </span>
+            <span class="ssd-index-row__indicator" aria-hidden="true"></span>
+          </button>
+
+          <button
+            type="button"
+            role="option"
+            aria-selected="false"
+            class="ssd-index-row"
+            data-ssd-concern="medical"
+            data-giant-word="CELLULAR"
+            data-next-label="Laser Nocturne"
+            data-next-key="laser"
+            data-folio="Domain 04 — Clinical &amp; Pediatric Dermatology"
+            data-title="Medical Dermatology"
+            data-pull="Look-alike rashes have different causes—avoid steroid-combination guesswork."
+            data-summary="Eczema, psoriasis, urticaria, fungal infections, vitiligo and childhood skin conditions frequently mimic one another. Over-the-counter steroid creams often mask and worsen fungal rashes; accurate diagnosis restores comfort safely."
+            data-img="{% static 'images/visual-cues/allergy-inflammatory-rashes-512.webp' %}"
+            data-img-alt="3D cross-section of inflamed skin barrier and immune response"
+            data-pin1-label="Stratum Corneum Barrier Integrity"
+            data-pin1-detail="Eczema and contact dermatitis require barrier lipid repair alongside targeted anti-inflammatory care."
+            data-pin2-label="Fungal &amp; Immune Differentiation"
+            data-pin2-detail="Distinguishing tinea (ringworm) from psoriasis or eczema prevents steroid-modified recurrence."
+            data-route-href="/conditions/"
+            data-route-label="Explore Medical Dermatology Guides"
+            data-chip1-label="Itchy rashes, eczema or hives"
+            data-chip1-note="Recurring itch, wheals and dry patches are assessed for barrier triggers and allergic patterns."
+            data-chip1-href="/conditions/eczema/"
+            data-chip2-label="Ring-like or spreading fungal infection"
+            data-chip2-note="Stubborn fungal infections require complete antifungal courses and stopping mixed steroid tubes."
+            data-chip2-href="/treatments/fungal-infection-treatment/"
+            data-chip3-label="Psoriasis, vitiligo or nail changes"
+            data-chip3-note="Chronic autoimmune and pigment-loss conditions are managed with structured, long-term medical care."
+            data-chip3-href="/conditions/psoriasis/"
+          >
+            <span class="ssd-index-row__num">04</span>
+            <span class="ssd-index-row__main">
+              <span class="ssd-index-row__word">Medical Dermatology</span>
+              <span class="ssd-index-row__whisper">eczema, fungal rashes, psoriasis, vitiligo &amp; children</span>
+            </span>
+            <span class="ssd-index-row__indicator" aria-hidden="true"></span>
+          </button>
+
+          <button
+            type="button"
+            role="option"
+            aria-selected="false"
+            class="ssd-index-row"
+            data-ssd-concern="laser"
+            data-giant-word="PHOTOTHERMAL"
+            data-next-label="Aesthetics"
+            data-next-key="aesthetic"
+            data-folio="Domain 05 — Calibrated Laser Medicine (Nocturne Mode)"
+            data-title="Laser Dermatology"
+            data-pull="Parameters chosen by a dermatologist for Indian skin—never a one-setting-fits-all salon preset."
+            data-summary="From laser hair reduction and pigment toning to carbon peels and tattoo removal, wavelength, fluence and cooling intervals are calibrated by Dr. Cheena Langer to protect melanin-rich skin."
+            data-img="{% static 'images/visual-cues/advanced-laser-care-512.webp' %}"
+            data-img-alt="3D cross-section of selective laser photothermolysis in skin"
+            data-pin1-label="Selective Chromophore Targeting"
+            data-pin1-detail="Laser energy targets follicular melanin or tattoo ink while sparing surrounding epidermal tissue."
+            data-pin2-label="Thermal Relaxation &amp; Cooling"
+            data-pin2-detail="Calibrated pulse durations and pre/post-cooling safeguard Indian phototypes against thermal marks."
+            data-route-href="/treatments/laser-hair-reduction/"
+            data-route-label="Explore Calibrated Laser Pathways"
+            data-chip1-label="Unwanted facial or body hair"
+            data-chip1-note="Medical laser hair reduction is tailored to hair thickness, skin phototype and hormonal background."
+            data-chip1-href="/treatments/laser-hair-reduction/"
+            data-chip2-label="Refractory pigment or tattoo ink"
+            data-chip2-note="Q-switched and toning protocols break down targeted pigment particles across spaced sessions."
+            data-chip2-href="/treatments/laser-toning/"
+            data-chip3-label="Resurfacing for pores &amp; scars"
+            data-chip3-note="Fractional laser resurfacing is scheduled with clear downtime guidance and strict sun protection."
+            data-chip3-href="/treatments/acne-scar-treatment/"
+          >
+            <span class="ssd-index-row__num">05</span>
+            <span class="ssd-index-row__main">
+              <span class="ssd-index-row__word">Laser Dermatology</span>
+              <span class="ssd-index-row__whisper">hair reduction, pigment toning &amp; fractional lasers</span>
+            </span>
+            <span class="ssd-index-row__indicator" aria-hidden="true"></span>
+          </button>
+
+          <button
+            type="button"
+            role="option"
+            aria-selected="false"
+            class="ssd-index-row"
+            data-ssd-concern="aesthetic"
+            data-giant-word="ARCHITECTURAL"
+            data-next-label="Acne &amp; Scars"
+            data-next-key="acne"
+            data-folio="Domain 06 — Restrained Dermato-Aesthetics"
+            data-title="Aesthetic Dermatology"
+            data-pull="Restrained aesthetic medicine that respects natural facial proportion and skin health."
+            data-summary="Medical chemical peels, hydradermabrasion, skin boosters, anti-wrinkle care and minor dermatosurgery (mole, wart and skin-tag removal) are planned only after examining skin barrier health."
+            data-img="{% static 'images/visual-cues/skin-quality-ageing-512.webp' %}"
+            data-img-alt="3D cross-section of dermal collagen and skin barrier"
+            data-pin1-label=" Controlled Epidermal Renewal"
+            data-pin1-detail="Medical-grade chemical peels and medical facials refresh dullness without stripping the barrier."
+            data-pin2-label="Dermal Elasticity &amp; Minor Surgery"
+            data-pin2-detail="Collagen support and precision radiofrequency/surgical removal of benign growths in sterile conditions."
+            data-route-href="/treatments/"
+            data-route-label="Explore Aesthetic &amp; Procedural Care"
+            data-chip1-label="Dullness, uneven tone &amp; peels"
+            data-chip1-note="Depth-controlled chemical peels are matched to your skin sensitivity and recovery window."
+            data-chip1-href="/treatments/chemical-peels/"
+            data-chip2-label="Fine lines, firmness &amp; pro-ageing"
+            data-chip2-note="Evidence-based retinoids, photoprotection and in-clinic collagen remodeling support healthy ageing."
+            data-chip2-href="/treatments/anti-ageing-treatment/"
+            data-chip3-label="Moles, skin tags, warts &amp; cysts"
+            data-chip3-note="Benign skin growths are examined clinically before safe dermatosurgical removal."
+            data-chip3-href="/treatments/"
+          >
+            <span class="ssd-index-row__num">06</span>
+            <span class="ssd-index-row__main">
+              <span class="ssd-index-row__word">Aesthetic Dermatology</span>
+              <span class="ssd-index-row__whisper">medical peels, barrier renewal &amp; minor dermatosurgery</span>
+            </span>
+            <span class="ssd-index-row__indicator" aria-hidden="true"></span>
+          </button>
+
+        </div>
+
+        <aside class="ssd-protagonist-stage" data-ssd-lens aria-live="polite">
+          <div class="ssd-protagonist-stage__giant-word" data-ssd-stage-word aria-hidden="true">FOLLICULAR</div>
+
+          <button type="button" class="ssd-edge-stamp" data-ssd-next-stamp aria-label="Switch to next concern domain">
+            <span class="ssd-edge-stamp__kicker">Next Domain</span>
+            <strong class="ssd-edge-stamp__target" data-ssd-next-label>Pigmentation</strong>
+          </button>
+
+          <div class="ssd-protagonist-stage__theater">
+            <figure class="ssd-protagonist-plate" data-ssd-specimen-card>
+              <img
+                src="{% static 'images/visual-cues/acne-care-512.webp' %}"
+                width="512"
+                height="512"
+                alt="3D cross-section of sebaceous follicle and acne care"
+                class="ssd-protagonist-plate__img"
+                data-ssd-stage-img
+              >
+              <button type="button" class="ssd-pin ssd-pin--1 is-active" data-ssd-pin="1" aria-expanded="true">
+                <span class="ssd-pin__num">1</span>
+                <span class="ssd-pin__title" data-ssd-pin1-label>Epidermal &amp; Sebaceous Pore</span>
+              </button>
+              <button type="button" class="ssd-pin ssd-pin--2" data-ssd-pin="2" aria-expanded="false">
+                <span class="ssd-pin__num">2</span>
+                <span class="ssd-pin__title" data-ssd-pin2-label>Dermal Collagen &amp; Scar Tether</span>
+              </button>
+            </figure>
+
+            <div class="ssd-pin-readout" data-ssd-pin-readout>
+              <span class="ssd-pin-readout__folio" data-ssd-stage-folio>Domain 01 — Follicular &amp; Scar Architecture</span>
+              <p class="ssd-pin-readout__text" data-ssd-pin-text>
+                Targeted medical retinoids, anti-inflammatory care and comedone control calm active pore congestion.
+              </p>
+            </div>
+          </div>
+
+          <div class="ssd-protagonist-stage__editorial">
+            <h3 class="ssd-protagonist-stage__pull" data-ssd-stage-pull>
+              Control active breakouts first so today’s inflammation does not become tomorrow’s scar.
+            </h3>
+            <p class="ssd-protagonist-stage__summary" data-ssd-stage-summary>
+              Recurring pimples, comedones, hormonal jawline flares and depressed acne scars stem from distinct follicular and dermal triggers. Dr. Cheena Langer stabilises the skin barrier and active lesions before sequencing peels, microneedling or subcision.
+            </p>
+          </div>
+
+          <div class="ssd-symptom-refiner">
+            <span class="ssd-symptom-refiner__label">Refine by what you notice (educational routing only):</span>
+            <div class="ssd-symptom-refiner__chips" role="group" aria-label="Symptom pattern refinement">
+              <button type="button" class="ssd-chip is-selected" data-ssd-chip="1" aria-pressed="true">
+                Recurring breakouts &amp; whiteheads
+              </button>
+              <button type="button" class="ssd-chip" data-ssd-chip="2" aria-pressed="false">
+                Adult jawline &amp; hormonal flares
+              </button>
+              <button type="button" class="ssd-chip" data-ssd-chip="3" aria-pressed="false">
+                Pitted acne scars &amp; uneven texture
+              </button>
+            </div>
+            <p class="ssd-symptom-refiner__note" data-ssd-chip-note>
+              Active inflammatory and comedonal acne responds best to structured prescription care before procedural peels.
+            </p>
+          </div>
+
+          <div class="ssd-protagonist-stage__actions">
+            <a href="/treatments/acne-treatment/" class="ssd-btn ssd-btn--stage-primary" data-ssd-stage-link>
+              <span data-ssd-stage-link-label>Explore Acne &amp; Scar Pathway</span>
+              <svg class="ssd-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            </a>
+            <a href="/book-appointment/" class="ssd-btn ssd-btn--stage-secondary">
+              <span>Request Consultation</span>
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="ssd-exhibition" class="ssd-exhibition" aria-labelledby="ssd-exhibition-heading">
+    <div class="ssd-shell">
+      <header class="ssd-exhibition__header">
+        <div>
+          <h2 id="ssd-exhibition-heading" class="ssd-exhibition__title">
+            Clinical pathways, <em>curated by diagnosis.</em>
+          </h2>
+          <p class="ssd-exhibition__sub">
+            Drag horizontally or use the gallery controls to inspect verified treatment pathways before visiting our Karan Nagar or Paloura centres.
+          </p>
+        </div>
+        <div class="ssd-exhibition__controls" aria-label="Treatment exhibition navigation">
+          <button type="button" class="ssd-rail-btn" data-ssd-rail-prev aria-label="Previous treatment folio">
+            <svg class="ssd-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+          <span class="ssd-rail-counter" data-ssd-rail-counter aria-live="polite">01 / 06</span>
+          <button type="button" class="ssd-rail-btn" data-ssd-rail-next aria-label="Next treatment folio">
+            <svg class="ssd-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="ssd-exhibition__rail" data-ssd-drag-rail tabindex="0" role="region" aria-label="Draggable treatment exhibition">
+        <article class="ssd-folio ssd-folio--paper">
+          <div class="ssd-folio__top">
+            <span class="ssd-folio__num">Folio 01</span>
+            <img src="{% static 'images/visual-cues/acne-care-256.webp' %}" width="128" height="128" alt="" class="ssd-folio__thumb">
+          </div>
+          <div class="ssd-folio__body">
+            <h3 class="ssd-folio__heading">Acne &amp; Scar Architecture</h3>
+            <p class="ssd-folio__copy">Medical stabilization of active breakouts followed by tailored chemical peels, microneedling or subcision for textural scars.</p>
+          </div>
+          <a href="/treatments/acne-treatment/" class="ssd-folio__link">
+            <span>Open Acne Pathway</span>
+            <svg class="ssd-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </a>
+        </article>
+
+        <article class="ssd-folio ssd-folio--wine">
+          <div class="ssd-folio__top">
+            <span class="ssd-folio__num">Folio 02</span>
+            <img src="{% static 'images/visual-cues/pigmentation-care-256.webp' %}" width="128" height="128" alt="" class="ssd-folio__thumb">
+          </div>
+          <div class="ssd-folio__body">
+            <h3 class="ssd-folio__heading">Melasma &amp; Pigment Science</h3>
+            <p class="ssd-folio__copy">Depth-assessed pigment protocols combining barrier-safe medical actives, photoprotection and calibrated laser toning.</p>
+          </div>
+          <a href="/treatments/melasma-treatment/" class="ssd-folio__link">
+            <span>Open Pigment Pathway</span>
+            <svg class="ssd-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </a>
+        </article>
+
+        <article class="ssd-folio ssd-folio--paper">
+          <div class="ssd-folio__top">
+            <span class="ssd-folio__num">Folio 03</span>
+            <img src="{% static 'images/visual-cues/hair-scalp-care-256.webp' %}" width="128" height="128" alt="" class="ssd-folio__thumb">
+          </div>
+          <div class="ssd-folio__body">
+            <h3 class="ssd-folio__heading">Trichology, PRP/GFC &amp; Transplant</h3>
+            <p class="ssd-folio__copy">Diagnostic evaluation of hair shedding and scalp health with medical therapy, growth-factor protocols and surgical restoration.</p>
+          </div>
+          <a href="/treatments/hair-fall-treatment/" class="ssd-folio__link">
+            <span>Open Hair Pathway</span>
+            <svg class="ssd-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </a>
+        </article>
+
+        <article class="ssd-folio ssd-folio--wine">
+          <div class="ssd-folio__top">
+            <span class="ssd-folio__num">Folio 04</span>
+            <img src="{% static 'images/visual-cues/advanced-laser-care-256.webp' %}" width="128" height="128" alt="" class="ssd-folio__thumb">
+          </div>
+          <div class="ssd-folio__body">
+            <h3 class="ssd-folio__heading">Calibrated Laser Medicine</h3>
+            <p class="ssd-folio__copy">Dermatologist-supervised laser hair reduction, Q-switched toning and fractional resurfacing calibrated for Indian phototypes.</p>
+          </div>
+          <a href="/treatments/laser-hair-reduction/" class="ssd-folio__link">
+            <span>Open Laser Pathway</span>
+            <svg class="ssd-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </a>
+        </article>
+
+        <article class="ssd-folio ssd-folio--paper">
+          <div class="ssd-folio__top">
+            <span class="ssd-folio__num">Folio 05</span>
+            <img src="{% static 'images/visual-cues/allergy-inflammatory-rashes-256.webp' %}" width="128" height="128" alt="" class="ssd-folio__thumb">
+          </div>
+          <div class="ssd-folio__body">
+            <h3 class="ssd-folio__heading">Medical &amp; Pediatric Skin</h3>
+            <p class="ssd-folio__copy">Evidence-led care for eczema, psoriasis, chronic urticaria, vitiligo, fungal infections and childhood dermatology.</p>
+          </div>
+          <a href="/conditions/" class="ssd-folio__link">
+            <span>Open Conditions Atlas</span>
+            <svg class="ssd-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </a>
+        </article>
+
+        <article class="ssd-folio ssd-folio--wine">
+          <div class="ssd-folio__top">
+            <span class="ssd-folio__num">Folio 06</span>
+            <img src="{% static 'images/visual-cues/minor-dermatosurgery-256.webp' %}" width="128" height="128" alt="" class="ssd-folio__thumb">
+          </div>
+          <div class="ssd-folio__body">
+            <h3 class="ssd-folio__heading">Dermatosurgery &amp; Peels</h3>
+            <p class="ssd-folio__copy">Sterile in-clinic removal of benign moles, warts, skin tags and cysts alongside depth-controlled chemical peels.</p>
+          </div>
+          <a href="/treatments/" class="ssd-folio__link">
+            <span>Open All Treatments</span>
+            <svg class="ssd-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </a>
+        </article>
+      </div>
+    </div>
+
+    <div id="ssd-consult" class="ssd-shell ssd-colophon">
+      <div class="ssd-colophon__clinics">
+        <div class="ssd-colophon__branch">
+          <strong>Karan Nagar / Amphalla Branch, Jammu</strong>
+          <span>Doctor consultation window: 11:00 AM – 3:00 PM (confirm same-day availability with reception)</span>
+        </div>
+        <div class="ssd-colophon__branch">
+          <strong>Paloura Chowk Branch, Jammu</strong>
+          <span>Doctor consultation window: 6:00 PM – 8:00 PM (confirm same-day availability with reception)</span>
+        </div>
+        <div class="ssd-colophon__actions">
+          <a href="tel:+919796676541" class="ssd-colophon__tel">Call 97966 76541</a>
+          <a href="tel:+917006613362" class="ssd-colophon__tel">Call 70066 13362</a>
+          <a href="{{ settings.home.SiteSettings.whatsapp_url|default:'https://wa.me/917006613362' }}" target="_blank" rel="noopener noreferrer" class="ssd-colophon__wa">WhatsApp +91 70066 13362</a>
+          <a href="/book-appointment/" class="ssd-colophon__book">Request Appointment</a>
+        </div>
+      </div>
+
+      <nav class="ssd-colophon__routes" aria-label="Direct clinical directory routes">
+        <a href="/conditions/">Conditions Directory</a>
+        <a href="/treatments/">Treatments Library</a>
+        <a href="/doctors/">Dr. Cheena Langer Profile</a>
+        <a href="/locations/">Jammu Clinic Locations</a>
+        <a href="/contact/">Contact &amp; Directions</a>
+        {% for cond in featured_conditions|slice:":4" %}
+          <a href="{{ cond.url }}">{{ cond.title }}</a>
+        {% endfor %}
+        {% for treat in featured_treatments|slice:":4" %}
+          <a href="{{ treat.url }}">{{ treat.title }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+  </section>
+
+</main>

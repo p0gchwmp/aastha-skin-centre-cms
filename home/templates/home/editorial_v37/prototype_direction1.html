@@ -1,13 +1,4 @@
-{% extends "home/editorial_v37/base.html" %}
 {% load static wagtailimages_tags %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/editorial-v37-prototype1.css' %}">
-{% endblock %}
-
-{% block body_class %}release-v24 prototype-direction-1{% endblock %}
-
-{% block content %}
 {% include "home/editorial_v37/prototype_switcher.html" with active_proto="direction1" %}
 
 <main id="main-content" class="v37-atlas" tabindex="-1">
@@ -594,8 +585,3 @@
   </section>
 
 </main>
-{% endblock %}
-
-{% block extra_js %}
-<script src="{% static 'js/editorial-v37-prototypes.js' %}" defer></script>
-{% endblock %}
