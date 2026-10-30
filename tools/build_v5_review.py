@@ -12,7 +12,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 
 def git(*args):
-    return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+    return subprocess.check_output(["git", *args], cwd=ROOT, text=True, encoding="utf-8").strip()
 
 
 def shot(file, caption):
@@ -31,7 +31,7 @@ for name in ["v5-rollback-tests.log", "v5-rollback-corrected.log", "v5-enabled-t
 
 revision = {"branch": git("branch", "--show-current"), "sha": git("rev-parse", "HEAD"), "v4": "462beb0", "preservation_checkpoint": "50280bb", "preview": "http://127.0.0.1:8005/?prototype=v5", "backup": "C:/Projects/aastha-v4-safety-20261031", "deployed": False, "scope": "local creative review only"}
 (OUT / "git-checkpoint.json").write_text(json.dumps(revision, indent=2), encoding="utf-8")
-(OUT / "source.patch").write_text(subprocess.check_output(["git", "diff", "50280bb", "HEAD", "--", "home", "tools", "docs", "PRODUCT.md", "DESIGN.md", ".impeccable/design.json"], cwd=ROOT, text=True), encoding="utf-8")
+(OUT / "source.patch").write_text(subprocess.check_output(["git", "diff", "50280bb", "HEAD", "--", "home", "tools", "docs", "PRODUCT.md", "DESIGN.md", ".impeccable/design.json"], cwd=ROOT, text=True, encoding="utf-8"), encoding="utf-8")
 
 comparisons = ''.join(shot(f"comparisons/{name}-desktop.png", label) for name, label in [("original-concept", "Original owned editorial concept"), ("living-skin", "Preserved Living Skin"), ("v3", "Preserved V3"), ("v4-A", "V4 / Newsreader"), ("v4-B", "V4 / Cormorant"), ("v4-C", "V4 / Instrument Serif")])
 v5 = ''.join(shot(f"{name}-cover.png", label) for name, label in [("desktop-1440x900", "V5 / 1440 × 900"), ("desktop-1440x1000", "V5 / 1440 × 1000"), ("tablet-768x1024", "V5 / 768 × 1024"), ("mobile-390x844", "V5 / 390 × 844")])
