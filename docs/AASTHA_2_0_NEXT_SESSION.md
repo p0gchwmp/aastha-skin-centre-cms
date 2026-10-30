@@ -1,12 +1,26 @@
 # Aastha 2.0 — next session restart plan
 
 **Prepared:** 30 October 2026
-**Branch:** `antigravity/aastha-interactive-v3`
-**Current milestone:** Three-Way Creative Comparison Gate — Original Concept vs. Preserved *Living Skin Editorial* (`?prototype=living-skin`) vs. New *Interactive V3: Skin, Seen Differently* (`?prototype=interactive-v3`)
-**Previous checkpoints:** `8df898a` (pre-V3 checkpoint), `7fbbbf9` (*The Living Skin Editorial* on `antigravity/living-skin-editorial-v1`), `d7f6b7d` (Antigravity prototypes), `a4d873d` (OmniRush handoff), `bbf5aba`
+**Branch:** `antigravity/aastha-art-direction-v4`
+**Current milestone:** Art-Direction Overhaul V4 (`?prototype=art-direction-v4` + `&type=A|B|C`) alongside Preserved Interactive V3 (`?prototype=interactive-v3`) and Preserved *Living Skin Editorial* (`?prototype=living-skin`)
+**Previous checkpoints:** `2e71fcd` (Interactive V3), `8df898a` (pre-V3 checkpoint), `7fbbbf9` (*The Living Skin Editorial* on `antigravity/living-skin-editorial-v1`), `d7f6b7d` (Antigravity prototypes), `a4d873d` (OmniRush handoff), `bbf5aba`
 **Deployment:** local-only; do not push or deploy
 
-## Latest milestone — Interactive V3 (*Skin, Seen Differently*) & Protected Living Skin Comparison
+## Latest milestone — Art-Direction Overhaul V4 (`?prototype=art-direction-v4`)
+
+We implemented **Art Direction V4** (`http://127.0.0.1:8003/?prototype=art-direction-v4`) on an isolated branch (`antigravity/aastha-art-direction-v4`) while keeping all earlier designs (`/?prototype=interactive-v3`, `/?prototype=living-skin`, `/`, `/?prototype=direction1`, `/?prototype=direction2`) 100% functional.
+
+- Art Direction V4 (Treatment A Default — `Newsreader + Manrope`): `http://127.0.0.1:8003/?prototype=art-direction-v4`
+- Art Direction V4 Treatment B (`Cormorant Garamond + Manrope`): `http://127.0.0.1:8003/?prototype=art-direction-v4&type=B`
+- Art Direction V4 Treatment C (`Instrument Serif + Plus Jakarta Sans`): `http://127.0.0.1:8003/?prototype=art-direction-v4&type=C`
+- Preserved Interactive V3: `http://127.0.0.1:8003/?prototype=interactive-v3`
+- Protected Living Skin Editorial: `http://127.0.0.1:8003/?prototype=living-skin`
+- Baseline CMS v37: `http://127.0.0.1:8003/`
+- Capture script: `node tools/capture_v4_art_direction.cjs`
+- Portable review package: `audit-artifacts/v4-art-direction-review/` and `audit-artifacts/v4-art-direction-review.zip`
+- **Approval Gate:** Wait for owner and ChatGPT review of Art Direction V4 (including the 3 typography treatments and 18-item photography contact sheet) before promoting a direction or expanding to inner page templates.
+
+## Previous milestone (30 October 2026) — Interactive V3 (*Skin, Seen Differently*) & Protected Living Skin Comparison
 
 We implemented **Interactive V3 — *Skin, Seen Differently*** (`http://127.0.0.1:8003/?prototype=interactive-v3`) on an isolated branch (`antigravity/aastha-interactive-v3`) while preserving **The Living Skin Editorial** (`http://127.0.0.1:8003/?prototype=living-skin`) 100% intact.
 

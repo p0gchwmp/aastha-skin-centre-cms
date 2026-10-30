@@ -440,3 +440,53 @@ class EditorialV37UiIslandTests(SimpleTestCase):
         )
         self.assertNotIn("bklit-insights.js", combined)
         self.assertNotIn("data-bklit-clinical-mix", combined)
+
+
+    def test_v4_art_direction_overhaul_and_preserved_prototypes(self):
+        root = Path(__file__).resolve().parents[1]
+        v4_tpl = (root / "home" / "templates" / "home" / "editorial_v37" / "prototype_v4.html").read_text(encoding="utf-8")
+        v4_css = (root / "home" / "static" / "css" / "editorial-v37-v4.css").read_text(encoding="utf-8")
+        v4_js = (root / "home" / "static" / "js" / "editorial-v37-v4.js").read_text(encoding="utf-8")
+        ofl = (root / "home" / "static" / "fonts" / "OFL-LICENSES.txt").read_text(encoding="utf-8")
+
+        self.assertNotIn("visual-cues/", v4_tpl)
+        for expected in (
+            "Dr. Cheena Langer",
+            "9538",
+            "11:00 AM–3:00 PM",
+            "6:00 PM–8:00 PM",
+            "₹500",
+            "data-v4-shell",
+            "data-v4-lens-tab",
+            "data-v4-concern-tab",
+            "data-v4-folio-rail",
+        ):
+            with self.subTest(v4_tpl_contract=expected):
+                self.assertIn(expected, v4_tpl)
+
+        for token in (
+            "#F7F4ED",
+            "#E9E0D5",
+            "#E8C8BC",
+            "#D4DDD2",
+            "#722C46",
+            "#292425",
+            "Newsreader",
+            "Instrument Serif",
+            "Plus Jakarta Sans",
+        ):
+            with self.subTest(v4_css_token=token):
+                self.assertIn(token, v4_css)
+
+        self.assertIn("SIL OPEN FONT LICENSE", ofl)
+        self.assertIn("CONCERN_SPREADS", v4_js)
+
+        for preserved in (
+            "prototype_v3.html",
+            "prototype_living_skin.html",
+            "prototype_direction1.html",
+            "prototype_direction2.html",
+            "homepage.html",
+        ):
+            with self.subTest(preserved=preserved):
+                self.assertTrue((root / "home" / "templates" / "home" / "editorial_v37" / preserved).exists())

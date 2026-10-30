@@ -13,7 +13,9 @@
       <link rel="preload" as="image" href="{{ homepage_hero_lg.url }}" imagesrcset="{{ homepage_hero_sm.url }} 420w, {{ homepage_hero_lg.url }} 596w" imagesizes="(max-width: 780px) calc(100vw - 28px), 40vw" fetchpriority="high">
     {% endif %}
     {% include "home/partials/editorial_v37_assets.html" %}
-    {% if request.GET.prototype == 'interactive-v3' or request.GET.prototype == 'v3' or request.GET.prototype == 'skin-seen-differently' %}
+    {% if request.GET.prototype == 'art-direction-v4' or request.GET.prototype == 'v4' %}
+      <link rel="stylesheet" href="{% static 'css/editorial-v37-v4.css' %}">
+    {% elif request.GET.prototype == 'interactive-v3' or request.GET.prototype == 'v3' or request.GET.prototype == 'skin-seen-differently' %}
       <link rel="stylesheet" href="{% static 'css/editorial-v37-v3.css' %}">
     {% elif request.GET.prototype == 'living-skin' or request.GET.prototype == 'living-skin-v2' or request.GET.prototype == 'direction3' %}
       <link rel="stylesheet" href="{% static 'css/editorial-v37-living-skin.css' %}">
@@ -31,7 +33,9 @@
 {% endblock %}
 {% block content %}
 {% if editorial_v37_enabled %}
-  {% if request.GET.prototype == 'interactive-v3' or request.GET.prototype == 'v3' or request.GET.prototype == 'skin-seen-differently' %}
+  {% if request.GET.prototype == 'art-direction-v4' or request.GET.prototype == 'v4' %}
+    {% include "home/editorial_v37/prototype_v4.html" %}
+  {% elif request.GET.prototype == 'interactive-v3' or request.GET.prototype == 'v3' or request.GET.prototype == 'skin-seen-differently' %}
     {% include "home/editorial_v37/prototype_v3.html" %}
   {% elif request.GET.prototype == 'living-skin' or request.GET.prototype == 'living-skin-v2' or request.GET.prototype == 'direction3' %}
     {% include "home/editorial_v37/prototype_living_skin.html" %}
@@ -64,7 +68,9 @@
 {% endif %}
 {% endblock %}
 {% block extra_js %}
-  {% if editorial_v37_enabled and request.GET.prototype == 'interactive-v3' or editorial_v37_enabled and request.GET.prototype == 'v3' or editorial_v37_enabled and request.GET.prototype == 'skin-seen-differently' %}
+  {% if editorial_v37_enabled and request.GET.prototype == 'art-direction-v4' or editorial_v37_enabled and request.GET.prototype == 'v4' %}
+    <script src="{% static 'js/editorial-v37-v4.js' %}" defer></script>
+  {% elif editorial_v37_enabled and request.GET.prototype == 'interactive-v3' or editorial_v37_enabled and request.GET.prototype == 'v3' or editorial_v37_enabled and request.GET.prototype == 'skin-seen-differently' %}
     <script src="{% static 'js/editorial-v37-v3.js' %}" defer></script>
   {% elif editorial_v37_enabled and request.GET.prototype == 'living-skin' or editorial_v37_enabled and request.GET.prototype == 'living-skin-v2' or editorial_v37_enabled and request.GET.prototype == 'direction3' %}
     <script src="{% static 'js/editorial-v37-living-skin.js' %}" defer></script>

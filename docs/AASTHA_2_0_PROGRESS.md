@@ -1,12 +1,45 @@
 # Aastha 2.0 progress
 
 **Updated:** 30 October 2026
-**Working branch:** `antigravity/aastha-interactive-v3`
-**Current milestone:** Interactive V3 — *Skin, Seen Differently* (`?prototype=interactive-v3`) alongside Preserved *Living Skin Editorial* (`?prototype=living-skin`)
-**Previous checkpoints:** `8df898a` (pre-V3 working-tree checkpoint), `7fbbbf9` (*The Living Skin Editorial* protected baseline), `d7f6b7d` (Antigravity two-direction checkpoint), `a4d873d` (OmniRush handoff), `bbf5aba`
+**Working branch:** `antigravity/aastha-art-direction-v4`
+**Current milestone:** Art-Direction Overhaul V4 (`?prototype=art-direction-v4` + `&type=A|B|C`) alongside Preserved Interactive V3 (`?prototype=interactive-v3`) and Preserved *Living Skin Editorial* (`?prototype=living-skin`)
+**Previous checkpoints:** `2e71fcd` (Interactive V3 checkpoint), `8df898a` (pre-V3 working-tree checkpoint), `7fbbbf9` (*The Living Skin Editorial* protected baseline), `d7f6b7d` (Antigravity two-direction checkpoint), `a4d873d` (OmniRush handoff), `bbf5aba`
 **Deployment status:** local-only; no Render or production changes
 
-## 30 October 2026 — Interactive V3 (*Skin, Seen Differently*) & Three-Way Comparison Gate
+## 30 October 2026 (Part 2) — Art-Direction Overhaul V4 (`?prototype=art-direction-v4`)
+
+Following the Creative Director's Art-Direction Overhaul brief critiquing V3's dark bordeaux dominance (`#1A0810`), 3D isometric clinical cube clipart (`visual-cues/*-512.webp`), giant decorative background words (`FOLLICULAR`, `MELANOCYTIC`), floating specimen stamps, decorative anatomical pins, tilted frames, and multiply washes on Dr. Cheena Langer's portrait, we branched `antigravity/aastha-art-direction-v4` from `2e71fcd` and built a light-first, photographic, typographically bespoke **Art Direction V4 (`http://127.0.0.1:8003/?prototype=art-direction-v4`)** while preserving all earlier versions untouched:
+
+1. **18-Item Curated Photography Contact Sheet & Licensing Audit (`docs/AASTHA_V4_PHOTOGRAPHY_AND_ART_DIRECTION.md` + `audit-artifacts/v4-art-direction-review/v4-contact-sheet.png`):**
+   - Visually inspected every downloaded candidate photograph before inclusion; rejected and deleted stock candidates showing third-party cosmetic trademarks (`Act+Acre`, `Nécessaire`, `Curology`, `doTERRA`) and removed all 3D cube clipart (`visual-cues/*-512.webp`) from V4.
+   - Documented 18 items across Categories A–E: Dr. Cheena Langer's approved clinic portrait (`dr-cheena-langer-approved.webp`, `596×900` native -> rendered upright at `253×382 px` with zero blend modes, zero filters, zero tilt, and zero overlapping stamps), 8 visually verified unbranded Unsplash-licensed editorial photographs in `home/static/images/v4-editorial/`, prompt-referenced Unsplash benchmarks (`NXEi84bhtq0` by Muthia Ashifa Salsabella and `C08I6jjfnxE` by Yara Amaral), and 5 brand benchmarks (`Typology`, `Aesop`, `Ffern`, `Kinfolk`, `Augustinus Bader` — clearly labeled Reference Only / Not Reusable).
+2. **Light-First Colour System (`Section 4`):**
+   - Primary Warm Ivory (`#F7F4ED`), Soft Stone (`#E9E0D5`), Natural Skin Blush (`#E8C8BC` / `#F3E4DE`), Muted Botanical Sage (`#D4DDD2` / `#E8EEE6`), Warm Parchment (`#F1EBE0`), Aastha Wine accent (`#722C46`), and Soft Charcoal ink (`#292425`), achieving WCAG AA/AAA contrast across all surfaces with zero gradients, glassmorphism, or dark page dominance.
+3. **Three Self-Hosted Open-Source Typography Treatments (`Section 5`):**
+   - Self-hosted WOFF2 fonts in `home/static/fonts/` with full copyright and SIL Open Font License 1.1 texts in `home/static/fonts/OFL-LICENSES.txt`.
+   - Tested and captured on the exact same V4 hero (`1440×900`):
+     - **Treatment A (Recommended Default — `?prototype=art-direction-v4&type=A`):** `Newsreader` + `Manrope` (`v4-typography-A-newsreader.png`)
+     - **Treatment B (`?prototype=art-direction-v4&type=B`):** Re-art-directed `Cormorant Garamond` (weight `600`, upright roman discipline) + `Manrope` (`v4-typography-B-cormorant.png`)
+     - **Treatment C (`?prototype=art-direction-v4&type=C`):** `Instrument Serif` + `Plus Jakarta Sans` (`v4-typography-C-instrument.png`).
+4. **Re-Art-Directed First 4 Homepage Experiences (`prototype_v4.html`, `editorial-v37-v4.css`, `editorial-v37-v4.js`):**
+   - **Hero Cover (`#v4-cover`):** Asymmetric 12-column Warm Ivory spread pairing composed display typography, interactive 3-lens switcher (`01 Acne & Texture`, `02 Pigment & Tone`, `03 Hair & Scalp`), and consultation CTAs with an editorial photographic diptych (large `4:5` daylight skin/hair study + upright Lead Dermatologist Credential Card).
+   - **Marquee & Practice Strip (`#v4-marquee`):** Soft Stone (`#E9E0D5`) pauseable typographic ticker + 3-column verified practice bar (`MBBS, MD Dermatology · Reg. No. 9538`, `Karan Nagar 11:00 AM–3:00 PM · Paloura 6:00 PM–8:00 PM`, `₹500 Consultation · 10-day follow-up included`).
+   - **Interactive Concern Explorer (`#v4-concerns`):** 6 light-first atmospheric spreads (`01 Acne & Scars` through `06 Restrained Aesthetics`) with curated photography, honest captions (`Editorial visual study · Not a patient outcome`), dermatologist pull-quotes, and 3 clickable CMS monograph pathways per concern.
+   - **Horizontal Treatment Folio Rail & Jammu Colophon (`#v4-treatments` & `#v4-colophon`):** Draggable Soft Stone rail of 6 Warm Ivory photographic folios (`7px` drag threshold + `Prev / Next` + `01 / 06` counter) and two-branch Jammu consultation colophon.
+
+### Files added or updated in V4
+- `docs/AASTHA_V4_PHOTOGRAPHY_AND_ART_DIRECTION.md`
+- `home/templates/home/editorial_v37/prototype_v4.html`
+- `home/static/css/editorial-v37-v4.css`
+- `home/static/js/editorial-v37-v4.js`
+- `home/static/fonts/OFL-LICENSES.txt` + WOFF2 font files (`newsreader-*`, `instrument-serif-*`, `plus-jakarta-sans-*`)
+- `home/static/images/v4-editorial/` (8 visually verified unbranded editorial photographs)
+- `home/templates/home/home_page.html` & `home/templates/home/editorial_v37/prototype_switcher.html`
+- `home/test_editorial_v37.py`
+- `tools/capture_v4_art_direction.cjs`
+- `audit-artifacts/v4-art-direction-review/` & `audit-artifacts/v4-art-direction-review.zip`
+
+## 30 October 2026 (Part 1) — Interactive V3 (*Skin, Seen Differently*) & Three-Way Comparison Gate
 
 Following the Creative Director's V3 brief and the owner's direction to **preserve *The Living Skin Editorial* (`?prototype=living-skin`) as a protected creative baseline** while exploring a bolder, Drink-NIRO-inspired interactive alternative on an isolated branch (`antigravity/aastha-interactive-v3`), we completed:
 

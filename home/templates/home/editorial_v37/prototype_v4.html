@@ -1,0 +1,758 @@
+{% load static wagtailimages_tags %}
+{% include "home/editorial_v37/prototype_switcher.html" %}
+
+<div
+  class="v4-editorial-shell"
+  data-v4-shell
+  data-v4-type="{% if request.GET.type == 'B' or request.GET.type == 'b' %}B{% elif request.GET.type == 'C' or request.GET.type == 'c' %}C{% else %}A{% endif %}"
+>
+  <!-- Discreet Typography Study Switcher (Section 5: Three Real Typography Treatments) -->
+  <div class="v4-type-study-bar" role="region" aria-label="V4 Typography Art-Direction Study">
+    <div class="v4-type-study-inner">
+      <span class="v4-type-study-label">V4 Typography Study · Open-Source SIL OFL 1.1</span>
+      <div class="v4-type-study-options" role="group" aria-label="Select typography treatment">
+        <a
+          href="/?prototype=art-direction-v4&amp;type=A"
+          class="v4-type-pill"
+          data-v4-type-select="A"
+          aria-current="{% if not request.GET.type or request.GET.type == 'A' or request.GET.type == 'a' %}true{% else %}false{% endif %}"
+        >
+          <span>Treatment A · Newsreader + Manrope (Recommended)</span>
+        </a>
+        <a
+          href="/?prototype=art-direction-v4&amp;type=B"
+          class="v4-type-pill"
+          data-v4-type-select="B"
+          aria-current="{% if request.GET.type == 'B' or request.GET.type == 'b' %}true{% else %}false{% endif %}"
+        >
+          <span>Treatment B · Cormorant Garamond + Manrope</span>
+        </a>
+        <a
+          href="/?prototype=art-direction-v4&amp;type=C"
+          class="v4-type-pill"
+          data-v4-type-select="C"
+          aria-current="{% if request.GET.type == 'C' or request.GET.type == 'c' %}true{% else %}false{% endif %}"
+        >
+          <span>Treatment C · Instrument Serif + Plus Jakarta Sans</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <!-- ======================================================================
+         1. HERO COVER SPREAD (#v4-cover)
+         Light-First Editorial Composition · Warm Ivory (#F7F4ED) & Soft Stone (#E9E0D5)
+         ====================================================================== -->
+    <section id="v4-cover" class="v4-cover" aria-labelledby="v4-hero-heading">
+      <div class="v4-cover-container">
+        <div class="v4-cover-masthead">
+          <span class="v4-masthead-brand">Aastha Skin &amp; Dermato-Cosmetic Centre</span>
+          <div class="v4-masthead-meta">
+            <span>Karan Nagar &amp; Paloura · Jammu</span>
+            <span class="v4-masthead-dot" aria-hidden="true">•</span>
+            <span>Public Hours 10:00 AM–8:00 PM</span>
+            <span class="v4-masthead-dot" aria-hidden="true">•</span>
+            <span>Same-Day Slot Confirmation</span>
+          </div>
+        </div>
+
+        <div class="v4-cover-grid">
+          <!-- Left Editorial Column (5 of 12 cols) -->
+          <div class="v4-cover-editorial">
+            <div>
+              <p class="v4-eyebrow">Medical, Procedural &amp; Laser Dermatology</p>
+              <h1 id="v4-hero-heading" class="v4-cover-title">
+                Dermatology that reads the <em>living skin</em> before it prescribes.
+              </h1>
+              <p class="v4-cover-lead">
+                Every complexion carries its own clinical history—barrier sensitivity, pigment depth,
+                follicular rhythm, and regional climate. Across two Jammu centres, Dr. Cheena Langer
+                examines each patient in person before recommending medical, procedural, or laser care.
+              </p>
+            </div>
+
+            <!-- Interactive Clinical Focus Switcher -->
+            <div class="v4-lens-switcher" aria-label="Interactive Clinical Focus Lens">
+              <div class="v4-lens-header">
+                <span>Clinical Focus Study</span>
+                <span>Select lens to inspect</span>
+              </div>
+              <div class="v4-lens-tabs" role="tablist" aria-label="Clinical focus lenses">
+                <button
+                  type="button"
+                  role="tab"
+                  id="v4-lens-tab-acne"
+                  class="v4-lens-tab"
+                  aria-selected="true"
+                  data-v4-lens-tab="acne"
+                >
+                  <span class="v4-lens-tab-num">01</span>
+                  <span>Acne &amp; Texture</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="v4-lens-tab-pigment"
+                  class="v4-lens-tab"
+                  aria-selected="false"
+                  data-v4-lens-tab="pigment"
+                >
+                  <span class="v4-lens-tab-num">02</span>
+                  <span>Pigment &amp; Tone</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="v4-lens-tab-hair"
+                  class="v4-lens-tab"
+                  aria-selected="false"
+                  data-v4-lens-tab="hair"
+                >
+                  <span class="v4-lens-tab-num">03</span>
+                  <span>Hair &amp; Scalp</span>
+                </button>
+              </div>
+              <p class="v4-lens-summary" data-v4-lens-summary aria-live="polite">
+                Inflammatory acne, post-acne erythema, and atrophic textural scarring evaluated by scar
+                depth and barrier tolerance before combining medical regimens, chemical peels, or
+                fractional laser revision.
+              </p>
+              <a
+                href="/treatments/acne-scar-treatment/"
+                class="v4-lens-route"
+                data-v4-lens-route
+              >
+                Explore Acne &amp; Scar Revision Protocol →
+              </a>
+            </div>
+
+            <!-- Primary Consultation CTAs & Verified Practice Reassurance -->
+            <div>
+              <div class="v4-cover-actions">
+                <a href="/book-appointment/" class="v4-btn-primary">
+                  <span>Request Consultation</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+                <a
+                  href="https://wa.me/917006613362?text=Hello%20Aastha%20Skin%20Centre%2C%20I%20would%20like%20to%20request%20a%20consultation%20with%20Dr.%20Cheena%20Langer."
+                  class="v4-btn-secondary"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>WhatsApp Reception · +91 70066 13362</span>
+                </a>
+              </div>
+              <p class="v4-cover-reassurance">
+                <strong>₹500 consultation fee</strong> · Includes 10-day follow-up review · Reception confirms same-day doctor slot availability.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Photographic Diptych (7 of 12 cols) -->
+          <div class="v4-cover-diptych">
+            <!-- Primary Editorial Study Plate (4 of 7 cols) -->
+            <figure class="v4-study-figure">
+              <div class="v4-study-frame">
+                <img
+                  src="{% static 'images/v4-editorial/skin-freckles-closeup.jpg' %}"
+                  alt="Warm natural-light editorial close-up showing authentic facial skin texture and freckles"
+                  width="960"
+                  height="1200"
+                  class="v4-study-img"
+                  data-v4-hero-img
+                  fetchpriority="high"
+                >
+              </div>
+              <figcaption class="v4-study-caption">
+                <span class="v4-study-caption-tag" data-v4-hero-tag>Study I · Barrier &amp; Texture</span>
+                <span data-v4-hero-caption>Close-up skin texture study · Editorial mood study</span>
+              </figcaption>
+            </figure>
+
+            <!-- Secondary Upright Physician Portrait Card (3 of 7 cols — Zero blend modes, zero tilt, zero stamp) -->
+            <aside class="v4-doctor-card" aria-label="Lead Dermatologist Credential Card">
+              <div class="v4-doctor-kicker">
+                <span>Lead Dermatologist</span>
+                <span>In-Clinic</span>
+              </div>
+              <div class="v4-doctor-portrait-wrap">
+                {% if page.hero_image %}
+                  {% image page.hero_image max-420x900 format-webp as doctor_sm %}
+                  {% image page.hero_image max-596x900 format-webp as doctor_lg %}
+                  <img
+                    src="{{ doctor_lg.url }}"
+                    srcset="{{ doctor_sm.url }} 420w, {{ doctor_lg.url }} 596w"
+                    sizes="(max-width: 767px) 220px, 255px"
+                    alt="Dr. Cheena Langer, MD Dermatology, Venereology and Leprology at Aastha Skin Centre Jammu"
+                    width="{{ doctor_lg.width }}"
+                    height="{{ doctor_lg.height }}"
+                    class="v4-doctor-portrait-img"
+                  >
+                {% elif active_doctors.0.photo %}
+                  {% image active_doctors.0.photo max-420x900 format-webp as doctor_sm %}
+                  {% image active_doctors.0.photo max-596x900 format-webp as doctor_lg %}
+                  <img
+                    src="{{ doctor_lg.url }}"
+                    srcset="{{ doctor_sm.url }} 420w, {{ doctor_lg.url }} 596w"
+                    sizes="(max-width: 767px) 220px, 255px"
+                    alt="Dr. Cheena Langer, MD Dermatology, Venereology and Leprology at Aastha Skin Centre Jammu"
+                    width="{{ doctor_lg.width }}"
+                    height="{{ doctor_lg.height }}"
+                    class="v4-doctor-portrait-img"
+                  >
+                {% endif %}
+              </div>
+              <h2 class="v4-doctor-meta-name">Dr. Cheena Langer</h2>
+              <p class="v4-doctor-meta-degree">MBBS, MD Dermatology, Venereology &amp; Leprology</p>
+              <p class="v4-doctor-meta-reg">
+                J&amp;K Medical Council Registration No. 9538 · Registered 16 Jan 2007 · Laser &amp; Hair Transplant Specialist
+              </p>
+              <ul class="v4-doctor-slots" aria-label="Daily doctor consultation windows">
+                <li>
+                  <span>Karan Nagar / Amphalla</span>
+                  <span>11:00 AM–3:00 PM</span>
+                </li>
+                <li>
+                  <span>Paloura Chowk</span>
+                  <span>6:00 PM–8:00 PM</span>
+                </li>
+              </ul>
+              <a href="/dr-cheena-langer/" class="v4-doctor-profile-link">
+                <span>Read Physician Monograph</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         2. MARQUEE TRANSITION & VERIFIED PRACTICE STRIP (#v4-marquee)
+         Warm Stone (#E9E0D5) · Pauseable Ticker · Verified CMS Facts
+         ====================================================================== -->
+    <section
+      id="v4-marquee"
+      class="v4-marquee-section"
+      data-v4-marquee
+      data-marquee-paused="false"
+      aria-label="Clinical disciplines and practice schedule"
+    >
+      <div class="v4-marquee-bar">
+        <div class="v4-marquee-viewport">
+          <div class="v4-marquee-track">
+            <span class="v4-marquee-item">
+              <span>Clinical &amp; Pediatric Dermatology</span>
+              <span class="v4-marquee-sep" aria-hidden="true"></span>
+              <span>Acne &amp; Atrophic Scar Revision</span>
+              <span class="v4-marquee-sep" aria-hidden="true"></span>
+              <span>Melasma &amp; Q-Switched Pigment Care</span>
+              <span class="v4-marquee-sep" aria-hidden="true"></span>
+              <span>Trichology, PRP &amp; Hair Restoration</span>
+              <span class="v4-marquee-sep" aria-hidden="true"></span>
+              <span>Selective Laser Photothermolysis</span>
+              <span class="v4-marquee-sep" aria-hidden="true"></span>
+              <span>Restrained Injectable Aesthetics</span>
+              <span class="v4-marquee-sep" aria-hidden="true"></span>
+            </span>
+            <span class="v4-marquee-item" aria-hidden="true">
+              <span>Clinical &amp; Pediatric Dermatology</span>
+              <span class="v4-marquee-sep"></span>
+              <span>Acne &amp; Atrophic Scar Revision</span>
+              <span class="v4-marquee-sep"></span>
+              <span>Melasma &amp; Q-Switched Pigment Care</span>
+              <span class="v4-marquee-sep"></span>
+              <span>Trichology, PRP &amp; Hair Restoration</span>
+              <span class="v4-marquee-sep"></span>
+              <span>Selective Laser Photothermolysis</span>
+              <span class="v4-marquee-sep"></span>
+              <span>Restrained Injectable Aesthetics</span>
+              <span class="v4-marquee-sep"></span>
+            </span>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="v4-marquee-toggle"
+          data-v4-marquee-toggle
+          aria-pressed="false"
+        >
+          Pause Ticker
+        </button>
+      </div>
+
+      <div class="v4-practice-strip">
+        <div class="v4-practice-cell">
+          <span class="v4-practice-label">Medical Credentials</span>
+          <span class="v4-practice-val">Dr. Cheena Langer · MBBS, MD Dermatology · J&amp;K Medical Council Reg. No. 9538</span>
+        </div>
+        <div class="v4-practice-cell">
+          <span class="v4-practice-label">Consultation Windows (Confirm Same-Day)</span>
+          <span class="v4-practice-val">Karan Nagar 11:00 AM–3:00 PM · Paloura 6:00 PM–8:00 PM · Clinic Open 10:00 AM–8:00 PM</span>
+        </div>
+        <div class="v4-practice-cell">
+          <span class="v4-practice-label">Direct Reception &amp; Consultation Fee</span>
+          <span class="v4-practice-val">₹500 Consultation (10-Day Follow-Up Included) · Call 70066 13362 / 97966 76541</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. INTERACTIVE CONCERN EXPLORER (#v4-concerns)
+         Light-First Atmospheric Spreads · Curated Photography · Zero Clipart
+         ====================================================================== -->
+    <section
+      id="v4-concerns"
+      class="v4-concerns-section"
+      data-v4-concerns
+      data-active-concern="acne"
+      aria-labelledby="v4-concerns-title"
+    >
+      <div class="v4-concerns-container">
+        <div class="v4-section-header">
+          <div>
+            <p class="v4-eyebrow">Interactive Diagnostic Index · 06 Editorial Spreads</p>
+            <h2 id="v4-concerns-title" class="v4-section-title">
+              Begin with what your <em>skin or scalp</em> is experiencing.
+            </h2>
+          </div>
+          <p class="v4-section-subtitle">
+            Select a clinical concern below to inspect Dr. Cheena Langer’s diagnostic approach and move
+            directly to the relevant treatment monograph.
+          </p>
+        </div>
+
+        <!-- Mobile Horizontal Concern Ribbon (<= 900px) -->
+        <div class="v4-concerns-mobile-ribbon" role="tablist" aria-label="Select dermatological concern (mobile)">
+          <button type="button" role="tab" class="v4-mobile-concern-pill" aria-selected="true" data-v4-concern-pill="0">01 Acne &amp; Scars</button>
+          <button type="button" role="tab" class="v4-mobile-concern-pill" aria-selected="false" data-v4-concern-pill="1">02 Pigmentation</button>
+          <button type="button" role="tab" class="v4-mobile-concern-pill" aria-selected="false" data-v4-concern-pill="2">03 Hair &amp; Scalp</button>
+          <button type="button" role="tab" class="v4-mobile-concern-pill" aria-selected="false" data-v4-concern-pill="3">04 Calm Medical Skin</button>
+          <button type="button" role="tab" class="v4-mobile-concern-pill" aria-selected="false" data-v4-concern-pill="4">05 Laser &amp; Light</button>
+          <button type="button" role="tab" class="v4-mobile-concern-pill" aria-selected="false" data-v4-concern-pill="5">06 Restrained Aesthetics</button>
+        </div>
+
+        <div class="v4-concerns-spread">
+          <!-- Left Index Column (3 cols) -->
+          <div class="v4-concerns-index" role="tablist" aria-label="Dermatological concern spreads">
+            <button type="button" role="tab" class="v4-concern-tab" aria-selected="true" data-v4-concern-tab="0">
+              <span class="v4-concern-tab-left">
+                <span class="v4-concern-num">01</span>
+                <span class="v4-concern-name">Acne &amp; Scars</span>
+              </span>
+              <span class="v4-concern-count">3 routes</span>
+            </button>
+            <button type="button" role="tab" class="v4-concern-tab" aria-selected="false" data-v4-concern-tab="1">
+              <span class="v4-concern-tab-left">
+                <span class="v4-concern-num">02</span>
+                <span class="v4-concern-name">Pigmentation &amp; Tone</span>
+              </span>
+              <span class="v4-concern-count">3 routes</span>
+            </button>
+            <button type="button" role="tab" class="v4-concern-tab" aria-selected="false" data-v4-concern-tab="2">
+              <span class="v4-concern-tab-left">
+                <span class="v4-concern-num">03</span>
+                <span class="v4-concern-name">Hair Fall &amp; Scalp</span>
+              </span>
+              <span class="v4-concern-count">3 routes</span>
+            </button>
+            <button type="button" role="tab" class="v4-concern-tab" aria-selected="false" data-v4-concern-tab="3">
+              <span class="v4-concern-tab-left">
+                <span class="v4-concern-num">04</span>
+                <span class="v4-concern-name">Calm Medical Skin</span>
+              </span>
+              <span class="v4-concern-count">3 routes</span>
+            </button>
+            <button type="button" role="tab" class="v4-concern-tab" aria-selected="false" data-v4-concern-tab="4">
+              <span class="v4-concern-tab-left">
+                <span class="v4-concern-num">05</span>
+                <span class="v4-concern-name">Precision Laser Care</span>
+              </span>
+              <span class="v4-concern-count">3 routes</span>
+            </button>
+            <button type="button" role="tab" class="v4-concern-tab" aria-selected="false" data-v4-concern-tab="5">
+              <span class="v4-concern-tab-left">
+                <span class="v4-concern-num">06</span>
+                <span class="v4-concern-name">Restrained Aesthetics</span>
+              </span>
+              <span class="v4-concern-count">3 routes</span>
+            </button>
+          </div>
+
+          <!-- Center Photographic Study Plate (5 cols) -->
+          <div class="v4-concern-photo-col">
+            <figure class="v4-concern-figure">
+              <div class="v4-concern-frame">
+                <img
+                  src="{% static 'images/v4-editorial/skin-natural-light.jpg' %}"
+                  alt="Natural-light portrait illustrating calm facial skin texture and barrier clarity"
+                  width="960"
+                  height="1200"
+                  class="v4-concern-img"
+                  data-v4-concern-img
+                  loading="lazy"
+                >
+              </div>
+              <figcaption class="v4-concern-figcaption">
+                <span data-v4-concern-caption>Plate 01 — Natural daylight skin texture study</span>
+                <span class="v4-concern-disclaimer">Editorial visual study · Not a patient outcome</span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <!-- Right Clinical Narrative & Pathways (4 cols) -->
+          <div class="v4-concern-reading-col" aria-live="polite">
+            <p class="v4-concern-kicker" data-v4-concern-kicker>Spread 01 · Epidermal &amp; Dermal Revision</p>
+            <h3 class="v4-concern-heading" data-v4-concern-heading>Acne &amp; Post-Acne Scarring</h3>
+            <blockquote class="v4-concern-quote" data-v4-concern-quote>
+              “Active breakouts and deeper textural scars require different timelines—we calm follicular
+              inflammation first so subsequent scar revision heals predictably.”
+            </blockquote>
+            <p class="v4-concern-body" data-v4-concern-body>
+              Whether dealing with persistent adult acne, recurrent comedones, or rolling and boxcar scars,
+              consultation begins by grading active inflammation and barrier resilience before sequencing
+              medical therapy, controlled chemical peels, or fractional microneedling radiofrequency (MNRF).
+            </p>
+
+            <p class="v4-pathway-heading">Direct Clinical Monographs</p>
+            <ul class="v4-pathway-list" data-v4-concern-pathways>
+              <li class="v4-pathway-item">
+                <a class="v4-pathway-link" href="/treatments/acne-treatment/">
+                  <span>Active Inflammatory &amp; Comedonal Acne Care</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </li>
+              <li class="v4-pathway-item">
+                <a class="v4-pathway-link" href="/treatments/acne-scar-treatment/">
+                  <span>Atrophic Acne Scar Revision &amp; Fractional Protocols</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </li>
+              <li class="v4-pathway-item">
+                <a class="v4-pathway-link" href="/treatments/mnrf-treatment/">
+                  <span>Microneedling Radiofrequency (MNRF) Remodelling</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </li>
+            </ul>
+
+            <div class="v4-concern-footer-actions">
+              <a href="/treatments/acne-scar-treatment/" class="v4-concern-cta" data-v4-concern-cta>
+                Consult on Acne &amp; Scars
+              </a>
+              <button type="button" class="v4-concern-next" data-v4-concern-next>
+                Next Study →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. HORIZONTAL TREATMENT FOLIO RAIL (#v4-treatments)
+         Soft Stone (#E9E0D5) · 6 Draggable Photographic Folios
+         ====================================================================== -->
+    <section id="v4-treatments" class="v4-treatments-section" aria-labelledby="v4-treatments-title">
+      <div class="v4-treatments-container">
+        <div class="v4-section-header">
+          <div>
+            <p class="v4-eyebrow">Selected Clinical Folios · Drag or Step Through</p>
+            <h2 id="v4-treatments-title" class="v4-section-title">
+              Six core <em>treatment pathways</em> at Aastha.
+            </h2>
+          </div>
+          <div class="v4-rail-controls" aria-label="Treatment folio navigation">
+            <span class="v4-rail-counter" data-v4-rail-counter>01 / 06</span>
+            <button type="button" class="v4-rail-btn" data-v4-rail-prev aria-label="Previous treatment folio">
+              ← Prev
+            </button>
+            <button type="button" class="v4-rail-btn" data-v4-rail-next aria-label="Next treatment folio">
+              Next →
+            </button>
+          </div>
+        </div>
+
+        <div class="v4-folio-rail" data-v4-folio-rail role="region" aria-label="Draggable treatment folios" tabindex="0">
+          <!-- Folio I -->
+          <article class="v4-folio-card">
+            <div>
+              <div class="v4-folio-top">
+                <span class="v4-folio-roman">Folio I</span>
+                <span>Textural Revision</span>
+              </div>
+              <div class="v4-folio-photo-wrap">
+                <img
+                  src="{% static 'images/v4-editorial/skin-natural-light.jpg' %}"
+                  alt="Warm natural daylight portrait representing acne and scar revision care"
+                  width="640"
+                  height="480"
+                  class="v4-folio-photo"
+                  loading="lazy"
+                >
+              </div>
+              <h3 class="v4-folio-title">Acne &amp; Scar Revision</h3>
+              <p class="v4-folio-summary">
+                Staged medical management for active breakouts followed by chemical reconstruction,
+                microneedling radiofrequency, and fractional scar remodelling.
+              </p>
+            </div>
+            <a href="/treatments/acne-scar-treatment/" class="v4-folio-link">
+              <span>Read Acne Scar Monograph</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </article>
+
+          <!-- Folio II -->
+          <article class="v4-folio-card">
+            <div>
+              <div class="v4-folio-top">
+                <span class="v4-folio-roman">Folio II</span>
+                <span>Melanin &amp; Tone</span>
+              </div>
+              <div class="v4-folio-photo-wrap">
+                <img
+                  src="{% static 'images/v4-editorial/skin-freckles-closeup.jpg' %}"
+                  alt="Close-up warm sunlit freckles and pigment study"
+                  width="640"
+                  height="480"
+                  class="v4-folio-photo"
+                  loading="lazy"
+                >
+              </div>
+              <h3 class="v4-folio-title">Q-Switched Pigment &amp; Melasma Care</h3>
+              <p class="v4-folio-summary">
+                Conservative laser toning and controlled medical peels calibrated to Indian phototypes
+                to address melasma, sun spots, and post-inflammatory pigment.
+              </p>
+            </div>
+            <a href="/treatments/q-switched-laser-toning/" class="v4-folio-link">
+              <span>Read Pigment Monograph</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </article>
+
+          <!-- Folio III -->
+          <article class="v4-folio-card">
+            <div>
+              <div class="v4-folio-top">
+                <span class="v4-folio-roman">Folio III</span>
+                <span>Trichology &amp; Surgery</span>
+              </div>
+              <div class="v4-folio-photo-wrap">
+                <img
+                  src="{% static 'images/v4-editorial/hair-dark-texture.jpg' %}"
+                  alt="Editorial study of healthy dark hair volume and scalp vitality"
+                  width="640"
+                  height="480"
+                  class="v4-folio-photo"
+                  loading="lazy"
+                >
+              </div>
+              <h3 class="v4-folio-title">Hair Fall &amp; Transplant Restoration</h3>
+              <p class="v4-folio-summary">
+                Diagnostic scalp assessment for telogen shedding, androgenetic thinning, alopecia areata,
+                medical therapy, PRP, and follicular unit restoration.
+              </p>
+            </div>
+            <a href="/treatments/hair-fall-treatment/" class="v4-folio-link">
+              <span>Read Hair Restoration Monograph</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </article>
+
+          <!-- Folio IV -->
+          <article class="v4-folio-card">
+            <div>
+              <div class="v4-folio-top">
+                <span class="v4-folio-roman">Folio IV</span>
+                <span>Barrier &amp; Immunity</span>
+              </div>
+              <div class="v4-folio-photo-wrap">
+                <img
+                  src="{% static 'images/v4-editorial/space-travertine-daylight.jpg' %}"
+                  alt="Minimalist travertine stone and daylight sanctuary representing calm barrier dermatology"
+                  width="640"
+                  height="480"
+                  class="v4-folio-photo"
+                  loading="lazy"
+                >
+              </div>
+              <h3 class="v4-folio-title">Eczema, Psoriasis &amp; Allergy Care</h3>
+              <p class="v4-folio-summary">
+                Evidence-based medical dermatology for contact dermatitis, chronic plaque psoriasis,
+                urticaria, fungal infections, and sensitive pediatric skin.
+              </p>
+            </div>
+            <a href="/treatments/contact-dermatitis-treatment/" class="v4-folio-link">
+              <span>Read Medical Skin Monograph</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </article>
+
+          <!-- Folio V -->
+          <article class="v4-folio-card">
+            <div>
+              <div class="v4-folio-top">
+                <span class="v4-folio-roman">Folio V</span>
+                <span>Optical Precision</span>
+              </div>
+              <div class="v4-folio-photo-wrap">
+                <img
+                  src="{% static 'images/v4-editorial/still-amber-apothecary.jpg' %}"
+                  alt="Unbranded amber apothecary vessel in directional sunlight shadow"
+                  width="640"
+                  height="480"
+                  class="v4-folio-photo"
+                  loading="lazy"
+                >
+              </div>
+              <h3 class="v4-folio-title">Medical Laser Hair Reduction</h3>
+              <p class="v4-folio-summary">
+                Dermatologist-supervised long-pulse laser hair reduction with cooling protection for
+                coarse facial, hormonal, and body hair across Indian skin tones.
+              </p>
+            </div>
+            <a href="/treatments/laser-hair-reduction/" class="v4-folio-link">
+              <span>Read Laser Hair Monograph</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </article>
+
+          <!-- Folio VI -->
+          <article class="v4-folio-card">
+            <div>
+              <div class="v4-folio-top">
+                <span class="v4-folio-roman">Folio VI</span>
+                <span>Measured Aesthetics</span>
+              </div>
+              <div class="v4-folio-photo-wrap">
+                <img
+                  src="{% static 'images/v4-editorial/still-linen-eucalyptus.jpg' %}"
+                  alt="Unbranded glass formulation dropper on warm wood with natural linen"
+                  width="640"
+                  height="480"
+                  class="v4-folio-photo"
+                  loading="lazy"
+                >
+              </div>
+              <h3 class="v4-folio-title">Restrained Injectable &amp; Collagen Care</h3>
+              <p class="v4-folio-summary">
+                Conservative botulinum toxin, hyaluronic acid structural support, and MNRF collagen
+                remodelling planned around natural facial expression.
+              </p>
+            </div>
+            <a href="/treatments/botulinum-toxin-dermal-fillers/" class="v4-folio-link">
+              <span>Read Injectable Monograph</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. JAMMU PRACTICE COLOPHON (#v4-colophon)
+         Warm Ivory (#F7F4ED) · Verified Two-Branch Schedule & Direct Booking
+         ====================================================================== -->
+    <section id="v4-colophon" class="v4-colophon-section" aria-labelledby="v4-colophon-title">
+      <div class="v4-colophon-container">
+        <div class="v4-section-header">
+          <div>
+            <p class="v4-eyebrow">Two Centres in Jammu · Verified Practice Hours</p>
+            <h2 id="v4-colophon-title" class="v4-section-title">
+              Plan your <em>in-clinic consultation</em> with Dr. Cheena Langer.
+            </h2>
+          </div>
+          <p class="v4-section-subtitle">
+            Public clinic reception operates 10:00 AM–8:00 PM. Because procedural schedules vary,
+            please confirm same-day doctor slot availability with reception before visiting.
+          </p>
+        </div>
+
+        <div class="v4-branches-grid">
+          <!-- Branch I: Karan Nagar -->
+          <article class="v4-branch-card">
+            <div>
+              <p class="v4-branch-eyebrow">Branch I · Morning &amp; Midday Consultations</p>
+              <h3 class="v4-branch-name">Karan Nagar / Amphalla</h3>
+              <p class="v4-branch-address">
+                Opposite National Hospital, Karan Nagar, Jammu, Jammu &amp; Kashmir 180005
+              </p>
+              <div class="v4-branch-hours">
+                <div class="v4-branch-hours-row">
+                  <span>Doctor Consultation Slot</span>
+                  <strong>11:00 AM–3:00 PM</strong>
+                </div>
+                <div class="v4-branch-hours-row">
+                  <span>Public Clinic Hours</span>
+                  <strong>10:00 AM–8:00 PM</strong>
+                </div>
+              </div>
+            </div>
+            <a href="/locations/karan-nagar/" class="v4-branch-link">
+              <span>Karan Nagar Branch Details &amp; Directions</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </article>
+
+          <!-- Branch II: Paloura -->
+          <article class="v4-branch-card">
+            <div>
+              <p class="v4-branch-eyebrow">Branch II · Evening Consultations</p>
+              <h3 class="v4-branch-name">Paloura Chowk</h3>
+              <p class="v4-branch-address">
+                Near JK Bank, Akhnoor Road, Paloura, Jammu, Jammu &amp; Kashmir 181121
+              </p>
+              <div class="v4-branch-hours">
+                <div class="v4-branch-hours-row">
+                  <span>Doctor Consultation Slot</span>
+                  <strong>6:00 PM–8:00 PM</strong>
+                </div>
+                <div class="v4-branch-hours-row">
+                  <span>Public Clinic Hours</span>
+                  <strong>10:00 AM–8:00 PM</strong>
+                </div>
+              </div>
+            </div>
+            <a href="/locations/paloura/" class="v4-branch-link">
+              <span>Paloura Branch Details &amp; Directions</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </article>
+
+          <!-- Reception & Appointment Request Desk -->
+          <aside class="v4-booking-desk-card" aria-label="Reception and appointment booking desk">
+            <div>
+              <p class="v4-branch-eyebrow">Reception Desk · ₹500 Consultation</p>
+              <h3 class="v4-branch-name">Confirm Your Slot</h3>
+              <p class="v4-desk-note">
+                Submitting a request via the appointment page or WhatsApp sends your preferred branch
+                and concern to reception, who confirm your exact slot on the same day. Includes one
+                follow-up visit within 10 days.
+              </p>
+            </div>
+            <div class="v4-desk-actions">
+              <a href="/book-appointment/" class="v4-btn-primary">
+                <span>Open Appointment Request Form</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a
+                href="https://wa.me/917006613362?text=Hello%20Aastha%20Skin%20Centre%2C%20please%20share%20today%27s%20available%20consultation%20slot%20for%20Dr.%20Cheena%20Langer."
+                class="v4-btn-secondary"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>WhatsApp +91 70066 13362</span>
+              </a>
+              <a href="tel:+919796676541" class="v4-btn-secondary">
+                <span>Call Reception · 97966 76541</span>
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
