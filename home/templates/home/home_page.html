@@ -58,10 +58,10 @@
   {% endif %}
 {% endblock %}
 {% block content %}
-{% if flagship_preview_enabled %}
+{% if editorial_v37_enabled %}
+  {% if flagship_preview_enabled %}
   {% include "home/editorial_v37/prototype_flagship.html" %}
-{% elif editorial_v37_enabled %}
-  {% if request.GET.prototype == 'v5-1' %}
+  {% elif request.GET.prototype == 'v5-1' %}
     {% include "home/editorial_v37/prototype_v51.html" %}
   {% elif request.GET.prototype == 'v5' %}
     {% include "home/editorial_v37/prototype_v5.html" %}
