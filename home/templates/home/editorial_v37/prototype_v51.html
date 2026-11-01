@@ -1,0 +1,71 @@
+{% load static wagtailcore_tags wagtailimages_tags editorial_v5 %}
+{% v5_concerns as concerns %}
+{% v5_physician as v5_doctor %}
+<div class="v5-experiment v51-folio" data-v51 data-v51-type="{% if request.GET.type == 'manrope' %}manrope{% else %}folio{% endif %}">
+  <a class="v5-skip" href="#main-content">Skip to content</a>
+  <header class="v5-nav v5-wrap">
+    <a class="v5-brand" href="/" aria-label="Aastha Skin Centre home"><span>Aastha</span><small>Skin &amp; Dermato-Cosmetic Centre</small></a>
+    <nav class="v5-nav-links" aria-label="Main navigation">
+      <a href="#v5-concerns" data-v5-explore>Explore care</a>
+      <a href="/dr-cheena-langer/">The doctor</a>
+      <a href="/locations/">Our clinics</a>
+    </nav>
+    <a class="v5-nav-book" href="/book-appointment/">Request a visit</a>
+    <details class="v5-mobile-menu"><summary>Menu</summary><nav aria-label="Mobile navigation"><a href="#v5-concerns" data-v5-explore>Explore care</a><a href="/dr-cheena-langer/">The doctor</a><a href="/locations/">Our clinics</a><a href="/treatments/">All treatments</a></nav></details>
+  </header>
+  <main id="main-content">
+    <section class="v5-cover v5-wrap" aria-labelledby="v5-title">
+      <div class="v5-cover-title"><h1 id="v5-title">{% if request.GET.proposition == 'personal' %}Skin is<br>personal.{% else %}Dermatology,<br>with clarity.{% endif %}</h1></div>
+      <div class="v5-cover-intro">
+        <p>Skin and hair care with Dr. Cheena Langer, here in Jammu.</p>
+        <a class="v5-primary" href="/book-appointment/"><span class="v51-cta-long">Request consultation</span><span class="v51-cta-short">Request a visit</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+      </div>
+      <figure class="v5-portrait">
+        {% if v5_doctor.photo %}
+          {% image v5_doctor.photo max-300x460 format-webp as portrait_sm %}
+          {% image v5_doctor.photo max-596x900 format-webp as portrait_lg %}
+        {% endif %}
+        {% if portrait_lg %}<a href="/dr-cheena-langer/" aria-label="Meet Dr. Cheena Langer"><img src="{{ portrait_sm.url }}" srcset="{{ portrait_sm.url }} {{ portrait_sm.width }}w, {{ portrait_lg.url }} {{ portrait_lg.width }}w" sizes="(max-width: 600px) 164px, (max-width: 900px) 240px, 296px" width="{{ portrait_lg.width }}" height="{{ portrait_lg.height }}" alt="Dr. Cheena Langer, dermatologist at Aastha Skin Centre" fetchpriority="high" decoding="async"></a>{% endif %}
+        <figcaption><a href="/dr-cheena-langer/">Dr. Cheena Langer</a><span>MD Dermatology,<br>Venereology &amp; Leprology</span></figcaption>
+      </figure>
+      <a class="v5-invitation" href="#v5-concerns" data-v5-explore><span>Explore care by concern</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5v36M9 26l15 15 15-15"/></svg></a>
+      <div class="v5-cover-foot"><span>Karan Nagar / Amphalla &amp; Paloura</span><a href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">Talk to reception</a></div>
+    </section>
+
+    <section id="v5-concerns" class="v5-discovery" aria-labelledby="v5-discovery-heading" data-v5-discovery>
+      <div class="v5-discovery-canvas">
+        <div class="v5-wrap v5-discovery-inner">
+          <div class="v5-discovery-head"><h2 id="v5-discovery-heading">What brings you here?</h2><p>Choose what’s on your mind.<br>This is a guide to information, not a diagnosis.</p></div>
+          <button class="v5-motion-toggle" type="button" hidden data-v5-motion aria-pressed="false">Pause motion</button>
+          <div class="v51-index-body">
+          <div class="v5-care-field" data-v5-field>
+            {% for concern in concerns %}
+              <a href="{% pageurl concern.pages.0 %}" class="v5-care-word" data-v5-concern="{{ concern.key }}" aria-controls="v5-reading-{{ concern.key }}" aria-expanded="false"><span class="v51-topic"><span>{{ concern.label }}</span><small>{{ concern.question }}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+            {% endfor %}
+          </div>
+          <div class="v5-reading" data-v5-reading hidden>
+            <aside class="v51-reading-doctor">{% if portrait_sm %}<img src="{{ portrait_sm.url }}" alt="Dr. Cheena Langer" width="{{ portrait_sm.width }}" height="{{ portrait_sm.height }}" loading="lazy" decoding="async">{% endif %}<div><p>Prefer a conversation?</p><a href="/dr-cheena-langer/">Meet Dr. Cheena Langer</a><p>MD Dermatology,<br>Venereology &amp; Leprology</p></div></aside>
+            <button class="v5-back" type="button" data-v5-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>All concerns</button>
+            {% for concern in concerns %}
+              <section id="v5-reading-{{ concern.key }}" class="v5-reading-path" data-v5-path="{{ concern.key }}" aria-label="{{ concern.label }} reading choices" hidden>
+                <h3>{{ concern.question }}</h3>
+                <ul>{% for guide in concern.pages %}<li><a href="{% pageurl guide %}"><span><strong>{{ guide.title }}</strong>{% if guide.introduction and 'Dermatologist-led assessment and personalised care' not in guide.introduction %}<small>{{ guide.introduction|truncatewords:12 }}</small>{% endif %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>{% endfor %}</ul>
+                <a class="v5-reading-consult" href="/book-appointment/">Prefer to talk it through? Request a consultation.</a>
+              </section>
+            {% endfor %}
+          </div>
+          </div>
+          <p class="v5-discovery-note" data-v5-status role="status">Explore at your own pace.</p>
+          <noscript><p class="v5-noscript">Each concern opens a published treatment guide. <a href="/treatments/">Browse all treatment guides</a>.</p></noscript>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="v5-close v5-wrap">
+    <p>Care begins with a conversation.</p>
+    <a class="v5-primary" href="/book-appointment/">Request consultation<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    <div class="v5-close-details"><span>Reception confirms your request<br>and same-day doctor availability.</span><nav aria-label="Contact Aastha"><a href="tel:+91{{ settings.home.SiteSettings.primary_mobile }}">Call {{ settings.home.SiteSettings.primary_mobile }}</a><a href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp reception</a><a href="/locations/">Find our Jammu clinics</a></nav></div>
+    <details class="v5-review-switcher"><summary>Compare local designs</summary><nav aria-label="Design comparisons"><a href="/?prototype=v5">Original V5</a><a href="/?prototype=v5-1&amp;type=manrope">V5.1 Manrope study</a><a href="/?prototype=art-direction-v4">V4</a><a href="/?prototype=interactive-v3">V3</a><a href="/?prototype=living-skin">Living Skin</a><a href="/">Original CMS</a></nav></details>
+  </footer>
+  <nav class="v5-mobile-contact" aria-label="Quick contact"><a href="tel:+91{{ settings.home.SiteSettings.primary_mobile }}">Call</a><a href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp</a><a href="/book-appointment/">Request a visit</a></nav>
+</div>

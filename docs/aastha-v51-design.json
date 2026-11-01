@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-01T11:41:33.896103+00:00",
+  "title": "Design System: Aastha Editorial Folio — V5.1",
+  "extensions": {
+    "scope": {
+      "document": "docs/AASTHA_V51_DESIGN.md",
+      "renderer": "?prototype=v5-1",
+      "status": "Source candidate; aesthetic approval pending",
+      "authority": "Owner-pinned refinement; root DESIGN.md and .impeccable/design.json retain V5 authority",
+      "surfaces": [
+        "cover",
+        "normal-flow transition",
+        "concern guide",
+        "short inherited contact close"
+      ],
+      "sourceFiles": [
+        "home/static/css/editorial-v37-v51.css",
+        "home/static/css/editorial-v37-v5.css",
+        "home/static/js/editorial-v37-v51.js",
+        "home/templates/home/editorial_v37/prototype_v51.html"
+      ],
+      "rootSidecarTimestampDrift": "Pre-existing; noted without repair",
+      "validation": "Source extraction only; no rendered or release certification"
+    },
+    "colorMeta": {
+      "v5-white": {
+        "role": "neutral",
+        "displayName": "Warm paper",
+        "purpose": "Continuous page surface and inverse action text"
+      },
+      "v5-petal": {
+        "role": "neutral",
+        "displayName": "Warm paper alias",
+        "purpose": "Same paper value; inherited touch highlight token"
+      },
+      "v5-wine": {
+        "role": "primary",
+        "displayName": "Aastha wine",
+        "purpose": "Display text, actions, concern links and focus"
+      },
+      "v5-ink": {
+        "role": "neutral",
+        "displayName": "Charcoal plum",
+        "purpose": "Reading text and guide titles"
+      },
+      "v5-muted": {
+        "role": "neutral",
+        "displayName": "Warm muted ink",
+        "purpose": "Cues, excerpts and credentials"
+      },
+      "v5-line": {
+        "role": "neutral",
+        "displayName": "Paper rule",
+        "purpose": "Thin structural separators"
+      },
+      "v5-gold": {
+        "role": "neutral",
+        "displayName": "Muted gold",
+        "purpose": "Inherited text selection only"
+      },
+      "v5-clear": {
+        "role": "neutral",
+        "displayName": "Clear",
+        "purpose": "Native control background"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Upright folio display",
+        "purpose": "Cover headline; already-loaded Cormorant Garamond 600"
+      },
+      "headline": {
+        "displayName": "Discovery prompt",
+        "purpose": "Opening concern question"
+      },
+      "concern": {
+        "displayName": "Concern name",
+        "purpose": "Compact two-column index"
+      },
+      "guide-title": {
+        "displayName": "Published guide title",
+        "purpose": "CMS guide routes"
+      },
+      "body": {
+        "displayName": "Interface reading",
+        "purpose": "Inherited Manrope family and line-height; no new universal body size"
+      },
+      "intro": {
+        "displayName": "Cover introduction",
+        "purpose": "Physician and Jammu introduction"
+      },
+      "question": {
+        "displayName": "Clinical reading question",
+        "purpose": "Selected concern question"
+      },
+      "label": {
+        "displayName": "Action label",
+        "purpose": "Request links"
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "native-scroll-entry",
+        "value": "clamp(0, (innerHeight * .65 - stage.top) / 300, 1)",
+        "purpose": "Starts at 65% viewport entry; resolves over 300 native-scroll pixels in normal flow, no pin or blank reserve"
+      },
+      {
+        "name": "scroll-ease",
+        "value": "1 - Math.pow(1 - progress, 3)",
+        "purpose": "Cubic-out transform resolution"
+      },
+      {
+        "name": "selection-duration",
+        "value": "240ms",
+        "purpose": "Occasional pointer selection only; keyboard/reduced motion immediate"
+      },
+      {
+        "name": "selection-ease",
+        "value": "cubic-bezier(.23,1,.32,1)",
+        "purpose": "Web Animations selection transition"
+      },
+      {
+        "name": "initial-care-line",
+        "value": "56px horizontal separation; 16px vertical origin",
+        "purpose": "Measured index word origins before native-scroll resolution"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-wide",
+        "value": "max-width: 1100px"
+      },
+      {
+        "name": "tablet-navigation",
+        "value": "max-width: 900px"
+      },
+      {
+        "name": "mobile",
+        "value": "max-width: 600px"
+      },
+      {
+        "name": "native-scroll-motion",
+        "value": "min-width: 1000px"
+      }
+    ],
+    "layout": {
+      "wrapperMaxOuterWidth": "1104px",
+      "wideInnerWidthAtMaximum": "1008px",
+      "coverGrid": "12 columns; 32px column gap",
+      "coverMinHeight": "620px; 600px at <=900px; 0 at <=600px",
+      "concernGrid": "2 columns / 3 rows on desktop and mobile",
+      "concernMinHeight": "270px",
+      "discoveryInnerMinHeight": "500px; 550px at <=600px",
+      "selectedReadingColumns": "240px minmax(0,1fr); 48px gap; 180px and 32px gap at <=900px",
+      "mobileBack": "Beside clinical question; minimum 44px height; question reserves 110px"
+    },
+    "imagery": {
+      "source": "Existing approved active dr-cheena-langer Wagtail Image only",
+      "coverWidths": "296px; 240px at <=900px; 164px at <=600px",
+      "renditions": [
+        "max-300x460 WebP",
+        "max-596x900 WebP"
+      ],
+      "guideIdentityWidths": "140px; 64px mobile",
+      "treatment": "Upright, natural colour, no filter/blend/retouch",
+      "bylineMeaning": "Consultation contact identity; no article authorship or medical-approval assertion",
+      "newImagery": false
+    },
+    "comparisonVariants": {
+      "default": "Dermatology, with clarity.; upright Cormorant Garamond 600",
+      "type=manrope": "Same composition; display Manrope 500, explicitly weighted brand 600",
+      "proposition=personal": "Preserved Skin is personal. proposition",
+      "approval": "Pending; local comparison only"
+    },
+    "behavior": {
+      "noJavaScript": "Concern links navigate directly to published CMS guides",
+      "selection": "Modified clicks retain link navigation; ordinary activation expands matching guide choices",
+      "focus": "Selection focuses All concerns; returning restores previous concern",
+      "staticAlternatives": [
+        "Below 1000px",
+        "Reduced motion",
+        "Pause motion",
+        "Keyboard entry",
+        "Explicit exploration",
+        "Return from selection"
+      ],
+      "excerpts": "Meaningful CMS introduction truncated to 12 words; generic Dermatologist-led assessment and personalised care omitted",
+      "addedAnimationRuntime": false
+    },
+    "specimens": "Self-contained representative source styles; placeholder labels are not new clinical copy. No input/card component exists in this scope. Tonal ramps omitted to avoid inventing palette colours."
+  },
+  "components": [
+    {
+      "name": "Consultation link",
+      "kind": "button",
+      "refersTo": "consultation-link",
+      "description": "Existing consultation-request route; reception confirms the request.",
+      "html": "<a class=\"ds-consult\" href=\"/book-appointment/\">Request consultation<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></a>",
+      "css": ".ds-consult{display:inline-flex;align-items:center;gap:24px;min-height:50px;background:var(--v5-wine,#722c46);color:var(--v5-white,#f8f4ed);border-radius:2px;padding:16px 24px;font:600 13px \"Manrope\",sans-serif;text-decoration:none}.ds-consult:active{text-decoration-thickness:2px}.ds-consult:focus-visible{outline:3px solid var(--v5-wine,#722c46);outline-offset:5px;transition:none}.ds-consult svg{fill:none;stroke:currentColor;stroke-width:1.5;width:20px;height:20px;flex-shrink:0}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Open desktop text navigation; the real template switches to native details on smaller widths.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main navigation\"><a href=\"#v5-concerns\">Explore care</a><a href=\"/dr-cheena-langer/\">The doctor</a><a href=\"/locations/\">Our clinics</a></nav>",
+      "css": ".ds-nav{display:flex;gap:24px;font:400 13px \"Manrope\",sans-serif;color:var(--v5-ink,#32272b)}.ds-nav a{padding:16px 0;color:inherit;text-decoration:none;text-underline-offset:5px}.ds-nav a:hover{text-decoration:underline}.ds-nav a:active{text-decoration-thickness:2px}.ds-nav a:focus-visible{outline:3px solid var(--v5-wine,#722c46);outline-offset:5px;transition:none}"
+    },
+    {
+      "name": "Concern index link",
+      "kind": "custom",
+      "refersTo": "concern-link",
+      "description": "Open typographic concern link with a CMS concern question; actual enhancement opens its published guides.",
+      "html": "<a class=\"ds-concern\" href=\"/treatments/\"><span><span>Skin concerns</span><small>Choose a published guide</small></span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></a>",
+      "css": ".ds-concern{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:66px;color:var(--v5-wine,#722c46);font:600 42px/1.05 \"Cormorant Garamond\",Georgia,serif;letter-spacing:-.015em;text-decoration:none}.ds-concern small{display:block;margin-top:8px;color:var(--v5-muted,#62534f);font:400 12px/1.5 \"Manrope\",sans-serif;letter-spacing:0}.ds-concern:hover>span>span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}.ds-concern:active{text-decoration-thickness:2px}.ds-concern:focus-visible{outline:3px solid var(--v5-wine,#722c46);outline-offset:5px;transition:none}.ds-concern svg{fill:none;stroke:currentColor;stroke-width:1.5;width:20px;height:20px;flex-shrink:0}"
+    },
+    {
+      "name": "Published guide row",
+      "kind": "custom",
+      "refersTo": "guide-row",
+      "description": "CMS title and optional meaningful introduction; specimen labels do not add clinical copy.",
+      "html": "<a class=\"ds-guide\" href=\"/treatments/\"><span><strong>Published guide title</strong><small>Meaningful CMS introduction, when present.</small></span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></a>",
+      "css": ".ds-guide{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:16px 0;border-bottom:1px solid var(--v5-line,#d9cbc0);color:var(--v5-ink,#32272b);text-decoration:none;text-underline-offset:5px}.ds-guide strong{display:block;font:600 27px/1.1 \"Cormorant Garamond\",Georgia,serif}.ds-guide small{display:block;margin-top:8px;color:var(--v5-muted,#62534f);font:400 13px/1.65 \"Manrope\",sans-serif}.ds-guide:hover{text-decoration:underline}.ds-guide:active{text-decoration-thickness:2px}.ds-guide:focus-visible{outline:3px solid var(--v5-wine,#722c46);outline-offset:5px;transition:none}.ds-guide svg{fill:none;stroke:currentColor;stroke-width:1.5;width:20px;height:20px;flex-shrink:0}"
+    },
+    {
+      "name": "All concerns control",
+      "kind": "button",
+      "refersTo": "back-control",
+      "description": "Reverses selection and restores previous concern focus; mobile hit height specimen.",
+      "html": "<button class=\"ds-back\" type=\"button\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19 12H5m6-6-6 6 6 6\"/></svg>All concerns</button>",
+      "css": ".ds-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 0;border:0;background:transparent;color:var(--v5-ink,#32272b);font:400 12px \"Manrope\",sans-serif;cursor:pointer}.ds-back:active{text-decoration-thickness:2px}.ds-back:focus-visible{outline:3px solid var(--v5-wine,#722c46);outline-offset:5px;transition:none}.ds-back svg{fill:none;stroke:currentColor;stroke-width:1.5;width:20px;height:20px;flex-shrink:0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Aastha Editorial Folio",
+    "overview": "This is an explicit owner-pinned refinement of V5, documented from source for ?prototype=v5-1 only. It connects the introduction, real physician and published concern guides through one reading grid and warm paper field. Upright expressive serif type gives topics a different voice from practical Manrope interface text. The default proposition, “Dermatology, with clarity.”, continues the established clinical introduction.",
+    "keyCharacteristics": [
+      "One contained reading grid joins physician, caption and introduction.",
+      "Upright Cormorant Garamond topics pair with Manrope practical text.",
+      "A compact two-column concern index opens real published CMS guides.",
+      "Native scrolling, reversible selection and complete static alternatives."
+    ],
+    "rules": [
+      {
+        "name": "The Variant Boundary Rule",
+        "body": "Warm-paper overrides are declared on :root in the V5.1-only stylesheet, loaded after V5 CSS for this variant. Do not treat these values as a change to V5 or production defaults.",
+        "section": "colors"
+      },
+      {
+        "name": "The Normal Flow Rule",
+        "body": "There is no pinned canvas or blank scroll reserve in V5.1. Motion does not increase section height or intercept native wheel/touch input.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "Do treat Aastha Editorial Folio as an owner-pinned local refinement with aesthetic approval pending.",
+      "Do preserve the approved portrait's appearance, identity and attached caption.",
+      "Do keep published guide links, visible focus and static alternatives functional.",
+      "Do describe physician guide-side identity as consultation contact, without article authorship claims.",
+      "Do keep consultation requests subject to reception confirmation."
+    ],
+    "donts": [
+      "Don't replace root V5 design authority or propagate V5.1 tokens into other renderers.",
+      "Don't restore a pinned scroll reserve or intercept wheel/touch scrolling.",
+      "Don't add unapproved imagery, medical claims or new animation runtimes to this refinement.",
+      "Don't treat these source records as owner approval or a passed release gate."
+    ]
+  }
+}

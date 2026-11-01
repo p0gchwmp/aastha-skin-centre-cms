@@ -1,9 +1,16 @@
 {% extends "base.html" %}
 {% load static wagtailcore_tags wagtailimages_tags exact_pages editorial_v5 %}
-{% block body_class %}cms-home-page{% if editorial_v37_enabled and request.GET.prototype == 'v5' %} v5-preview{% endif %}{% endblock %}
+{% block body_class %}cms-home-page{% if editorial_v37_enabled and request.GET.prototype == 'v5' %} v5-preview{% elif editorial_v37_enabled and request.GET.prototype == 'v5-1' %} v5-preview v51-preview{% endif %}{% endblock %}
 {% block extra_head %}
   {% if editorial_v37_enabled %}
-    {% if request.GET.prototype == 'v5' %}
+    {% if request.GET.prototype == 'v5-1' %}
+      {% v5_physician as v5_doctor %}
+      {% if v5_doctor.photo %}
+      {% image v5_doctor.photo max-300x460 format-webp as v51_portrait_sm %}
+      {% image v5_doctor.photo max-596x900 format-webp as v51_portrait_lg %}
+      <link rel="preload" as="image" href="{{ v51_portrait_sm.url }}" imagesrcset="{{ v51_portrait_sm.url }} {{ v51_portrait_sm.width }}w, {{ v51_portrait_lg.url }} {{ v51_portrait_lg.width }}w" imagesizes="(max-width: 600px) 164px, (max-width: 900px) 240px, 296px" fetchpriority="high">
+      {% endif %}
+    {% elif request.GET.prototype == 'v5' %}
       {% v5_physician as v5_doctor %}
       {% if v5_doctor.photo %}
       {% image v5_doctor.photo max-300x460 format-webp as v5_portrait_sm %}
@@ -20,7 +27,10 @@
       <link rel="preload" as="image" href="{{ homepage_hero_lg.url }}" imagesrcset="{{ homepage_hero_sm.url }} 420w, {{ homepage_hero_lg.url }} 596w" imagesizes="(max-width: 780px) calc(100vw - 28px), 40vw" fetchpriority="high">
     {% endif %}
     {% include "home/partials/editorial_v37_assets.html" %}
-    {% if request.GET.prototype == 'v5' %}
+    {% if request.GET.prototype == 'v5-1' %}
+      <link rel="stylesheet" href="{% static 'css/editorial-v37-v5.css' %}">
+      <link rel="stylesheet" href="{% static 'css/editorial-v37-v51.css' %}">
+    {% elif request.GET.prototype == 'v5' %}
       <link rel="stylesheet" href="{% static 'css/editorial-v37-v5.css' %}">
     {% elif request.GET.prototype == 'art-direction-v4' or request.GET.prototype == 'v4' %}
       <link rel="stylesheet" href="{% static 'css/editorial-v37-v4.css' %}">
@@ -42,7 +52,9 @@
 {% endblock %}
 {% block content %}
 {% if editorial_v37_enabled %}
-  {% if request.GET.prototype == 'v5' %}
+  {% if request.GET.prototype == 'v5-1' %}
+    {% include "home/editorial_v37/prototype_v51.html" %}
+  {% elif request.GET.prototype == 'v5' %}
     {% include "home/editorial_v37/prototype_v5.html" %}
   {% elif request.GET.prototype == 'art-direction-v4' or request.GET.prototype == 'v4' %}
     {% include "home/editorial_v37/prototype_v4.html" %}
@@ -79,7 +91,9 @@
 {% endif %}
 {% endblock %}
 {% block extra_js %}
-  {% if editorial_v37_enabled and request.GET.prototype == 'v5' %}
+  {% if editorial_v37_enabled and request.GET.prototype == 'v5-1' %}
+    <script src="{% static 'js/editorial-v37-v51.js' %}" defer></script>
+  {% elif editorial_v37_enabled and request.GET.prototype == 'v5' %}
     <script src="{% static 'js/editorial-v37-v5.js' %}" defer></script>
   {% elif editorial_v37_enabled and request.GET.prototype == 'art-direction-v4' or editorial_v37_enabled and request.GET.prototype == 'v4' %}
     <script src="{% static 'js/editorial-v37-v4.js' %}" defer></script>
