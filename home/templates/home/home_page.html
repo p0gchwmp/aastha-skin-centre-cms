@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load static wagtailcore_tags wagtailimages_tags exact_pages editorial_v5 %}
 {% block body_class %}cms-home-page{% if editorial_v37_enabled and request.GET.prototype == 'v5' %} v5-preview{% elif editorial_v37_enabled and request.GET.prototype == 'v5-1' %} v5-preview v51-preview{% endif %}{% endblock %}
+{% block legacy_release_styles %}{% if editorial_v37_enabled and request.GET.prototype == 'v5-1' %}{# V5.1 supplies its own composition; do not load the superseded v24 page layer. #}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block extra_head %}
   {% if editorial_v37_enabled %}
     {% if request.GET.prototype == 'v5-1' %}

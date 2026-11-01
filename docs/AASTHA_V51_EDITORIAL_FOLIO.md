@@ -74,3 +74,16 @@ inherited left-offset on that relative container; `inset:auto` fixes the cause.
 V5's files and root design records remain unchanged. The V5.1 token-bearing record
 and sidecar are separate under docs. The existing V5 sidecar timestamp drift was
 observed, not repaired as a side effect of this refinement.
+
+## Scoped performance correction
+
+Matched local mobile runs exposed an initial LCP regression: V5.1 median5.23s
+against V5 median4.86s. The additional stylesheet was blocking first paint on top
+of the shared legacy stack. A browser probe disabled only the superseded v24
+page layer: cover and selected screenshots were byte-identical at all four
+requested sizes, with no geometry change. The inherited text-rendering setting
+is retained explicitly in V5.1. A template block now excludes that64KB layer
+only on the flag-enabled V5.1 homepage; V5, other routes and flag-off rendering
+keep the original stack. No dependency or build step is added. Final matched
+measurements and raw initial runs remain in the review package. This does not
+close the existing production mobile-LCP issue.

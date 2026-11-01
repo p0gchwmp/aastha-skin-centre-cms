@@ -16,6 +16,8 @@
 }
 .v51-folio[data-v51-type="manrope"] { --v51-display: var(--v51-ui); --v51-display-weight: 500; }
 .v51-folio .v5-wrap { max-width: var(--v51-reading-width); }
+body.v51-preview { text-rendering: optimizeLegibility; }
+.v51-folio main { min-height: 55vh; overflow: clip; }
 html.editorial-v37 body.v51-preview .v51-folio :is(h1,h2) { font-family: var(--v51-display) !important; font-weight: var(--v51-display-weight) !important; letter-spacing: -.025em !important; text-wrap: balance; }
 .v51-folio .v5-nav { height: 96px; gap: var(--v5-space-lg); border-bottom: 1px solid var(--v5-line); }
 .v51-folio .v5-brand > span { font-family: var(--v51-display); font-size: 36px; font-weight: 600; letter-spacing: -.02em; }

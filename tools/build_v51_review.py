@@ -31,7 +31,7 @@ for source in (ROOT / "audit-artifacts").glob("v51-*.log"):
     shutil.copyfile(source, OUT / source.name)
 checkpoint = {"branch": git("branch", "--show-current"), "sha": git("rev-parse", "HEAD"), "base": "00d9d88", "backup": "C:/Projects/aastha-v5-safety-20261101", "preview": "http://127.0.0.1:8008/?prototype=v5-1", "preserved_v5": "http://127.0.0.1:8008/?prototype=v5", "deployed": False}
 (OUT / "git-checkpoint.json").write_text(json.dumps(checkpoint, indent=2), encoding="utf-8")
-(OUT / "source.patch").write_text(git("diff", "00d9d88", "HEAD", "--", "home", "tools", "docs"), encoding="utf-8")
+(OUT / "source.patch").write_text(git("diff", "00d9d88", "HEAD", "--", "home", "tools", "docs", "aastha_cms"), encoding="utf-8")
 
 comparison = ''.join(shot("before/" + file, "V5 / " + label) + shot(file, "V5.1 / " + label) for file, label in [("desktop-1440x900-cover.png", "desktop cover"), ("mobile-390x844-cover.png", "mobile cover"), ("desktop-1440x900-hair-selection.png", "selected concern"), ("mobile-390x844-hair-selection.png", "mobile guide")])
 states = ''.join(shot(file, label) for file, label in [("desktop-1440x1000-cover.png", "1440 × 1000"), ("tablet-768x1024-cover.png", "768 × 1024"), ("desktop-1440x900-concerns.png", "Resolved editorial index"), ("mobile-390x844-concerns.png", "Mobile index"), ("transition-line.png", "Cover becomes care line"), ("transition-mid.png", "Native-scroll transition"), ("transition-field.png", "Index settles in normal page flow"), ("reduced-motion.png", "Reduced motion"), ("no-javascript-mobile.png", "No-JS published guide links")])
