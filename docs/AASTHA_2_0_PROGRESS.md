@@ -1,5 +1,32 @@
 # Aastha 2.0 progress
 
+## 1 November 2026 — complete flagship, local review
+
+Current branch: `codex/aastha-flagship-homepage`, based on protected V5.1
+`a67ae55e67fc147a1098ccc98064f115ff2f04ec`. The owner's flagship and resume
+directives explicitly supersede the earlier two-screen approval boundary below.
+All ten homepage chapters are implemented at `http://127.0.0.1:8011/?prototype=flagship`.
+Older prototypes and public renderer defaults remain preserved. Nothing pushed
+or deployed; approval is required before promotion, not completion of this local page.
+
+The independent finish review accepts the candidate for isolated owner review.
+Two material corrections: mobile inverse captions stay inside the wine field at
+390/360px; exhibition emphasis honors keyboard input and global pause. Fresh
+full-page evidence visits and decodes lazy media before capture. The production-style
+review harness now includes the normal clinical-image derivative build; six
+nonexistent old Direction1/2 illustration aliases are explicitly mapped in the
+local-only storage backend without rewriting the archived templates.
+
+See `docs/AASTHA_FLAGSHIP_DESIGN.md`, `docs/AASTHA_FLAGSHIP_STORYBOARD.md`,
+`docs/AASTHA_FLAGSHIP_IMAGE_PROVENANCE.md` and `docs/AASTHA_FLAGSHIP_REVIEW.md`.
+Exact final SHA, focused flag-off/flag-on test outcomes, browser evidence and matched
+Lighthouse measurements are recorded by the portable review builder in
+`audit-artifacts/flagship-review/technical-verification.json` and `git-checkpoint.json`.
+Do not infer test success from this progress note. Real clinic/branch photography,
+fuller verified CV material and production medical/creative approval remain pending.
+
+The entries below are historical checkpoints.
+
 **Updated:** 30 October 2026
 **Working branch:** `antigravity/aastha-art-direction-v4`
 **Current milestone:** Art-Direction Overhaul V4 (`?prototype=art-direction-v4` + `&type=A|B|C`) alongside Preserved Interactive V3 (`?prototype=interactive-v3`) and Preserved *Living Skin Editorial* (`?prototype=living-skin`)

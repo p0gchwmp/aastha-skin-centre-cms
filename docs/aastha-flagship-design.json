@@ -1,0 +1,349 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-01T14:03:44.804474+00:00",
+  "title": "Design System: Aastha — The Living Editorial",
+  "extensions": {
+    "scope": "Complete loopback-only ?prototype=flagship candidate; extends docs/AASTHA_FLAGSHIP_DESIGN.md. Root V5 records remain untouched. Production approval and exact-SHA QA are separate.",
+    "colorMeta": {
+      "fl-wine": {
+        "role": "primary",
+        "displayName": "Aastha wine",
+        "canonical": "#762844",
+        "tonalRamp": [
+          "oklch(15.0% 0.0321 1.35)",
+          "oklch(26.4% 0.0687 1.35)",
+          "oklch(37.9% 0.1057 1.35)",
+          "oklch(49.3% 0.1124 1.35)",
+          "oklch(60.7% 0.1124 1.35)",
+          "oklch(72.1% 0.1045 1.35)",
+          "oklch(83.6% 0.0615 1.35)",
+          "oklch(95.0% 0.0187 1.35)"
+        ]
+      },
+      "fl-deep": {
+        "role": "primary",
+        "displayName": "Deep wine",
+        "canonical": "#4d1830",
+        "tonalRamp": [
+          "oklch(15.0% 0.0242 355.30)",
+          "oklch(26.4% 0.0518 355.30)",
+          "oklch(37.9% 0.0796 355.30)",
+          "oklch(49.3% 0.0846 355.30)",
+          "oklch(60.7% 0.0846 355.30)",
+          "oklch(72.1% 0.0787 355.30)",
+          "oklch(83.6% 0.0463 355.30)",
+          "oklch(95.0% 0.0141 355.30)"
+        ]
+      },
+      "fl-petal": {
+        "role": "secondary",
+        "displayName": "Petal",
+        "canonical": "#ead3d8",
+        "tonalRamp": [
+          "oklch(15.0% 0.0075 2.83)",
+          "oklch(26.4% 0.0161 2.83)",
+          "oklch(37.9% 0.0248 2.83)",
+          "oklch(49.3% 0.0264 2.83)",
+          "oklch(60.7% 0.0264 2.83)",
+          "oklch(72.1% 0.0245 2.83)",
+          "oklch(83.6% 0.0144 2.83)",
+          "oklch(95.0% 0.0044 2.83)"
+        ]
+      },
+      "fl-paper": {
+        "role": "neutral",
+        "displayName": "Warm paper",
+        "canonical": "#f6f0e8",
+        "tonalRamp": [
+          "oklch(15.0% 0.0036 75.37)",
+          "oklch(26.4% 0.0076 75.37)",
+          "oklch(37.9% 0.0117 75.37)",
+          "oklch(49.3% 0.0125 75.37)",
+          "oklch(60.7% 0.0125 75.37)",
+          "oklch(72.1% 0.0116 75.37)",
+          "oklch(83.6% 0.0068 75.37)",
+          "oklch(95.0% 0.0021 75.37)"
+        ]
+      },
+      "fl-surface": {
+        "role": "neutral",
+        "displayName": "Warm surface",
+        "canonical": "#e9e0d7",
+        "tonalRamp": [
+          "oklch(15.0% 0.0045 67.63)",
+          "oklch(26.4% 0.0096 67.63)",
+          "oklch(37.9% 0.0147 67.63)",
+          "oklch(49.3% 0.0156 67.63)",
+          "oklch(60.7% 0.0156 67.63)",
+          "oklch(72.1% 0.0145 67.63)",
+          "oklch(83.6% 0.0085 67.63)",
+          "oklch(95.0% 0.0026 67.63)"
+        ]
+      },
+      "fl-ink": {
+        "role": "neutral",
+        "displayName": "Charcoal plum",
+        "canonical": "#30262a",
+        "tonalRamp": [
+          "oklch(15.0% 0.0047 352.22)",
+          "oklch(26.4% 0.0101 352.22)",
+          "oklch(37.9% 0.0155 352.22)",
+          "oklch(49.3% 0.0165 352.22)",
+          "oklch(60.7% 0.0165 352.22)",
+          "oklch(72.1% 0.0153 352.22)",
+          "oklch(83.6% 0.0090 352.22)",
+          "oklch(95.0% 0.0027 352.22)"
+        ]
+      },
+      "fl-muted": {
+        "role": "neutral",
+        "displayName": "Muted plum",
+        "canonical": "#63565b",
+        "tonalRamp": [
+          "oklch(15.0% 0.0053 352.62)",
+          "oklch(26.4% 0.0114 352.62)",
+          "oklch(37.9% 0.0175 352.62)",
+          "oklch(49.3% 0.0186 352.62)",
+          "oklch(60.7% 0.0186 352.62)",
+          "oklch(72.1% 0.0173 352.62)",
+          "oklch(83.6% 0.0102 352.62)",
+          "oklch(95.0% 0.0031 352.62)"
+        ]
+      },
+      "fl-light": {
+        "role": "neutral",
+        "displayName": "Warm light",
+        "canonical": "#fffaf2",
+        "tonalRamp": [
+          "oklch(15.0% 0.0034 79.79)",
+          "oklch(26.4% 0.0072 79.79)",
+          "oklch(37.9% 0.0111 79.79)",
+          "oklch(49.3% 0.0118 79.79)",
+          "oklch(60.7% 0.0118 79.79)",
+          "oklch(72.1% 0.0110 79.79)",
+          "oklch(83.6% 0.0065 79.79)",
+          "oklch(95.0% 0.0020 79.79)"
+        ]
+      },
+      "fl-line": {
+        "role": "neutral",
+        "displayName": "Paper rule",
+        "canonical": "#cfbfb7",
+        "tonalRamp": [
+          "oklch(15.0% 0.0061 48.45)",
+          "oklch(26.4% 0.0130 48.45)",
+          "oklch(37.9% 0.0201 48.45)",
+          "oklch(49.3% 0.0213 48.45)",
+          "oklch(60.7% 0.0213 48.45)",
+          "oklch(72.1% 0.0198 48.45)",
+          "oklch(83.6% 0.0117 48.45)",
+          "oklch(95.0% 0.0036 48.45)"
+        ]
+      },
+      "fl-inverse-line": {
+        "role": "neutral",
+        "displayName": "Wine rule",
+        "canonical": "#b58495",
+        "tonalRamp": [
+          "oklch(15.0% 0.0183 356.39)",
+          "oklch(26.4% 0.0392 356.39)",
+          "oklch(37.9% 0.0603 356.39)",
+          "oklch(49.3% 0.0642 356.39)",
+          "oklch(60.7% 0.0642 356.39)",
+          "oklch(72.1% 0.0597 356.39)",
+          "oklch(83.6% 0.0351 356.39)",
+          "oklch(95.0% 0.0107 356.39)"
+        ]
+      },
+      "fl-clear": {
+        "role": "neutral",
+        "displayName": "Clear",
+        "canonical": "transparent"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Opening sans",
+        "purpose": "Natural-text opening H1; responsive tablet/mobile overrides."
+      },
+      "headline": {
+        "displayName": "Editorial headline",
+        "purpose": "Selected exhibition, monograph and reading compositions."
+      },
+      "functional-headline": {
+        "displayName": "Functional headline",
+        "purpose": "Atlas, care, scope, clinics and FAQ."
+      },
+      "body": {
+        "displayName": "Medical reading",
+        "purpose": "Readable clinical and practical information; global 65ch maximum."
+      },
+      "caption": {
+        "displayName": "Photographic caption",
+        "purpose": "Clear source/context information, including mobile physician caption."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-editorial",
+        "value": "cubic-bezier(.22,1,.36,1)",
+        "purpose": "Supporting entrance, selectors, care-word and pointer rail opacity."
+      },
+      {
+        "name": "hero-support-entrance",
+        "value": "480ms; 50ms stagger; opacity .86→1; translateY 12px→0",
+        "purpose": "Copy/caption only. H1 and portrait paint immediately."
+      },
+      {
+        "name": "hero-scroll",
+        "value": "linear; title translateY 0→-46px, opacity 1→.74; figure translateY 0→-24px",
+        "purpose": "Motion scroll-linked animation with native ScrollTimeline path where supported; restored on pause/reduced motion."
+      },
+      {
+        "name": "atlas-scroll",
+        "value": "panel translateY 32px→0; image translateY 10px→-18px scale(1.12)",
+        "purpose": "Native-scroll sticky scene and photographic detail; caption/progress callbacks remain separate."
+      },
+      {
+        "name": "marquee-loop",
+        "value": "42s linear infinite; translateX(-50%)",
+        "purpose": "Runs only while visible and permitted; individual/global pause, hover, focus, hidden-page and reduced-motion handling."
+      },
+      {
+        "name": "panel-select",
+        "value": "240ms; opacity .78→1; translateY 10px→0",
+        "purpose": "Atlas/clinic pointer selection; keyboard and reduced motion are immediate."
+      },
+      {
+        "name": "care-word",
+        "value": "220ms; opacity .84→1; translateY 8px→0",
+        "purpose": "Companion word change; keyboard is immediate; all articles remain in flow."
+      },
+      {
+        "name": "rail-active-opacity",
+        "value": "220ms; .86↔1",
+        "purpose": "Only with motion-running and pointer-motion classes; keyboard removes pointer-motion; reduced motion sets all images to opacity 1."
+      },
+      {
+        "name": "rail-navigation",
+        "value": "native scrollBy at 75% of rail viewport",
+        "purpose": "Smooth for allowed pointer activation; immediate for keyboard/reduced/paused input."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "max-width:600px"
+      },
+      {
+        "name": "tablet",
+        "value": "max-width:1000px"
+      },
+      {
+        "name": "desktop-sticky-atlas",
+        "value": "min-width:1001px"
+      }
+    ],
+    "sourceNotes": [
+      "The earlier min-width:1600px hero declaration is overridden by the later 684px hero minimum; not an active reusable breakpoint rule.",
+      "No source-defined tonal ramps exist. Any ramps added for panel illustration are generated metadata, not additional implementation colours.",
+      "No box-shadow or homepage input convention exists. No input specimen is invented.",
+      "Production environmental portrait, genuine branch photographs, equipment/consultation photography and detailed verified CV remain missing.",
+      "Image provenance and commissioned shot list: docs/AASTHA_FLAGSHIP_IMAGE_PROVENANCE.md. Actual QA/performance evidence remains with the review report, tied to its tested SHA."
+    ]
+  },
+  "components": [
+    {
+      "name": "Consultation link",
+      "kind": "button",
+      "refersTo": "consultation-link",
+      "description": "Existing appointment-request destination; reception confirms availability.",
+      "html": "<a class=\"ds-consult\" href=\"/book-appointment/\">Request a consultation<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h15m-6-6 6 6-6 6\"/></svg></a>",
+      "css": ".ds-consult{display:inline-flex;align-items:center;justify-content:space-between;gap:32px;min-height:52px;padding:16px 24px;background:var(--fl-wine,#762844);color:var(--fl-light,#fffaf2);font:600 13px/1.4 Manrope,sans-serif;text-decoration:none;border-radius:2px;white-space:nowrap}.ds-consult svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}.ds-consult:focus-visible{outline:3px solid currentColor;outline-offset:5px}.ds-consult:active{opacity:.85}@media(hover:hover) and (pointer:fine){.ds-consult:hover{background:var(--fl-deep,#4d1830)}}"
+    },
+    {
+      "name": "Inverse consultation link",
+      "kind": "button",
+      "refersTo": "consultation-link-inverse",
+      "description": "Light action used on wine chapters.",
+      "html": "<div class=\"ds-wine-field\"><a class=\"ds-inverse\" href=\"/dr-cheena-langer/\">Meet your dermatologist<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h15m-6-6 6 6-6 6\"/></svg></a></div>",
+      "css": ".ds-wine-field{background:var(--fl-deep,#4d1830);padding:24px}.ds-inverse{display:inline-flex;align-items:center;gap:32px;min-height:52px;padding:16px 24px;background:var(--fl-light,#fffaf2);color:var(--fl-wine,#762844);font:600 13px/1.4 Manrope,sans-serif;text-decoration:none;border-radius:2px}.ds-inverse svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}.ds-inverse:focus-visible{outline:3px solid currentColor;outline-offset:5px}.ds-inverse:active{opacity:.85}@media(hover:hover) and (pointer:fine){.ds-inverse:hover{background:var(--fl-petal,#ead3d8)}}"
+    },
+    {
+      "name": "Atlas choice",
+      "kind": "nav",
+      "refersTo": "atlas-choice",
+      "description": "Anchor control with selected state; full behavior is progressively enhanced in the application.",
+      "html": "<nav class=\"ds-atlas\" aria-label=\"Choose a concern\"><a href=\"#acne\" aria-expanded=\"true\">Acne &amp; scars<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h15m-6-6 6 6-6 6\"/></svg></a><a href=\"#pigmentation\" aria-expanded=\"false\">Pigmentation</a></nav>",
+      "css": ".ds-atlas{display:flex;flex-direction:column;background:var(--fl-paper,#f6f0e8);font-family:Manrope,sans-serif}.ds-atlas a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:66px;padding:16px 0;border-bottom:1px solid var(--fl-line,#cfbfb7);color:var(--fl-muted,#63565b);font-size:25px;line-height:1.2;text-decoration:none}.ds-atlas a[aria-expanded=true]{color:var(--fl-wine,#762844);font-weight:600}.ds-atlas svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5}.ds-atlas a:focus-visible{outline:3px solid currentColor;outline-offset:5px}.ds-atlas a:active{opacity:.85}@media(hover:hover) and (pointer:fine){.ds-atlas a:hover{color:var(--fl-wine,#762844)}}"
+    },
+    {
+      "name": "Exhibition arrow",
+      "kind": "button",
+      "refersTo": "rail-control",
+      "description": "Circular previous/next control with endpoint disabled state.",
+      "html": "<button class=\"ds-rail-arrow\" aria-label=\"Next treatment group\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h15m-6-6 6 6-6 6\"/></svg></button>",
+      "css": ".ds-rail-arrow{display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--fl-muted,#63565b);border-radius:50%;background:transparent;color:var(--fl-ink,#30262a);cursor:pointer}.ds-rail-arrow svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5}.ds-rail-arrow:disabled{opacity:.45;cursor:not-allowed}.ds-rail-arrow:focus-visible{outline:3px solid currentColor;outline-offset:5px}.ds-rail-arrow:active{opacity:.85}@media(hover:hover) and (pointer:fine){.ds-rail-arrow:hover:not(:disabled){background:var(--fl-wine,#762844);color:var(--fl-light,#fffaf2)}}"
+    },
+    {
+      "name": "Wine exhibition plate",
+      "kind": "card",
+      "description": "One of the deliberately unequal exhibition compositions; text-only plate does not imply a generic card family.",
+      "html": "<article class=\"ds-exhibit\"><h3>Light, with an indication.</h3><a href=\"/treatments/laser-hair-reduction/\">Laser hair reduction</a></article>",
+      "css": ".ds-exhibit{background:var(--fl-wine,#762844);color:var(--fl-light,#fffaf2);padding:48px;min-height:420px;max-width:420px}.ds-exhibit h3{margin:0 0 64px;font:500 70px/1.2 \"Cormorant Garamond\",Georgia,serif;letter-spacing:-.03em}.ds-exhibit a{display:block;min-height:44px;padding:8px 0;color:inherit;font:400 13px/1.6 Manrope,sans-serif;text-underline-offset:6px}.ds-exhibit a:focus-visible{outline:3px solid currentColor;outline-offset:5px}.ds-exhibit a:active{opacity:.85}@media(hover:hover) and (pointer:fine){.ds-exhibit a:hover{text-decoration-thickness:2px}}"
+    },
+    {
+      "name": "Reading controls",
+      "kind": "nav",
+      "refersTo": "reading-controls",
+      "description": "Chapter status and global motion button; the application owns its state.",
+      "html": "<nav class=\"ds-reading\" aria-label=\"Reading and motion controls\"><span>Skin atlas</span><button aria-pressed=\"false\">Pause motion</button></nav>",
+      "css": ".ds-reading{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:44px;padding:0 24px;border-block:1px solid var(--fl-line,#cfbfb7);background:var(--fl-paper,#f6f0e8);color:var(--fl-wine,#762844);font:400 12px/1.65 Manrope,sans-serif}.ds-reading button{min-height:44px;padding:0 16px;border:0;background:transparent;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.ds-reading button:focus-visible{outline:3px solid currentColor;outline-offset:5px}.ds-reading button:active{opacity:.85}"
+    },
+    {
+      "name": "Visit FAQ",
+      "kind": "custom",
+      "description": "Native disclosure, with useful content before JavaScript.",
+      "html": "<details class=\"ds-faq\"><summary>Is a website request a confirmed appointment?</summary><p>Reception confirms your request and same-day doctor availability. <a href=\"/book-appointment/\">Request a visit</a>.</p></details>",
+      "css": ".ds-faq{padding:32px 0;border-bottom:1px solid var(--fl-line,#cfbfb7);color:var(--fl-ink,#30262a);font-family:Manrope,sans-serif;background:var(--fl-paper,#f6f0e8)}.ds-faq summary{font-size:17px;min-height:44px;padding-right:24px;cursor:pointer}.ds-faq p{font-size:14px;line-height:1.8;margin:16px 0 0;max-width:52ch}.ds-faq:not([open])>p{display:none}.ds-faq a{color:inherit;text-underline-offset:6px}.ds-faq :where(summary,a):focus-visible{outline:3px solid currentColor;outline-offset:5px}.ds-faq :where(summary,a):active{opacity:.85}@media(hover:hover) and (pointer:fine){.ds-faq a:hover{text-decoration-thickness:2px}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Aastha — The Living Editorial",
+    "overview": "A complete editorial homepage combines a recognizable dermatologist, natural texture photography, open clinical indexes and contrasting wine chapters. The page changes reading form rather than repeating one card system: cover, kinetic band, concern atlas, lateral exhibition, doctor monograph, consultation sequence, practice indexes, journal, local directory and practical consultation close. The owner explicitly authorized this full-page scope, superseding the V5 two-scene boundary.\n\nThis is a record of the implemented local candidate, not a production design approval. It applies only to `http://127.0.0.1:8011/?prototype=flagship`. Root `PRODUCT.md`, `DESIGN.md` and `.impeccable/design.json` retain their V5 authority. The flagship implementation does not replace those files or promote itself into the default CMS renderer. Its selector requires the homepage, loopback/test host, local review or debug mode, and the enabled v37 flag.",
+    "keyCharacteristics": [
+      "Alternating warm reading fields, confident wine surfaces and captioned natural texture.",
+      "Upright sans-serif functional information paired with selected editorial serif passages.",
+      "Different compositions across ten chapters, connected through shared spacing and colour.",
+      "Server-rendered content enhanced with native scrolling, deliberate selectors and motion controls.",
+      "Existing CMS destinations and reception-confirmed consultation requests."
+    ],
+    "rules": [
+      {
+        "name": "The Chapter Contrast Rule",
+        "body": "Treat wine as an authored chapter surface as well as an action accent; preserve explicit light text on dark fields and readable ink on pale fields.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "Use the humanist sans-serif for navigation, functional chapter titles and medical reading; reserve the upright editorial face for the implemented monograph, exhibition and magazine cadence.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do keep this full-page flagship record separate from root V5 design authority.",
+      "Do use the approved physician image and clearly caption licensed texture photography as illustrative.",
+      "Do preserve published CMS links, natural reading order, keyboard paths, motion pause and static alternatives.",
+      "Do use contrasting chapter compositions with the shared palette, spacing and two-family hierarchy.",
+      "Do describe consultation as a request that reception confirms, including same-day availability checks.",
+      "Do attach actual browser/performance findings to the tested commit before claiming a gate passed."
+    ],
+    "donts": [
+      "Don't deploy, promote the flagship renderer, or change production defaults without explicit owner approval.",
+      "Don't invent patient results, clinician credentials, reviews, branch photography or clinical efficacy claims.",
+      "Don't turn repeated fade-ups, fabricated decorative labels or unspecified input styles into reusable house rules.",
+      "Don't equate source-level motion controls, licences or local evidence with production acceptance."
+    ]
+  }
+}

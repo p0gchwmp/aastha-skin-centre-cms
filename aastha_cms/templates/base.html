@@ -89,6 +89,7 @@
   {% if settings.home.SiteSettings.search_console_verification %}
     <meta name="google-site-verification" content="{{ settings.home.SiteSettings.search_console_verification }}">
   {% endif %}
+  {% block public_styles %}
   <link rel="stylesheet" href="{% static 'css/styles.css' %}">
   <link rel="stylesheet" href="{% static 'css/professional.css' %}">
   {% block legacy_release_styles %}<link rel="stylesheet" href="{% static 'css/release-v24.css' %}">{% endblock %}
@@ -100,6 +101,7 @@
   <link rel="stylesheet" href="{% static 'css/site-visual-cues.css' %}">
   {% include "home/partials/accessibility_contrast_styles.html" %}
   {% include "home/partials/content_rhythm_styles.html" %}
+  {% endblock %}
   {% block extra_head %}{% endblock %}
 
   {% if not editorial_v37_enabled %}
@@ -166,17 +168,18 @@
         {% if site_settings.global_banner_link %}</a>{% endif %}
       </aside>
     {% endif %}
-    <div data-site-header></div>
+    {% block site_header %}<div data-site-header></div>{% endblock %}
     {% block content %}{% endblock %}
-    <div data-site-footer>
+    {% block site_footer %}<div data-site-footer>
       {# Critical mobile actions are server-rendered so they paint immediately; site.js hydrates the full footer later. #}
       <nav class="mobile-actions" aria-label="Quick contact">
         <a href="tel:+91{{ site_settings.primary_mobile }}">Call</a>
         <a href="{{ site_settings.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp</a>
         <a href="/book-appointment/">Book</a>
       </nav>
-    </div>
+    </div>{% endblock %}
   {% endwith %}
+  {% block public_scripts %}
   <script src="{% static 'js/site.js' %}" defer></script>
   <script src="{% static 'js/professional.js' %}" defer></script>
   <script src="{% static 'js/release-v24.js' %}" defer></script>
@@ -184,6 +187,7 @@
   <script src="{% static 'js/aastha_cms.js' %}" defer></script>
   <script src="{% static 'js/analytics-events.js' %}" defer></script>
   <script src="{% static 'js/appointment-form-controller.js' %}" defer></script>
+  {% endblock %}
   {% block extra_js %}{% endblock %}
 
   {% if not editorial_v37_enabled %}

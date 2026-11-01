@@ -1,5 +1,23 @@
 # Aastha 2.0 — next session restart plan
 
+## Current handoff — 1 November 2026 flagship
+
+Continue `codex/aastha-flagship-homepage`; do not restart or replace this homepage.
+The owner's latest flagship/resume instructions supersede the historical two-screen
+gates below. All ten chapters exist locally. Preserve V5.1 `a67ae55` and V5 `00d9d88`.
+Read `docs/AASTHA_FLAGSHIP_REVIEW.md` for restart commands, evidence and remaining
+production inputs. Read the review's `git-checkpoint.json` for the actual commit,
+and `technical-verification.json` for exact-SHA outcomes; these generated records
+avoid recording a guessed self-referential commit in this document.
+
+Preview: `http://127.0.0.1:8011/?prototype=flagship`. Review gallery:
+`http://127.0.0.1:8012/`. Portable review: `audit-artifacts/flagship-review.zip`.
+Owner approval is next. Do not push, deploy, change hosting, change indexing,
+touch production data or promote this prototype. Genuine clinic photography and
+fuller approved doctor background remain the main missing production inputs.
+
+Historical restart notes follow.
+
 **Prepared:** 30 October 2026
 **Branch:** `antigravity/aastha-art-direction-v4`
 **Current milestone:** Art-Direction Overhaul V4 (`?prototype=art-direction-v4` + `&type=A|B|C`) alongside Preserved Interactive V3 (`?prototype=interactive-v3`) and Preserved *Living Skin Editorial* (`?prototype=living-skin`)

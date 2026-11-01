@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "cormorant garamond",
+        "files": [
+          "home/templates/home/editorial_v37/flagship_assets.html"
+        ],
+        "createdAt": "2026-11-01T12:36:48.065Z",
+        "reason": "Intentional flagship serif and sans pairing from the existing V51 fonts and owner flagship directive; root DESIGN.md explicitly governs V5 only."
+      }
+    ]
+  }
+}

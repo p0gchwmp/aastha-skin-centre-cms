@@ -1,9 +1,15 @@
 {% extends "base.html" %}
 {% load static wagtailcore_tags wagtailimages_tags exact_pages editorial_v5 %}
-{% block body_class %}cms-home-page{% if editorial_v37_enabled and request.GET.prototype == 'v5' %} v5-preview{% elif editorial_v37_enabled and request.GET.prototype == 'v5-1' %} v5-preview v51-preview{% endif %}{% endblock %}
+{% block body_class %}cms-home-page{% if flagship_preview_enabled %} flagship-preview{% elif editorial_v37_enabled and request.GET.prototype == 'v5' %} v5-preview{% elif editorial_v37_enabled and request.GET.prototype == 'v5-1' %} v5-preview v51-preview{% endif %}{% endblock %}
+{% block public_styles %}{% if not flagship_preview_enabled %}{{ block.super }}{% endif %}{% endblock %}
+{% block site_header %}{% if not flagship_preview_enabled %}{{ block.super }}{% endif %}{% endblock %}
+{% block site_footer %}{% if not flagship_preview_enabled %}{{ block.super }}{% endif %}{% endblock %}
+{% block public_scripts %}{% if not flagship_preview_enabled %}{{ block.super }}{% else %}<script src="{% static 'js/analytics-events.js' %}" defer></script>{% endif %}{% endblock %}
 {% block legacy_release_styles %}{% if editorial_v37_enabled and request.GET.prototype == 'v5-1' %}{# V5.1 supplies its own composition; do not load the superseded v24 page layer. #}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block extra_head %}
-  {% if editorial_v37_enabled %}
+  {% if flagship_preview_enabled %}
+    {% include "home/editorial_v37/flagship_assets.html" %}
+  {% elif editorial_v37_enabled %}
     {% if request.GET.prototype == 'v5-1' %}
       {% v5_physician as v5_doctor %}
       {% if v5_doctor.photo %}
@@ -52,7 +58,9 @@
   {% endif %}
 {% endblock %}
 {% block content %}
-{% if editorial_v37_enabled %}
+{% if flagship_preview_enabled %}
+  {% include "home/editorial_v37/prototype_flagship.html" %}
+{% elif editorial_v37_enabled %}
   {% if request.GET.prototype == 'v5-1' %}
     {% include "home/editorial_v37/prototype_v51.html" %}
   {% elif request.GET.prototype == 'v5' %}
@@ -92,7 +100,9 @@
 {% endif %}
 {% endblock %}
 {% block extra_js %}
-  {% if editorial_v37_enabled and request.GET.prototype == 'v5-1' %}
+  {% if flagship_preview_enabled %}
+    <script src="{% static 'ui/flagship.js' %}" type="module"></script>
+  {% elif editorial_v37_enabled and request.GET.prototype == 'v5-1' %}
     <script src="{% static 'js/editorial-v37-v51.js' %}" defer></script>
   {% elif editorial_v37_enabled and request.GET.prototype == 'v5' %}
     <script src="{% static 'js/editorial-v37-v5.js' %}" defer></script>
