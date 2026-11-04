@@ -59,4 +59,8 @@ def seo_schema(context, page=None) -> str:
         request=request,
         origin=origin,
     )
+    from home.complete_preview import enabled, page_enabled
+    if enabled(request) and (getattr(specific_page,'slug','')=='home' or (specific_page and page_enabled(request,specific_page)) or request.path=='/'):
+        from home.complete_content import verified_review_schema
+        payload=verified_review_schema(payload)
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))

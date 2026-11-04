@@ -762,6 +762,12 @@ class BaseFlexiblePage(Page):
     class Meta:
         abstract = True
 
+    def get_template(self, request, *args, **kwargs):
+        from .complete_preview import page_enabled
+        if page_enabled(request, self):
+            return "home/complete/page.html"
+        return super().get_template(request, *args, **kwargs)
+
     def get_context(self, request, *args, **kwargs):
         context = super().get_context(request, *args, **kwargs)
         context["clinic_locations"] = ClinicLocation.objects.filter(
@@ -772,6 +778,10 @@ class BaseFlexiblePage(Page):
             is_active=True,
             live=True,
         )
+        from .complete_preview import page_enabled
+        if page_enabled(request, self):
+            from .complete_content import page_context
+            context.update(page_context(self, request))
         return context
 
     def get_sitemap_urls(self, request=None):
