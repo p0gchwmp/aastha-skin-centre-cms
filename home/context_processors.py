@@ -19,6 +19,9 @@ def _env_flag(name: str, default: bool = False) -> bool:
 def site_collections(request):
     if request.path.startswith("/admin/"):
         return {}
+    from .complete_preview import enabled as complete_enabled
+    complete = complete_enabled(request)
+    complete_home = complete and request.path == '/'
 
     clinics = list(
         ClinicLocation.objects.filter(is_active=True, live=True).order_by(
@@ -56,19 +59,21 @@ def site_collections(request):
         "site_is_public": site_is_public,
         "public_site_url": configured_origin,
         "canonical_url": canonical_url,
+        "complete_experience_enabled": complete,
+        "complete_home_enabled": complete_home,
         # A loopback-only creative workbench, never a public renderer selector.
         "flagship_preview_enabled": bool(
             (settings.DEBUG or getattr(settings, "FLAGSHIP_LOCAL_REVIEW", False))
             and host in {"127.0.0.1", "localhost", "testserver"}
             and request.path == "/"
-            and request.GET.get("prototype") in {"flagship", "flagship-rich"}
+            and (request.GET.get("prototype") in {"flagship", "flagship-rich"} or complete_home)
             and _env_flag("AASTHA_EDITORIAL_V37", False)
         ),
         "flagship_rich_enabled": bool(
             (settings.DEBUG or getattr(settings, "FLAGSHIP_LOCAL_REVIEW", False))
             and host in {"127.0.0.1", "localhost", "testserver"}
             and request.path == "/"
-            and request.GET.get("prototype") == "flagship-rich"
+            and (request.GET.get("prototype") == "flagship-rich" or complete_home)
             and _env_flag("AASTHA_EDITORIAL_V37", False)
         ),
         # Production-safe rollout switch. It is intentionally environment based

@@ -1,0 +1,26 @@
+"""Explicit loopback-only complete-experience workbench; never a public rollout."""
+import os
+from django.conf import settings
+
+def enabled(request):
+    host=request.get_host().split(':',1)[0].lower()
+    return bool(getattr(settings,'COMPLETE_LOCAL_REVIEW',False)
+                and host in {'127.0.0.1','localhost','testserver'}
+                and os.environ.get('AASTHA_EDITORIAL_V37','').lower() in {'1','true','yes','on'}
+                and request.GET.get('prototype','complete')=='complete'
+                and not request.path.startswith('/admin/'))
+
+def family(page):
+    kind=page.__class__.__name__
+    if kind=='HomePage':return 'home'
+    if kind=='DoctorPage':return 'doctor'
+    if kind in {'TreatmentPage','ConditionPage'}:return 'treatment'
+    if kind=='BlogPage':return 'article'
+    if kind=='ClinicPage':return 'location'
+    if kind=='ContentIndexPage':return 'directory'
+    if page.slug=='book-appointment':return 'booking'
+    if page.slug=='contact':return 'contact'
+    return 'utility'
+
+def page_enabled(request,page):
+    return enabled(request) and family(page) in getattr(settings,'COMPLETE_PAGE_FAMILIES',())

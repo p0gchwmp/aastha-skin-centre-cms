@@ -64,4 +64,7 @@ def flagship_content(context):
     if context.get('flagship_rich_enabled'):
         from .editorial_rich import enrich
         enrich(result)
+    if context.get('complete_home_enabled'):
+        from .editorial_complete import enrich_home
+        enrich_home(result)
     return result

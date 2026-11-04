@@ -12,3 +12,4 @@
 </style>
 <link rel="stylesheet" href="{% static 'css/editorial-flagship.css' %}">
 {% if flagship_rich_enabled %}<link rel="stylesheet" href="{% static 'css/editorial-flagship-rich.css' %}">{% endif %}
+{% if complete_home_enabled %}{% include "home/complete/assets.html" %}{% endif %}

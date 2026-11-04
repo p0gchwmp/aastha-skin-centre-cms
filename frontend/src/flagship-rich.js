@@ -15,8 +15,10 @@ if(root){
   clear();const choreographed=desktop.matches&&!reduced.matches;stage.classList.toggle('is-choreographed',choreographed);
   if(!choreographed||paused()){status.textContent='Explore all five pathways';return;}
   sheets.forEach((sheet,i)=>{
-   const angle=[-8,5,-3,7,-5][i],settle=[20,-35,45,-20,30][i];
-   const animation=animate(sheet,{transform:[`translateY(-850px) rotate(${angle-8}deg) scale(.94)`,`translateY(${settle}px) rotate(${angle}deg) scale(1)`]},{ease:'linear'});
+   const complete=root.classList.contains('ce');
+   const angle=(complete?[-3,2,-2,3,-1]:[-8,5,-3,7,-5])[i],settle=(complete?[16,-12,32,-8,12]:[20,-35,45,-20,30])[i];
+   const scale=complete?[1,.96,1.04,.95,1][i]:1;
+   const animation=animate(sheet,{transform:[`translateY(-850px) rotate(${angle-8}deg) scale(.94)`,`translateY(${settle}px) rotate(${angle}deg) scale(${scale})`]},{ease:'linear'});
    const start=i*.10,end=start+.14;
    const stop=scroll(animation,{target:stage,offset:[`${start} start`,`${end} start`]});
    cleanup.push(()=>{stop();animation.cancel()});

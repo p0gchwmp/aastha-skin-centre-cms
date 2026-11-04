@@ -1,10 +1,10 @@
-<section class="rf-folio" id="treatment-folio" data-folio data-chapter="Treatment folio" aria-labelledby="folio-title">
+{% load editorial_flagship %}<section class="rf-folio" id="treatment-folio" data-folio data-chapter="Treatment folio" aria-labelledby="folio-title">
   <div class="rf-folio-scene fl-wrap">
     <header class="rf-folio-intro"><h2 id="folio-title">Care, in<br>its many forms.</h2><p>Explore the published pathways.<br>Find the questions you want to ask.</p><a class="fl-text-link" href="#treatment-exhibition">Continue into the exhibition</a></header>
     <div class="rf-folio-sheets">
     {% for exhibit in content.exhibitions %}<article class="rf-sheet rf-sheet-{{ forloop.counter }}" data-folio-sheet>
       <figure>{% include "home/editorial_v37/flagship_photo.html" with photo=exhibit.image photo_sizes="(max-width:600px) 78vw, (max-width:1000px) 38vw, 320px" image_alt="Illustrative personal-care detail, not an Aastha procedure or result" %}<figcaption>{{ exhibit.label }} / illustrative editorial image</figcaption></figure>
-      <h3>{{ exhibit.title }}</h3><a href="{{ exhibit.pages.0.url }}">Explore {{ exhibit.label|lower }}</a>
+      <h3>{% if complete_home_enabled %}{{ exhibit.label }}{% else %}{{ exhibit.title }}{% endif %}</h3>{% if complete_home_enabled %}<p class="ce-folio-description">{{ exhibit.pages|length }} published guides</p>{% endif %}<a href="{{ exhibit.pages.0.url }}">{% if complete_home_enabled %}{{ exhibit.pages.0.title|flagship_title }}{% else %}Explore {{ exhibit.label|lower }}{% endif %}</a>
     </article>{% endfor %}</div>
     <nav class="rf-folio-nav" aria-label="Treatment folio"><button type="button" data-folio-prev aria-label="Previous folio" hidden>Previous</button><span data-folio-status>Five pathways into care</span><button type="button" data-folio-next aria-label="Next folio" hidden>Next</button></nav>
   </div>

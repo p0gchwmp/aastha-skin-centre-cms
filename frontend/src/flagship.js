@@ -17,7 +17,7 @@ if (root) {
   };
   root.classList.add('enhanced');
   const menu = root.querySelector('.fl-menu');
-  menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open=false; }));
+  menu?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open=false; }));
 
   // The marquee is static until observed; hover/focus/offscreen pause independently.
   const marquee = root.querySelector('[data-marquee]');

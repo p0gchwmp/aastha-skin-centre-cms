@@ -1,0 +1,12 @@
+/** Shared navigation and directory discovery; native HTML remains the baseline. */
+document.querySelectorAll('.ce-navigation').forEach(menu=>{
+ menu.addEventListener('keydown',event=>{if(event.key==='Escape'){menu.open=false;menu.querySelector('summary').focus()}});
+ menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>menu.open=false));
+ document.addEventListener('pointerdown',event=>{if(menu.open&&!menu.contains(event.target))menu.open=false});
+});
+document.querySelectorAll('[data-directory]').forEach(directory=>{
+ const input=directory.querySelector('input[type=search]'),items=[...directory.querySelectorAll('[data-entry]')],count=directory.querySelector('[data-result-count]');
+ if(!input)return;
+ input.hidden=false;
+ input.addEventListener('input',()=>{const query=input.value.trim().toLocaleLowerCase();let visible=0;items.forEach(item=>{item.hidden=!item.textContent.toLocaleLowerCase().includes(query);if(!item.hidden)visible++});count.textContent=visible+' published pages';directory.querySelector('[data-no-results]').hidden=visible!==0;});
+});

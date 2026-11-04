@@ -1,10 +1,10 @@
 const fs=require('node:fs'),path=require('node:path'),{execSync}=require('node:child_process'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'C:/Users/GIGABYTE/AppData/Local/Temp/agent-tmp/aastha-playwright/node_modules/playwright');
 const {AxeBuilder}=require(process.env.AXE_MODULE||'C:/Users/GIGABYTE/AppData/Local/Temp/agent-tmp/aastha-playwright/node_modules/@axe-core/playwright');
-const out=path.resolve('audit-artifacts/flagship-enrichment-review'),origin='http://127.0.0.1:8013';fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.env.COMPLETE_CAPTURE_DIR||'audit-artifacts/flagship-enrichment-review'),origin=process.env.COMPLETE_ORIGIN||'http://127.0.0.1:8013';fs.mkdirSync(out,{recursive:true});
 const report={sourceSha:execSync('git rev-parse HEAD',{encoding:'utf8'}).trim(),dirty:!!execSync('git diff --name-only',{encoding:'utf8'}).trim(),sizes:[],axe:[],errors:[],routes:[]};
 const save=()=>fs.writeFileSync(path.join(out,'verification.json'),JSON.stringify(report,null,2));
-const ready=async(p,variant='flagship-rich')=>{await p.goto(origin+'/?prototype='+variant,{waitUntil:'networkidle'});await p.evaluate(()=>document.fonts.ready);await p.waitForFunction(()=>document.querySelector('[data-flagship]')?.dataset.ready==='true');};
+const ready=async(p,variant=process.env.COMPLETE_VARIANT||'flagship-rich')=>{await p.goto(origin+'/?prototype='+variant,{waitUntil:'networkidle'});await p.evaluate(()=>document.fonts.ready);await p.waitForFunction(()=>document.querySelector('[data-flagship]')?.dataset.ready==='true');};
 const jump=async(p,s)=>{await p.locator(s).evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));await p.waitForTimeout(250)};
 const shot=(p,n,full=false)=>p.screenshot({path:path.join(out,n+'.png'),fullPage:full});
 async function video(browser,name,mobile,folioOnly){
