@@ -43,6 +43,7 @@ def page_context(page,request):
     return {'complete_family':family(page),'complete_article':published_article(page,request),
             'complete_groups':directory_groups(page,request),
             'complete_photo':photo,
+            'complete_journal':list(BlogPage.objects.live().public().order_by('path')),
             'complete_related':list(TreatmentPage.objects.live().public().order_by('path')[:5]),
             'complete_doctor':getattr(page,'doctor',None),
             'complete_clinic':getattr(page,'clinic',None)}

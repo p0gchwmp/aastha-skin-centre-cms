@@ -34,3 +34,49 @@ class CompleteBoundaryTests(TestCase):
         self.assertContains(response,'data-rich')
         self.assertNotContains(response,'ce-navigation')
         self.assertNotContains(response,'complete-experience.css')
+
+@override_settings(COMPLETE_LOCAL_REVIEW=True,COMPLETE_PAGE_FAMILIES=('treatment','doctor'))
+class CompleteContentTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        from home.models import HomePage,ContentIndexPage,TreatmentPage,ExactPageLayout
+        home=HomePage.objects.first()
+        index=home.add_child(instance=ContentIndexPage(title='Review catalogue',slug='complete-catalogue'))
+        cls.page=index.add_child(instance=TreatmentPage(title='Editable clinical guide',slug='editable-guide',introduction='Published introductory sentence.'))
+        cls.page.save_revision().publish()
+        cls.layout=ExactPageLayout.objects.create(path=cls.page.url,html='<main><h1>Original heading</h1><article class="prose"><section class="article-section"><h2>Assessment</h2><p>Clinical wording preserved verbatim.</p><details><summary>Existing question?</summary><p>Existing answer.</p></details></section></article></main>')
+
+    def get_page(self):
+        with patch.dict(os.environ,{'AASTHA_EDITORIAL_V37':'1'}):return self.client.get(self.page.url)
+
+    def test_published_copy_and_exact_edits_render_without_revision_writes(self):
+        from home.models import ExactPageLayout
+        from wagtail.models import Revision
+        before=Revision.objects.count();original=self.layout.html
+        response=self.get_page()
+        self.assertContains(response,'Clinical wording preserved verbatim.')
+        self.assertContains(response,'Existing answer.')
+        self.assertContains(response,'Editable clinical guide')
+        self.assertContains(response,'ce-family-treatment')
+        self.layout.refresh_from_db();self.assertEqual(self.layout.html,original)
+        self.assertEqual(Revision.objects.count(),before)
+        ExactPageLayout.objects.filter(pk=self.layout.pk).update(html=original.replace('Clinical wording preserved verbatim.','Updated by an editor.'))
+        self.assertContains(self.get_page(),'Updated by an editor.')
+
+    def test_builder_and_hybrid_additions_remain_editable(self):
+        self.page.layout_additions=[('text',{'heading':'Editor addition','body':'<p>Hybrid content.</p>'})]
+        self.page.save()
+        self.assertContains(self.get_page(),'Hybrid content.')
+        self.page.layout_mode='builder'
+        self.page.body=[('hero',{'heading':'Builder heading','introduction':'Builder introduction.'}),('text',{'heading':'Builder section','body':'<p>Builder content.</p>'})]
+        self.page.save()
+        response=self.get_page()
+        self.assertContains(response,'Builder content.')
+        self.assertNotContains(response,'Clinical wording preserved verbatim.')
+
+    def test_unsupported_seeded_schema_values_are_omitted(self):
+        from home.complete_content import verified_review_schema
+        value=verified_review_schema({'@graph':[{'@type':'Physician','name':'Dr. Cheena Langer','honorificSuffix':'Unverified','award':'Unverified'},{'@type':'MedicalClinic','openingHours':'Every day','priceRange':'500','url':'/locations/paloura/'}]})
+        self.assertEqual(value['@graph'][0]['honorificSuffix'],'MD Dermatology, Venereology & Leprology')
+        self.assertNotIn('award',value['@graph'][0]);self.assertNotIn('openingHours',value['@graph'][1])
+        self.assertEqual(value['@graph'][1]['url'],'/locations/paloura/')

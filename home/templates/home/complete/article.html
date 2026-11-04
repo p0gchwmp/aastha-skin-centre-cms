@@ -1,0 +1,4 @@
+{% load wagtailcore_tags %}
+<header class="ce-article-cover fl-wrap"><a class="ce-kicker" href="/blog/">Skin journal / Patient education</a><h1>{{ page.title }}</h1>{% if page.introduction %}<p class="ce-lede">{{ page.introduction }}</p>{% endif %}{% if page.author and page.author.live %}<p class="ce-byline">By <a href="/dr-cheena-langer/">{{ page.author.name }}</a></p>{% endif %}</header>
+{% include "home/complete/article_body.html" %}
+<section class="ce-related fl-wrap"><h2>Follow the thread.</h2><div class="ce-related-journal">{% for article in complete_journal %}{% if article.pk != page.pk and forloop.counter <= 4 %}<a href="{% pageurl article %}">{{ article.title }}</a>{% endif %}{% endfor %}</div><a class="fl-text-link" href="/treatments/">Browse concern and treatment guides</a><a class="fl-text-link" href="/locations/">Choose a Jammu clinic</a></section>
