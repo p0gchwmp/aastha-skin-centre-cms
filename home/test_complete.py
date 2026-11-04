@@ -80,3 +80,25 @@ class CompleteContentTests(TestCase):
         self.assertEqual(value['@graph'][0]['honorificSuffix'],'MD Dermatology, Venereology & Leprology')
         self.assertNotIn('award',value['@graph'][0]);self.assertNotIn('openingHours',value['@graph'][1])
         self.assertEqual(value['@graph'][1]['url'],'/locations/paloura/')
+
+    def test_authorized_editor_userbar_remains_available(self):
+        from django.contrib.auth import get_user_model
+        editor=get_user_model().objects.create_superuser(username='local-complete-editor',email='editor@example.test',password='local-test-only')
+        self.client.force_login(editor)
+        self.assertContains(self.get_page(),'wagtail-userbar')
+
+    def test_private_pages_are_excluded_from_public_search(self):
+        from wagtail.models import PageViewRestriction
+        from search.views import search
+        from unittest.mock import patch as mock_patch
+        # Observe the queryset passed into search; the public restriction must
+        # filter the page before the backend sees it, independent of FTS indexing.
+        PageViewRestriction.objects.create(page=self.page,restriction_type='password',password='local-test-only')
+        from wagtail.query import PageQuerySet
+        observed=[]
+        def inspect_queryset(queryset,*args,**kwargs):
+            observed.extend(queryset.values_list('pk',flat=True));return []
+        with mock_patch.object(PageQuerySet,'search',inspect_queryset):
+            response=search(RequestFactory().get('/search/?query=editable'))
+        self.assertEqual(response.status_code,200)
+        self.assertNotIn(self.page.pk,observed)

@@ -23,6 +23,17 @@ def published_article(page,request):
         if hero:hero.decompose()
     for node in article.select('script,style,h1,.article-cta,.clinic-choice-section,.care-sidebar,.consultation-sidebar'):
         node.decompose()
+    for paragraph in list(article.find_all('p')):
+        if 'invited faculty' in paragraph.get_text().casefold():
+            details=paragraph.find_parent('details')
+            paragraph.decompose()
+            if details and not details.select('p,ul,ol'):details.decompose()
+    first=article.find('p')
+    if first and ' '.join(first.get_text(' ',strip=True).split())==' '.join(page.introduction.split()):
+        section=first.find_parent('section')
+        first.decompose()
+        if section and not section.select('p,ul,ol,details,table,img'):
+            section.decompose()
     toc=[]
     for i,heading in enumerate(article.select('h2'),1):
         anchor=heading.get('id') or f'guide-{i}'
@@ -58,6 +69,13 @@ def directory_groups(page,request):
     """Reuse published catalogue groupings and reconcile new live CMS entries."""
     if type(page).__name__!='ContentIndexPage':return []
     pages=list(TreatmentPage.objects.live().public().order_by('title'))
+    layouts={item.path:item.html for item in ExactPageLayout.objects.filter(path__in=[p.url for p in pages],enabled=True)}
+    for item in pages:
+        item.complete_excerpt=item.introduction
+        if item.introduction.startswith('Dermatologist-led assessment and personalised care for '):
+            source=BeautifulSoup(layouts.get(item.url,''),'html.parser')
+            paragraph=source.select_one('article.prose p,article.article-stack p,.article-stack p')
+            if paragraph:item.complete_excerpt=paragraph.get_text(' ',strip=True)
     by_url={p.url:p for p in pages};seen=set();groups=[]
     layout=ExactPageLayout.objects.filter(path=page.url,enabled=True).first()
     if layout and page.slug in {'treatments','conditions'}:

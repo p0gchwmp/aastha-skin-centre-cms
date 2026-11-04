@@ -8,6 +8,6 @@
    <nav aria-label="About Aastha"><a href="/dr-cheena-langer/">Dr. Cheena Langer</a><a href="/locations/">The Jammu clinics</a><a href="/blog/">Skin journal</a><a href="/contact/">Contact reception</a><a href="/book-appointment/">Request a consultation</a></nav>
   </div>
  </details>
- <nav class="ce-direct-nav" aria-label="Main navigation"><a href="/dr-cheena-langer/"{% if page.slug == 'dr-cheena-langer' %} aria-current="page"{% endif %}>The doctor</a><a href="/locations/"{% if page.slug == 'locations' %} aria-current="page"{% endif %}>Clinics</a><a href="/blog/"{% if page.slug == 'blog' %} aria-current="page"{% endif %}>Journal</a></nav>
+ <nav class="ce-direct-nav" aria-label="Main navigation"><a href="/dr-cheena-langer/"{% if page.slug == 'dr-cheena-langer' %} aria-current="page"{% endif %}>The doctor</a><a href="/locations/"{% if page.slug == 'locations' or complete_family == 'location' %} aria-current="page"{% endif %}>Clinics</a><a href="/blog/"{% if page.slug == 'blog' or complete_family == 'article' %} aria-current="page"{% endif %}>Journal</a></nav>
  <a class="ce-header-request" href="/book-appointment/">Request a visit</a>
 </header>

@@ -6,8 +6,8 @@ No push/deployment or production data changes are authorized.
 Use only `tools.complete_review_settings`, derived from the disposable public
 fixture in `tools.v5_review_settings`. Never import local.py or production data.
 
-Local preview: `.venv/Scripts/python.exe tools/serve_complete_review.py --port8015`
-(use a space between `--port` and `8015`). Homepage defaults to complete;
+Local preview: `.venv/Scripts/python.exe tools/serve_complete_review.py --port 8015`.
+Homepage defaults to complete;
 `?prototype=flagship-rich` retains Signature Edition. Older modes remain intact.
 Inner families are explicitly whitelisted only in these local settings.
 
@@ -22,12 +22,16 @@ edge, readable supporting text, duplicate introduction removal, honest concern
 menu destinations, visible disclosure signs/full catalogue link. Full final
 captures and exact-SHA checks are regenerated in the final evidence pass.
 
-Next sequence: real published inventory → doctor → treatment/concern → catalogue
-→ journal → locations → contact/booking/about → utilities. One local checkpoint
-per family. Reuse published exact content or StreamField, preserve SEO and userbar,
+Implemented sequence: real published inventory → doctor → treatment/concern →
+catalogue → journal → locations → contact/booking/about → utilities, with one local
+checkpoint per family. Final QA verifies all published routes and complete visitor
+journeys. Reuse published exact content or StreamField, preserve SEO and userbar,
 do not mutate revisions/layouts/media/metadata. Never reuse hardcoded unverified
 experience/fee claims. Real branch photographs/full CV remain unsupplied.
 
 Review evidence: `audit-artifacts/homepage-master-review/` and
 `audit-artifacts/complete-website-review/`. The final JSON owns tested SHA, results,
-and limitations. Current temporary reports with dirty=true are development runs.
+and limitations. Reports with dirty=true are development runs; final evidence is
+generated after the source checkpoint. These are focused regression checks,
+not production release certification. Public promotion still requires owner
+approval, independent staging and the original rollout safeguards.
