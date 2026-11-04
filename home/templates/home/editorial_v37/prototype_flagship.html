@@ -30,7 +30,7 @@
         <div class="fl-atlas-grid" data-atlas>
           <nav class="fl-atlas-index" aria-label="Choose a concern">{% for c in content.concerns %}<a href="#atlas-{{ c.key }}" data-concern="{{ c.key }}" aria-controls="atlas-{{ c.key }}">{{ c.label }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>{% endfor %}</nav>
           <div class="fl-atlas-panels">{% for c in content.concerns %}<article id="atlas-{{ c.key }}" data-concern-panel="{{ c.key }}" data-photo="{{ c.image }}" class="fl-atlas-panel" aria-labelledby="atlas-title-{{ c.key }}">
-            <figure class="fl-atlas-image"><div class="fl-atlas-image-window">{% include "home/editorial_v37/flagship_photo.html" with photo=c.image image_alt="An illustrative close-up of natural skin or hair texture" %}</div><figcaption>Natural texture. Illustrative photography.</figcaption></figure>
+            <figure class="fl-atlas-image"><div class="fl-atlas-image-window">{% include "home/editorial_v37/flagship_photo.html" with photo=c.image image_alt=c.image_alt|default:"An illustrative close-up of natural skin or hair texture" %}</div><figcaption>{% if flagship_rich_enabled %}Personal-care illustration, not a clinic procedure.{% else %}Natural texture. Illustrative photography.{% endif %}</figcaption></figure>
             <div class="fl-atlas-reading"><h3 id="atlas-title-{{ c.key }}">{{ c.label }}</h3><p>{{ c.intro }}</p><ul>{% for guide in c.pages %}<li><a href="{% pageurl guide %}">{{ guide.title|flagship_title }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></li>{% endfor %}</ul><a class="fl-text-link" href="/book-appointment/">Prefer to talk it through?</a></div>
           </article>{% endfor %}</div>
         </div>
