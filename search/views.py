@@ -19,7 +19,7 @@ def search(request):
     if search_query:
         search_results = [
             result.specific
-            for result in Page.objects.live().search(search_query)
+            for result in Page.objects.live().public().search(search_query)
             if not getattr(
                 result.specific,
                 "hide_from_internal_search",
@@ -44,9 +44,10 @@ def search(request):
     except EmptyPage:
         search_results = paginator.page(paginator.num_pages)
 
+    from home.complete_preview import enabled
     response = TemplateResponse(
         request,
-        "search/search.html",
+        "home/complete/search.html" if enabled(request) else "search/search.html",
         {
             "search_query": search_query,
             "search_results": search_results,

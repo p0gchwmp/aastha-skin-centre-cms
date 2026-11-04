@@ -1,4 +1,5 @@
 /** Shared navigation and directory discovery; native HTML remains the baseline. */
+if(matchMedia('(max-width:600px)').matches)document.querySelectorAll('.ce-toc>details').forEach(details=>details.open=false);
 document.querySelectorAll('[data-appointment-form][hidden]').forEach(form=>{if(form.dataset.appointmentController==='v2')form.hidden=false});
 document.querySelectorAll('[data-patient-type]').forEach(select=>select.addEventListener('change',()=>{const field=select.form.querySelector('[data-opd-field]');if(field)field.hidden=select.value!=='Existing patient'}));
 document.querySelectorAll('.ce-navigation').forEach(menu=>{

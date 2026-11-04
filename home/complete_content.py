@@ -43,12 +43,13 @@ def published_article(page,request):
 
 def page_context(page,request):
     slug=page.slug
+    kind=family(page)
     photo='hair-texture' if any(t in slug for t in ('hair','alopecia','scalp','dandruff')) else 'skin-daylight' if any(t in slug for t in ('pigment','melasma','vitiligo')) else 'skin-hand' if any(t in slug for t in ('acne','scar')) else 'skin-texture'
-    return {'complete_family':family(page),'complete_article':published_article(page,request),
-            'complete_groups':directory_groups(page,request),
+    return {'complete_family':kind,'complete_article':published_article(page,request) if kind in {'treatment','article','about','utility'} else {},
+            'complete_groups':directory_groups(page,request) if kind=='directory' else [],
             'complete_photo':photo,
-            'complete_journal':list(BlogPage.objects.live().public().order_by('path')),
-            'complete_related':list(TreatmentPage.objects.live().public().order_by('path')[:5]),
+            'complete_journal':list(BlogPage.objects.live().public().order_by('path')) if kind in {'journal','article'} else [],
+            'complete_area_pages':list(page.get_children().live().public().specific()) if slug=='areas' else [],
             'complete_doctor':getattr(page,'doctor',None),
             'complete_clinic':getattr(page,'clinic',None)}
 

@@ -197,6 +197,9 @@ class EditorialV37RolloutTests(SimpleTestCase):
     def test_booking_template_preserves_whatsapp_form_contract(self):
         root = Path(__file__).resolve().parents[1] / "home" / "templates" / "home" / "editorial_v37"
         source = (root / "booking.html").read_text(encoding="utf-8")
+        from django.template.loader import render_to_string
+        self.assertIn('{% include "home/partials/appointment_form.html" %}',source)
+        source=render_to_string('home/partials/appointment_form.html')
         for contract in (
             "data-appointment-form",
             'name="name"',

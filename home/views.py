@@ -7,6 +7,11 @@ from django.shortcuts import redirect
 
 from .models import SiteSettings
 
+def page_not_found(request, exception):
+    from .complete_preview import enabled
+    from django.views.defaults import page_not_found as default_not_found
+    return default_not_found(request,exception,template_name='home/complete/not_found.html' if enabled(request) else '404.html')
+
 
 def _is_public_request(request):
     host = request.get_host().split(":", 1)[0].lower()

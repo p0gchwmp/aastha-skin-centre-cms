@@ -15,7 +15,11 @@
       {
         "rule": "design-system-font",
         "value": "cormorant garamond",
-        "createdAt": "2026-11-04T19:20:40.083Z"
+        "createdAt": "2026-11-04T19:20:40.083Z",
+        "files": [
+          "home/templates/home/complete/inner_assets.html"
+        ],
+        "reason": "The complete edition extends the owner-approved Manrope/Cormorant flagship system. Root DESIGN.md is historical V5 authority; no new typeface introduced."
       }
     ]
   }

@@ -10,6 +10,8 @@ from wagtail.documents import urls as wagtaildocs_urls
 from search import views as search_views
 from home import views as home_views
 
+handler404 = home_views.page_not_found
+
 urlpatterns = [
     path("healthz/", home_views.healthz, name="healthz"),
     path("favicon.ico", home_views.favicon, name="favicon"),
