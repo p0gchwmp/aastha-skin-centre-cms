@@ -12,7 +12,7 @@ def main():
     tests=[]
     for mode in ['legacy','v37']:
         file=ROOT/f'audit-artifacts/enrichment-tests-{mode}.log'
-        log=file.read_text(encoding='utf8-sig',errors='replace');assert sha in log and re.search(r'^OK\s*$',log,re.M)
+        log=file.read_text(encoding='utf-8-sig',errors='replace');assert sha in log and re.search(r'^OK\s*$',log,re.M)
         tests.append({'mode':mode,'count':int(re.search(r'Ran (\d+) tests',log)[1]),'sourceSha':sha});shutil.copyfile(file,OUT/file.name)
     for p in (ROOT/'docs').glob('AASTHA_FLAGSHIP_ENRICHMENT*.md'):shutil.copyfile(p,OUT/p.name)
     shutil.copyfile(ROOT/'home/static/fonts/OFL-LICENSES.txt',OUT/'font-licences.txt')
