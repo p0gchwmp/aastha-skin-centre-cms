@@ -90,8 +90,8 @@ patient records/screens. Also supply a verified fuller CV if the monograph shoul
 expand. Existing public fixture biography is short; no awards, experience counts,
 affiliations, outcomes, prices, testimonials or credentials were invented.
 
-The clinic chapter explicitly acknowledges the pending real photographs rather
-than substituting a stock office. This is the remaining production photographic
+The rights record acknowledges the pending real photographs; the clinic chapter
+uses truthful location typography rather than substituting a stock office. This is the remaining production photographic
 gap, not a fabricated solution. Public publication still needs creative and
 medical approval. No push, Render operation or production data access occurred.
 
