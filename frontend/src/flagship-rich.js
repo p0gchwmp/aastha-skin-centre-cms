@@ -7,6 +7,7 @@ if(root){
  const status=stage.querySelector('[data-folio-status]'),rail=stage.querySelector('.rf-folio-sheets');
  let cleanup=[],active=0,ready=false;
  const previous=stage.querySelector('[data-folio-prev]'),next=stage.querySelector('[data-folio-next]');
+ previous.hidden=next.hidden=false;
  const updateControls=()=>{previous.disabled=active===0;next.disabled=active===sheets.length-1;};
  const paused=()=>root.querySelector('[data-motion-toggle]').getAttribute('aria-pressed')==='true';
  const clear=()=>{cleanup.splice(0).forEach(f=>f());sheets.forEach(e=>{e.style.transform='none';e.style.opacity='1'});};
