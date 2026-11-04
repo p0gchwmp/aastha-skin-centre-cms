@@ -8,6 +8,7 @@ from django.utils.safestring import mark_safe
 from .models import ExactPageLayout,SiteSettings,TreatmentPage,BlogPage
 from .complete_preview import family
 from .templatetags.exact_pages import apply_global_facts,normalise_path
+from django.utils.text import slugify
 
 
 def published_article(page,request):
@@ -40,10 +41,41 @@ def page_context(page,request):
     slug=page.slug
     photo='hair-texture' if any(t in slug for t in ('hair','alopecia','scalp','dandruff')) else 'skin-daylight' if any(t in slug for t in ('pigment','melasma','vitiligo')) else 'skin-hand' if any(t in slug for t in ('acne','scar')) else 'skin-texture'
     return {'complete_family':family(page),'complete_article':published_article(page,request),
+            'complete_groups':directory_groups(page,request),
             'complete_photo':photo,
             'complete_related':list(TreatmentPage.objects.live().public().order_by('path')[:5]),
             'complete_doctor':getattr(page,'doctor',None),
             'complete_clinic':getattr(page,'clinic',None)}
+
+
+def directory_groups(page,request):
+    """Reuse published catalogue groupings and reconcile new live CMS entries."""
+    if type(page).__name__!='ContentIndexPage':return []
+    pages=list(TreatmentPage.objects.live().public().order_by('title'))
+    by_url={p.url:p for p in pages};seen=set();groups=[]
+    layout=ExactPageLayout.objects.filter(path=page.url,enabled=True).first()
+    if layout and page.slug in {'treatments','conditions'}:
+        soup=BeautifulSoup(layout.html,'html.parser')
+        for h in soup.select('h2'):
+            section=h.find_parent('section')
+            if not section:continue
+            entries=[]
+            for a in section.select('a[href]'):
+                url=normalise_path(a['href'])
+                if url in by_url and url not in seen:
+                    seen.add(url);entries.append(by_url[url])
+            if entries:groups.append({'key':slugify(h.get_text()),'label':h.get_text(' ',strip=True),'pages':entries})
+    remaining=[p for p in pages if p.url not in seen]
+    if remaining:groups.append({'key':'all-guides','label':'More published treatment guides' if groups else 'Published treatment guides','pages':remaining})
+    from .templatetags.editorial_flagship import CONCERNS
+    selected=next((c for c in CONCERNS if c[0]==request.GET.get('concern')),None)
+    if selected:
+        chosen=[p for p in pages if p.slug in selected[4]]
+        if chosen:
+            selected_ids={p.pk for p in chosen}
+            for group in groups:group['pages']=[p for p in group['pages'] if p.pk not in selected_ids]
+            groups=[{'key':selected[0],'label':selected[1],'pages':chosen},*[g for g in groups if g['pages']]]
+    return groups
 
 
 def verified_review_schema(payload):

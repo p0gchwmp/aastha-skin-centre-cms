@@ -11,6 +11,7 @@
  {% if page.layout_mode == 'builder' %}<div class="ce-builder fl-wrap">{% include_block page.body %}</div>
  {% elif complete_family == 'doctor' %}{% include "home/complete/doctor.html" %}
  {% elif complete_family == 'treatment' %}{% include "home/complete/treatment.html" %}
+ {% elif complete_family == 'directory' %}{% include "home/complete/directory.html" %}
  {% else %}{% include "home/complete/reading.html" %}{% endif %}
  {% if page.layout_mode == 'hybrid' and page.layout_additions %}<div class="ce-builder fl-wrap">{% include_block page.layout_additions %}</div>{% endif %}
  {% if complete_family != 'booking' %}{% include "home/complete/consultation.html" %}{% endif %}

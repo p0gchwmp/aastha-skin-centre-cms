@@ -7,6 +7,6 @@ document.querySelectorAll('.ce-navigation').forEach(menu=>{
 document.querySelectorAll('[data-directory]').forEach(directory=>{
  const input=directory.querySelector('input[type=search]'),items=[...directory.querySelectorAll('[data-entry]')],count=directory.querySelector('[data-result-count]');
  if(!input)return;
- input.hidden=false;
+ input.hidden=false;directory.querySelector('[data-directory-search]')?.removeAttribute('hidden');
  input.addEventListener('input',()=>{const query=input.value.trim().toLocaleLowerCase();let visible=0;items.forEach(item=>{item.hidden=!item.textContent.toLocaleLowerCase().includes(query);if(!item.hidden)visible++});count.textContent=visible+' published pages';directory.querySelector('[data-no-results]').hidden=visible!==0;});
 });

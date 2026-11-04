@@ -17,7 +17,8 @@ def family(page):
     if kind in {'TreatmentPage','ConditionPage'}:return 'treatment'
     if kind=='BlogPage':return 'article'
     if kind=='ClinicPage':return 'location'
-    if kind=='ContentIndexPage':return 'directory'
+    if kind=='ContentIndexPage':
+        return {'blog':'journal','locations':'locations','areas':'utility'}.get(page.slug,'directory')
     if page.slug=='book-appointment':return 'booking'
     if page.slug=='contact':return 'contact'
     return 'utility'

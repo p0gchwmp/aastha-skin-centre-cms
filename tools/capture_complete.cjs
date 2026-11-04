@@ -7,7 +7,7 @@ const family=process.argv[2]||'doctor',routes={doctor:['/dr-cheena-langer/'],tre
 const report={sourceSha:execSync('git rev-parse HEAD',{encoding:'utf8'}).trim(),dirty:!!execSync('git diff --name-only',{encoding:'utf8'}).trim(),family,scenarios:[],errors:[]};
 (async()=>{const b=await chromium.launch({headless:true});for(const route of routes[family])for(const [size,width,height]of[['desktop',1440,900],['mobile',390,844]]){
  const context=await b.newContext({viewport:{width,height},isMobile:size==='mobile',hasTouch:size==='mobile'});const p=await context.newPage();p.on('pageerror',e=>report.errors.push({route,message:e.message}));
- const response=await p.goto(origin+route,{waitUntil:'networkidle'});await p.evaluate(()=>document.fonts.ready);const name=route.replace(/^\//,'').replace(/\/$/,'').replaceAll('/','-')||'home';
+ const response=await p.goto(origin+route,{waitUntil:'networkidle'});await p.locator('.ce-inner').waitFor({state:'visible'});await p.evaluate(()=>document.fonts.ready);const name=route.replace(/^\//,'').replace(/\/$/,'').replaceAll('/','-')||'home';
  await p.screenshot({path:path.join(out,name+'-'+size+'-cover.png')});
  for(const img of await p.locator('img').all())await img.evaluate(e=>e.loading='eager');await p.evaluate(()=>Promise.allSettled([...document.images].map(i=>i.decode())));
  await p.screenshot({path:path.join(out,name+'-'+size+'-full.png'),fullPage:true});
