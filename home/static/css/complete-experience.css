@@ -2,6 +2,7 @@
 /* Critique: preserve the spectacle; strengthen the reading routes and authentic physician. */
 :root{--ce-reading:70ch;--ce-header-height:112px;--ce-rule:var(--fl-line);--ce-photo-ground:var(--fl-surface)}
 .ce{background:var(--fl-paper);color:var(--fl-ink)}
+.ce .fl-button{border-radius:0 22px 0 0}
 .ce .ce-policy-links{display:flex;flex-flow:row wrap;gap:24px;margin-block:24px}.ce-credits summary{cursor:pointer;min-height:44px}.ce-credits p{margin-block:16px}
 .ce .fl-hero-copy>.fl-explore{display:flex;margin-top:24px}
 .ce .rf-folio.is-choreographed .rf-sheet img{height:190px}

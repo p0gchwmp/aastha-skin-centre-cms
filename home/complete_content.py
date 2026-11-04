@@ -33,6 +33,10 @@ def published_article(page,request):
         image.attrs.pop('style',None);image.attrs.pop('fetchpriority',None)
     for node in article.find_all(True):
         node.attrs.pop('style',None)
+    # The owner-confirmed qualification supersedes the old seed's MBBS string.
+    for text in article.find_all(string=True):
+        if 'MBBS, MD Dermatology' in text:
+            text.replace_with(text.replace('MBBS, MD Dermatology','MD Dermatology, Venereology & Leprology'))
     return {'html':mark_safe(''.join(str(n) for n in article.contents)),'toc':toc,
             'source':'Published ExactPageLayout, unchanged clinical paragraphs'}
 

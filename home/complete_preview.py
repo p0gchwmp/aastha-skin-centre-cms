@@ -21,6 +21,7 @@ def family(page):
         return {'blog':'journal','locations':'locations','areas':'utility'}.get(page.slug,'directory')
     if page.slug=='book-appointment':return 'booking'
     if page.slug=='contact':return 'contact'
+    if page.slug=='about':return 'about'
     return 'utility'
 
 def page_enabled(request,page):

@@ -1,0 +1,18 @@
+<form class="appointment-form v37-appointment-form" data-appointment-form novalidate{% if complete_request_form %} hidden{% endif %}>
+          <div class="v37-form-grid">
+            <label><span>Full name <b aria-hidden="true">*</b></span><input type="text" name="name" autocomplete="name" required></label>
+            <label><span>Mobile number <b aria-hidden="true">*</b></span><input type="tel" name="mobile" inputmode="numeric" autocomplete="tel" maxlength="10" pattern="[0-9]{10}" required placeholder="10-digit mobile number"></label>
+            <label><span>Age</span><input type="number" name="age" min="0" max="120" inputmode="numeric"></label>
+            <label><span>Gender</span><select name="gender"><option value="">Prefer not to say</option><option>Female</option><option>Male</option><option>Other</option></select></label>
+            <label><span>Preferred clinic <b aria-hidden="true">*</b></span><select name="clinic" required><option value="">Select a clinic</option><option>Karan Nagar</option><option>Paloura Chowk</option><option>No preference</option></select></label>
+            <label><span>Reason for consultation <b aria-hidden="true">*</b></span><select name="concern" required><option value="">Select the closest option</option><option>Acne or pimples</option><option>Acne scars</option><option>Pigmentation or melasma</option><option>Hair fall or scalp concern</option><option>Fungal infection</option><option>Allergy, eczema or itching</option><option>Psoriasis</option><option>Vitiligo</option><option>Nail concern</option><option>Wart, mole or skin growth</option><option>Laser hair reduction</option><option>Aesthetic consultation</option><option>Hair-transplant consultation</option><option>Follow-up consultation</option><option>Not sure — need a dermatologist assessment</option><option>Other</option></select></label>
+            <label><span>Patient type</span><select name="patient_type" data-patient-type><option>New patient</option><option>Existing patient</option><option>Not sure</option></select></label>
+            <label data-opd-field hidden><span>OPD or patient number</span><input type="text" name="opd"></label>
+            <label><span>Preferred date</span><input type="date" name="date" data-appointment-date></label>
+            <label><span>Preferred time</span><select name="time"><option>Any available time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
+            <label class="v37-form-full"><span>Additional message</span><textarea name="message" rows="4" placeholder="Briefly describe the concern or preferred timing."></textarea></label>
+          </div>
+          <label class="v37-consent"><input type="checkbox" name="consent" required><span>I agree that Aastha Skin &amp; Dermato-Cosmetic Centre may contact me about this appointment request.</span></label>
+          <div class="v37-form-submit"><button class="button" type="submit">Continue on WhatsApp</button><p>This opens a prepared WhatsApp message. Send that message to complete the request; reception then confirms the branch, date and time.</p></div>
+          <p class="v37-form-status" data-form-status hidden role="status" aria-live="polite"></p>
+        </form>

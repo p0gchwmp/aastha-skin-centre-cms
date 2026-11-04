@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% load static wagtailcore_tags wagtailimages_tags exact_pages editorial_v5 %}
+{% load static wagtailcore_tags wagtailimages_tags exact_pages editorial_v5 editorial_complete %}
+{% block title %}{% if complete_home_enabled %}{% complete_document_title %}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block body_class %}cms-home-page{% if flagship_preview_enabled %} flagship-preview{% elif editorial_v37_enabled and request.GET.prototype == 'v5' %} v5-preview{% elif editorial_v37_enabled and request.GET.prototype == 'v5-1' %} v5-preview v51-preview{% endif %}{% endblock %}
 {% block public_styles %}{% if not flagship_preview_enabled %}{{ block.super }}{% endif %}{% endblock %}
 {% block site_header %}{% if not flagship_preview_enabled %}{{ block.super }}{% endif %}{% endblock %}

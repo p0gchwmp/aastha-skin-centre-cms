@@ -1,4 +1,5 @@
-{% extends "base.html" %}{% load static wagtailcore_tags %}
+{% extends "base.html" %}{% load static wagtailcore_tags editorial_complete %}
+{% block title %}{% complete_document_title %}{% endblock %}
 {% block body_class %}flagship-preview complete-preview{% endblock %}
 {% block public_styles %}{% endblock %}
 {% block extra_head %}{% include "home/complete/inner_assets.html" %}{% endblock %}
@@ -7,7 +8,7 @@
 {% block content %}<div class="fl ce ce-inner ce-family-{{ complete_family }}">
 {% include "home/complete/header.html" %}
 <main id="main-content">
- <nav class="ce-breadcrumbs fl-wrap" aria-label="Breadcrumb"><a href="/">Aastha</a>{% for ancestor in page.get_ancestors %}{% if ancestor.depth > 2 %}<a href="{% pageurl ancestor %}">{{ ancestor.title }}</a>{% endif %}{% endfor %}<span aria-current="page">{{ page.title }}</span></nav>
+ <nav class="ce-breadcrumbs fl-wrap" aria-label="Breadcrumb"><a href="/">Aastha</a>{% for ancestor in page.get_ancestors %}{% if ancestor.depth > 2 %}<a href="{% pageurl ancestor %}">{{ ancestor|complete_label }}</a>{% endif %}{% endfor %}<span aria-current="page">{{ page|complete_label }}</span></nav>
  {% if page.layout_mode == 'builder' %}<div class="ce-builder fl-wrap">{% include_block page.body %}</div>
  {% elif complete_family == 'doctor' %}{% include "home/complete/doctor.html" %}
  {% elif complete_family == 'treatment' %}{% include "home/complete/treatment.html" %}
@@ -15,8 +16,10 @@
  {% elif complete_family == 'journal' %}{% include "home/complete/journal.html" %}
  {% elif complete_family == 'article' %}{% include "home/complete/article.html" %}
  {% elif complete_family == 'location' or complete_family == 'locations' %}{% include "home/complete/location.html" %}
+ {% elif complete_family == 'booking' %}{% include "home/complete/booking.html" %}
+ {% elif complete_family == 'contact' %}{% include "home/complete/contact.html" %}
  {% else %}{% include "home/complete/reading.html" %}{% endif %}
  {% if page.layout_mode == 'hybrid' and page.layout_additions %}<div class="ce-builder fl-wrap">{% include_block page.layout_additions %}</div>{% endif %}
  {% if complete_family != 'booking' %}{% include "home/complete/consultation.html" %}{% endif %}
 </main>{% include "home/complete/footer.html" %}</div>{% endblock %}
-{% block extra_js %}<script src="{% static 'ui/complete.js' %}" type="module"></script>{% endblock %}
+{% block extra_js %}{% if complete_family == 'booking' %}<script src="{% static 'js/appointment-form-controller.js' %}" defer></script>{% endif %}<script src="{% static 'ui/complete.js' %}" type="module"></script>{% endblock %}
