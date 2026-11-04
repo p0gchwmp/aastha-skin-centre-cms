@@ -37,7 +37,10 @@ def published_article(page,request):
 
 
 def page_context(page,request):
+    slug=page.slug
+    photo='hair-texture' if any(t in slug for t in ('hair','alopecia','scalp','dandruff')) else 'skin-daylight' if any(t in slug for t in ('pigment','melasma','vitiligo')) else 'skin-hand' if any(t in slug for t in ('acne','scar')) else 'skin-texture'
     return {'complete_family':family(page),'complete_article':published_article(page,request),
+            'complete_photo':photo,
             'complete_related':list(TreatmentPage.objects.live().public().order_by('path')[:5]),
             'complete_doctor':getattr(page,'doctor',None),
             'complete_clinic':getattr(page,'clinic',None)}
