@@ -54,10 +54,14 @@ def flagship_content(context):
     journal = [articles[s] for s in ("oily-skin-and-acne", "post-acne-dark-marks", "blackheads") if s in articles]
     if not journal:
         journal = list(articles.values())[:3]
-    return {"concerns": concerns, "exhibitions": exhibitions,
+    result = {"concerns": concerns, "exhibitions": exhibitions,
             "clinics": [c for c in context.get("clinic_locations", ())
                         if c.slug in {"karan-nagar", "paloura"}],
             "medical": [pages[s] for s in medical if s in pages],
             "procedural": [pages[s] for s in procedural if s in pages],
             "journal": journal,
             "care": [{"label": a, "title": b, "text": c, "image": d} for a, b, c, d in CARE]}
+    if context.get('flagship_rich_enabled'):
+        from .editorial_rich import enrich
+        enrich(result)
+    return result

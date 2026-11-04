@@ -1,5 +1,17 @@
 # Aastha 2.0 — next session restart plan
 
+## Active handoff — 4 November 2026 Signature Edition
+
+Continue `codex/aastha-flagship-enrichment`; preserve the approved foundation
+`7f1d4e4`. Start the isolated review server with
+`.venv/Scripts/python.exe tools/serve_flagship_review.py --port 8013`, then open
+`http://127.0.0.1:8013/?prototype=flagship-rich`. Compare `?prototype=flagship`.
+Read `docs/AASTHA_FLAGSHIP_ENRICHMENT.md` and the review folder's actual
+`git-checkpoint.json`/`technical-results.json` before making claims. Owner review
+is the next gate. The existing public fixture has neither branch photograph nor
+a full physician biography; the documented commissioned shoot/CV remain inputs.
+No push, deploy, data or hosting changes. Earlier milestones below are history.
+
 ## Current handoff — 1 November 2026 flagship
 
 Continue `codex/aastha-flagship-homepage`; do not restart or replace this homepage.

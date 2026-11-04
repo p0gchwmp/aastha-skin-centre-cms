@@ -15,6 +15,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         "flagship": path.resolve(frontendRoot, "src/flagship.js"),
+        "flagship-rich": path.resolve(frontendRoot, "src/flagship-rich.js"),
         "motion-runtime": path.resolve(frontendRoot, "src/motion-runtime.js"),
         "kokonut-explore": path.resolve(frontendRoot, "src/kokonut-explore.jsx"),
         "bklit-insights": path.resolve(frontendRoot, "src/bklit-insights.jsx"),

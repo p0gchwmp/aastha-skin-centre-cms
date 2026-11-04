@@ -1,5 +1,16 @@
 # Aastha 2.0 progress
 
+## 4 November 2026 — Signature Edition enrichment
+
+The owner approved flagship `7f1d4e4` as the foundation and requested complete
+enrichment. Active branch: `codex/aastha-flagship-enrichment`; rich preview is
+`http://127.0.0.1:8013/?prototype=flagship-rich`. Foundation remains at
+`?prototype=flagship`. See `AASTHA_FLAGSHIP_ENRICHMENT.md` for the chapter plan,
+reference verification, photographic role matrix and motion architecture.
+Generated review records hold the exact tested commit/results. Root V5 design
+records remain historical authority for V5, not the active Signature Edition.
+No production promotion, push or deployment is authorized.
+
 ## 1 November 2026 — complete flagship, local review
 
 Current branch: `codex/aastha-flagship-homepage`, based on protected V5.1

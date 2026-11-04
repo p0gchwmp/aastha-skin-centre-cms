@@ -61,7 +61,14 @@ def site_collections(request):
             (settings.DEBUG or getattr(settings, "FLAGSHIP_LOCAL_REVIEW", False))
             and host in {"127.0.0.1", "localhost", "testserver"}
             and request.path == "/"
-            and request.GET.get("prototype") == "flagship"
+            and request.GET.get("prototype") in {"flagship", "flagship-rich"}
+            and _env_flag("AASTHA_EDITORIAL_V37", False)
+        ),
+        "flagship_rich_enabled": bool(
+            (settings.DEBUG or getattr(settings, "FLAGSHIP_LOCAL_REVIEW", False))
+            and host in {"127.0.0.1", "localhost", "testserver"}
+            and request.path == "/"
+            and request.GET.get("prototype") == "flagship-rich"
             and _env_flag("AASTHA_EDITORIAL_V37", False)
         ),
         # Production-safe rollout switch. It is intentionally environment based

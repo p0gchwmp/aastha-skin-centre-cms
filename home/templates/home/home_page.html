@@ -102,6 +102,7 @@
 {% block extra_js %}
   {% if flagship_preview_enabled %}
     <script src="{% static 'ui/flagship.js' %}" type="module"></script>
+    {% if flagship_rich_enabled %}<script src="{% static 'ui/flagship-rich.js' %}" type="module"></script>{% endif %}
   {% elif editorial_v37_enabled and request.GET.prototype == 'v5-1' %}
     <script src="{% static 'js/editorial-v37-v51.js' %}" defer></script>
   {% elif editorial_v37_enabled and request.GET.prototype == 'v5' %}

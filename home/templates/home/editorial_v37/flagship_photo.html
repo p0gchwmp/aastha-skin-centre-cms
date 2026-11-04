@@ -1,3 +1,3 @@
 {% load static %}{% with 'images/flagship/'|add:photo as base %}
-<img src="{% static base|add:'-480.webp' %}" srcset="{% static base|add:'-480.webp' %} 480w, {% static base|add:'-960.webp' %} 960w, {% static base|add:'-1280.webp' %} 1280w" sizes="{{ photo_sizes|default:'(max-width: 600px) calc(100vw - 48px), (max-width:1000px) 44vw, 480px' }}" width="1280" height="1920" alt="{{ image_alt }}" loading="lazy" decoding="async">
+<img src="{% static base|add:'-480.webp' %}" srcset="{% static base|add:'-480.webp' %} 480w, {% static base|add:'-960.webp' %} 960w, {% static base|add:'-1280.webp' %} 1280w" sizes="{{ photo_sizes|default:'(max-width: 600px) calc(100vw - 48px), (max-width:1000px) 44vw, 480px' }}" width="1280" height="{% if photo == 'hair-ritual' or photo == 'cotton-detail' or photo == 'sun-care' %}854{% else %}1920{% endif %}" alt="{{ image_alt }}" loading="lazy" decoding="async">
 {% endwith %}

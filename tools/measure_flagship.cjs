@@ -1,7 +1,7 @@
 /* Repeatable local interaction/network lab; not a field INP measurement. */
 const fs=require('node:fs'),path=require('node:path'),{execSync}=require('node:child_process');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'C:/Users/GIGABYTE/AppData/Local/Temp/agent-tmp/aastha-playwright/node_modules/playwright');
-const out=path.resolve('audit-artifacts/flagship-review');
+const out=path.resolve(process.env.PERFORMANCE_DIR||'audit-artifacts/flagship-review');
 (async()=>{
  const browser=await chromium.launch({headless:true});const runs=[];
  for(const mobile of [false,true]){
@@ -16,7 +16,7 @@ const out=path.resolve('audit-artifacts/flagship-review');
    watch('largest-contentful-paint',e=>lab.lcp.push({time:e.startTime,element:e.element?.tagName}));
    let last=0;const frame=time=>{if(last)lab.frames.push(time-last);last=time;requestAnimationFrame(frame)};requestAnimationFrame(frame);
   });
-  await page.goto('http://127.0.0.1:8011/?prototype=flagship',{waitUntil:'networkidle'});
+  await page.goto(process.env.PERFORMANCE_URL||'http://127.0.0.1:8011/?prototype=flagship',{waitUntil:'networkidle'});
   await page.waitForFunction(()=>document.querySelector('[data-flagship]')?.dataset.ready==='true');
   await page.waitForTimeout(600);
   const initial=await page.evaluate(()=>performance.getEntriesByType('resource').map(e=>({url:e.name,transferBytes:e.transferSize,encodedBytes:e.encodedBodySize,type:e.initiatorType})));
