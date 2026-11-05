@@ -74,8 +74,10 @@ def directory_groups(page,request):
         item.complete_excerpt=item.introduction
         if item.introduction.startswith('Dermatologist-led assessment and personalised care for '):
             source=BeautifulSoup(layouts.get(item.url,''),'html.parser')
-            paragraph=source.select_one('article.prose p,article.article-stack p,.article-stack p')
-            if paragraph:item.complete_excerpt=paragraph.get_text(' ',strip=True)
+            paragraphs=source.select('article.prose section.article-section p,article.article-stack section.article-section p,.article-stack section.article-section p')
+            item.complete_excerpt=next((p.get_text(' ',strip=True) for p in paragraphs
+                if p.get_text(' ',strip=True) and not any(term in p.get_text().casefold()
+                for term in ('dr. cheena','mbbs','invited faculty','professional cv'))),'')
     by_url={p.url:p for p in pages};seen=set();groups=[]
     layout=ExactPageLayout.objects.filter(path=page.url,enabled=True).first()
     if layout and page.slug in {'treatments','conditions'}:

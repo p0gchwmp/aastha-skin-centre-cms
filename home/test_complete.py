@@ -102,3 +102,14 @@ class CompleteContentTests(TestCase):
             response=search(RequestFactory().get('/search/?query=editable'))
         self.assertEqual(response.status_code,200)
         self.assertNotIn(self.page.pk,observed)
+
+    def test_catalogue_excerpt_uses_clinical_copy_instead_of_legacy_credentials(self):
+        from home.complete_content import directory_groups
+        self.page.introduction='Dermatologist-led assessment and personalised care for a concern.'
+        self.page.save()
+        self.layout.html='<main><article class="prose"><section class="article-section"><p>Consult Dr. Cheena Langer, MBBS, MD Dermatology.</p></section><section class="article-section"><p>Existing clinical explanation of the concern.</p></section></article></main>'
+        self.layout.save()
+        groups=directory_groups(self.page.get_parent().specific,RequestFactory().get('/'))
+        entry=next(p for group in groups for p in group['pages'] if p.pk==self.page.pk)
+        self.assertEqual(entry.complete_excerpt,'Existing clinical explanation of the concern.')
+        self.assertNotIn('MBBS',entry.complete_excerpt)

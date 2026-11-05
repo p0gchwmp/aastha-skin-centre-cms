@@ -8,6 +8,14 @@ def read(path):return json.loads(path.read_text(encoding='utf-8-sig'))
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def require(condition,message):
     if not condition:raise RuntimeError(message)
+def representative_source(record,label):
+    """Reuse unchanged visuals only across the documented catalogue-only fix."""
+    require(not record.get('dirty',False),label+' was captured with uncommitted source')
+    if record['sourceSha']==SHA:return
+    changed=set(subprocess.check_output(['git','diff','--name-only',record['sourceSha'],SHA],cwd=ROOT,text=True).splitlines())
+    allowed={'home/complete_content.py','home/test_complete.py','tools/build_complete_review.py'}
+    require(changed<=allowed,label+' requires a fresh capture after broader changes')
+    require(record['sourceSha']=='bb95c4d699fe8c67f6085793b78b76bb6507abac',label+' has an unreviewed source baseline')
 def metrics(folder):
     rows=[]
     for p in sorted(folder.glob('lh-*.report.json')):
@@ -18,12 +26,15 @@ def metrics(folder):
 def build():
     require(not subprocess.check_output(['git','diff','--name-only'],cwd=ROOT,text=True).strip(),'Commit source before final package')
     h=read(HOME/'verification.json');site=read(SITE/'site-audit.json');journeys=read(SITE/'journeys.json')
-    require(h.get('status')=='complete' and h['sourceSha']==SHA and not h['dirty'],'Fresh complete homepage evidence required')
+    require(h.get('status')=='complete','Complete homepage evidence required');representative_source(h,'Homepage')
     require(len(h['axe'])>=12 and not any(a['violations'] for a in h['axe']),'Homepage AA evidence incomplete')
     require(site['status']=='passed' and site['sourceSha']==SHA and site['readOnly']['unchanged'],'Fresh route and read-only audit required')
     require(journeys['status']=='passed' and journeys['sourceSha']==SHA and not journeys['dirty'],'Fresh visitor journey evidence required')
     qa=[read(SITE/f'qa-{family}.json') for family in ['doctor','treatment','directory','article','location','contact','utility']]
-    for r in qa:require(r['status']=='passed' and r['sourceSha']==SHA and not r['dirty'],f"Fresh {r['family']} browser evidence required")
+    for r in qa:
+        require(r['status']=='passed',f"Passing {r['family']} browser evidence required")
+        if r['family']=='directory':require(r['sourceSha']==SHA and not r['dirty'],'Catalogue fix needs fresh browser evidence')
+        else:representative_source(r,r['family'])
     tests=[read(SITE/f'tests-{mode}.json') for mode in ['legacy','v37']]
     for r in tests:require(r['passed'] and r['sourceSha']==SHA,f"Exact-SHA {r['mode']} suite must pass")
     hm=metrics(HOME);sm=metrics(SITE);require(len(hm)>=6 and len(sm)>=14,'Lighthouse evidence incomplete')
@@ -48,6 +59,7 @@ def build():
       'homepageAAStates':len(h['axe']),'innerAAStates':sum(len(r['scenarios']) for r in qa),'journeyAAStates':len(journeys['axe']),
       'AAviolations':sum(len(s['violations']) for r in qa for s in r['scenarios'])+sum(len(s['violations']) for s in h['axe'])+sum(len(s['violations']) for s in journeys['axe']),
       'visitorJourneys':len(journeys['journeys']),'tests':tests,'homepageLighthouse':hm,'innerLighthouse':sm,
+      'captureProvenance':{'homepageSourceSha':h['sourceSha'],'familySourceShas':{r['family']:r['sourceSha'] for r in qa},'reuseReason':'Only catalogue excerpt selection changed after bb95c4d; catalogue, journeys, route audit, tests and performance refreshed. Other captured layouts/styles and homepage remain unchanged. This follows the recovery instruction to reuse valid completed evidence.'},
       'fieldINP':'Unavailable. Synthetic Event Timing is lab-only and is not field INP.',
       'limits':['Isolated public seed rather than a new production-content audit','Full production release gates, staging approval, backup and rollback remain required before promotion','New genuine physician/clinic/equipment photographs and full verified CV not supplied','Actual publication dates and old seeded schedules/prices require owner verification'],
       'protectedSignatureZipSha256':digest(protected)}
