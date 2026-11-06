@@ -35,6 +35,18 @@ class CompleteBoundaryTests(TestCase):
         self.assertNotContains(response,'ce-navigation')
         self.assertNotContains(response,'complete-experience.css')
 
+    @override_settings(RICHNESS_LOCAL_REVIEW=True, COMPLETE_DEFAULT_VARIANT="richness")
+    def test_richness_is_loopback_only_and_complete_comparison_still_renders(self):
+        with patch.dict(os.environ, {"AASTHA_EDITORIAL_V37": "1"}):
+            self.assertContains(self.client.get("/"), "sitewide-richness.css")
+            baseline = self.client.get("/?prototype=complete")
+            self.assertContains(baseline, "complete-experience.css")
+            self.assertNotContains(baseline, "sitewide-richness.css")
+            external = self.client.get(
+                "/?prototype=richness", HTTP_HOST="aastha-skin-centre-cms.onrender.com", follow=True
+            )
+            self.assertNotContains(external, "sitewide-richness.css")
+
 @override_settings(COMPLETE_LOCAL_REVIEW=True,COMPLETE_PAGE_FAMILIES=('treatment','doctor'))
 class CompleteContentTests(TestCase):
     @classmethod

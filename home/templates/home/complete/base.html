@@ -4,6 +4,8 @@
 {% block extra_head %}{% include "home/complete/inner_assets.html" %}{% endblock %}
 {% block site_header %}{% endblock %}{% block site_footer %}{% endblock %}
 {% block public_scripts %}<script src="{% static 'js/analytics-events.js' %}" defer></script>{% endblock %}
-{% block content %}<div class="fl ce ce-inner ce-family-{{ complete_family|default:'utility' }}">
-{% include "home/complete/header.html" %}<main id="main-content">{% block complete_content %}{% endblock %}</main>{% include "home/complete/footer.html" %}</div>{% endblock %}
-{% block extra_js %}{% if complete_family == 'booking' %}<script src="{% static 'js/appointment-form-controller.js' %}" defer></script>{% endif %}<script src="{% static 'ui/complete.js' %}" type="module"></script>{% endblock %}
+{% block content %}<div class="fl ce ce-inner ce-family-{{ complete_family|default:'utility' }}"{% if richness_enabled %} data-richness{% endif %}>
+{% include "home/complete/header.html" %}
+{% if richness_enabled %}<div class="sr-motion-bar fl-wrap" data-motion-preference><button type="button" aria-pressed="false" hidden>Pause motion</button></div>{% endif %}
+<main id="main-content">{% block complete_content %}{% endblock %}</main>{% include "home/complete/footer.html" %}</div>{% endblock %}
+{% block extra_js %}{% if complete_family == 'booking' %}<script src="{% static 'js/appointment-form-controller.js' %}" defer></script>{% endif %}<script src="{% static 'ui/complete.js' %}" type="module"></script>{% if richness_enabled %}<script src="{% static 'js/sitewide-richness.js' %}" type="module"></script>{% endif %}{% endblock %}

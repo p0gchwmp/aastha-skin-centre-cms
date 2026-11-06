@@ -1,0 +1,9 @@
+<aside class="sr-guide-index" aria-labelledby="sr-guide-index-heading">
+  <h2 id="sr-guide-index-heading">Inside this guide</h2>
+  <ol>
+    {% for item in complete_article.toc|slice:":4" %}
+      <li><a href="#{{ item.anchor }}">{{ item.title }}</a></li>
+    {% endfor %}
+  </ol>
+  <a class="fl-text-link" href="#clinical-guide">Continue to the guide</a>
+</aside>

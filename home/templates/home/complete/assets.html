@@ -1,3 +1,4 @@
 {% load static %}
 <script>document.documentElement.classList.add('ce-js');</script>
 <link rel="stylesheet" href="{% static 'css/complete-experience.css' %}">
+{% if richness_enabled and complete_home_enabled %}<link rel="stylesheet" href="{% static 'css/sitewide-richness.css' %}">{% endif %}

@@ -19,7 +19,7 @@ def _env_flag(name: str, default: bool = False) -> bool:
 def site_collections(request):
     if request.path.startswith("/admin/"):
         return {}
-    from .complete_preview import enabled as complete_enabled
+    from .complete_preview import enabled as complete_enabled, richness_enabled
     complete = complete_enabled(request)
     complete_home = complete and request.path == '/'
 
@@ -61,6 +61,7 @@ def site_collections(request):
         "canonical_url": canonical_url,
         "complete_experience_enabled": complete,
         "complete_home_enabled": complete_home,
+        "richness_enabled": richness_enabled(request),
         # A loopback-only creative workbench, never a public renderer selector.
         "flagship_preview_enabled": bool(
             (settings.DEBUG or getattr(settings, "FLAGSHIP_LOCAL_REVIEW", False))

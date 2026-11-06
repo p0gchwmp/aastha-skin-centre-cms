@@ -3,7 +3,7 @@
 <header class="ce-header fl-wrap">
  <a class="ce-brand" href="/" aria-label="Aastha Skin Centre home">Aastha<span>Skin &amp; Dermato-Cosmetic Centre</span></a>
  <details class="ce-navigation"><summary>Explore Aastha <span aria-hidden="true">+</span></summary>
-  <div class="ce-navigation-panel"><div><h2>Find your way into care.</h2><p>Start with a concern. Read a guide. Bring your questions to consultation.</p><a class="fl-text-link" href="/treatments/">All treatment information</a></div>
+  <div class="ce-navigation-panel"><div><h2>Find your way into care.</h2><p>Start with a concern. Read a guide. Bring your questions to consultation.</p><a class="fl-text-link" href="/treatments/">All treatment information</a>{% if richness_enabled %}<a class="fl-text-link sr-menu-search" href="/search/">Search the website</a>{% endif %}</div>
    <nav aria-label="Concerns and treatments">{% for concern in navigation.concerns %}<a href="/treatments/?concern={{ concern.key }}">{{ concern.label }}</a>{% endfor %}</nav>
    <nav aria-label="About Aastha"><a href="/dr-cheena-langer/">Dr. Cheena Langer</a><a href="/locations/">The Jammu clinics</a><a href="/blog/">Skin journal</a><a href="/contact/">Contact reception</a><a href="/book-appointment/">Request a consultation</a></nav>
   </div>

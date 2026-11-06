@@ -1,0 +1,8 @@
+<nav class="sr-branch-switch fl-wrap" aria-label="Choose a Jammu clinic">
+  {% for clinic in clinic_locations %}
+    <a href="/locations/{{ clinic.slug }}/"{% if clinic.pk == complete_clinic.pk %} aria-current="page"{% endif %}>
+      {{ clinic.name }}
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>
+    </a>
+  {% endfor %}
+</nav>

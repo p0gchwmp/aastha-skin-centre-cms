@@ -1,0 +1,2 @@
+{% load wagtailimages_tags %}
+<figure>{% if page.hero_image %}{% image page.hero_image max-960x1000 format-webp loading="eager" decoding="async" fetchpriority="high" %}{% else %}{% include "home/editorial_v37/flagship_photo.html" with photo=complete_photo image_alt="Illustrative natural skin or hair detail, not a patient or treatment result" %}{% endif %}<figcaption>{% if page.hero_image %}Published CMS photograph{% else %}Illustrative detail · not a procedure or result{% endif %}</figcaption></figure>

@@ -1,7 +1,7 @@
 {% load static wagtailcore_tags wagtailimages_tags editorial_v5 editorial_flagship %}
 {% v5_physician as physician %}
 {% flagship_content as content %}
-<div class="fl{% if flagship_rich_enabled %} rf{% endif %}{% if complete_home_enabled %} ce{% endif %}" data-flagship{% if flagship_rich_enabled %} data-rich{% endif %}>
+<div class="fl{% if flagship_rich_enabled %} rf{% endif %}{% if complete_home_enabled %} ce{% endif %}" data-flagship{% if flagship_rich_enabled %} data-rich{% endif %}{% if richness_enabled %} data-richness{% endif %}>
   {% if not complete_home_enabled %}<a class="fl-skip" href="#main-content">Skip to content</a>{% endif %}
   {% if complete_home_enabled %}{% include "home/complete/header.html" %}{% else %}<header class="fl-header fl-wrap">
     <a class="fl-brand" href="/" aria-label="Aastha Skin Centre home">Aastha<span>Skin &amp; Dermato-Cosmetic Centre</span></a>

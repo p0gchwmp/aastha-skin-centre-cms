@@ -4,11 +4,22 @@ from django.conf import settings
 
 def enabled(request):
     host=request.get_host().split(':',1)[0].lower()
+    allowed = {"complete"}
+    if getattr(settings, "RICHNESS_LOCAL_REVIEW", False):
+        allowed.add("richness")
     return bool(getattr(settings,'COMPLETE_LOCAL_REVIEW',False)
                 and host in {'127.0.0.1','localhost','testserver'}
                 and os.environ.get('AASTHA_EDITORIAL_V37','').lower() in {'1','true','yes','on'}
-                and request.GET.get('prototype','complete')=='complete'
+                and request.GET.get("prototype", getattr(settings, "COMPLETE_DEFAULT_VARIANT", "complete")) in allowed
                 and not request.path.startswith('/admin/'))
+
+
+def richness_enabled(request):
+    return (
+        getattr(settings, "RICHNESS_LOCAL_REVIEW", False)
+        and request.GET.get("prototype", getattr(settings, "COMPLETE_DEFAULT_VARIANT", "complete")) == "richness"
+        and enabled(request)
+    )
 
 def family(page):
     kind=page.__class__.__name__

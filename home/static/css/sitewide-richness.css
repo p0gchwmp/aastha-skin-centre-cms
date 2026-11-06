@@ -1,0 +1,384 @@
+/* Hallmark | Aastha sitewide refinement | editorial clinic | portrait, reading rails and visit schedules */
+/* Critique: the baseline covers repeated wine and petal planes and the guide columns lacked landmarks. */
+:root {
+  --sr-sage: #dce8d9;
+  --sr-apricot: #f1d7bf;
+  --sr-petrol: #244a49;
+  --sr-paper: var(--fl-paper);
+  --sr-ink: var(--fl-ink);
+  --sr-ivory: #fffaf2;
+  --sr-rule: #9da99a;
+  --sr-error: #8d2038;
+  --sr-ease: cubic-bezier(.16, 1, .3, 1);
+  --sr-feedback: 160ms;
+}
+
+[data-richness] {
+  --sr-accent: var(--sr-petrol);
+  --sr-wash: var(--sr-sage);
+  accent-color: var(--sr-accent);
+  caret-color: var(--sr-accent);
+}
+
+[data-richness].ce-family-article,
+[data-richness].ce-family-journal,
+[data-richness].ce-family-contact {
+  --sr-wash: var(--sr-apricot);
+  --sr-accent: var(--fl-deep);
+}
+
+[data-richness] ::selection { background: var(--sr-wash); color: var(--sr-ink); }
+[data-richness] :is(h1, h2, h3) { min-width: 0; overflow-wrap: break-word; }
+[data-richness].ce-inner :is(h1, h2) { text-wrap: balance; }
+[data-richness] :is(a, button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--sr-ivory);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--sr-petrol);
+}
+[data-richness] a { text-underline-offset: .23em; text-decoration-thickness: .08em; }
+[data-richness] :is(.fl-button, .ce-header-request) { font-weight: 700; }
+[data-richness] :is(.fl-text-link, .ce-directory-read, .ce-prose a) { font-weight: 600; }
+[data-richness] :is(.fl-text-link, .ce-directory-read, .sr-branch-switch a):active { text-decoration-thickness: .15em; }
+[data-richness] .ce-navigation[open] .ce-navigation-panel { border-top: 2px solid var(--sr-accent); }
+[data-richness] .ce-navigation summary { min-height: 44px; }
+[data-richness] .sr-menu-search { display: block; margin-block-start: 8px; }
+[data-richness] .sr-motion-bar {
+  display: flex;
+  justify-content: flex-end;
+  border-bottom: 1px solid var(--sr-rule);
+  min-height: 44px;
+}
+html:not(.ce-js) [data-richness] .sr-motion-bar { display: none; }
+[data-richness] .sr-motion-bar button[hidden] { display: none; }
+[data-richness] .sr-motion-bar button {
+  padding: 8px 12px;
+  min-height: 44px;
+  font-size: .8rem;
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}
+[data-richness] .sr-motion-bar button[aria-pressed="true"] {
+  background: var(--sr-wash);
+  color: var(--sr-ink);
+}
+[data-richness] .ce-breadcrumbs { row-gap: 8px; }
+[data-richness] .ce-breadcrumbs [aria-current] { overflow-wrap: anywhere; }
+[data-richness] .ce-kicker { letter-spacing: normal; text-transform: none; }
+[data-richness].ce-inner :target { scroll-margin-block-start: 24px; }
+
+/* Homepage chapters use the accent surfaces as landmarks around the existing folio. */
+[data-richness][data-flagship] .fl-atlas-stage { background: var(--sr-sage); }
+[data-richness][data-flagship] .fl-atlas-index a[aria-expanded="true"] {
+  background: var(--sr-petrol);
+  color: var(--sr-ivory);
+}
+[data-richness][data-flagship] .fl-clinics { background: var(--sr-petrol); color: var(--sr-ivory); }
+[data-richness][data-flagship] .fl-button-inverse {
+  background: var(--sr-ivory);
+  color: var(--fl-wine) !important;
+}
+[data-richness][data-flagship] .fl-button-inverse:hover { background: var(--fl-petal); }
+[data-richness][data-flagship] .fl-scope { background: var(--sr-apricot); }
+[data-richness][data-flagship] .fl-exhibit h3 a,
+[data-richness][data-flagship] .fl-atlas-reading li a { text-decoration-thickness: .08em; }
+[data-richness][data-flagship] .fl-hero-portrait img { object-position: center 42%; }
+[data-richness][data-flagship] .fl-hero-portrait { border-bottom-color: var(--sr-apricot); }
+
+/* The portrait, the publication and the visit schedule each lead a different composition. */
+[data-richness] .ce-doctor-cover {
+  background: var(--sr-sage);
+  border-bottom: 1px solid var(--sr-rule);
+}
+[data-richness] .ce-doctor-cover figure {
+  background: var(--sr-petrol);
+  color: var(--sr-ivory);
+  padding: clamp(12px, 2vw, 26px);
+}
+[data-richness] .ce-doctor-md { color: var(--sr-petrol); font-weight: 700; }
+[data-richness] .sr-profile-routes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-block-start: 16px;
+  border-top: 1px solid var(--sr-rule);
+}
+[data-richness] .sr-profile-routes a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sr-petrol);
+}
+[data-richness] .ce-doctor-focus { scroll-margin-top: 24px; }
+[data-richness] .ce-treatment-cover { border-bottom: 1px solid var(--sr-rule); }
+[data-richness] .ce-treatment-cover figure { padding: 14px; background: var(--sr-wash); }
+[data-richness] .ce-treatment-cover figure img { object-position: 50% 42%; }
+[data-richness] .ce-treatment-cover figcaption { margin: 0; padding: 9px 4px 0; }
+[data-richness] .ce-treatment-cover,
+[data-richness] .ce-booking-cover { padding-block: clamp(24px, 4vw, 62px); }
+[data-richness] .ce-treatment-cover .ce-small {
+  border-top: 1px solid var(--sr-rule);
+  padding-block-start: 16px;
+  max-width: 54ch;
+}
+[data-richness] .sr-guide-index {
+  align-self: stretch;
+  background: var(--sr-sage);
+  padding: clamp(18px, 3.5vw, 48px);
+  display: grid;
+  align-content: center;
+}
+[data-richness] .sr-guide-index h2 { font-size: clamp(1.65rem, 3.2vw, 2.9rem); }
+[data-richness] .sr-guide-index ol { padding-inline-start: 1.35em; }
+[data-richness] .sr-guide-index li { border-bottom: 1px solid var(--sr-rule); }
+[data-richness] .sr-guide-index li a { display: block; padding: 10px 0; min-height: 44px; }
+[data-richness] .ce-article-cover { background: var(--sr-apricot); }
+[data-richness] .ce-article-cover .ce-lede { max-width: 56ch; }
+[data-richness] .ce-journal-cover {
+  background: var(--sr-apricot);
+  border-bottom: 1px solid var(--sr-accent);
+  padding-block: clamp(30px, 5vw, 72px);
+}
+[data-richness] .ce-journal-index > article { scroll-margin-block-start: 20px; }
+[data-richness] .ce-journal-index > article:target { border-color: var(--sr-accent); }
+[data-richness] .ce-journal-feature figure { padding: 12px; background: var(--sr-apricot); }
+[data-richness] .ce-journal-feature figure img { object-position: 65% 48%; }
+[data-richness] .sr-issue-index { margin-block-start: 24px; max-width: 64ch; }
+[data-richness] .sr-issue-index a[aria-current="location"] { font-weight: 750; color: var(--sr-accent); }
+[data-richness] .sr-issue-index ol { columns: 2; column-gap: 36px; }
+[data-richness] .sr-issue-index li { break-inside: avoid; }
+[data-richness] .sr-issue-index a { display: block; padding: 10px 0; min-height: 44px; }
+[data-richness] .ce-related-journal { border-block: 1px solid var(--sr-rule); }
+[data-richness] .ce-related-journal a { min-height: 48px; }
+[data-richness] .ce-related { background: var(--sr-wash); }
+
+/* Reading rules and native disclosure provide landmarks with scripting off. */
+[data-richness] .ce-reading-layout { --sr-reading-line: var(--sr-rule); }
+[data-richness] .ce-prose { line-height: 1.72; }
+[data-richness] .ce-prose h2[id] {
+  border-top: 1px solid var(--sr-reading-line);
+  padding-block-start: .7em;
+  scroll-margin-block-start: 28px;
+}
+[data-richness] .ce-prose h2[id]:target,
+[data-richness] .ce-prose h2[data-current-section] {
+  border-color: var(--sr-accent);
+  color: var(--sr-accent);
+}
+[data-richness] .ce-prose :is(.key-point, .article-summary, blockquote) {
+  background: var(--sr-wash);
+  padding: clamp(14px, 3vw, 26px);
+  margin-inline: 0;
+}
+[data-richness] .ce-prose :is(.care-principles, .premium-summary-grid) {
+  background: var(--sr-wash);
+  padding: clamp(16px, 4vw, 34px);
+}
+[data-richness] .ce-prose :is(.care-principles, .premium-summary-grid) strong {
+  text-decoration: underline;
+  text-decoration-color: var(--sr-accent);
+  text-underline-offset: .22em;
+}
+[data-richness] .ce-prose :is(.related-care-links, .source-note) a {
+  color: var(--sr-accent);
+  text-decoration-line: underline;
+}
+[data-richness] .ce-prose :is(.medical-disclaimer, .clinical-results-note) {
+  border-block: 1px solid var(--sr-reading-line);
+  padding-block: 14px;
+}
+[data-richness] .ce-prose :is(table, pre) {
+  display: block;
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+[data-richness] .ce-prose :is(a, td, th) { overflow-wrap: anywhere; }
+[data-richness] .ce-prose details { border-block-end: 1px solid var(--sr-reading-line); }
+[data-richness] .ce-prose summary,
+[data-richness] .sr-issue-index summary,
+[data-richness] .sr-guide-preview summary {
+  padding: 10px 0;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--sr-accent);
+  font-weight: 650;
+}
+[data-richness] .ce-prose details[open] > summary { text-decoration: underline; }
+[data-richness] .ce-toc summary { min-height: 44px; padding-block: 10px; }
+[data-richness] .ce-toc nav a,
+[data-richness] .ce-directory-tools nav a { min-height: 44px; padding-block: 9px; }
+[data-richness] :is(.ce-toc nav, .ce-directory-tools nav) a[aria-current="location"] {
+  color: var(--sr-accent);
+  background: var(--sr-wash);
+  font-weight: 750;
+  padding-inline: 8px;
+  text-decoration: underline;
+}
+[data-richness] .sr-back-to-contents { border-top: 1px solid var(--sr-rule); padding-block: 16px; }
+[data-richness] .sr-reading-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 12;
+  pointer-events: none;
+}
+[data-richness] .sr-reading-progress span {
+  display: block;
+  height: 100%;
+  background: var(--sr-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* Discovery and appointment controls use surface, weight and a persistent label. */
+[data-richness] .ce-directory-cover {
+  background: var(--sr-petrol);
+  color: var(--sr-ivory);
+}
+[data-richness] .ce-directory-cover h1 { color: inherit; }
+[data-richness] .ce-directory-groups h2 {
+  padding: 14px clamp(12px, 2vw, 28px);
+  background: var(--sr-sage);
+  border-top: 1px solid var(--sr-rule);
+}
+[data-richness] .ce-directory-groups article[data-entry] {
+  padding-block: 12px;
+  row-gap: 0;
+}
+[data-richness] .ce-directory-groups article[data-entry] h3 a { color: var(--sr-accent); }
+[data-richness] .sr-guide-preview { grid-column: 1; }
+[data-richness] .sr-guide-preview p { margin-block: 0 10px; max-width: 58ch; }
+[data-richness] .ce-directory [data-result-count] {
+  border-bottom: 1px solid var(--sr-rule);
+  padding-block: 10px;
+  color: var(--sr-accent);
+  font-weight: 700;
+}
+[data-richness] .ce-directory-tools :focus-within label,
+[data-richness] .ce-search-form:focus-within label { color: var(--sr-accent); font-weight: 700; }
+[data-richness] .ce-directory-tools nav { max-height: 50vh; overflow: auto; }
+[data-richness] .ce-location-cover,
+[data-richness] .ce-contact-cover,
+[data-richness].ce-family-about .ce-reading-cover { background: var(--sr-wash); }
+[data-richness] .sr-branch-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  border-bottom: 1px solid var(--sr-rule);
+}
+[data-richness] .sr-branch-switch a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  min-height: 44px;
+  color: var(--sr-petrol);
+}
+[data-richness] .sr-branch-switch svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+[data-richness] .sr-branch-switch [aria-current="page"] {
+  background: var(--sr-sage);
+  font-weight: 750;
+  box-shadow: inset 0 -2px var(--sr-petrol);
+}
+[data-richness] .ce-clinic-hours { background: var(--sr-petrol); color: var(--sr-ivory); }
+[data-richness] .ce-clinic-hours dd { font-variant-numeric: tabular-nums; }
+[data-richness] .ce-visit-notes { background: var(--sr-sage); }
+[data-richness] .ce-booking-cover aside { background: var(--sr-sage); }
+[data-richness] .ce-booking-content :is(input,select,textarea):focus {
+  background: var(--sr-ivory);
+}
+[data-richness] .ce-booking-content [aria-invalid="true"] { border-color: var(--sr-error); }
+[data-richness] .sr-field-error { display: block; color: var(--sr-error); margin-block-start: 4px; font-size: .83rem; }
+[data-richness] .sr-field-error[hidden] { display: none; }
+[data-richness] .ce-search-results article { border-top: 1px solid var(--sr-rule); }
+[data-richness] :is(.ce-cover-actions .fl-text-link, .ce-directory-read) {
+  display: inline-flex;
+  align-items: center;
+  gap: .6em;
+  min-height: 44px;
+}
+[data-richness] :is(.ce-cover-actions .fl-text-link, .ce-directory-read)::after {
+  content: "";
+  width: .38em;
+  height: .38em;
+  border-block-start: 1px solid currentColor;
+  border-inline-end: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+[data-richness] :is(.ce-journal-feature figure, .ce-clinic-hours) { position: relative; }
+[data-richness] :is(.ce-doctor-cover figure, .ce-journal-feature figure, .ce-clinic-hours)::after {
+  content: "";
+  display: block;
+  height: 2px;
+  margin-block-start: 12px;
+  background: currentColor;
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-richness]:not([data-motion-paused]) [data-edge-arrived]::after {
+    animation: sr-edge-arrival 250ms var(--sr-ease);
+  }
+  @keyframes sr-edge-arrival {
+    from { transform: scaleX(.35); }
+    to { transform: scaleX(1); }
+  }
+}
+
+@media (min-width: 1000px) {
+  [data-richness] .ce-doctor-cover figure { position: sticky; top: 24px; }
+  [data-richness] .ce-journal-cover {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    column-gap: clamp(30px, 5vw, 80px);
+  }
+  [data-richness] .ce-journal-cover > :not(.sr-issue-index) { grid-column: 1; }
+  [data-richness] .sr-issue-index {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: center;
+    margin: 0;
+    border-inline-start: 1px solid var(--sr-accent);
+    padding-inline-start: 28px;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 999px) {
+  [data-richness] :is(.ce-clinic-cover, .ce-booking-cover, .ce-booking-content) {
+    gap: clamp(24px, 5vw, 56px);
+  }
+  [data-richness] .ce-clinic-cover { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  [data-richness] :is(.ce-clinic-hours, .ce-booking-cover aside) { padding: clamp(22px, 3.5vw, 34px); }
+  [data-richness] .ce-clinic-hours dd { font-size: 21px; }
+}
+
+@media (max-width: 767px) {
+  [data-richness] :is(.ce-treatment-cover, .ce-reading-layout) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-richness] .ce-directory-tools nav { max-height: 12rem; }
+  [data-richness] .sr-issue-index ol { columns: 1; }
+  [data-richness] .ce-toc { position: static; max-height: none; }
+  [data-richness] .ce-prose { max-width: 100%; }
+  [data-richness] .ce-treatment-cover figure { margin-block-start: 18px; }
+  [data-richness] .ce-prose h2[id] { padding-block-start: .6em; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-richness]:not([data-motion-paused]) :is(.fl-text-link, .ce-directory-read, .sr-branch-switch a) {
+    transition: text-underline-offset var(--sr-feedback) var(--sr-ease);
+  }
+  [data-richness]:not([data-motion-paused]) :is(.fl-text-link, .ce-directory-read, .sr-branch-switch a):hover {
+    text-underline-offset: .36em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-richness] :is(.sr-reading-progress, .sr-motion-bar) { display: none; }
+}
+[data-richness][data-motion-paused] .sr-reading-progress { display: none; }

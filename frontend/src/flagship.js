@@ -5,7 +5,12 @@ const root = document.querySelector('[data-flagship]');
 if (root) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const motionButton = root.querySelector('[data-motion-toggle]');
-  const motionState = { paused: false, cleanups: [], entrancePlayed: false };
+  const sharedMotion = root.hasAttribute('data-richness');
+  let paused = false;
+  if (sharedMotion) {
+    try { paused = sessionStorage.getItem('aastha-motion-paused') === 'true'; } catch {}
+  }
+  const motionState = { paused, cleanups: [], entrancePlayed: false };
   const moving = () => !reduced.matches && !motionState.paused;
   const ease = [.22, 1, .36, 1];
   const swaps = new WeakMap();
@@ -177,6 +182,7 @@ if (root) {
   let stopProgress = bindProgress();
 
   const configureMotion = () => {
+    if (sharedMotion) root.toggleAttribute('data-motion-paused', motionState.paused);
     motionState.cleanups.splice(0).forEach(fn => fn());
     root.classList.toggle('has-motion', !reduced.matches);
     root.classList.toggle('motion-running', moving());
@@ -225,12 +231,25 @@ if (root) {
     const centered = careSteps.findIndex(step => { const rect=step.getBoundingClientRect(); return rect.top <= innerHeight*.45 && rect.bottom >= innerHeight*.45; });
     setCare(moving() && centered >= 0 ? centered : activeCare, true); syncLoop();
   };
-  motionButton.addEventListener('click', () => { motionState.paused = !motionState.paused; configureMotion(); });
+  motionButton.addEventListener('click', () => {
+    motionState.paused = !motionState.paused;
+    if (sharedMotion) {
+      try { sessionStorage.setItem('aastha-motion-paused', String(motionState.paused)); } catch {}
+    }
+    configureMotion();
+  });
   reduced.addEventListener('change', configureMotion);
   let resizeTimer;
   window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => setCare(activeCare,true),120); }, { passive:true });
   const start = () => { configureMotion(); root.dataset.ready = 'true'; };
   if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout:500 }); else setTimeout(start,80);
-  window.addEventListener('pageshow', event => { if (event.persisted) { stopProgress = bindProgress(); configureMotion(); } });
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    if (sharedMotion) {
+      try { motionState.paused = sessionStorage.getItem('aastha-motion-paused') === 'true'; } catch {}
+    }
+    stopProgress = bindProgress();
+    configureMotion();
+  });
   window.addEventListener('pagehide', () => { stopProgress(); motionState.cleanups.splice(0).forEach(fn => fn()); careAnimation?.cancel(); });
 }

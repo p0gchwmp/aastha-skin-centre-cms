@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{execSync}=require('node:child_process');
 const {chromium}=require('C:/Users/GIGABYTE/AppData/Local/Temp/agent-tmp/aastha-playwright/node_modules/playwright');
 const {AxeBuilder}=require('C:/Users/GIGABYTE/AppData/Local/Temp/agent-tmp/aastha-playwright/node_modules/@axe-core/playwright');
-const out=path.resolve('audit-artifacts/complete-website-review'),origin='http://127.0.0.1:8015';
+const out=path.resolve(process.env.AASTHA_REVIEW_OUTPUT||'audit-artifacts/complete-website-review'),origin=process.env.AASTHA_REVIEW_ORIGIN||'http://127.0.0.1:8015';
 const report={sourceSha:execSync('git rev-parse HEAD',{encoding:'utf8'}).trim(),dirty:!!execSync('git diff --name-only',{encoding:'utf8'}).trim(),journeys:[],axe:[],errors:[]};
 async function audit(p,label){const r=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();report.axe.push({label,violations:r.violations});assert.equal(r.violations.length,0,label)}
 (async()=>{const browser=await chromium.launch({headless:true});for(const mobile of [false,true]){
@@ -18,7 +18,26 @@ async function audit(p,label){const r=await new AxeBuilder({page:p}).withTags(['
  const opened=await p.evaluate(()=>qaOpened);assert.equal(opened.length,1);const prepared=new URL(opened[0][0]);assert.equal(prepared.hostname,'wa.me');assert.equal(prepared.pathname,'/917006613362');assert(prepared.searchParams.get('text').includes('Clinic: Paloura Chowk'));assert(prepared.searchParams.get('text').includes('LOCAL-QA-ONLY'));assert((await p.locator('[data-form-status]').innerText()).includes('confirm availability'));await audit(p,'request-form-'+mobile);await p.screenshot({path:path.join(out,(mobile?'mobile':'desktop')+'-request-validation.png'),fullPage:true});report.journeys.push({mode:mobile?'mobile':'desktop',path:'Form validation → one intercepted prefilled request',passed:true,noExternalSubmission:true});
  await go('/dr-cheena-langer/');await click('main a[href="/treatments/"]');await click('main a[href="/treatments/acne-treatment/"]');await click('main a[href="/book-appointment/"]');report.journeys.push({mode:mobile?'mobile':'desktop',path:'Doctor → catalogue → treatment → consultation',passed:true});
  await go('/blog/');await click('main a[href="/blog/oily-skin-and-acne/"]');await click('main a[href="/treatments/acne-treatment/"]');await click('main a[href="/locations/"]');await click('main a[href="/locations/karan-nagar/"]');await click('main a[href="/contact/"]');report.journeys.push({mode:mobile?'mobile':'desktop',path:'Journal → guide → clinic → contact',passed:true});
- await go('/search/?query=acne');assert(await p.locator('.ce-search-results article').count()>0);await audit(p,'search-results-'+mobile);await p.screenshot({path:path.join(out,(mobile?'mobile':'desktop')+'-search-results.png'),fullPage:true});await go('/search/?query=unlikelynomatchterm');assert((await p.locator('main').innerText()).includes('No matching page.'));
+ await go('/search/?query=acne');assert(await p.locator('.ce-search-results article').count()>0);await audit(p,'search-results-'+mobile);await p.screenshot({path:path.join(out,(mobile?'mobile':'desktop')+'-search-results.png'),fullPage:true});
+ if (await p.locator('[data-richness]').count()) {
+  const result = p.locator('.ce-search-results article a').first();
+  const resultPath = await result.getAttribute('href');
+  await result.click();
+  await p.waitForURL(url => url.pathname === new URL(resultPath, origin).pathname);
+  report.journeys.push({mode:mobile?'mobile':'desktop',path:'Search → published result',passed:true});
+  await go('/treatments/');
+  await click('main a[href="/treatments/acne-treatment/"]');
+  await click('.ce-footer a[href="/contact/"]');
+  report.journeys.push({mode:mobile?'mobile':'desktop',path:'Catalogue → treatment → contact',passed:true});
+  await go('/locations/karan-nagar/');
+  await click('.sr-branch-switch a[href="/locations/paloura/"]');
+  assert(await p.locator('.sr-branch-switch [aria-current="page"]').textContent().then(s=>s.includes('Paloura')));
+  const directions = p.getByRole('link', { name: 'Open directions' });
+  assert((await directions.getAttribute('href')).startsWith('https://'));
+  await click('.ce-clinic-cover a[href="/book-appointment/"]');
+  report.journeys.push({mode:mobile?'mobile':'desktop',path:'Clinic switch → directions available → consultation',passed:true});
+ }
+ await go('/search/?query=unlikelynomatchterm');assert((await p.locator('main').innerText()).includes('No matching page.'));
  const video=p.video();await c.close();fs.copyFileSync(await video.path(),path.join(out,(mobile?'mobile':'desktop')+'-visitor-journeys.webm'));
 }
  const nojs=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false});const np=await nojs.newPage();await np.goto(origin+'/');assert.equal(await np.locator('[data-folio-sheet]:visible').count(),5);await np.screenshot({path:path.join(out,'no-js-home-mobile.png'),fullPage:true});await np.goto(origin+'/book-appointment/');assert(!await np.locator('[data-appointment-form]').isVisible());assert(await np.locator('.ce-booking-fallback a[href^="https://wa.me/"]').isVisible());await np.screenshot({path:path.join(out,'no-js-request-mobile.png'),fullPage:true});await np.goto(origin+'/treatments/');assert.equal(await np.locator('[data-entry]:visible').count(),52);report.noJavaScript={homeFolios:5,catalogueEntries:52,requestContactFallback:true};await nojs.close();
