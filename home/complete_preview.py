@@ -11,6 +11,8 @@ def selected_variant(request):
 def enabled(request):
     host=request.get_host().split(':',1)[0].lower()
     allowed = {"complete"}
+    if getattr(settings, "STUDIO_LOCAL_REVIEW", False):
+        allowed.add("studio")
     if getattr(settings, "RICHNESS_LOCAL_REVIEW", False):
         allowed.add("richness")
     if getattr(settings, "CARE_LOCAL_REVIEW", False):
@@ -50,6 +52,11 @@ def family(page):
     if page.slug=='contact':return 'contact'
     if page.slug=='about':return 'about'
     return 'utility'
+
+def studio_enabled(request):
+    return bool(getattr(settings,'STUDIO_LOCAL_REVIEW',False)
+                and request.GET.get('prototype',getattr(settings,'COMPLETE_DEFAULT_VARIANT',''))=='studio'
+                and enabled(request))
 
 def page_enabled(request,page):
     return enabled(request) and family(page) in getattr(settings,'COMPLETE_PAGE_FAMILIES',())

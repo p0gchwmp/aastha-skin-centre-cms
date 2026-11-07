@@ -1,0 +1,116 @@
+[
+  {
+    "name": "comb-study",
+    "author": "cottonbro studio",
+    "source": "https://www.pexels.com/photo/close-up-shot-of-wooden-and-plastic-hair-combs-7428093/",
+    "download": "https://images.pexels.com/photos/7428093/pexels-photo-7428093.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    "license": "https://www.pexels.com/license/",
+    "licenseStatus": "ordinary Pexels commercial copyright licence; non-identifiable still life, no clinic/medical endorsement implied",
+    "sourceDimensions": [
+      1600,
+      2000
+    ],
+    "sourceSha256": "860b3bb9a08c1948031177ffa5ce6f6b7be4b7fea897da90b88dde28897e500c",
+    "alt": "Wooden and plastic combs in an editorial still life; not clinic equipment",
+    "uses": "Hair guide and treatment collection",
+    "renditions": [
+      "images/studio/comb-study-640.webp",
+      "images/studio/comb-study-1280.webp"
+    ]
+  },
+  {
+    "name": "notebook-study",
+    "author": "Taiye Salawu",
+    "source": "https://www.pexels.com/photo/elegant-pen-on-open-notebook-with-sunlight-38041125/",
+    "download": "https://images.pexels.com/photos/38041125/pexels-photo-38041125.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    "license": "https://www.pexels.com/license/",
+    "licenseStatus": "ordinary Pexels commercial copyright licence; non-identifiable still life, no clinic/medical endorsement implied",
+    "sourceDimensions": [
+      1600,
+      2400
+    ],
+    "sourceSha256": "9154a1922c612c065ae6ff261186ed65e2db59436d938135e6ffcbdeb9d093aa",
+    "alt": "A pen and open notebook in sunlight; an illustrative still life",
+    "uses": "Journal and consultation preparation",
+    "renditions": [
+      "images/studio/notebook-study-640.webp",
+      "images/studio/notebook-study-1280.webp"
+    ]
+  },
+  {
+    "name": "water-study",
+    "author": "MEHMET AYTEMİZ",
+    "source": "https://www.pexels.com/photo/sunlight-reflecting-on-the-ripples-on-the-surface-of-the-water-17986769/",
+    "download": "https://images.pexels.com/photos/17986769/pexels-photo-17986769.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    "license": "https://www.pexels.com/license/",
+    "licenseStatus": "ordinary Pexels commercial copyright licence; non-identifiable still life, no clinic/medical endorsement implied",
+    "sourceDimensions": [
+      1600,
+      2400
+    ],
+    "sourceSha256": "b5364b9afea8524c225f4f155a4a794aa6b70c770798b4c6b53a8c275eb5ca50",
+    "alt": "Sunlight across water; an illustrative editorial study",
+    "uses": "Cover experiment and chapter transition",
+    "renditions": [
+      "images/studio/water-study-640.webp",
+      "images/studio/water-study-1280.webp"
+    ]
+  },
+  {
+    "name": "skin-fold",
+    "author": "Mizuno K",
+    "source": "https://www.pexels.com/photo/close-up-of-rolls-on-mans-body-13765631/",
+    "download": "https://images.pexels.com/photos/13765631/pexels-photo-13765631.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    "license": "https://www.pexels.com/license/",
+    "licenseStatus": "ordinary Pexels commercial copyright licence; non-identifiable still life, no clinic/medical endorsement implied",
+    "sourceDimensions": [
+      1600,
+      2400
+    ],
+    "sourceSha256": "4754da1450090f5d6f02f8f65abb0e286e2bd2971312942ab6c3c0c9d16028e2",
+    "alt": "A close detail of natural skin folds; illustrative photography, not a patient or result",
+    "uses": "Publication cover, skin-context study",
+    "renditions": [
+      "images/studio/skin-fold-640.webp",
+      "images/studio/skin-fold-1280.webp"
+    ]
+  },
+  {
+    "name": "hair-light",
+    "author": "Kate Andreeshcheva",
+    "source": "https://www.pexels.com/photo/close-up-of-a-womans-hair-and-shoulder-9158212/",
+    "download": "https://images.pexels.com/photos/9158212/pexels-photo-9158212.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    "license": "https://www.pexels.com/license/",
+    "licenseStatus": "ordinary Pexels commercial copyright licence; non-identifiable still life, no clinic/medical endorsement implied",
+    "sourceDimensions": [
+      1600,
+      2400
+    ],
+    "sourceSha256": "e227b358af8e4ef0761d7c5b6ab187339fe550ae5454ab1ea51c472cd8493a99",
+    "alt": "Hair in natural light; illustrative editorial photograph, not a patient or hair treatment result",
+    "uses": "Hair atlas and reading",
+    "renditions": [
+      "images/studio/hair-light-640.webp",
+      "images/studio/hair-light-1280.webp"
+    ]
+  },
+  {
+    "name": "sun-study",
+    "author": "hello aesthe",
+    "source": "https://www.pexels.com/photo/hat-and-sunglasses-on-beach-16770399/",
+    "download": "https://images.pexels.com/photos/16770399/pexels-photo-16770399.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    "license": "https://www.pexels.com/license/",
+    "licenseStatus": "ordinary Pexels commercial copyright licence; non-identifiable still life, no clinic/medical endorsement implied",
+    "sourceDimensions": [
+      1600,
+      2400
+    ],
+    "sourceSha256": "8702dc4b3d686bcde6fb54246f936ab72bf0fc14bd977cf654f078b4de5b9480",
+    "alt": "A sun hat and sunglasses; illustrative still life",
+    "uses": "Candidate for relevant sun-protection editorial; not a product recommendation",
+    "renditions": [
+      "images/studio/sun-study-640.webp",
+      "images/studio/sun-study-1280.webp"
+    ]
+  }
+]

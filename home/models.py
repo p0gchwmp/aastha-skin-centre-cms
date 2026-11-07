@@ -765,6 +765,9 @@ class BaseFlexiblePage(Page):
     def get_template(self, request, *args, **kwargs):
         from .complete_preview import page_enabled
         if page_enabled(request, self):
+            from .complete_preview import studio_enabled
+            if studio_enabled(request):
+                return "home/studio/page.html"
             return "home/complete/page.html"
         return super().get_template(request, *args, **kwargs)
 
