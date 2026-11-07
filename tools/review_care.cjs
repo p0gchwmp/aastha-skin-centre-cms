@@ -46,6 +46,7 @@ async function visit(browser, mobile) {
   page.on('pageerror', error => report.errors.push(error.message));
   await ready(page);
   await page.waitForTimeout(700);
+  assert((await page.locator('[data-motion-toggle]').boundingBox()).height >= 44);
   const menu = page.locator('.ce-navigation');
   await menu.locator('summary').focus();
   await page.keyboard.press('Enter');

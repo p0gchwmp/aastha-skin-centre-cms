@@ -258,8 +258,8 @@
   [data-care-edition] .ce-header .ce-brand { grid-column: 1; grid-row: 1; }
   [data-care-edition] .ce-header .ce-brand span { max-width: 22ch; font-size: 10px; line-height: 1.4; white-space: normal; }
   [data-care-edition] .ce-header .ce-navigation { grid-column: 2; grid-row: 1; }
-  [data-care-edition] .fl-reading-controls { min-height: 36px; padding-block: 0; }
-  [data-care-edition] .fl-reading-controls button { min-height: 36px; padding-block: 4px; }
+  [data-care-edition] .fl-reading-controls { min-height: 44px; padding-block: 0; }
+  [data-care-edition] .fl-reading-controls button { min-height: 44px; padding-block: 4px; }
   [data-care-edition] .care-cover { display: flex; flex-direction: column; min-height: 0; padding-top: 16px; row-gap: 0; }
   [data-care-edition] .care-cover-location { font-size: 11px; padding-bottom: 24px; }
   [data-care-edition] .care-cover-location span:last-child { max-width: 18ch; text-align: right; }
