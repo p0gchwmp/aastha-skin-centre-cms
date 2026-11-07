@@ -30,6 +30,7 @@
 [data-care-edition] .fl-kicker { display: none; }
 [data-care-edition] .ce-header { min-height: 96px; }
 [data-care-edition] .fl-reading-controls { background: var(--care-chalk); }
+[data-care-edition] .fl-reading-controls button { min-height: 44px; }
 [data-care-edition] .fl-button { border-radius: 0 24px 0 0; min-height: 52px; padding: 16px 20px; }
 [data-care-edition] .fl-button svg { margin-left: 16px; }
 [data-care-edition] .fl-section-head { align-items: end; gap: 40px; }
