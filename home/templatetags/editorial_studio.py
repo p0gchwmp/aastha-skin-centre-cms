@@ -48,4 +48,3 @@ def studio_photo_for(slug):
 
 @register.filter
 def studio_anchor(value): return slugify(value)
-

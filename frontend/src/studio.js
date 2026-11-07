@@ -28,14 +28,14 @@ if(root){
   const choices=[...atlas.querySelectorAll('[data-atlas-choice]')],panels=[...atlas.querySelectorAll('[data-atlas-panel]')];
   const select=(key,move)=>{choices.forEach(a=>{const active=a.dataset.atlasChoice===key;a.setAttribute('aria-expanded',String(active));a.classList.toggle('is-selected',active)});panels.forEach(p=>{p.hidden=p.dataset.atlasPanel!==key;if(!p.hidden&&move)swap(p)});atlas.dataset.selected=key};
   choices.forEach(a=>a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();select(a.dataset.atlasChoice,e.detail!==0)}));
-  atlas.classList.add('is-ready');select(choices[0]?.dataset.atlasChoice,false);
+  atlas.classList.add('is-ready');const hashKey=location.hash.replace('#atlas-','');select(choices.some(a=>a.dataset.atlasChoice===hashKey)?hashKey:choices[0]?.dataset.atlasChoice,false);
  });
 
  root.querySelectorAll('[data-st-branches]').forEach(branches=>{
   const choices=[...branches.querySelectorAll('[data-branch-choice]')],panels=[...branches.querySelectorAll('[data-branch-panel]')];
   const select=(key,motion)=>{choices.forEach(a=>a.setAttribute('aria-expanded',String(a.dataset.branchChoice===key)));panels.forEach(p=>{p.hidden=p.dataset.branchPanel!==key;if(!p.hidden&&motion)swap(p)});branches.dataset.selected=key};
   choices.forEach(a=>a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();select(a.dataset.branchChoice,e.detail!==0)}));
-  branches.classList.add('is-ready');const slug=location.pathname.split('/').filter(Boolean).at(-1);select(choices.some(a=>a.dataset.branchChoice===slug)?slug:choices[0]?.dataset.branchChoice,false);
+  branches.classList.add('is-ready');const slug=location.hash.startsWith('#visit-')?location.hash.replace('#visit-',''):location.pathname.split('/').filter(Boolean).at(-1);select(choices.some(a=>a.dataset.branchChoice===slug)?slug:choices[0]?.dataset.branchChoice,false);
  });
 
  // Click-safe native rail: drag has a 7px threshold and never replaces vertical touch scrolling.
