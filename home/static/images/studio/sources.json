@@ -39,7 +39,7 @@
   },
   {
     "name": "water-study",
-    "author": "MEHMET AYTEMİZ",
+    "author": "MEHMET AYTEM\u0130Z",
     "source": "https://www.pexels.com/photo/sunlight-reflecting-on-the-ripples-on-the-surface-of-the-water-17986769/",
     "download": "https://images.pexels.com/photos/17986769/pexels-photo-17986769.jpeg?auto=compress&cs=tinysrgb&w=1600",
     "license": "https://www.pexels.com/license/",
@@ -50,7 +50,7 @@
     ],
     "sourceSha256": "b5364b9afea8524c225f4f155a4a794aa6b70c770798b4c6b53a8c275eb5ca50",
     "alt": "Sunlight across water; an illustrative editorial study",
-    "uses": "Cover experiment and chapter transition",
+    "uses": "Unused rights-cleared candidate; not rendered",
     "renditions": [
       "images/studio/water-study-640.webp",
       "images/studio/water-study-1280.webp"
@@ -69,7 +69,7 @@
     ],
     "sourceSha256": "4754da1450090f5d6f02f8f65abb0e286e2bd2971312942ab6c3c0c9d16028e2",
     "alt": "A close detail of natural skin folds; illustrative photography, not a patient or result",
-    "uses": "Publication cover, skin-context study",
+    "uses": "Navigation concern preview only; rejected cover experiment preserved",
     "renditions": [
       "images/studio/skin-fold-640.webp",
       "images/studio/skin-fold-1280.webp"

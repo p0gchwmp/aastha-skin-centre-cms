@@ -34,3 +34,14 @@ Build: `npm --prefix frontend ci --ignore-scripts --no-audit --no-fund`, `npm --
 Serve: `.venv/Scripts/python.exe tools/serve_studio_review.py --port 8031`.
 
 The existing isolated fixture must be present under `audit-artifacts/v5-runtime`. Never point this helper at production. Root is the new candidate. `?cover=context` is the alternate cover; `?engine=gsap` selects the comparison. Protected earlier variants retain their query selectors. The original Care server at port 8021 remains a separate unchanged baseline.
+
+
+## Completed implementation and final verification protocol
+
+The full Studio Cut is implemented at shared Wagtail family level: homepage, doctor, clinical/condition/article reading, directories, journal, locations, consultation, contact, About, search, 404 and utilities. All prior variants stay separate. Review-only activation requires the Studio local setting, loopback request and v37 flag; production defaults remain unchanged. No schema migration or content/revision rewrite is part of this implementation.
+
+The selected publication cover and contrasting context cover remain working alternatives. Motion is the default; an actual scoped GSAP ScrollTrigger/Flip/Draggable prototype is available through `?engine=gsap`. Both use the same six published treatment sheets, with a static narrow/keyboard/reduced-motion alternative. New stock photos carry matched creator/licence/source hashes; original SVG assets add a coherent control and editorial language. No synthetic doctor, clinic, patient result or unverified device model was introduced.
+
+Final exact-commit results live in `audit-artifacts/aastha-studio-cut-v2-review/`, outside source control. The report distinguishes inherited QA setup defects (generated rendition prerequisites and manifest-aware assertions) from product failures. The existing CMS release audit still expects global fee/follow-up publication; those facts are deliberately not newly asserted without owner verification. They remain two explicitly reported release exceptions, not silently suppressed checks. There is no production promotion in this task.
+
+Restart from the isolated review checkout using its existing public sanitized fixture: set `DJANGO_SETTINGS_MODULE=tools.studio_review_settings`, build `frontend`, generate approved visual-cue and clinical responsive renditions as needed, collect static assets, then run `.venv/Scripts/python.exe tools/serve_studio_review.py --port 8031`. Keep its local SQLite fixture isolated; do not point this command at a hosted writable database. The portable review archive intentionally excludes databases, secrets, patient-result photographs, dependency folders and raw copied third-party skill/repository source.

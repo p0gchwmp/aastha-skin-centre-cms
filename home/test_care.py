@@ -1,5 +1,6 @@
 """Boundary and integration checks for the local Care Edition selector."""
 import os
+from django.templatetags.static import static
 from unittest.mock import patch
 
 from django.test import RequestFactory, TestCase, override_settings
@@ -29,11 +30,11 @@ class CareEditionBoundaryTests(TestCase):
             candidate = self.client.get("/")
             baseline = self.client.get("/?prototype=richness")
         self.assertContains(candidate, "data-care-edition")
-        self.assertContains(candidate, "care-edition.css")
+        self.assertContains(candidate, static('css/care-edition.css'))
         self.assertContains(candidate, "ui/care-edition.js")
         self.assertContains(candidate, "Your skin.")
         self.assertNotContains(baseline, "data-care-edition")
-        self.assertNotContains(baseline, "care-edition.css")
+        self.assertNotContains(baseline, static('css/care-edition.css'))
 
     def test_homepage_remains_available_in_the_wagtail_editor(self):
         from django.contrib.auth import get_user_model

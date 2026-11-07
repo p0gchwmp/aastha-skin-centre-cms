@@ -149,4 +149,24 @@ All 37 repository sources received README/license attempts in an isolated develo
 | Consultation request | Stageshow stable states; native real form | `/book-appointment/` | Invalid fields, optional OPD, dummy prepared WhatsApp URL, no message sent |
 | Footer / utility recovery | Footer gallery + owned sitemap needs | All routes, search, 404, policies | Actual links/status, accessible search, recovery |
 
-The final proof filenames, measured outcomes and exact source SHA are provided by `browser.json`, `site-audit.json`, `animation-comparison.json`, `lighthouse/`, `tests/`, the before/after gallery and recordings. A source row marked researched/blocked is not counted among implemented influences. No reference is self-certified as copied, production-ready or clinically endorsed.
+The final proof filenames, measured outcomes and exact source SHA are provided by `browser.json`, `site-audit.json`, `motion-comparison.json`, `lighthouse/`, `tests/`, the before/after gallery and recordings. A source row marked researched/blocked is not counted among implemented influences. No reference is self-certified as copied, production-ready or clinically endorsed.
+
+
+## Final evidence index
+
+All paths below are relative to the portable review package, not a deployment:
+
+| Implemented system | Working route / source | Actual evidence |
+|---|---|---|
+| Publication cover / two authored alternatives | `/`, `/?cover=context`; `home/templates/home/studio/homepage.html`, `home/static/css/studio.css` | `after/home-1440.png`, `after/home-390.png`, `states/alternate-cover-1440.png`, `recordings/walkthrough-1440.webm` |
+| Camera handoff and six-concern atlas | `/#skin-atlas`; `frontend/src/studio.js` | `after/home-atlas-1440.png`, `browser.json`, `recordings/atlas.webm` |
+| Treatment gather / stack / spread prototype | `/?engine=gsap` versus default `/`; `frontend/src/studio-gsap.js`, `frontend/src/studio.js` | `states/folio-{gather,stack,spread,reverse}-1440.png`, `recordings/folio-motion.webm`, `recordings/folio-gsap.webm`, `motion-comparison.json` |
+| Exploration controls and tactile exhibition | all headers and `/#treatment-exhibition`; `header.html`, `studio.js` | `states/menu-focus-1440.png`, `states/exhibition-390.png`, `recordings/controls.webm`, `browser.json` |
+| Doctor / care publication | `/dr-cheena-langer/`, `/#care-experience`; `doctor.html`, `homepage.html` | `after/doctor-{1440,390}.png`, `after/home-care-1440.png`, both continuous walkthroughs |
+| Clinical reading and source preservation | all treatment/condition/article details; `reading.html`, `editorial_studio.py` | `states/reading-active-390.png`, `recordings/reading.webm`, `site-audit.json`, `tests/` |
+| Task-first directory / journal issue | `/treatments/`, `/conditions/`, `/blog/`; `directory.html`, `journal.html` | `after/directory-{1440,390}.png`, `states/directory-filter-390.png`, `after/journal-{1440,390}.png` |
+| Branch switching and honest consultation | `/locations/`, branch routes, `/book-appointment/`; `branches.html`, `location.html`, `booking.html` | `recordings/clinics.webm`, `states/branch-paloura-390.png`, `states/request-errors-390.png`, `browser.json` |
+
+`references/` contains selected observed public scene captures and an inspection-status index; README/skill repositories were read as sources and are not repackaged as website assets. Are.na's optional public resource landing page was inspected as a collection/search resource, with no account collection or design adopted. A missing/unavailable scene remains explicitly unverified in the reference rows. Pack #3 camera/cleat stack descriptions remain PDF-author claims where not independently traversed.
+
+The compact original question/open-book journal plates, care nodes and labelled two-branch geometry replace generic decoration with topic, process and destination cues. They are original vector work, not medical/anatomical models or geographic maps. The portrait is the genuine approved physician; environmental clinic photography remains an owner asset gap.

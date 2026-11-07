@@ -1,5 +1,6 @@
 """The complete local review is isolated and never rewrites CMS content."""
 import os
+from django.templatetags.static import static
 from unittest.mock import patch
 from django.test import RequestFactory,TestCase,override_settings
 from home.complete_preview import enabled
@@ -24,7 +25,7 @@ class CompleteBoundaryTests(TestCase):
         self.assertEqual(response.status_code,200)
         self.assertContains(response,'ce-navigation')
         self.assertContains(response,'ce-footer')
-        self.assertContains(response,'complete-experience.css')
+        self.assertContains(response,static('css/complete-experience.css'))
         self.assertContains(response,'href="/privacy-policy/"')
         self.assertNotContains(response,'css/release-v24.css')
 
@@ -33,19 +34,19 @@ class CompleteBoundaryTests(TestCase):
             response=self.client.get('/?prototype=flagship-rich')
         self.assertContains(response,'data-rich')
         self.assertNotContains(response,'ce-navigation')
-        self.assertNotContains(response,'complete-experience.css')
+        self.assertNotContains(response,static('css/complete-experience.css'))
 
     @override_settings(RICHNESS_LOCAL_REVIEW=True, COMPLETE_DEFAULT_VARIANT="richness")
     def test_richness_is_loopback_only_and_complete_comparison_still_renders(self):
         with patch.dict(os.environ, {"AASTHA_EDITORIAL_V37": "1"}):
-            self.assertContains(self.client.get("/"), "sitewide-richness.css")
+            self.assertContains(self.client.get("/"), static('css/sitewide-richness.css'))
             baseline = self.client.get("/?prototype=complete")
-            self.assertContains(baseline, "complete-experience.css")
-            self.assertNotContains(baseline, "sitewide-richness.css")
+            self.assertContains(baseline, static('css/complete-experience.css'))
+            self.assertNotContains(baseline, static('css/sitewide-richness.css'))
             external = self.client.get(
                 "/?prototype=richness", HTTP_HOST="aastha-skin-centre-cms.onrender.com", follow=True
             )
-            self.assertNotContains(external, "sitewide-richness.css")
+            self.assertNotContains(external, static('css/sitewide-richness.css'))
 
 @override_settings(COMPLETE_LOCAL_REVIEW=True,COMPLETE_PAGE_FAMILIES=('treatment','doctor'))
 class CompleteContentTests(TestCase):

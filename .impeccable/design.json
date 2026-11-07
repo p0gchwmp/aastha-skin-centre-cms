@@ -1,250 +1,415 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-30T19:26:30.318715+00:00",
-  "title": "Design System: Aastha V5 local review candidate",
+  "generatedAt": "2026-11-07T19:35:09.455069+00:00",
+  "title": "Design System: Aastha Studio Cut — Skin in Context",
   "extensions": {
     "colorMeta": {
-      "v5-white": {
+      "st-paper": {
         "role": "neutral",
-        "displayName": "Clean white",
+        "displayName": "Warm paper",
         "tonalRamp": [
-          "oklch(15% 0.0012 308.43)",
-          "oklch(26% 0.0021 308.43)",
-          "oklch(38% 0.0028 308.43)",
-          "oklch(49% 0.0028 308.43)",
-          "oklch(61% 0.0028 308.43)",
-          "oklch(72% 0.0028 308.43)",
-          "oklch(84% 0.0018 308.43)",
-          "oklch(95% 0.0006 308.43)"
+          "oklch(15% 0.0028 98.88)",
+          "oklch(26% 0.0052 98.88)",
+          "oklch(38% 0.0068 98.88)",
+          "oklch(49% 0.0080 98.88)",
+          "oklch(61% 0.0080 98.88)",
+          "oklch(72% 0.0068 98.88)",
+          "oklch(84% 0.0044 98.88)",
+          "oklch(95% 0.0014 98.88)"
         ]
       },
-      "v5-petal": {
-        "role": "secondary",
-        "displayName": "Cool petal",
+      "st-white": {
+        "role": "neutral",
+        "displayName": "Near white",
         "tonalRamp": [
-          "oklch(15% 0.0058 314.76)",
-          "oklch(26% 0.0101 314.76)",
-          "oklch(38% 0.0136 314.76)",
-          "oklch(49% 0.0136 314.76)",
-          "oklch(61% 0.0136 314.76)",
-          "oklch(72% 0.0136 314.76)",
-          "oklch(84% 0.0087 314.76)",
-          "oklch(95% 0.0027 314.76)"
+          "oklch(15% 0.0019 95.10)",
+          "oklch(26% 0.0035 95.10)",
+          "oklch(38% 0.0046 95.10)",
+          "oklch(49% 0.0054 95.10)",
+          "oklch(61% 0.0054 95.10)",
+          "oklch(72% 0.0046 95.10)",
+          "oklch(84% 0.0030 95.10)",
+          "oklch(95% 0.0010 95.10)"
         ]
       },
-      "v5-wine": {
+      "st-ink": {
         "role": "primary",
+        "displayName": "Botanical ink",
+        "tonalRamp": [
+          "oklch(15% 0.0155 179.28)",
+          "oklch(26% 0.0288 179.28)",
+          "oklch(38% 0.0377 179.28)",
+          "oklch(49% 0.0444 179.28)",
+          "oklch(61% 0.0444 179.28)",
+          "oklch(72% 0.0377 179.28)",
+          "oklch(84% 0.0244 179.28)",
+          "oklch(95% 0.0080 179.28)"
+        ]
+      },
+      "st-muted": {
+        "role": "neutral",
+        "displayName": "Muted botanical",
+        "tonalRamp": [
+          "oklch(15% 0.0119 177.02)",
+          "oklch(26% 0.0221 177.02)",
+          "oklch(38% 0.0289 177.02)",
+          "oklch(49% 0.0340 177.02)",
+          "oklch(61% 0.0340 177.02)",
+          "oklch(72% 0.0289 177.02)",
+          "oklch(84% 0.0187 177.02)",
+          "oklch(95% 0.0061 177.02)"
+        ]
+      },
+      "st-wine": {
+        "role": "secondary",
         "displayName": "Aastha wine",
         "tonalRamp": [
-          "oklch(15% 0.0440 359.60)",
-          "oklch(26% 0.0762 359.60)",
-          "oklch(38% 0.1026 359.60)",
-          "oklch(49% 0.1026 359.60)",
-          "oklch(61% 0.1026 359.60)",
-          "oklch(72% 0.1026 359.60)",
-          "oklch(84% 0.0657 359.60)",
-          "oklch(95% 0.0205 359.60)"
+          "oklch(15% 0.0358 0.59)",
+          "oklch(26% 0.0665 0.59)",
+          "oklch(38% 0.0870 0.59)",
+          "oklch(49% 0.1023 0.59)",
+          "oklch(61% 0.1023 0.59)",
+          "oklch(72% 0.0870 0.59)",
+          "oklch(84% 0.0563 0.59)",
+          "oklch(95% 0.0184 0.59)"
         ]
       },
-      "v5-ink": {
-        "role": "neutral",
-        "displayName": "Plum ink",
+      "st-rose": {
+        "role": "secondary",
+        "displayName": "Rose paper",
         "tonalRamp": [
-          "oklch(15% 0.0134 335.56)",
-          "oklch(26% 0.0232 335.56)",
-          "oklch(38% 0.0313 335.56)",
-          "oklch(49% 0.0313 335.56)",
-          "oklch(61% 0.0313 335.56)",
-          "oklch(72% 0.0313 335.56)",
-          "oklch(84% 0.0200 335.56)",
-          "oklch(95% 0.0063 335.56)"
+          "oklch(15% 0.0133 3.53)",
+          "oklch(26% 0.0248 3.53)",
+          "oklch(38% 0.0324 3.53)",
+          "oklch(49% 0.0381 3.53)",
+          "oklch(61% 0.0381 3.53)",
+          "oklch(72% 0.0324 3.53)",
+          "oklch(84% 0.0209 3.53)",
+          "oklch(95% 0.0069 3.53)"
         ]
       },
-      "v5-muted": {
-        "role": "neutral",
-        "displayName": "Muted plum",
+      "st-sage": {
+        "role": "secondary",
+        "displayName": "Soft sage",
         "tonalRamp": [
-          "oklch(15% 0.0128 334.32)",
-          "oklch(26% 0.0223 334.32)",
-          "oklch(38% 0.0300 334.32)",
-          "oklch(49% 0.0300 334.32)",
-          "oklch(61% 0.0300 334.32)",
-          "oklch(72% 0.0300 334.32)",
-          "oklch(84% 0.0192 334.32)",
-          "oklch(95% 0.0060 334.32)"
+          "oklch(15% 0.0068 133.09)",
+          "oklch(26% 0.0126 133.09)",
+          "oklch(38% 0.0165 133.09)",
+          "oklch(49% 0.0194 133.09)",
+          "oklch(61% 0.0194 133.09)",
+          "oklch(72% 0.0165 133.09)",
+          "oklch(84% 0.0107 133.09)",
+          "oklch(95% 0.0035 133.09)"
         ]
       },
-      "v5-gold": {
-        "role": "tertiary",
-        "displayName": "Muted gold",
+      "st-apricot": {
+        "role": "secondary",
+        "displayName": "Apricot paper",
         "tonalRamp": [
-          "oklch(15% 0.0267 86.38)",
-          "oklch(26% 0.0463 86.38)",
-          "oklch(38% 0.0624 86.38)",
-          "oklch(49% 0.0624 86.38)",
-          "oklch(61% 0.0624 86.38)",
-          "oklch(72% 0.0624 86.38)",
-          "oklch(84% 0.0399 86.38)",
-          "oklch(95% 0.0125 86.38)"
+          "oklch(15% 0.0169 63.07)",
+          "oklch(26% 0.0314 63.07)",
+          "oklch(38% 0.0410 63.07)",
+          "oklch(49% 0.0483 63.07)",
+          "oklch(61% 0.0483 63.07)",
+          "oklch(72% 0.0410 63.07)",
+          "oklch(84% 0.0265 63.07)",
+          "oklch(95% 0.0087 63.07)"
         ]
       },
-      "v5-line": {
-        "role": "neutral",
-        "displayName": "Petal line",
+      "st-petrol": {
+        "role": "primary",
+        "displayName": "Deep petrol",
         "tonalRamp": [
-          "oklch(15% 0.0089 330.69)",
-          "oklch(26% 0.0154 330.69)",
-          "oklch(38% 0.0207 330.69)",
-          "oklch(49% 0.0207 330.69)",
-          "oklch(61% 0.0207 330.69)",
-          "oklch(72% 0.0207 330.69)",
-          "oklch(84% 0.0133 330.69)",
-          "oklch(95% 0.0041 330.69)"
+          "oklch(15% 0.0161 204.01)",
+          "oklch(26% 0.0299 204.01)",
+          "oklch(38% 0.0391 204.01)",
+          "oklch(49% 0.0460 204.01)",
+          "oklch(61% 0.0460 204.01)",
+          "oklch(72% 0.0391 204.01)",
+          "oklch(84% 0.0253 204.01)",
+          "oklch(95% 0.0083 204.01)"
         ]
       },
-      "v5-clear": {
+      "st-deep": {
         "role": "neutral",
-        "displayName": "Clear (transparent; no meaningful tonal ramp)"
+        "displayName": "Deep botanical",
+        "tonalRamp": [
+          "oklch(15% 0.0133 181.35)",
+          "oklch(26% 0.0247 181.35)",
+          "oklch(38% 0.0323 181.35)",
+          "oklch(49% 0.0379 181.35)",
+          "oklch(61% 0.0379 181.35)",
+          "oklch(72% 0.0323 181.35)",
+          "oklch(84% 0.0209 181.35)",
+          "oklch(95% 0.0068 181.35)"
+        ]
+      },
+      "st-line": {
+        "role": "neutral",
+        "displayName": "Light line",
+        "tonalRamp": [
+          "oklch(15% 0.0081 160.11)",
+          "oklch(26% 0.0150 160.11)",
+          "oklch(38% 0.0197 160.11)",
+          "oklch(49% 0.0231 160.11)",
+          "oklch(61% 0.0231 160.11)",
+          "oklch(72% 0.0197 160.11)",
+          "oklch(84% 0.0127 160.11)",
+          "oklch(95% 0.0042 160.11)"
+        ]
+      },
+      "st-dark-line": {
+        "role": "neutral",
+        "displayName": "Dark line",
+        "tonalRamp": [
+          "oklch(15% 0.0135 175.00)",
+          "oklch(26% 0.0250 175.00)",
+          "oklch(38% 0.0327 175.00)",
+          "oklch(49% 0.0384 175.00)",
+          "oklch(61% 0.0384 175.00)",
+          "oklch(72% 0.0327 175.00)",
+          "oklch(84% 0.0211 175.00)",
+          "oklch(95% 0.0069 175.00)"
+        ]
+      },
+      "st-clear": {
+        "role": "neutral",
+        "displayName": "Clear"
+      },
+      "st-error": {
+        "role": "neutral",
+        "displayName": "Error wine",
+        "tonalRamp": [
+          "oklch(15% 0.0549 13.42)",
+          "oklch(26% 0.1020 13.42)",
+          "oklch(38% 0.1334 13.42)",
+          "oklch(49% 0.1569 13.42)",
+          "oklch(61% 0.1569 13.42)",
+          "oklch(72% 0.1334 13.42)",
+          "oklch(84% 0.0863 13.42)",
+          "oklch(95% 0.0282 13.42)"
+        ]
+      },
+      "st-focus": {
+        "role": "neutral",
+        "displayName": "Focus wine",
+        "tonalRamp": [
+          "oklch(15% 0.0376 2.63)",
+          "oklch(26% 0.0699 2.63)",
+          "oklch(38% 0.0914 2.63)",
+          "oklch(49% 0.1075 2.63)",
+          "oklch(61% 0.1075 2.63)",
+          "oklch(72% 0.0914 2.63)",
+          "oklch(84% 0.0591 2.63)",
+          "oklch(95% 0.0193 2.63)"
+        ]
+      },
+      "st-gallery-caption": {
+        "role": "neutral",
+        "displayName": "Gallery caption ink",
+        "tonalRamp": [
+          "oklch(15% 0.0102 176.06)",
+          "oklch(26% 0.0189 176.06)",
+          "oklch(38% 0.0248 176.06)",
+          "oklch(49% 0.0291 176.06)",
+          "oklch(61% 0.0291 176.06)",
+          "oklch(72% 0.0248 176.06)",
+          "oklch(84% 0.0160 176.06)",
+          "oklch(95% 0.0052 176.06)"
+        ]
       }
     },
     "typographyMeta": {
       "display": {
-        "displayName": "Cover display",
-        "purpose": "V5 cover only; responsive overrides in DESIGN.md."
+        "displayName": "Publication masthead",
+        "purpose": "Implemented Studio publication cover; family-specific overrides are documented in DESIGN.md."
       },
       "headline": {
-        "displayName": "Discovery heading",
-        "purpose": "Opening concern section."
+        "displayName": "Chapter headline",
+        "purpose": "Common section headings."
       },
       "title": {
-        "displayName": "Reading question",
-        "purpose": "Second-step published guide choices."
+        "displayName": "Editorial title",
+        "purpose": "Common third-level heading baseline."
       },
       "body": {
-        "displayName": "Inherited-size body",
-        "purpose": "V5 establishes family and line-height, not an independent base font size."
+        "displayName": "Manrope body",
+        "purpose": "Shared interface and ordinary reading."
       },
-      "intro": {
-        "displayName": "Cover introduction",
-        "purpose": "Short physician and Jammu introduction."
+      "prose": {
+        "displayName": "Clinical long read",
+        "purpose": "Dedicated medical article reading mode."
       },
-      "label": {
-        "displayName": "Consultation action label",
-        "purpose": "Action label, with mobile override."
+      "action": {
+        "displayName": "Action label",
+        "purpose": "Standard consultation action."
       }
     },
-    "shadows": [],
+    "shadows": [
+      {
+        "name": "st-shadow",
+        "value": "0 16px 36px rgb(16 47 42 / .13)",
+        "purpose": "Open navigation and treatment sheets; not general card elevation."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 7px var(--st-white)",
+        "purpose": "Near-white backing for the three-pixel focus outline."
+      }
+    ],
     "motion": [
       {
-        "name": "v5-ease",
-        "value": "cubic-bezier(.23, 1, .32, 1)",
-        "purpose": "Literal CSS token; script serializes equivalent cubic-bezier(.23,1,.32,1)."
+        "name": "st-ease",
+        "value": "cubic-bezier(.22,1,.36,1)",
+        "purpose": "Shared state-transition easing."
       },
       {
-        "name": "selection-duration",
-        "value": "240ms",
-        "purpose": "Pointer-triggered selected-concern transition; keyboard and reduced-motion immediate."
+        "name": "panel-swap",
+        "value": "260ms / translateY(9px → 0px)",
+        "purpose": "Pointer-triggered panel/menu swap when motion is allowed."
       },
       {
-        "name": "scroll-resolution",
-        "value": "1 - Math.pow(1 - progress, 3)",
-        "purpose": "Cubic-out interpolation; progress clamped from -stage.top / 480, native scroll only."
+        "name": "action-transition",
+        "value": "200ms",
+        "purpose": "Primary action background and transform."
+      },
+      {
+        "name": "ribbon-loop",
+        "value": "75s linear infinite",
+        "purpose": "Pausable decorative ribbon; removed for reduced motion."
       }
     ],
     "breakpoints": [
       {
-        "name": "compact-desktop-css",
+        "name": "narrow-adjustment",
+        "value": "360px"
+      },
+      {
+        "name": "mobile-max",
+        "value": "700px"
+      },
+      {
+        "name": "tablet-max",
         "value": "1100px"
       },
       {
-        "name": "desktop-motion-min",
-        "value": "1000px"
+        "name": "folio-motion-min",
+        "value": "1101px"
       },
       {
-        "name": "mobile-navigation-max",
-        "value": "900px"
-      },
-      {
-        "name": "mobile-layout-max",
-        "value": "600px"
+        "name": "wide-cover-min",
+        "value": "1700px"
       }
     ]
   },
   "components": [
     {
-      "name": "Consultation link",
+      "name": "Consultation action",
       "kind": "button",
-      "description": "Existing request route; reception confirms. Source has no hover recolour or transform.",
-      "html": "<div class=\"ds-v5\"><a class=\"ds-v5-primary\" href=\"/book-appointment/\">Request a consultation<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></a></div>",
-      "css": ".ds-v5{--v5-white:#fdfcfe;--v5-petal:#eee8f1;--v5-wine:#722c46;--v5-ink:#372733;--v5-muted:#655461;--v5-gold:#dbc79b;--v5-line:#d5c8d3;--v5-clear:transparent;--v5-font:\"Manrope\",sans-serif;font-family:var(--v5-font);color:var(--v5-ink);line-height:1.55}.ds-v5 svg{fill:none;stroke:currentColor;stroke-width:1.5;width:24px;height:24px;flex-shrink:0}.ds-v5 :where(a,button,summary):focus-visible{outline:3px solid var(--v5-wine);outline-offset:5px;transition:none}.ds-v5 :where(a,button,summary):active{text-decoration-thickness:2px}.ds-v5-primary{display:inline-flex;gap:32px;align-items:center;min-height:54px;padding:16px 24px;background:var(--v5-wine);color:var(--v5-white);border-radius:3px;text-decoration:none;font-size:14px;font-weight:600}.ds-v5-primary svg{width:21px;height:21px}@media(max-width:600px){.ds-v5-primary{min-height:48px;font-size:13px;padding:16px;gap:24px}}",
-      "refersTo": "consultation-link"
+      "refersTo": "button-primary",
+      "description": "Primary route into reception-confirmed request preparation.",
+      "html": "<a class=\"ds-button\" href=\"/book-appointment/\">Request a consultation<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h16m-6-6 6 6-6 6\"/></svg></a>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:space-between;gap:24px;padding:15px 18px 15px 25px;min-height:60px;border:1px solid var(--st-ink,#183d36);border-radius:40px;background:var(--st-ink,#183d36);color:var(--st-white,#fffefa);font:600 15px/1.2 var(--st-body,Manrope,sans-serif);text-decoration:none;transition:transform 200ms var(--st-ease,cubic-bezier(.22,1,.36,1)),background-color 200ms var(--st-ease,cubic-bezier(.22,1,.36,1))}.ds-button svg{width:30px;height:30px;padding:5px;border:1px solid currentColor;border-radius:50%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ds-button:hover{background:var(--st-petrol,#123c40);transform:translateY(-2px)}.ds-button:active{transform:translateY(1px) scale(.985)}.ds-button:focus-visible{outline:3px solid var(--st-focus,#83374f);outline-offset:5px;box-shadow:0 0 0 7px var(--st-white,#fffefa)}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}.ds-button:hover,.ds-button:active{transform:none}}"
     },
     {
-      "name": "Navigation",
+      "name": "Header request action",
+      "kind": "button",
+      "refersTo": "button-small",
+      "description": "Compact action in the shared header.",
+      "html": "<a class=\"ds-button ds-small\" href=\"/book-appointment/\">Request a visit<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h16m-6-6 6 6-6 6\"/></svg></a>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:space-between;gap:24px;padding:15px 18px 15px 25px;min-height:60px;border:1px solid var(--st-ink,#183d36);border-radius:40px;background:var(--st-ink,#183d36);color:var(--st-white,#fffefa);font:600 15px/1.2 var(--st-body,Manrope,sans-serif);text-decoration:none;transition:transform 200ms var(--st-ease,cubic-bezier(.22,1,.36,1)),background-color 200ms var(--st-ease,cubic-bezier(.22,1,.36,1))}.ds-button svg{width:30px;height:30px;padding:5px;border:1px solid currentColor;border-radius:50%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ds-button:hover{background:var(--st-petrol,#123c40);transform:translateY(-2px)}.ds-button:active{transform:translateY(1px) scale(.985)}.ds-button:focus-visible{outline:3px solid var(--st-focus,#83374f);outline-offset:5px;box-shadow:0 0 0 7px var(--st-white,#fffefa)}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}.ds-button:hover,.ds-button:active{transform:none}}.ds-small{min-height:48px;padding:9px 12px 9px 20px;font-size:13px}"
+    },
+    {
+      "name": "Inverse action",
+      "kind": "button",
+      "refersTo": "button-inverse",
+      "description": "Footer action on an ink ground.",
+      "html": "<div class=\"ds-dark\"><a class=\"ds-button ds-inverse\" href=\"/book-appointment/\">Request a consultation<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h16m-6-6 6 6-6 6\"/></svg></a></div>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:space-between;gap:24px;padding:15px 18px 15px 25px;min-height:60px;border:1px solid var(--st-ink,#183d36);border-radius:40px;background:var(--st-ink,#183d36);color:var(--st-white,#fffefa);font:600 15px/1.2 var(--st-body,Manrope,sans-serif);text-decoration:none;transition:transform 200ms var(--st-ease,cubic-bezier(.22,1,.36,1)),background-color 200ms var(--st-ease,cubic-bezier(.22,1,.36,1))}.ds-button svg{width:30px;height:30px;padding:5px;border:1px solid currentColor;border-radius:50%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ds-button:hover{background:var(--st-petrol,#123c40);transform:translateY(-2px)}.ds-button:active{transform:translateY(1px) scale(.985)}.ds-button:focus-visible{outline:3px solid var(--st-focus,#83374f);outline-offset:5px;box-shadow:0 0 0 7px var(--st-white,#fffefa)}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}.ds-button:hover,.ds-button:active{transform:none}}.ds-dark{background:var(--st-ink,#183d36);padding:24px}.ds-inverse,.ds-inverse:hover{background:var(--st-white,#fffefa);color:var(--st-ink,#183d36);border-color:var(--st-white,#fffefa)}"
+    },
+    {
+      "name": "Editorial link",
+      "kind": "button",
+      "refersTo": "editorial-link",
+      "description": "Open ruled link for reading and contextual navigation.",
+      "html": "<a class=\"ds-link\" href=\"/treatments/\">Explore treatment information<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h16m-6-6 6 6-6 6\"/></svg></a>",
+      "css": ".ds-link{display:inline-flex;align-items:center;justify-content:space-between;gap:24px;min-height:44px;padding:10px 0;border-bottom:1px solid currentColor;color:var(--st-ink,#183d36);font:600 16px/1.6 var(--st-body,Manrope,sans-serif);text-decoration:none}.ds-link svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;transition:transform 250ms var(--st-ease,cubic-bezier(.22,1,.36,1))}.ds-link:hover svg{transform:translateX(4px)}.ds-link:hover{text-decoration-thickness:2px}.ds-link:focus-visible{outline:3px solid var(--st-focus,#83374f);outline-offset:5px;box-shadow:0 0 0 7px var(--st-white,#fffefa)}@media(prefers-reduced-motion:reduce){.ds-link svg{transition:none}.ds-link:hover svg{transform:none}}"
+    },
+    {
+      "name": "Request field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Native text field specimen, with the actual label and focus language.",
+      "html": "<label class=\"ds-field\">Your name *<input name=\"specimen-name\" autocomplete=\"off\" required></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:10px;color:var(--st-ink,#183d36);font:600 12px/1.6 var(--st-body,Manrope,sans-serif)}.ds-field input{border:1px solid var(--st-line,#b7c8be);border-radius:3px;background:var(--st-white,#fffefa);color:inherit;padding:14px 16px;min-height:54px;max-width:100%;font:450 15px var(--st-body,Manrope,sans-serif);transition:border-color 180ms var(--st-ease,cubic-bezier(.22,1,.36,1))}.ds-field input:focus{border-color:var(--st-ink,#183d36)}.ds-field input:user-invalid{border-color:var(--st-error,#9b213d)}.ds-field input:focus-visible{outline:3px solid var(--st-focus,#83374f);outline-offset:5px;box-shadow:0 0 0 7px var(--st-white,#fffefa)}@media(prefers-reduced-motion:reduce){.ds-field input{transition:none}}"
+    },
+    {
+      "name": "Open navigation",
       "kind": "nav",
-      "description": "Source-derived desktop links and native mobile disclosure.",
-      "html": "<div class=\"ds-v5\"><nav class=\"ds-v5-links\" aria-label=\"Main navigation\"><a href=\"/treatments/\">Explore care</a><a href=\"/dr-cheena-langer/\">The doctor</a><a href=\"/locations/\">Our clinics</a></nav><details class=\"ds-v5-menu\"><summary>Menu</summary><nav aria-label=\"Mobile navigation\"><a href=\"/treatments/\">All treatments</a><a href=\"/dr-cheena-langer/\">The doctor</a></nav></details></div>",
-      "css": ".ds-v5{--v5-white:#fdfcfe;--v5-petal:#eee8f1;--v5-wine:#722c46;--v5-ink:#372733;--v5-muted:#655461;--v5-gold:#dbc79b;--v5-line:#d5c8d3;--v5-clear:transparent;--v5-font:\"Manrope\",sans-serif;font-family:var(--v5-font);color:var(--v5-ink);line-height:1.55}.ds-v5 svg{fill:none;stroke:currentColor;stroke-width:1.5;width:24px;height:24px;flex-shrink:0}.ds-v5 :where(a,button,summary):focus-visible{outline:3px solid var(--v5-wine);outline-offset:5px;transition:none}.ds-v5 :where(a,button,summary):active{text-decoration-thickness:2px}.ds-v5-links{display:flex;gap:32px;font-size:14px}.ds-v5-links a{color:inherit;text-decoration:none;padding-block:16px}.ds-v5-menu{display:none;font-size:13px;position:relative}.ds-v5-menu summary{padding-block:16px;cursor:pointer}.ds-v5-menu nav{position:absolute;right:0;top:52px;background:var(--v5-white);padding:24px;min-width:200px;z-index:100;border:1px solid var(--v5-line);display:grid;gap:16px}.ds-v5-menu a{color:inherit;text-underline-offset:5px}@media(hover:hover) and (pointer:fine){.ds-v5-links a:hover{text-decoration:underline}}@media(max-width:1100px){.ds-v5-links{gap:24px}}@media(max-width:900px){.ds-v5-links{display:none}.ds-v5-menu{display:block}}"
+      "refersTo": "editorial-link",
+      "description": "Actual desktop route set; native Explore disclosure is documented separately.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main navigation\"><a href=\"/conditions/\">Concerns</a><a href=\"/treatments/\">Treatments</a><a href=\"/dr-cheena-langer/\">Dr. Cheena Langer</a><a href=\"/locations/\">Jammu clinics</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;flex-wrap:wrap;gap:26px;color:var(--st-ink,#183d36);font:13px/1.6 var(--st-body,Manrope,sans-serif)}.ds-nav a{color:inherit;text-decoration:none;min-height:44px;display:grid;align-items:center}.ds-nav a:hover{text-decoration-thickness:2px}.ds-nav a:focus-visible{outline:3px solid var(--st-focus,#83374f);outline-offset:5px;box-shadow:0 0 0 7px var(--st-white,#fffefa)}"
     },
     {
-      "name": "Concern link",
+      "name": "Settled treatment sheet",
+      "kind": "card",
+      "refersTo": "treatment-sheet",
+      "description": "Typography and direct reading link from the settled folio; no invented treatment or result.",
+      "html": "<article class=\"ds-sheet\"><span>Published treatment information</span><h3>Read the guide.</h3><a href=\"/treatments/\">Open the collection<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h16m-6-6 6 6-6 6\"/></svg></a></article>",
+      "css": ".ds-sheet{background:var(--st-paper,#f7f6f0);color:var(--st-ink,#183d36);padding:22px;border-radius:3px;box-shadow:var(--st-shadow,0 16px 36px rgb(16 47 42 / .13));min-height:252px;display:flex;flex-direction:column;gap:16px;font:12px/1.6 var(--st-body,Manrope,sans-serif)}.ds-sheet h3{font:550 clamp(23px,2.2vw,33px)/1.05 var(--st-display,\"Bricolage Grotesque\",sans-serif);letter-spacing:-.04em;margin:0;flex:1}.ds-sheet>a{color:inherit;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding-top:10px;border-top:1px solid var(--st-line,#b7c8be);text-decoration:none}.ds-sheet>a:hover{text-decoration-thickness:2px}.ds-sheet svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5}.ds-sheet>a:focus-visible{outline:3px solid var(--st-focus,#83374f);outline-offset:5px;box-shadow:0 0 0 7px var(--st-white,#fffefa)}"
+    },
+    {
+      "name": "Native reading disclosure",
       "kind": "custom",
-      "description": "Representative first concern; panel uses browse-all destination rather than simulating the chooser runtime. Actual destinations come from published CMS pages.",
-      "html": "<div class=\"ds-v5\"><a class=\"ds-v5-concern\" href=\"/treatments/\">Acne<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></a></div>",
-      "css": ".ds-v5{--v5-white:#fdfcfe;--v5-petal:#eee8f1;--v5-wine:#722c46;--v5-ink:#372733;--v5-muted:#655461;--v5-gold:#dbc79b;--v5-line:#d5c8d3;--v5-clear:transparent;--v5-font:\"Manrope\",sans-serif;font-family:var(--v5-font);color:var(--v5-ink);line-height:1.55}.ds-v5 svg{fill:none;stroke:currentColor;stroke-width:1.5;width:24px;height:24px;flex-shrink:0}.ds-v5 :where(a,button,summary):focus-visible{outline:3px solid var(--v5-wine);outline-offset:5px;transition:none}.ds-v5 :where(a,button,summary):active{text-decoration-thickness:2px}.ds-v5-concern{display:inline-flex;width:fit-content;max-width:100%;align-items:center;gap:16px;line-height:1.15;letter-spacing:-.04em;font-weight:400;color:var(--v5-wine);font-size:96px;text-decoration:none;transform-origin:left center}.ds-v5-concern svg{opacity:1}@media(max-width:1100px){.ds-v5-concern{font-size:54px}}@media(max-width:900px){.ds-v5-concern{font-size:68px}.ds-v5-concern svg{width:18px;height:18px}}@media(max-width:600px){.ds-v5-concern{font-size:clamp(30px,9vw,40px);line-height:1.2;width:100%;justify-content:space-between}}",
-      "refersTo": "concern-link"
-    },
-    {
-      "name": "Published guide row",
-      "kind": "custom",
-      "description": "Structural specimen with browse-all label; real titles and destinations are published Wagtail pages.",
-      "html": "<div class=\"ds-v5\"><a class=\"ds-v5-guide\" href=\"/treatments/\"><span>Browse all treatment guides</span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></a></div>",
-      "css": ".ds-v5{--v5-white:#fdfcfe;--v5-petal:#eee8f1;--v5-wine:#722c46;--v5-ink:#372733;--v5-muted:#655461;--v5-gold:#dbc79b;--v5-line:#d5c8d3;--v5-clear:transparent;--v5-font:\"Manrope\",sans-serif;font-family:var(--v5-font);color:var(--v5-ink);line-height:1.55}.ds-v5 svg{fill:none;stroke:currentColor;stroke-width:1.5;width:24px;height:24px;flex-shrink:0}.ds-v5 :where(a,button,summary):focus-visible{outline:3px solid var(--v5-wine);outline-offset:5px;transition:none}.ds-v5 :where(a,button,summary):active{text-decoration-thickness:2px}.ds-v5-guide{display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--v5-ink);font-size:16px;padding-block:16px;border-bottom:1px solid var(--v5-line);text-decoration:none;text-underline-offset:5px}@media(hover:hover) and (pointer:fine){.ds-v5-guide:hover{text-decoration:underline}}@media(max-width:600px){.ds-v5-guide{font-size:14px}}",
-      "refersTo": "guide-row"
-    },
-    {
-      "name": "Motion toggle",
-      "kind": "button",
-      "description": "Static specimen; V5 JavaScript manages pause/resume, aria-pressed and motion-capable visibility.",
-      "html": "<div class=\"ds-v5\"><button class=\"ds-v5-motion\" type=\"button\" aria-pressed=\"false\">Pause motion</button></div>",
-      "css": ".ds-v5{--v5-white:#fdfcfe;--v5-petal:#eee8f1;--v5-wine:#722c46;--v5-ink:#372733;--v5-muted:#655461;--v5-gold:#dbc79b;--v5-line:#d5c8d3;--v5-clear:transparent;--v5-font:\"Manrope\",sans-serif;font-family:var(--v5-font);color:var(--v5-ink);line-height:1.55}.ds-v5 svg{fill:none;stroke:currentColor;stroke-width:1.5;width:24px;height:24px;flex-shrink:0}.ds-v5 :where(a,button,summary):focus-visible{outline:3px solid var(--v5-wine);outline-offset:5px;transition:none}.ds-v5 :where(a,button,summary):active{text-decoration-thickness:2px}.ds-v5-motion{font:inherit;font-size:12px;color:var(--v5-ink);background:var(--v5-clear);border:0;text-decoration:underline;text-underline-offset:4px;padding:8px 0;cursor:pointer}",
-      "refersTo": "motion-toggle"
+      "refersTo": "editorial-link",
+      "description": "Keyboard-operable details primitive for supporting explanations.",
+      "html": "<details class=\"ds-disclosure\"><summary>What does a request mean?<span aria-hidden=\"true\">+</span></summary><p>Reception agrees the branch, date and time with you.</p></details>",
+      "css": ".ds-disclosure{border-top:1px solid var(--st-line,#b7c8be);padding-top:15px;color:var(--st-ink,#183d36);font:16px/1.6 var(--st-body,Manrope,sans-serif)}.ds-disclosure summary{display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:44px;cursor:pointer;list-style:none}.ds-disclosure summary::-webkit-details-marker{display:none}.ds-disclosure summary:hover{text-decoration-thickness:2px}.ds-disclosure summary:focus-visible{outline:3px solid var(--st-focus,#83374f);outline-offset:5px;box-shadow:0 0 0 7px var(--st-white,#fffefa)}.ds-disclosure p{font-size:14px;margin-top:20px}.ds-disclosure[open] summary span{transform:rotate(45deg)}"
     }
   ],
   "narrative": {
-    "northStar": "An open conversation with a real dermatologist",
-    "overview": "The candidate gives the real physician and clear, generous sans-serif language room to establish trust. A native-scroll care line resolves into an open field of concerns, then a deliberate selection offers published guide routes. These are information choices rather than diagnosis or treatment recommendations. The composition uses clean white, cool petal and wine, with muted gold confined to text selection in the current build.\n\nThis is a source extraction from `home/static/css/editorial-v37-v5.css`, `home/templates/home/editorial_v37/prototype_v5.html` and `home/static/js/editorial-v37-v5.js`, reconciled with `PRODUCT.md`, `docs/AASTHA_V5_DIRECTION.md` and `docs/AASTHA_IMAGE_LICENSE_MANIFEST.md`. The supplied finish-review verdict permits a local review package only: four findings resolved; originality remains partial and approval pending. That verdict is not a release certification.",
+    "northStar": "Skin in Context: an open visual publication",
+    "overview": "Studio Cut gives Aastha's existing medical information the character of an authored publication: expressive upright type, real physician identity, tactile reading pathways and calm clinical prose. Deep botanical ink on warm paper anchors the system; a photographic stage, chapter colours and original open-stroke controls give it spatial character without turning medical information into spectacle.\n\nThe current local candidate spans the homepage, doctor, concern/treatment directories, treatment and journal reading, journal index, locations, consultation request, contact, about, search and utility families. Shared typography, controls and reading language connect compositions that deliberately differ by task. This record extracts implemented source, not an approved generated comp or a production style change. The owner-directed complete creative build supersedes the old homepage-only design scope for this candidate.",
     "keyCharacteristics": [
-      "A modest, recognizable physician portrait beside expressive upright type.",
-      "Spacious asymmetry on desktop; deliberately recomposed mobile cover.",
-      "Published-page links enhanced into a reversible two-step chooser.",
-      "Native scroll, visible focus, motion pause and a complete static alternative."
+      "Upright Bricolage Grotesque display paired with Manrope reading.",
+      "Ink, paper and petrol structure with rose, sage and apricot chapter surfaces.",
+      "Genuine Dr. Langer photography kept distinct from illustrative skin and still-life media.",
+      "Real links, native disclosures and scroll paths enhanced by reversible interaction.",
+      "Family-specific compositions, with a protected and legible long-read mode."
     ],
     "rules": [
       {
-        "name": "The Scope Rule",
-        "body": "These tokens describe V5 only; do not propagate them to other prototype variants or production defaults.",
+        "name": "The Chapter Role Rule",
+        "body": "Assign colour through the implemented concern, reading or visit-planning role; a new tinted panel alone does not establish a new page composition.",
         "section": "colors"
       },
       {
-        "name": "The Complete Static Field Rule",
-        "body": "Below the JavaScript motion breakpoint, with reduced motion, after keyboard entry or explicit exploration, expose the complete concern field without requiring scroll choreography. Focus must not move a pointer target between pointerdown and pointerup.",
-        "section": "layout"
+        "name": "The Reading Mode Rule",
+        "body": "Keep clinical body text in the dedicated prose system; do not inherit cover scale, tight display leading or scroll transforms into medical paragraphs.",
+        "section": "typography"
+      },
+      {
+        "name": "The Useful Fallback Rule",
+        "body": "A visitor must retain real navigation, readable treatment links and reception contact when enhancement or motion is unavailable.",
+        "section": "components"
       }
     ],
     "dos": [
-      "**Do** treat V5 as a local review candidate pending owner and ChatGPT approval.",
-      "**Do** keep original CMS, Living Skin, V3 and V4 independent and available.",
-      "**Do** use the approved physician Wagtail Image and preserve its appearance and identity.",
-      "**Do** keep concern links useful without JavaScript and retain keyboard focus, pause and reduced-motion behavior.",
-      "**Do** keep consultation language as a request that reception confirms."
+      "Do treat Studio Cut as the complete isolated local candidate awaiting owner review and measured release QA.",
+      "Do use the current Studio tokens and family-specific composition for new candidate screens.",
+      "Do keep the physician's genuine appearance and distinguish illustrative media from patients, equipment and outcomes.",
+      "Do preserve published CMS routes, medical meaning, editor paths and reception-confirmed request semantics.",
+      "Do preserve native links, disclosures, readable static sheets, keyboard focus and reduced-motion alternatives.",
+      "Do keep earlier variant source and history available under their own selectors."
     ],
     "donts": [
-      "**Don't** promote this candidate into a site-wide design authority or change production defaults.",
-      "**Don't** add generated physician photography, stock patient surrogates or invented medical claims.",
-      "**Don't** extend the experiment beyond the cover, transition and concern chooser before approval.",
-      "**Don't** infer missing input, card or new-library conventions from this limited build.",
-      "**Don't** mistake the supplied local-review verdict for approval of originality or release readiness."
+      "Don't propagate Studio defaults to production, deploy or push from this design record.",
+      "Don't restore Care/V5's homepage-only boundary as the Studio implementation scope.",
+      "Don't invent a pistachio token, generic chip system, new font or unimplemented component convention.",
+      "Don't add generated clinician photos, stock premises presented as Aastha, patient-result fiction or unapproved medical claims.",
+      "Don't claim GSAP superiority, WCAG compliance, performance targets or complete route coverage without matching evidence.",
+      "Don't replace the clinical reading mode with cover choreography or make scroll motion necessary to reach a guide."
     ]
   }
 }

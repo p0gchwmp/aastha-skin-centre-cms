@@ -1,5 +1,6 @@
 """Local enrichment must preserve the approved foundation and public boundary."""
 import os
+from django.templatetags.static import static
 from unittest.mock import patch
 from django.test import TestCase, override_settings
 
@@ -22,11 +23,11 @@ class EnrichmentIsolationTests(TestCase):
         rich=self.request()
         self.assertEqual(rich.status_code,200)
         self.assertContains(rich,'data-folio-sheet',count=5)
-        self.assertContains(rich,'editorial-flagship-rich.css')
+        self.assertContains(rich,static('css/editorial-flagship-rich.css'))
         self.assertContains(rich,'ui/flagship-rich.js')
         stable=self.request('flagship')
         self.assertNotContains(stable,'data-folio-sheet')
-        self.assertNotContains(stable,'editorial-flagship-rich.css')
+        self.assertNotContains(stable,static('css/editorial-flagship-rich.css'))
 
     def test_hosted_query_cannot_activate_enrichment(self):
         self.assertNotContains(self.request(host='aastha-skin-centre-cms.onrender.com'),'data-rich')
