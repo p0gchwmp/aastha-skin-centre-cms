@@ -42,6 +42,11 @@ with no axe findings in either initial check. Image data and gallery behavior
 were retained. The downloadable evidence contains heading crops and numerical
 findings, excluding clinical photographs.
 
+The retained-renderer audit also found the older paragraph-style gallery label
+at 1.82:1 in light mode. Its light foreground now uses the established wine
+colour through the existing accessibility layer. The more specific dark
+foreground continues to use the existing luminous accent.
+
 ## Composition and useful interaction
 
 - The opening uses upright Manrope, an immediate request action, the genuine

@@ -40,7 +40,11 @@ async function visit(browser, mobile) {
   const name = mobile ? 'mobile' : 'desktop';
   const context = await browser.newContext({
     viewport: mobile ? { width:390, height:844 } : { width:1440, height:900 },
-    isMobile: mobile, hasTouch: mobile, recordVideo: { dir: path.join(output, 'recording-source') },
+    isMobile: mobile, hasTouch: mobile,
+    recordVideo: {
+      dir: path.join(output, 'recording-source'),
+      size: mobile ? { width:390, height:844 } : { width:1440, height:900 },
+    },
   });
   const page = await context.newPage();
   page.on('pageerror', error => report.errors.push(error.message));

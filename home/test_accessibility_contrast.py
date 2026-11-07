@@ -14,6 +14,11 @@ class AccessibilityContrastContractTests(SimpleTestCase):
             CLINICAL_RESULTS_STYLE,
         )
         self.assertGreaterEqual(self.contrast_ratio("#fffaf2", "#1b1217"), 3.0)
+        self.assertGreaterEqual(self.contrast_ratio("#762844", "#fffaf3"), 4.5)
+        self.assertIn(
+            "var(--clinical-label-ink, var(--v6-gold-soft))",
+            self.read("home/static/js/premium-system-v8.js"),
+        )
 
     def setUp(self):
         self.root = Path(settings.BASE_DIR)

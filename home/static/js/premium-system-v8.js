@@ -259,7 +259,7 @@
   const setupClinicalResults = () => {
     qsa(".clinical-results__hero-label").forEach(label => {
       label.style.setProperty("background", "transparent", "important");
-      label.style.setProperty("color", "var(--v6-gold-soft)", "important");
+      label.style.setProperty("color", "var(--clinical-label-ink, var(--v6-gold-soft))", "important");
       label.style.setProperty("border", "0", "important");
       label.style.setProperty("border-bottom", "1px solid var(--v6-line-strong)", "important");
     });
