@@ -61,7 +61,7 @@
 {% block content %}
 {% if editorial_v37_enabled %}
   {% if flagship_preview_enabled %}
-  {% include "home/editorial_v37/prototype_flagship.html" %}
+    {% if care_edition_enabled %}{% include "home/care/homepage.html" %}{% else %}{% include "home/editorial_v37/prototype_flagship.html" %}{% endif %}
   {% elif request.GET.prototype == 'v5-1' %}
     {% include "home/editorial_v37/prototype_v51.html" %}
   {% elif request.GET.prototype == 'v5' %}
@@ -105,6 +105,7 @@
     <script src="{% static 'ui/flagship.js' %}" type="module"></script>
     {% if flagship_rich_enabled %}<script src="{% static 'ui/flagship-rich.js' %}" type="module"></script>{% endif %}
     {% if complete_home_enabled %}<script src="{% static 'ui/complete.js' %}" type="module"></script>{% endif %}
+    {% if care_edition_enabled %}<script src="{% static 'ui/care-edition.js' %}" type="module"></script>{% endif %}
   {% elif editorial_v37_enabled and request.GET.prototype == 'v5-1' %}
     <script src="{% static 'js/editorial-v37-v51.js' %}" defer></script>
   {% elif editorial_v37_enabled and request.GET.prototype == 'v5' %}

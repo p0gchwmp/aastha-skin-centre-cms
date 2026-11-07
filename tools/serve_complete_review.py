@@ -8,9 +8,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--port', type=int)
     parser.add_argument('--richness', action='store_true')
+    parser.add_argument('--care', action='store_true')
     args = parser.parse_args()
-    port = args.port or (8018 if args.richness else 8015)
+    port = args.port or (8021 if args.care else 8018 if args.richness else 8015)
     os.environ['DJANGO_SETTINGS_MODULE'] = (
+        'tools.care_review_settings' if args.care else
         'tools.richness_review_settings' if args.richness else 'tools.complete_review_settings'
     )
     os.environ['AASTHA_EDITORIAL_V37'] = '1'

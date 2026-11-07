@@ -1,3 +1,30 @@
+# Aastha 2.0 — The Care Edition
+
+Owner-approved foundation as of 7 November 2026. This worktree builds the first
+CMS-backed homepage candidate for creative review. Inner families continue the
+reviewed richness presentation. The gallery foreground correction applies to
+retained renderers as an accessibility repair.
+
+The composition pairs large upright Manrope with a compact genuine portrait,
+then separates concern discovery, four editorial sheets, deeper treatment
+reading, the doctor, consultation stages, journal and practical branch selection.
+Chalk #FDFCF8 is the reading ground. Wine #762844 remains the action and identity
+anchor. Sage #DCE8D9 belongs to concern orientation, petrol #244A49 to arrival,
+and petal #EAD3D8 to the descending sheets. Cormorant remains the existing small
+brand and reading accent. The opening copy is proposed for this creative gate.
+
+Use existing Motion and native browser APIs. The H1 and request link paint
+immediately. The portrait has one finite 600ms settlement. Concern selection
+shows actual CMS guides, the folio descends within a protected sheet region,
+and the exhibition supports native scrolling, drag, buttons and keyboard.
+Mobile restages the content at readable sizes, with guide links before imagery.
+Pause, reduced motion, no-JS, ordinary routes and feature rollback are required.
+
+Selectors and rollback are recorded in docs/AASTHA_CARE_EDITION_REVIEW.md.
+The following record continues to describe the preserved V5 variant only.
+
+---
+
 ---
 name: Aastha V5 local review candidate
 description: Built cover, native-scroll transition and concern chooser for ?prototype=v5 only; approval pending.

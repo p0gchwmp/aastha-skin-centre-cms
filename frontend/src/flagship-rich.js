@@ -1,6 +1,6 @@
 /** Signature folio: five sheets, one reversible spatial composition. */
 import { animate, scroll } from 'motion';
-const root=document.querySelector('[data-rich]');
+const root=document.querySelector('[data-rich]:not([data-care-edition])');
 if(root){
  const stage=root.querySelector('[data-folio]'),sheets=[...stage.querySelectorAll('[data-folio-sheet]')];
  const reduced=matchMedia('(prefers-reduced-motion:reduce)'),desktop=matchMedia('(min-width:1100px) and (min-height:760px)');

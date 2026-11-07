@@ -5,6 +5,16 @@ from django.test import SimpleTestCase
 
 
 class AccessibilityContrastContractTests(SimpleTestCase):
+    def test_gallery_heading_owns_foreground_in_both_themes(self):
+        from home.clinical_results import CLINICAL_RESULTS_STYLE
+        self.assertIn("--results-ink: #30262a", CLINICAL_RESULTS_STYLE)
+        self.assertIn("--results-ink: #fffaf2", CLINICAL_RESULTS_STYLE)
+        self.assertIn(
+            ".clinical-results .clinical-results__heading {\n  color: var(--results-ink);",
+            CLINICAL_RESULTS_STYLE,
+        )
+        self.assertGreaterEqual(self.contrast_ratio("#fffaf2", "#1b1217"), 3.0)
+
     def setUp(self):
         self.root = Path(settings.BASE_DIR)
 

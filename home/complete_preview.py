@@ -2,22 +2,38 @@
 import os
 from django.conf import settings
 
+def selected_variant(request):
+    default = getattr(settings, "COMPLETE_DEFAULT_VARIANT", "complete")
+    if request.path == "/" and getattr(settings, "CARE_DEFAULT_HOME", False):
+        default = "care"
+    return request.GET.get("prototype", default)
+
 def enabled(request):
     host=request.get_host().split(':',1)[0].lower()
     allowed = {"complete"}
     if getattr(settings, "RICHNESS_LOCAL_REVIEW", False):
         allowed.add("richness")
+    if getattr(settings, "CARE_LOCAL_REVIEW", False):
+        allowed.add("care")
     return bool(getattr(settings,'COMPLETE_LOCAL_REVIEW',False)
                 and host in {'127.0.0.1','localhost','testserver'}
                 and os.environ.get('AASTHA_EDITORIAL_V37','').lower() in {'1','true','yes','on'}
-                and request.GET.get("prototype", getattr(settings, "COMPLETE_DEFAULT_VARIANT", "complete")) in allowed
+                and selected_variant(request) in allowed
                 and not request.path.startswith('/admin/'))
 
 
 def richness_enabled(request):
     return (
         getattr(settings, "RICHNESS_LOCAL_REVIEW", False)
-        and request.GET.get("prototype", getattr(settings, "COMPLETE_DEFAULT_VARIANT", "complete")) == "richness"
+        and selected_variant(request) in {"richness", "care"}
+        and enabled(request)
+    )
+
+def care_enabled(request):
+    return (
+        getattr(settings, "CARE_LOCAL_REVIEW", False)
+        and request.path == "/"
+        and selected_variant(request) == "care"
         and enabled(request)
     )
 

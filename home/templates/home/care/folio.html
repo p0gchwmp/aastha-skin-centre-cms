@@ -1,0 +1,16 @@
+{% load editorial_care editorial_flagship %}
+{% care_folios as folios %}
+<section class="care-folio" id="treatment-folio" data-care-folio data-chapter="The care edition" aria-labelledby="care-folio-title">
+  <div class="care-folio-frame fl-wrap">
+    <header class="care-folio-heading"><h2 id="care-folio-title">A few ways<br>to begin.</h2><p>Understand a concern.<br>Get to know the practice.<br>Bring your questions.</p></header>
+    <nav class="care-folio-controls" aria-label="Care edition sheets"><button type="button" data-care-prev hidden aria-label="Previous care sheet">Previous</button><span data-care-status aria-live="polite">Four ways to begin</span><button type="button" data-care-next hidden aria-label="Next care sheet">Next</button></nav>
+    <div class="care-folio-sheets" data-care-sheets>
+      {% for sheet in folios %}<article class="care-sheet" data-care-sheet>
+        {% if sheet.image %}<figure>{% include "home/editorial_v37/flagship_photo.html" with photo=sheet.image photo_sizes="(max-width:600px) 76vw, 300px" image_alt="Illustrative natural skin detail" %}<figcaption>Illustrative editorial photography</figcaption></figure>{% else %}<div class="care-sheet-note">{% if sheet.page.slug == 'dr-cheena-langer' %}<p>MD Dermatology,<br>Venereology &amp; Leprology</p><p>Laser and hair-transplant specialist.</p>{% elif sheet.page.slug == 'oily-skin-and-acne' %}<p>{{ sheet.excerpt }}.</p>{% else %}<p>Karan Nagar<br>Amphalla</p><p>Paloura<br>Jammu</p>{% endif %}</div>{% endif %}
+        <p class="care-sheet-label">{{ sheet.label }}</p><h3>{{ sheet.title }}</h3>
+        <a href="{{ sheet.page.url }}">{{ sheet.page.title|flagship_title }}</a>
+      </article>{% endfor %}
+    </div>
+
+  </div>
+</section>

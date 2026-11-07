@@ -3,7 +3,7 @@
 {% if flagship_doctor.photo %}
 {% image flagship_doctor.photo max-300x460 format-webp as fl_photo_sm %}
 {% image flagship_doctor.photo max-596x900 format-webp as fl_photo_lg %}
-<link rel="preload" as="image" href="{{ fl_photo_lg.url }}" imagesrcset="{{ fl_photo_sm.url }} {{ fl_photo_sm.width }}w, {{ fl_photo_lg.url }} {{ fl_photo_lg.width }}w" imagesizes="(max-width: 443px) calc((100vw - 64px) / 2), (max-width: 600px) 190px, (max-width: 1000px) 280px, 344px" fetchpriority="high">
+<link rel="preload" as="image" href="{{ fl_photo_lg.url }}" imagesrcset="{{ fl_photo_sm.url }} {{ fl_photo_sm.width }}w, {{ fl_photo_lg.url }} {{ fl_photo_lg.width }}w" imagesizes="{% if care_edition_enabled %}(max-width:700px) 128px, 288px{% else %}(max-width: 443px) calc((100vw - 64px) / 2), (max-width: 600px) 190px, (max-width: 1000px) 280px, 344px{% endif %}" fetchpriority="high">
 {% endif %}
 <link rel="preload" href="{% static 'fonts/manrope-latin-variable.woff2' %}" as="font" type="font/woff2" crossorigin>
 <style>

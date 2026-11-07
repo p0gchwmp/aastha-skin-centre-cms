@@ -16,6 +16,7 @@ export default defineConfig({
       input: {
         "flagship": path.resolve(frontendRoot, "src/flagship.js"),
         "flagship-rich": path.resolve(frontendRoot, "src/flagship-rich.js"),
+        "care-edition": path.resolve(frontendRoot, "src/care-edition.js"),
         "complete": path.resolve(frontendRoot, "src/complete.js"),
         "motion-runtime": path.resolve(frontendRoot, "src/motion-runtime.js"),
         "kokonut-explore": path.resolve(frontendRoot, "src/kokonut-explore.jsx"),

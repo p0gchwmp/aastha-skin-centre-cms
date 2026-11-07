@@ -2,10 +2,19 @@ name: Lighthouse and accessibility QA
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "home/**"
+      - "frontend/**"
+      - "aastha_cms/**"
+      - "seo_support/**"
+      - "tools/**"
+      - ".github/workflows/quality-gates.yml"
   push:
     branches:
       - concept/editorial-production-v37
       - work/editorial-v37-final-qa
+      - omnirush/care-edition-*
     paths:
       - "home/**"
       - "frontend/**"

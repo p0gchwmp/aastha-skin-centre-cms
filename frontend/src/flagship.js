@@ -155,7 +155,7 @@ if (root) {
       careInitialized = true;
     }
     const name = photoNames[index];
-    if (photoSources[name] && carePhoto.dataset.current !== name) {
+    if (carePhoto && photoSources[name] && carePhoto.dataset.current !== name) {
       carePhoto.src = photoSources[name].src;
       carePhoto.srcset = photoSources[name].srcset;
       carePhoto.alt = name === 'hair-texture' ? 'Illustrative natural hair texture' : 'Illustrative natural skin detail';
@@ -193,7 +193,7 @@ if (root) {
     motionButton.hidden = reduced.matches;
     motionButton.setAttribute('aria-pressed', String(motionState.paused));
     motionButton.textContent = motionState.paused ? 'Resume motion' : 'Pause motion';
-    if (moving()) {
+    if (moving() && !root.hasAttribute('data-care-edition')) {
       const hero = root.querySelector('.fl-hero');
       const title = hero.querySelector('h1');
       const figure = hero.querySelector('figure');
