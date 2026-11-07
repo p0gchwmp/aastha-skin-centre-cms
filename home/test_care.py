@@ -31,7 +31,7 @@ class CareEditionBoundaryTests(TestCase):
             baseline = self.client.get("/?prototype=richness")
         self.assertContains(candidate, "data-care-edition")
         self.assertContains(candidate, static('css/care-edition.css'))
-        self.assertContains(candidate, "ui/care-edition.js")
+        self.assertContains(candidate, static('ui/care-edition.js'))
         self.assertContains(candidate, "Your skin.")
         self.assertNotContains(baseline, "data-care-edition")
         self.assertNotContains(baseline, static('css/care-edition.css'))

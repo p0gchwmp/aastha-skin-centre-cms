@@ -24,7 +24,7 @@ class EnrichmentIsolationTests(TestCase):
         self.assertEqual(rich.status_code,200)
         self.assertContains(rich,'data-folio-sheet',count=5)
         self.assertContains(rich,static('css/editorial-flagship-rich.css'))
-        self.assertContains(rich,'ui/flagship-rich.js')
+        self.assertContains(rich,static('ui/flagship-rich.js'))
         stable=self.request('flagship')
         self.assertNotContains(stable,'data-folio-sheet')
         self.assertNotContains(stable,static('css/editorial-flagship-rich.css'))

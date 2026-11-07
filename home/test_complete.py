@@ -27,7 +27,7 @@ class CompleteBoundaryTests(TestCase):
         self.assertContains(response,'ce-footer')
         self.assertContains(response,static('css/complete-experience.css'))
         self.assertContains(response,'href="/privacy-policy/"')
-        self.assertNotContains(response,'css/release-v24.css')
+        self.assertNotContains(response,static('css/release-v24.css'))
 
     def test_signature_comparison_is_preserved(self):
         with patch.dict(os.environ,{'AASTHA_EDITORIAL_V37':'1'}):

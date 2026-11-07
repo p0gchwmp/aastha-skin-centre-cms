@@ -1,5 +1,6 @@
 """The creative workbench must never become a public renderer by query string."""
 import os
+from django.templatetags.static import static
 from unittest.mock import patch
 
 from django.test import TestCase, override_settings
@@ -21,16 +22,16 @@ class FlagshipIsolationTests(TestCase):
                         "care-experience", "practice-scope", "skin-notes",
                         "our-clinics", "before-your-visit"):
             self.assertContains(response, f'id="{chapter}"')
-        self.assertContains(response, "css/editorial-flagship.css")
-        self.assertNotContains(response, "css/release-v24.css")
-        self.assertNotContains(response, "css/editorial-v37-home.css")
+        self.assertContains(response, static('css/editorial-flagship.css'))
+        self.assertNotContains(response, static('css/release-v24.css'))
+        self.assertNotContains(response, static('css/editorial-v37-home.css'))
 
     @override_settings(DEBUG=False)
     def test_non_debug_does_not_allow_flagship(self):
         response = self.request_home()
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "data-flagship")
-        self.assertContains(response, "css/release-v24.css")
+        self.assertContains(response, static('css/release-v24.css'))
 
     @override_settings(DEBUG=False, FLAGSHIP_LOCAL_REVIEW=True)
     def test_explicit_local_static_review_can_render_without_debug(self):
@@ -53,7 +54,7 @@ class FlagshipIsolationTests(TestCase):
             response = self.client.get("/?prototype=flagship")
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "data-flagship")
-        self.assertContains(response, "css/release-v24.css")
+        self.assertContains(response, static('css/release-v24.css'))
 
     @override_settings(DEBUG=True)
     def test_old_prototype_keeps_its_original_renderer(self):

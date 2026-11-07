@@ -1,5 +1,6 @@
 """Protected renderer, published content and real request contracts."""
 import os
+from django.templatetags.static import static
 from unittest.mock import patch
 from django.test import TestCase,RequestFactory,override_settings
 from home.complete_preview import studio_enabled
@@ -38,7 +39,7 @@ class StudioContractTests(TestCase):
         self.assertContains(response,'/treatments/acne-treatment/')
         self.assertContains(response,'/book-appointment/')
         self.assertNotContains(response,'ui/studio-gsap')
-        self.assertNotContains(response,'ui/flagship.js')
+        self.assertNotContains(response,static('ui/flagship.js'))
 
     def test_reading_is_live_editable_without_revision_side_effect(self):
         from home.models import TreatmentPage,ExactPageLayout
