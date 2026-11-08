@@ -39,6 +39,10 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
         self.assertTrue(all(d.has_attr('open') for d in soup.select('.v4-scope-index details')))
         self.assertTrue(all(a['href'].startswith('/treatments/') for a in soup.select('[data-v4-scope-link]')))
         self.assertEqual(len(soup.select('.v4-opening [data-v4-concern-jump]')), 0)
+        clinic = BeautifulSoup(self.get('/locations/paloura/').content, 'html.parser')
+        copy = clinic.select_one('[data-v4-copy-address]')
+        self.assertTrue(copy.has_attr('disabled'))
+        self.assertFalse(copy.has_attr('hidden'))
 
     def test_source_considerations_are_whole_published_paragraphs(self):
         source = {'html': '<h2 id="risks">Risks and limitations</h2><p>Existing approved wording.</p><h2 id="other">Other content</h2><p>Unrelated wording.</p>'}
