@@ -45,3 +45,10 @@ The selected publication cover and contrasting context cover remain working alte
 Final exact-commit results live in `audit-artifacts/aastha-studio-cut-v2-review/`, outside source control. The report distinguishes inherited QA setup defects (generated rendition prerequisites and manifest-aware assertions) from product failures. The existing CMS release audit still expects global fee/follow-up publication; those facts are deliberately not newly asserted without owner verification. They remain two explicitly reported release exceptions, not silently suppressed checks. There is no production promotion in this task.
 
 Restart from the isolated review checkout using its existing public sanitized fixture: set `DJANGO_SETTINGS_MODULE=tools.studio_review_settings`, build `frontend`, generate approved visual-cue and clinical responsive renditions as needed, collect static assets, then run `.venv/Scripts/python.exe tools/serve_studio_review.py --port 8031`. Keep its local SQLite fixture isolated; do not point this command at a hosted writable database. The portable review archive intentionally excludes databases, secrets, patient-result photographs, dependency folders and raw copied third-party skill/repository source.
+
+
+## Recovery finalization
+
+The implementation checkpoint `e37c41927deb9a13e2570bc7d0b297a39c2d2be3` passed the 302/60 regression suites, 96-route/content sweep, 230 browser assertions, 46 targeted axe states and final seven-family Lighthouse matrix. Final desktop/mobile recordings and the CRC-verified review archive were recovered without repeating that work.
+
+The only subsequent product change groups the Studio-only 404 recovery links in the existing `st-actions` navigation layout, correcting the independent reviewer's small action-spacing finding. It changes no CSS, JavaScript, content model, clinical copy, public route, successful-page renderer or measured performance route. The finalization report identifies that exact narrow diff and its fresh 404 layout, keyboard, responsive and accessibility checks. Existing implementation reports retain their original tested SHA; they are not relabelled as newly executed tests.
