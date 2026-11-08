@@ -1,0 +1,71 @@
+"""Local V4 scene boundaries and editable source truth."""
+import os
+from types import SimpleNamespace
+from unittest.mock import patch
+from django.test import RequestFactory, override_settings
+from home import test_studio_v3 as v3_tests
+from home.complete_preview import studio_v4_enabled
+from home.templatetags.editorial_studio_v4 import v4_topic, v4_considerations
+
+
+@override_settings(STUDIO_V4_LOCAL_REVIEW=True, STUDIO_V3_LOCAL_REVIEW=True,
+                   ROOT_URLCONF='tools.studio_v3_urls')
+class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
+    def test_v4_boundary_preserves_all_protected_renderers(self):
+        factory = RequestFactory()
+        with patch.dict(os.environ, {'AASTHA_EDITORIAL_V37': '1'}):
+            self.assertTrue(studio_v4_enabled(factory.get('/')))
+            for path, host in [('/?prototype=studio-v3', 'testserver'),
+                               ('/?prototype=studio-v2', 'testserver'),
+                               ('/', 'www.aasthaskincentre.in'),
+                               ('/admin/', 'testserver')]:
+                self.assertFalse(studio_v4_enabled(factory.get(path, HTTP_HOST=host)))
+            self.assertContains(self.client.get('/'), 'data-v4 ')
+            self.assertNotContains(self.client.get('/?prototype=studio-v3'), 'data-v4 ')
+            self.assertContains(self.client.get('/?prototype=studio-v3'), 'data-v3 ')
+            self.assertNotContains(self.client.get('/?prototype=studio-v2'), 'data-v3 ')
+        with override_settings(STUDIO_V4_LOCAL_REVIEW=False):
+            self.assertFalse(studio_v4_enabled(factory.get('/')))
+        with patch.dict(os.environ, {'AASTHA_EDITORIAL_V37': '0'}):
+            self.assertFalse(studio_v4_enabled(factory.get('/')))
+
+    def test_source_backed_discovery_and_native_fallback(self):
+        from bs4 import BeautifulSoup
+        soup = BeautifulSoup(self.get('/').content, 'html.parser')
+        self.assertEqual(len(soup.select('[data-folio-sheet]')), 6)
+        self.assertEqual(len(soup.select('[data-atlas-choice]')), 6)
+        self.assertEqual(len(soup.select('[data-st-care-stage]')), 5)
+        self.assertEqual(len(soup.select('.v4-scope-index details')), 4)
+        self.assertTrue(all(d.has_attr('open') for d in soup.select('.v4-scope-index details')))
+        self.assertTrue(all(a['href'].startswith('/treatments/') for a in soup.select('[data-v4-scope-link]')))
+        self.assertEqual(len(soup.select('.v4-opening [data-v4-concern-jump]')), 0)
+
+    def test_source_considerations_are_whole_published_paragraphs(self):
+        source = {'html': '<h2 id="risks">Risks and limitations</h2><p>Existing approved wording.</p><h2 id="other">Other content</h2><p>Unrelated wording.</p>'}
+        self.assertEqual(v4_considerations(source), [{'anchor': 'risks', 'title': 'Risks and limitations', 'text': 'Existing approved wording.'}])
+        self.assertEqual(v4_considerations({'html': '<h2 id="risks">Risks</h2><p>'+'a'*501+'</p>'}), [])
+
+    def test_condition_and_missing_media_do_not_fabricate_content(self):
+        from django.template.loader import render_to_string
+        from home.models import ConditionPage
+        page = ConditionPage(title='Source condition', slug='source-condition')
+        topic = v4_topic(page)
+        self.assertTrue(topic['is_condition'])
+        self.assertFalse(topic['is_article'])
+        html = render_to_string('home/studio_v4/reading.html', {'page': page, 'complete_article': {'html': '<h2 id="source">Source heading</h2><p>Complete approved source.</p>'}})
+        self.assertIn('data-v4-scene="C01"', html)
+        self.assertIn('Complete approved source.', html)
+        doctor = render_to_string('home/studio_v4/doctor.html', {'complete_doctor': SimpleNamespace(name='Source doctor', photo=None, biography='', short_bio='Published short biography.', areas_of_interest='')})
+        self.assertIn('Published short biography.', doctor)
+        self.assertNotIn('<img', doctor)
+
+    def test_page_family_scene_contracts(self):
+        for path, markers in [('/dr-cheena-langer/', ['D01', 'D02', 'D03']),
+                              ('/treatments/acne-scar-treatment/', ['T01', 'T02', 'T04']),
+                              ('/blog/', ['J01', 'J02', 'J03']),
+                              ('/book-appointment/', ['B01', 'B02', 'B03'])]:
+            with self.subTest(path=path):
+                response = self.get(path)
+                self.assertEqual(response.status_code, 200)
+                for marker in markers:
+                    self.assertContains(response, 'data-v4-scene="'+marker+'"')

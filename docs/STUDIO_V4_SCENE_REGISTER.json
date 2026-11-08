@@ -12,12 +12,12 @@
     "Verified",
     "Owner accepted"
   ],
-  "scope": "Reusable scene/page-family templates, not96hardcoded pages. Scene proof filenames are planned until actual captures/checks populate them.",
+  "scope": "48 reusable scene tickets. Implemented source is integrated locally; proof paths remain provisional until final capture inventory and technical reports populate them. No whole-site or owner-acceptance claim.",
   "scenes": [
     {
       "id": "G01",
       "title": "Route menu and controls",
-      "status": "Prototype",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 1,
       "visitorPurpose": "Choose a trustworthy route without losing reception.",
@@ -47,23 +47,25 @@
           "after/G01-390.png"
         ],
         "stateOrClip": "recordings/G01.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "H02",
       "title": "Cinematic cover",
-      "status": "Prototype",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 1,
       "visitorPurpose": "Identify the actual dermatologist and start a useful path.",
       "sourceTruth": "Active approved Doctor.photo, owner-confirmed name/degree, existing approved welcome copy.",
-      "visualComposition": "Portrait-led publication spread: large upright type, full genuine photograph, separate qualification column and bounded material detail.",
+      "visualComposition": "Large upright title over a single paper-light field; genuine physician portrait crosses its leading edge, qualification attached, one consultation/atlas action group, subordinate material handoff.",
       "interactionOrStatic": "Finite native-scroll material handoff; opt-in light control on mobile.",
       "contentHierarchy": "Primary: Identify the actual dermatologist and start a useful path. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
-      "mobileComposition": "Name/introduction first, portrait beside qualification, then full-width action and small material strip.",
+      "mobileComposition": "Preserves the title/portrait/identity/paper relationship; direct actions precede compact opt-in material strip. No repeated concern index.",
       "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in scenes/cover.html. No generic new theme.",
       "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
       "sourceFiles": [
@@ -85,15 +87,17 @@
           "after/H02-390.png"
         ],
         "stateOrClip": "recordings/H02.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "H03",
       "title": "Service bridge",
-      "status": "Prototype",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 1,
       "visitorPurpose": "Understand care categories and move directly to the index or clinics.",
@@ -123,15 +127,17 @@
           "after/H03-390.png"
         ],
         "stateOrClip": "recordings/H03.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "H04",
       "title": "Six-concern atlas",
-      "status": "Prototype",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 1,
       "visitorPurpose": "Explore published concern information without diagnosis.",
@@ -161,15 +167,17 @@
           "after/H04-390.png"
         ],
         "stateOrClip": "recordings/H04.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "H05",
       "title": "Descending treatment folio",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 2,
       "visitorPurpose": "Sample six concrete treatment guides.",
@@ -199,15 +207,17 @@
           "after/H05-390.png"
         ],
         "stateOrClip": "recordings/H05.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "H06",
       "title": "Treatment exhibition",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 2,
       "visitorPurpose": "Compare related reading paths while staying oriented.",
@@ -237,15 +247,17 @@
           "after/H06-390.png"
         ],
         "stateOrClip": "recordings/H06.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "H07",
       "title": "Five-stage care narrative",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 2,
       "visitorPurpose": "Understand assessment, discussion, planning and review.",
@@ -275,15 +287,17 @@
           "after/H07-390.png"
         ],
         "stateOrClip": "recordings/H07.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "H08",
       "title": "Doctor feature",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 2,
       "visitorPurpose": "Know who is responsible for care.",
@@ -313,16 +327,18 @@
           "after/H08-390.png"
         ],
         "stateOrClip": "recordings/H08.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "H09",
       "title": "Scope-of-care taxonomy",
-      "status": "Art-directed",
-      "owner": "Codex; external proposals require review",
+      "status": "Integrated",
+      "owner": "Codex; Antigravity four-group navigation concept selectively reconstructed after review",
       "round": 2,
       "visitorPurpose": "Distinguish medical and procedural paths and find related published reading.",
       "sourceTruth": "content.medical/procedural and real published pages; Antigravity proposal independently reserved.",
@@ -334,6 +350,7 @@
       "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
       "sourceFiles": [
         "home/templates/home/studio_v4/scenes/scope.html",
+        "home/templatetags/editorial_studio_v4.py",
         "frontend/src/studio-v4.js",
         "home/static/css/studio-v4.css"
       ],
@@ -351,15 +368,17 @@
           "after/H09-390.png"
         ],
         "stateOrClip": "recordings/H09.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "H10",
       "title": "Homepage journal selection",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 2,
       "visitorPurpose": "Find relevant medical education.",
@@ -389,15 +408,17 @@
           "after/H10-390.png"
         ],
         "stateOrClip": "recordings/H10.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "H11",
       "title": "Jammu two-clinic benchmark",
-      "status": "Owner accepted",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 2,
       "visitorPurpose": "Select/compare branches and use practical arrival/contact actions.",
@@ -427,15 +448,17 @@
           "after/H11-390.png"
         ],
         "stateOrClip": "recordings/H11.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
-      "ownerAcceptance": "V3 benchmark approved; V4 regression evidence still required."
+      "ownerAcceptance": "Approved V3 benchmark preserved. V4 regression checks and owner candidate review pending."
     },
     {
       "id": "H12",
       "title": "FAQ and consultation close",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 2,
       "visitorPurpose": "Resolve uncertainty and choose how to contact reception.",
@@ -465,15 +488,17 @@
           "after/H12-390.png"
         ],
         "stateOrClip": "recordings/H12.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "G13",
       "title": "Footer and scene orientation",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 2,
       "visitorPurpose": "Remain oriented and recover relevant destinations.",
@@ -503,15 +528,17 @@
           "after/G13-390.png"
         ],
         "stateOrClip": "recordings/G13.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "D01",
       "title": "Doctor opening",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Recognize the real physician and verified qualifications.",
@@ -541,15 +568,17 @@
           "after/D01-390.png"
         ],
         "stateOrClip": "recordings/D01.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "D02",
       "title": "Professional depth",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex; external proposals require review",
       "round": 3,
       "visitorPurpose": "Read verified background and clinical focus.",
@@ -579,15 +608,17 @@
           "after/D02-390.png"
         ],
         "stateOrClip": "recordings/D02.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "D03",
       "title": "Doctor visit context",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Move from professional information to a real clinic request.",
@@ -617,15 +648,17 @@
           "after/D03-390.png"
         ],
         "stateOrClip": "recordings/D03.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "T01",
       "title": "Treatment reading jacket",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Understand the actual treatment topic before deciding to read or consult.",
@@ -655,15 +688,17 @@
           "after/T01-390.png"
         ],
         "stateOrClip": "recordings/T01.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "T02",
       "title": "Treatment reading chapters",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex; external proposals require review",
       "round": 3,
       "visitorPurpose": "Read indications, limitations and clinical detail in context.",
@@ -693,15 +728,17 @@
           "after/T02-390.png"
         ],
         "stateOrClip": "recordings/T02.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "T03",
       "title": "Clinical-result gallery",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Examine existing approved clinical evidence with captions and limits.",
@@ -731,15 +768,17 @@
           "after/T03-390.png"
         ],
         "stateOrClip": "recordings/T03.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "T04",
       "title": "Treatment reading continuation",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Choose relevant next published reading or request assessment.",
@@ -769,15 +808,17 @@
           "after/T04-390.png"
         ],
         "stateOrClip": "recordings/T04.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "C01",
       "title": "Condition education opening",
-      "status": "Art-directed",
+      "status": "Prototype",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Separate understanding a concern from selecting a procedure.",
@@ -793,9 +834,7 @@
         "frontend/src/studio-v4.js",
         "home/static/css/studio-v4.css"
       ],
-      "routes": [
-        "/conditions/"
-      ],
+      "routes": [],
       "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
       "proof": {
         "before": [
@@ -807,15 +846,17 @@
           "after/C01-390.png"
         ],
         "stateOrClip": "recordings/C01.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "No published ConditionPage exists in the public fixture. Actual ConditionPage conditional template and source-paragraph fallback exercised in isolated Django test. No published-route visual proof or owner acceptance claimed."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "C02",
       "title": "Condition chapters",
-      "status": "Art-directed",
+      "status": "Prototype",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Understand sourced signs, context and limitations.",
@@ -831,9 +872,7 @@
         "frontend/src/studio-v4.js",
         "home/static/css/studio-v4.css"
       ],
-      "routes": [
-        "/conditions/"
-      ],
+      "routes": [],
       "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
       "proof": {
         "before": [
@@ -845,15 +884,17 @@
           "after/C02-390.png"
         ],
         "stateOrClip": "recordings/C02.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "No published ConditionPage exists in the public fixture. Actual ConditionPage conditional template and source-paragraph fallback exercised in isolated Django test. No published-route visual proof or owner acceptance claimed."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "C03",
       "title": "Condition continuation",
-      "status": "Art-directed",
+      "status": "Prototype",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Find source-backed related reading and an assessment path.",
@@ -869,9 +910,7 @@
         "frontend/src/studio-v4.js",
         "home/static/css/studio-v4.css"
       ],
-      "routes": [
-        "/conditions/"
-      ],
+      "routes": [],
       "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
       "proof": {
         "before": [
@@ -883,15 +922,17 @@
           "after/C03-390.png"
         ],
         "stateOrClip": "recordings/C03.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "No published ConditionPage exists in the public fixture. Actual ConditionPage conditional template and source-paragraph fallback exercised in isolated Django test. No published-route visual proof or owner acceptance claimed."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "I01",
       "title": "Directory opening/search",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Find a published guide immediately.",
@@ -921,15 +962,17 @@
           "after/I01-390.png"
         ],
         "stateOrClip": "recordings/I01.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "I02",
       "title": "Directory categories",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Understand category relationships and scan actual destinations.",
@@ -959,15 +1002,17 @@
           "after/I02-390.png"
         ],
         "stateOrClip": "recordings/I02.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "I03",
       "title": "Directory preview/empty",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Confirm the chosen topic or recover from no match.",
@@ -997,15 +1042,17 @@
           "after/I03-390.png"
         ],
         "stateOrClip": "recordings/I03.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "J01",
       "title": "Journal feature",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Find substantive published education.",
@@ -1035,15 +1082,17 @@
           "after/J01-390.png"
         ],
         "stateOrClip": "recordings/J01.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "J02",
       "title": "Journal archive",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex; external proposals require review",
       "round": 3,
       "visitorPurpose": "Browse related questions with visual recognition.",
@@ -1073,15 +1122,17 @@
           "after/J02-390.png"
         ],
         "stateOrClip": "recordings/J02.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "J03",
       "title": "Journal next reading",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Keep reading without losing a real route.",
@@ -1111,15 +1162,17 @@
           "after/J03-390.png"
         ],
         "stateOrClip": "recordings/J03.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "A01",
       "title": "Article jacket/reviewer",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Identify the exact question and its review context.",
@@ -1149,15 +1202,17 @@
           "after/A01-390.png"
         ],
         "stateOrClip": "recordings/A01.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "A02",
       "title": "Article long read",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Read useful clinical education comfortably.",
@@ -1187,15 +1242,17 @@
           "after/A02-390.png"
         ],
         "stateOrClip": "recordings/A02.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "A03",
       "title": "Article continuation",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Follow another relevant published question.",
@@ -1225,15 +1282,17 @@
           "after/A03-390.png"
         ],
         "stateOrClip": "recordings/A03.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "L01",
       "title": "Clinic identity/arrival",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Know the actual branch and plan arrival.",
@@ -1263,15 +1322,17 @@
           "after/L01-390.png"
         ],
         "stateOrClip": "recordings/L01.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "L02",
       "title": "Clinic comparison",
-      "status": "Owner accepted",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Compare two real branches.",
@@ -1301,15 +1362,17 @@
           "after/L02-390.png"
         ],
         "stateOrClip": "recordings/L02.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "V3 benchmark approved; V4 regression evidence still required."
     },
     {
       "id": "L03",
       "title": "Visit preparation/directions",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Prepare the practical steps without assuming availability.",
@@ -1339,15 +1402,17 @@
           "after/L03-390.png"
         ],
         "stateOrClip": "recordings/L03.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "B01",
       "title": "Request opening",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Understand and reach the request form quickly.",
@@ -1377,15 +1442,17 @@
           "after/B01-390.png"
         ],
         "stateOrClip": "recordings/B01.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "B02",
       "title": "Fields/help/error recovery",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Prepare accurate details and correct errors.",
@@ -1415,15 +1482,17 @@
           "after/B02-390.png"
         ],
         "stateOrClip": "recordings/B02.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "B03",
       "title": "Request preparation/result",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Review and send a request while understanding its status.",
@@ -1453,15 +1522,17 @@
           "after/B03-390.png"
         ],
         "stateOrClip": "recordings/B03.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "X01",
       "title": "Contact routes",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Choose call, WhatsApp, clinic or request quickly.",
@@ -1491,15 +1562,17 @@
           "after/X01-390.png"
         ],
         "stateOrClip": "recordings/X01.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "X02",
       "title": "About identity",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Understand the practice and where its authority comes from.",
@@ -1529,15 +1602,17 @@
           "after/X02-390.png"
         ],
         "stateOrClip": "recordings/X02.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "X03",
       "title": "About long-form/practice",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Read the published practice context and locate care.",
@@ -1567,15 +1642,17 @@
           "after/X03-390.png"
         ],
         "stateOrClip": "recordings/X03.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "S01",
       "title": "Search task",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Enter or refine an actual site query.",
@@ -1605,15 +1682,17 @@
           "after/S01-390.png"
         ],
         "stateOrClip": "recordings/S01.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "S02",
       "title": "Results/empty",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Scan relevant source results or recover when none match.",
@@ -1643,15 +1722,17 @@
           "after/S02-390.png"
         ],
         "stateOrClip": "recordings/S02.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "S03",
       "title": "404 recovery",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Recover from a missing route.",
@@ -1681,15 +1762,17 @@
           "after/S03-390.png"
         ],
         "stateOrClip": "recordings/S03.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "U01",
       "title": "Policies and supporting reads",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Understand policies and boundaries comfortably.",
@@ -1719,15 +1802,17 @@
           "after/U01-390.png"
         ],
         "stateOrClip": "recordings/U01.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "U02",
       "title": "Area information",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Find local information without assuming a new branch exists.",
@@ -1757,15 +1842,17 @@
           "after/U02-390.png"
         ],
         "stateOrClip": "recordings/U02.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "U03",
       "title": "Request-status utility",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Understand that the page cannot verify a sent/confirmed appointment.",
@@ -1795,15 +1882,17 @@
           "after/U03-390.png"
         ],
         "stateOrClip": "recordings/U03.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     },
     {
       "id": "E01",
       "title": "CMS builder/hybrid and missing media",
-      "status": "Art-directed",
+      "status": "Integrated",
       "owner": "Codex",
       "round": 3,
       "visitorPurpose": "Keep editorial control and robust rendering.",
@@ -1833,8 +1922,10 @@
           "after/E01-390.png"
         ],
         "stateOrClip": "recordings/E01.webm",
-        "checks": [],
-        "critique": "Pending actual browser comparison; no pass claimed."
+        "checks": [
+          "home.test_studio_v4: 15 local contract tests passed on working diff; final SHA rerun pending."
+        ],
+        "critique": "Independent R1/R2/R3 material findings corrected and rechecked; full technical QA and final capture refresh pending. Owner acceptance remains pending."
       },
       "ownerAcceptance": "Pending owner review."
     }

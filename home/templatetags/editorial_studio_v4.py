@@ -71,3 +71,17 @@ def v4_related(page):
     category = next((c for c in CONCERNS if current in c[4]), None)
     slugs = category[4] if category else ()
     return list(TreatmentPage.objects.live().public().filter(slug__in=slugs).exclude(pk=page.pk))[:3]
+
+
+@register.simple_tag
+def v4_scope(content):
+    """Editorial navigation groups from existing approved navigation memberships."""
+    groups = [
+        {'key': 'medical', 'title': 'Medical dermatology', 'pages': content.get('medical', [])},
+        {'key': 'procedural', 'title': 'Procedural & aesthetic care', 'pages': content.get('procedural', [])},
+    ]
+    for key in ('hair', 'laser'):
+        spec = next(c for c in CONCERNS if c[0] == key)
+        pages = list(TreatmentPage.objects.live().public().filter(slug__in=spec[4]).order_by('title'))
+        groups.append({'key': key, 'title': spec[1], 'pages': pages})
+    return [group for group in groups if group['pages']]
