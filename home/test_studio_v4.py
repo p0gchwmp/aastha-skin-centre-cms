@@ -70,3 +70,19 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
                 self.assertEqual(response.status_code, 200)
                 for marker in markers:
                     self.assertContains(response, 'data-v4-scene="'+marker+'"')
+
+    def test_builder_and_hybrid_keep_editor_authored_sections(self):
+        from home.models import TreatmentPage
+        page = TreatmentPage.objects.first()
+        page.layout_mode = 'builder'
+        page.body = [('text', {'heading': 'Fixture builder chapter', 'body': '<p>Editor-authored replacement fixture.</p>'})]
+        page.save()
+        response = self.get(page.url)
+        self.assertContains(response, 'Editor-authored replacement fixture.')
+        self.assertNotContains(response, 'v4-reading-cover')
+        page.layout_mode = 'hybrid'
+        page.layout_additions = [('text', {'heading': 'Fixture hybrid chapter', 'body': '<p>Editor-authored addition fixture.</p>'})]
+        page.save()
+        response = self.get(page.url)
+        self.assertContains(response, 'Editor-authored addition fixture.')
+        self.assertContains(response, 'v4-reading-cover')
