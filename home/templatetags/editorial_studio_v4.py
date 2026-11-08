@@ -54,8 +54,8 @@ def v4_considerations(article):
     for heading in soup.select('h2[id]'):
         if not any(term in heading.get_text().casefold() for term in ('risk', 'suitab', 'limitation', 'recovery', 'aftercare', 'expect', 'safety')):
             continue
-        paragraph = heading.find_next_sibling('p')
-        text = paragraph.get_text(' ', strip=True) if paragraph else ''
+        paragraph = heading.find_next_sibling()
+        text = paragraph.get_text(' ', strip=True) if paragraph and paragraph.name == 'p' else ''
         if text and len(text) <= 500:
             result.append({'anchor': heading['id'], 'title': heading.get_text(' ', strip=True), 'text': text})
         if len(result) == 2:

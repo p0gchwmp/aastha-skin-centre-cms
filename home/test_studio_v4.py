@@ -44,6 +44,7 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
         source = {'html': '<h2 id="risks">Risks and limitations</h2><p>Existing approved wording.</p><h2 id="other">Other content</h2><p>Unrelated wording.</p>'}
         self.assertEqual(v4_considerations(source), [{'anchor': 'risks', 'title': 'Risks and limitations', 'text': 'Existing approved wording.'}])
         self.assertEqual(v4_considerations({'html': '<h2 id="risks">Risks</h2><p>'+'a'*501+'</p>'}), [])
+        self.assertEqual(v4_considerations({'html': '<h2 id="risks">Risks</h2><ul><li>Source list</li></ul><h2 id="other">Other section</h2><p>Do not attribute this paragraph to Risks.</p>'}), [])
 
     def test_condition_and_missing_media_do_not_fabricate_content(self):
         from django.template.loader import render_to_string
