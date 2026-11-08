@@ -1,0 +1,15 @@
+{% extends "home/studio_v4/base.html" %}{% load wagtailcore_tags editorial_complete %}
+{% block title %}{% complete_document_title %}{% endblock %}
+{% block studio_content %}
+<nav class="st-breadcrumbs st-wrap" aria-label="Breadcrumb"><a href="/">Aastha</a>{% for ancestor in page.get_ancestors %}{% if ancestor.depth > 2 %}<a href="{% pageurl ancestor %}">{{ ancestor|complete_label }}</a>{% endif %}{% endfor %}<span aria-current="page">{{ page|complete_label }}</span></nav>
+{% if page.layout_mode == 'builder' %}<div class="st-builder st-wrap">{% include_block page.body %}</div>
+{% elif complete_family == 'doctor' %}{% include "home/studio_v4/doctor.html" %}
+{% elif complete_family == 'treatment' or complete_family == 'article' %}{% include "home/studio_v4/reading.html" %}
+{% elif complete_family == 'directory' %}{% include "home/studio_v4/directory.html" %}
+{% elif complete_family == 'journal' %}{% include "home/studio_v4/journal.html" %}
+{% elif complete_family == 'location' or complete_family == 'locations' %}{% include "home/studio_v4/location.html" %}
+{% elif complete_family == 'booking' %}{% include "home/studio_v4/booking.html" %}
+{% elif complete_family == 'contact' %}{% include "home/studio_v4/contact.html" %}
+{% else %}{% include "home/studio_v4/utility.html" %}{% endif %}
+{% if page.layout_mode == 'hybrid' and page.layout_additions %}<div class="st-builder st-wrap">{% include_block page.layout_additions %}</div>{% endif %}
+{% endblock %}

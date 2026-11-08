@@ -5,7 +5,7 @@ import os
 from django.conf import settings
 
 from .models import ClinicLocation, Doctor, SiteSettings
-from .complete_preview import studio_v3_enabled
+from .complete_preview import studio_v3_enabled, studio_v4_enabled
 
 
 def _env_flag(name: str, default: bool = False) -> bool:
@@ -66,6 +66,7 @@ def site_collections(request):
         "care_edition_enabled": care_enabled(request),
         "studio_enabled": studio_enabled(request),
         "studio_v3_enabled": studio_v3_enabled(request),
+        "studio_v4_enabled": studio_v4_enabled(request),
         # A loopback-only creative workbench, never a public renderer selector.
         "flagship_preview_enabled": bool(
             (settings.DEBUG or getattr(settings, "FLAGSHIP_LOCAL_REVIEW", False))

@@ -1,0 +1,73 @@
+"""Read-only editorial scene metadata. Never diagnostic or a CMS write path."""
+from django import template
+from django.templatetags.static import static
+from bs4 import BeautifulSoup
+from home.templatetags.editorial_flagship import flagship_title, CONCERNS
+from home.models import TreatmentPage, BlogPage
+
+register = template.Library()
+JOURNAL = {
+    'oily-skin-and-acne': ('Oily skin', 'skin-daylight', 'photo', 'pigment'),
+    'post-acne-dark-marks': ('Dark marks', 'skin-texture', 'cut', 'medical'),
+    'post-acne-red-marks': ('Red marks', 'skin-hand', 'cut', 'acne'),
+    'blackheads': ('Blackheads', 'skin-hand', 'photo', 'acne'),
+    'whiteheads': ('Whiteheads', 'skin-texture', 'cut', 'aesthetic'),
+    'acne-papules': ('Papules', '', 'type', 'medical'),
+    'acne-pustules': ('Pustules', '', 'type', 'acne'),
+    'acne-nodules': ('Nodules', 'skin-daylight', 'cut', 'pigment'),
+    'cystic-acne': ('Cystic acne', 'notebook-study', 'photo', 'laser'),
+    'acne-like-eruptions': ('Acne-like', '', 'type', 'hair'),
+}
+
+
+@register.simple_tag
+def v4_topic(page):
+    slug = str(getattr(page, 'slug', page))
+    title = flagship_title(getattr(page, 'title', slug.replace('-', ' ')))
+    key, photo = 'medical', 'skin-texture'
+    for terms, category, image in [
+        (('hair', 'scalp', 'dandruff', 'alopecia'), 'hair', 'comb-study'),
+        (('pigment', 'melasma', 'vitiligo', 'sun'), 'pigment', 'skin-daylight'),
+        (('acne', 'scar', 'blackhead', 'whitehead'), 'acne', 'skin-hand'),
+        (('laser', 'ipl', 'q-switched'), 'laser', 'cotton-detail'),
+        (('peel', 'botulinum', 'filler', 'mnrf', 'micro'), 'aesthetic', 'skin-daylight'),
+    ]:
+        if any(term in slug for term in terms):
+            key, photo = category, image
+            break
+    word, mode = title, 'photo'
+    if slug in JOURNAL:
+        word, photo, mode, key = JOURNAL[slug]
+    path = ('images/studio/' + photo + '-640.webp') if photo in {'comb-study', 'notebook-study', 'hair-light', 'skin-fold', 'water-study', 'sun-study'} else ('images/flagship/' + photo + '-480.webp')
+    return {'key': key, 'photo': photo, 'word': word, 'title': title,
+            'mode': mode, 'image_url': static(path) if photo else '',
+            'is_condition': page.__class__.__name__ == 'ConditionPage',
+            'is_article': page.__class__.__name__ == 'BlogPage',
+            'caption': 'Illustrative editorial study; not a patient, procedure or treatment result.'}
+
+
+@register.simple_tag
+def v4_considerations(article):
+    """Return actual source headings and complete paragraphs, never generated advice."""
+    soup = BeautifulSoup(str(article.get('html', '')), 'html.parser')
+    result = []
+    for heading in soup.select('h2[id]'):
+        if not any(term in heading.get_text().casefold() for term in ('risk', 'suitab', 'limitation', 'recovery', 'aftercare', 'expect', 'safety')):
+            continue
+        paragraph = heading.find_next_sibling('p')
+        text = paragraph.get_text(' ', strip=True) if paragraph else ''
+        if text and len(text) <= 500:
+            result.append({'anchor': heading['id'], 'title': heading.get_text(' ', strip=True), 'text': text})
+        if len(result) == 2:
+            break
+    return result
+
+
+@register.simple_tag
+def v4_related(page):
+    current = getattr(page, 'slug', '')
+    if page.__class__.__name__ == 'BlogPage':
+        return list(BlogPage.objects.live().public().exclude(pk=page.pk).order_by('path'))[:3]
+    category = next((c for c in CONCERNS if current in c[4]), None)
+    slugs = category[4] if category else ()
+    return list(TreatmentPage.objects.live().public().filter(slug__in=slugs).exclude(pk=page.pk))[:3]

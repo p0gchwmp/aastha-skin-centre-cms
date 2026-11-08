@@ -8,7 +8,9 @@
 {% block public_scripts %}{% if not flagship_preview_enabled %}{{ block.super }}{% else %}<script src="{% static 'js/analytics-events.js' %}" defer></script>{% endif %}{% endblock %}
 {% block legacy_release_styles %}{% if editorial_v37_enabled and request.GET.prototype == 'v5-1' %}{# V5.1 supplies its own composition; do not load the superseded v24 page layer. #}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block extra_head %}
-  {% if studio_v3_enabled %}
+  {% if studio_v4_enabled %}
+    {% include "home/studio_v4/assets.html" %}
+  {% elif studio_v3_enabled %}
     {% include "home/studio_v3/assets.html" %}
   {% elif studio_enabled %}
     {% include "home/studio/assets.html" %}
@@ -64,7 +66,9 @@
 {% endblock %}
 {% block content %}
 {% if editorial_v37_enabled %}
-  {% if studio_v3_enabled %}
+  {% if studio_v4_enabled %}
+    {% include "home/studio_v4/homepage.html" %}
+  {% elif studio_v3_enabled %}
     {% include "home/studio_v3/homepage.html" %}
   {% elif studio_enabled %}
     {% include "home/studio/homepage.html" %}
@@ -109,7 +113,9 @@
 {% endif %}
 {% endblock %}
 {% block extra_js %}
-  {% if studio_v3_enabled %}
+  {% if studio_v4_enabled %}
+    <script src="{% static 'ui/studio-v4.js' %}" type="module"></script>
+  {% elif studio_v3_enabled %}
     <script src="{% static 'ui/studio-v3.js' %}" type="module"></script>
   {% elif studio_enabled %}
     <script src="{% static 'ui/studio.js' %}" type="module"></script>

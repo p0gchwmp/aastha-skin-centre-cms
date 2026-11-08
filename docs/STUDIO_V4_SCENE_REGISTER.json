@@ -1,0 +1,1842 @@
+{
+  "createdAtUTC": "2026-11-08T11:14:52.961151+00:00",
+  "baselineSha": "83bd4324744ce36675c73d464b75e30b879bfac7",
+  "branch": "codex/aastha-studio-v4-scenes",
+  "sourceAgent": "Codex",
+  "stateOrder": [
+    "Proposed",
+    "Art-directed",
+    "Prototype",
+    "Browser-reviewed",
+    "Integrated",
+    "Verified",
+    "Owner accepted"
+  ],
+  "scope": "Reusable scene/page-family templates, not96hardcoded pages. Scene proof filenames are planned until actual captures/checks populate them.",
+  "scenes": [
+    {
+      "id": "G01",
+      "title": "Route menu and controls",
+      "status": "Prototype",
+      "owner": "Codex",
+      "round": 1,
+      "visitorPurpose": "Choose a trustworthy route without losing reception.",
+      "sourceTruth": "Published routes, verified doctor photo, SiteSettings contact.",
+      "visualComposition": "Native route desk: editorial destinations left, genuine optional preview right, contact rail beneath.",
+      "interactionOrStatic": "Focus/hover supplies destination context; Escape returns focus.",
+      "contentHierarchy": "Primary: Choose a trustworthy route without losing reception. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Single-column touch destinations; preview text replaces desktop image.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in header.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/header.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/G01-1440.png",
+          "before/G01-390.png"
+        ],
+        "after": [
+          "after/G01-1440.png",
+          "after/G01-390.png"
+        ],
+        "stateOrClip": "recordings/G01.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "H02",
+      "title": "Cinematic cover",
+      "status": "Prototype",
+      "owner": "Codex",
+      "round": 1,
+      "visitorPurpose": "Identify the actual dermatologist and start a useful path.",
+      "sourceTruth": "Active approved Doctor.photo, owner-confirmed name/degree, existing approved welcome copy.",
+      "visualComposition": "Portrait-led publication spread: large upright type, full genuine photograph, separate qualification column and bounded material detail.",
+      "interactionOrStatic": "Finite native-scroll material handoff; opt-in light control on mobile.",
+      "contentHierarchy": "Primary: Identify the actual dermatologist and start a useful path. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Name/introduction first, portrait beside qualification, then full-width action and small material strip.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in scenes/cover.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/scenes/cover.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/H02-1440.png",
+          "before/H02-390.png"
+        ],
+        "after": [
+          "after/H02-1440.png",
+          "after/H02-390.png"
+        ],
+        "stateOrClip": "recordings/H02.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "H03",
+      "title": "Service bridge",
+      "status": "Prototype",
+      "owner": "Codex",
+      "round": 1,
+      "visitorPurpose": "Understand care categories and move directly to the index or clinics.",
+      "sourceTruth": "Existing care names and actual directory/location destinations.",
+      "visualComposition": "Wine service ribbon above an open, linked pathway rail.",
+      "interactionOrStatic": "Slow moving type with native checkbox pause and global pause; links remain stationary.",
+      "contentHierarchy": "Primary: Understand care categories and move directly to the index or clinics. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Wrapped link rail and smaller moving type; static wrap for reduced motion.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in scenes/band.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/scenes/band.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/H03-1440.png",
+          "before/H03-390.png"
+        ],
+        "after": [
+          "after/H03-1440.png",
+          "after/H03-390.png"
+        ],
+        "stateOrClip": "recordings/H03.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "H04",
+      "title": "Six-concern atlas",
+      "status": "Prototype",
+      "owner": "Codex",
+      "round": 1,
+      "visitorPurpose": "Explore published concern information without diagnosis.",
+      "sourceTruth": "editorial_flagship.CONCERNS, studio MEDIA, live treatment links and approved concern introductions.",
+      "visualComposition": "Concern index opens a two-page leaf: illustrative photo with honest caption, selected heading and direct reading routes.",
+      "interactionOrStatic": "Selection changes image, typography, reading links and contextual action together.",
+      "contentHierarchy": "Primary: Explore published concern information without diagnosis. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Two-column word index above one image/reading stack; every category remains accessible without JS.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in scenes/atlas.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/scenes/atlas.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/H04-1440.png",
+          "before/H04-390.png"
+        ],
+        "after": [
+          "after/H04-1440.png",
+          "after/H04-390.png"
+        ],
+        "stateOrClip": "recordings/H04.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "H05",
+      "title": "Descending treatment folio",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 2,
+      "visitorPurpose": "Sample six concrete treatment guides.",
+      "sourceTruth": "Exactly six existing CMS-linked folios; no suitability recommendations.",
+      "visualComposition": "Six distinct editorial sheets with topic-specific type/image/caption weights inside the preserved descent stage.",
+      "interactionOrStatic": "Keep Motion descent/gather/spread/reverse, query GSAP comparison, keyboard flat collection.",
+      "contentHierarchy": "Primary: Sample six concrete treatment guides. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Readable native collection; no pinned choreography.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in homepage.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/homepage.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/H05-1440.png",
+          "before/H05-390.png"
+        ],
+        "after": [
+          "after/H05-1440.png",
+          "after/H05-390.png"
+        ],
+        "stateOrClip": "recordings/H05.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "H06",
+      "title": "Treatment exhibition",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 2,
+      "visitorPurpose": "Compare related reading paths while staying oriented.",
+      "sourceTruth": "flagship_content.exhibitions title/label/pages and cleared editorial still lifes.",
+      "visualComposition": "Alternating wide detail and text-led exhibit; expose actual exhibit title, contextual guide group and visual progress.",
+      "interactionOrStatic": "Click-safe native drag/swipe, arrows, active exhibit title and position.",
+      "contentHierarchy": "Primary: Compare related reading paths while staying oriented. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "One clear exhibit per swipe with always-visible related links and previous/next.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in homepage.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/homepage.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/H06-1440.png",
+          "before/H06-390.png"
+        ],
+        "after": [
+          "after/H06-1440.png",
+          "after/H06-390.png"
+        ],
+        "stateOrClip": "recordings/H06.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "H07",
+      "title": "Five-stage care narrative",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 2,
+      "visitorPurpose": "Understand assessment, discussion, planning and review.",
+      "sourceTruth": "Existing approved CARE labels/titles/paragraphs; no clinical copy removed.",
+      "visualComposition": "A consultation conversation ledger whose current stage gives a different visual emphasis and verb.",
+      "interactionOrStatic": "Scroll/anchor stage changes companion focus; direct native stage links, no fake medical result.",
+      "contentHierarchy": "Primary: Understand assessment, discussion, planning and review. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Five short readable chapters with an inline stage compass; no sticky squeeze.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in homepage.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/homepage.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/H07-1440.png",
+          "before/H07-390.png"
+        ],
+        "after": [
+          "after/H07-1440.png",
+          "after/H07-390.png"
+        ],
+        "stateOrClip": "recordings/H07.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "H08",
+      "title": "Doctor feature",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 2,
+      "visitorPurpose": "Know who is responsible for care.",
+      "sourceTruth": "Active Doctor.photo/short_bio and confirmed degree/specialty only.",
+      "visualComposition": "Authentic portrait monograph with qualification and source biography excerpt on separate reading planes.",
+      "interactionOrStatic": "Optional clinical-focus disclosure and real profile/consultation destinations.",
+      "contentHierarchy": "Primary: Know who is responsible for care. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Portrait, identity and qualifications grouped before biography and action.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in homepage.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/homepage.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/H08-1440.png",
+          "before/H08-390.png"
+        ],
+        "after": [
+          "after/H08-1440.png",
+          "after/H08-390.png"
+        ],
+        "stateOrClip": "recordings/H08.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "H09",
+      "title": "Scope-of-care taxonomy",
+      "status": "Art-directed",
+      "owner": "Codex; external proposals require review",
+      "round": 2,
+      "visitorPurpose": "Distinguish medical and procedural paths and find related published reading.",
+      "sourceTruth": "content.medical/procedural and real published pages; Antigravity proposal independently reserved.",
+      "visualComposition": "Open taxonomy, not equal cards: grouped source links with one contextual preview and visible route counts from actual CMS.",
+      "interactionOrStatic": "Focus/selection updates only corresponding source preview; direct links always work.",
+      "contentHierarchy": "Primary: Distinguish medical and procedural paths and find related published reading. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Native category disclosures with search/link priority, no hover dependency.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in scenes/scope.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/scenes/scope.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/H09-1440.png",
+          "before/H09-390.png"
+        ],
+        "after": [
+          "after/H09-1440.png",
+          "after/H09-390.png"
+        ],
+        "stateOrClip": "recordings/H09.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "H10",
+      "title": "Homepage journal selection",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 2,
+      "visitorPurpose": "Find relevant medical education.",
+      "sourceTruth": "Live BlogPage titles/intros/order, licensed editorial assets; no fictitious articles.",
+      "visualComposition": "One featured topic and two differently sized topic-led covers; photographic and type-only treatments reflect actual titles.",
+      "interactionOrStatic": "Preview reveals source introduction; each cover/heading is a real article link.",
+      "contentHierarchy": "Primary: Find relevant medical education. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "One feature then compact reading rows with distinct media crops.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in scenes/journal.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/scenes/journal.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/H10-1440.png",
+          "before/H10-390.png"
+        ],
+        "after": [
+          "after/H10-1440.png",
+          "after/H10-390.png"
+        ],
+        "stateOrClip": "recordings/H10.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "H11",
+      "title": "Jammu two-clinic benchmark",
+      "status": "Owner accepted",
+      "owner": "Codex",
+      "round": 2,
+      "visitorPurpose": "Select/compare branches and use practical arrival/contact actions.",
+      "sourceTruth": "CMS address/map/phones plus explicit approved slot projection; stale source fields not rewritten.",
+      "visualComposition": "Preserve approved cream/leaf dossiers and sand selector composition.",
+      "interactionOrStatic": "Keep scoped Flip compare, copy feedback, real directions/call/WhatsApp/request.",
+      "contentHierarchy": "Primary: Select/compare branches and use practical arrival/contact actions. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Keep selected quick actions and complete address/hours dossier, compare stacks.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in branches.html. No generic new theme.",
+      "accessibilityPerformance": "Retain approved clinic controls/slots and real media; no added runtime.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/branches.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/locations/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/H11-1440.png",
+          "before/H11-390.png"
+        ],
+        "after": [
+          "after/H11-1440.png",
+          "after/H11-390.png"
+        ],
+        "stateOrClip": "recordings/H11.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "V3 benchmark approved; V4 regression evidence still required."
+    },
+    {
+      "id": "H12",
+      "title": "FAQ and consultation close",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 2,
+      "visitorPurpose": "Resolve uncertainty and choose how to contact reception.",
+      "sourceTruth": "Existing honest request FAQs, public phones and WhatsApp; no automatic appointment.",
+      "visualComposition": "Question-led close with one deliberate request action and separate Call/WhatsApp routes, not another generic giant slogan.",
+      "interactionOrStatic": "Native FAQ disclosures; context moves to actionable request, never confirmation.",
+      "contentHierarchy": "Primary: Resolve uncertainty and choose how to contact reception. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Questions first, three distinct contact actions with sufficient touch targets.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in scenes/visit-close.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/scenes/visit-close.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/H12-1440.png",
+          "before/H12-390.png"
+        ],
+        "after": [
+          "after/H12-1440.png",
+          "after/H12-390.png"
+        ],
+        "stateOrClip": "recordings/H12.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "G13",
+      "title": "Footer and scene orientation",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 2,
+      "visitorPurpose": "Remain oriented and recover relevant destinations.",
+      "sourceTruth": "Existing footer/policy/routes/credits and preserved edition selectors.",
+      "visualComposition": "A compact publication colophon: active route groups, genuine clinic contacts and quiet identity.",
+      "interactionOrStatic": "Return-to-start and contextual reading destinations; no universal animated badge.",
+      "contentHierarchy": "Primary: Remain oriented and recover relevant destinations. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Grouped native disclosures for secondary material, practical contact remains visible.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in footer.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/footer.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "*"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/G13-1440.png",
+          "before/G13-390.png"
+        ],
+        "after": [
+          "after/G13-1440.png",
+          "after/G13-390.png"
+        ],
+        "stateOrClip": "recordings/G13.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "D01",
+      "title": "Doctor opening",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Recognize the real physician and verified qualifications.",
+      "sourceTruth": "Doctor.photo/name/short_bio, owner-confirmed MD and specialty.",
+      "visualComposition": "Professional portrait publication with a genuine identity plate and explicit clinical context.",
+      "interactionOrStatic": "Deliberate static portrait; relevant chapter choices supply motion only on request.",
+      "contentHierarchy": "Primary: Recognize the real physician and verified qualifications. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Qualification before photo and next chapter, no decoration behind degree.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in doctor.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/doctor.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/dr-cheena-langer/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/D01-1440.png",
+          "before/D01-390.png"
+        ],
+        "after": [
+          "after/D01-1440.png",
+          "after/D01-390.png"
+        ],
+        "stateOrClip": "recordings/D01.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "D02",
+      "title": "Professional depth",
+      "status": "Art-directed",
+      "owner": "Codex; external proposals require review",
+      "round": 3,
+      "visitorPurpose": "Read verified background and clinical focus.",
+      "sourceTruth": "Doctor.biography/areas_of_interest and real related treatment routes; Antigravity second proposal reserved.",
+      "visualComposition": "Long-form professional chapters with source-led focus routes and a restrained active compass.",
+      "interactionOrStatic": "Current chapter feedback; optional source biography disclosure without inventing CV claims.",
+      "contentHierarchy": "Primary: Read verified background and clinical focus. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Stacked reading chapters; visible anchors, no narrow fixed sidebar.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in doctor.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/doctor.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/dr-cheena-langer/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/D02-1440.png",
+          "before/D02-390.png"
+        ],
+        "after": [
+          "after/D02-1440.png",
+          "after/D02-390.png"
+        ],
+        "stateOrClip": "recordings/D02.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "D03",
+      "title": "Doctor visit context",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Move from professional information to a real clinic request.",
+      "sourceTruth": "Existing contact records and approved hours projection.",
+      "visualComposition": "Short bridge from clinical focus to the preserved two-clinic dossier.",
+      "interactionOrStatic": "Direct consultation and branch selection, no invented daily availability.",
+      "contentHierarchy": "Primary: Move from professional information to a real clinic request. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Single clear request followed by complete branch context.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in doctor.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/doctor.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/dr-cheena-langer/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/D03-1440.png",
+          "before/D03-390.png"
+        ],
+        "after": [
+          "after/D03-1440.png",
+          "after/D03-390.png"
+        ],
+        "stateOrClip": "recordings/D03.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "T01",
+      "title": "Treatment reading jacket",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Understand the actual treatment topic before deciding to read or consult.",
+      "sourceTruth": "page.title/introduction, published ToC, rights-cleared editorial topic mapping.",
+      "visualComposition": "Topic-specific title/image/typographic jacket with source opening chapters; no generic book graphic.",
+      "interactionOrStatic": "Natural chapter navigation; artwork static and honestly illustrative.",
+      "contentHierarchy": "Primary: Understand the actual treatment topic before deciding to read or consult. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Compact title, approved intro, direct assessment/read action; no giant art before useful copy.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in reading.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/reading.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/treatments/acne-scar-treatment/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/T01-1440.png",
+          "before/T01-390.png"
+        ],
+        "after": [
+          "after/T01-1440.png",
+          "after/T01-390.png"
+        ],
+        "stateOrClip": "recordings/T01.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "T02",
+      "title": "Treatment reading chapters",
+      "status": "Art-directed",
+      "owner": "Codex; external proposals require review",
+      "round": 3,
+      "visitorPurpose": "Read indications, limitations and clinical detail in context.",
+      "sourceTruth": "ExactPageLayout/StreamField paragraphs, original reviewer attribution; Antigravity initial proposal reserved.",
+      "visualComposition": "Source body remains intact; active contents and selected published headings become a personal reading agenda.",
+      "interactionOrStatic": "Reading progress, source-heading selection/copy, direct anchors.",
+      "contentHierarchy": "Primary: Read indications, limitations and clinical detail in context. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Native contents disclosure, flowing clinical prose and horizontal tables.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in reading.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/reading.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/treatments/acne-scar-treatment/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/T02-1440.png",
+          "before/T02-390.png"
+        ],
+        "after": [
+          "after/T02-1440.png",
+          "after/T02-390.png"
+        ],
+        "stateOrClip": "recordings/T02.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "T03",
+      "title": "Clinical-result gallery",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Examine existing approved clinical evidence with captions and limits.",
+      "sourceTruth": "Existing approved clinical gallery records/renditions/consent boundaries.",
+      "visualComposition": "Retain verified source gallery and high-contrast title; separate it from illustrative editorial art.",
+      "interactionOrStatic": "Existing accessible navigation/compare only; source images unchanged.",
+      "contentHierarchy": "Primary: Examine existing approved clinical evidence with captions and limits. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Touch controls and captions remain visible at320; export mask only.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in reading.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/reading.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/treatments/acne-scar-treatment/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/T03-1440.png",
+          "before/T03-390.png"
+        ],
+        "after": [
+          "after/T03-1440.png",
+          "after/T03-390.png"
+        ],
+        "stateOrClip": "recordings/T03.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "T04",
+      "title": "Treatment reading continuation",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Choose relevant next published reading or request assessment.",
+      "sourceTruth": "Published concern/treatment links, source clinical suitability note.",
+      "visualComposition": "Topic-linked reading shelf using genuine related pages, not an identical sales close.",
+      "interactionOrStatic": "Direct related guide links with their actual summaries; assessment before procedure.",
+      "contentHierarchy": "Primary: Choose relevant next published reading or request assessment. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Short stacked links and one assessment action.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in scenes/reading-close.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/scenes/reading-close.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/treatments/acne-scar-treatment/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/T04-1440.png",
+          "before/T04-390.png"
+        ],
+        "after": [
+          "after/T04-1440.png",
+          "after/T04-390.png"
+        ],
+        "stateOrClip": "recordings/T04.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "C01",
+      "title": "Condition education opening",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Separate understanding a concern from selecting a procedure.",
+      "sourceTruth": "ConditionPage when present; existing concern index if no ConditionPage fixture.",
+      "visualComposition": "Educational question jacket with concern-first route label and genuine topic art.",
+      "interactionOrStatic": "Read source chapters, then related care; no recommendation quiz.",
+      "contentHierarchy": "Primary: Separate understanding a concern from selecting a procedure. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Short question hierarchy before art, retain essential clinical intro.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in reading.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/reading.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/conditions/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/C01-1440.png",
+          "before/C01-390.png"
+        ],
+        "after": [
+          "after/C01-1440.png",
+          "after/C01-390.png"
+        ],
+        "stateOrClip": "recordings/C01.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "C02",
+      "title": "Condition chapters",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Understand sourced signs, context and limitations.",
+      "sourceTruth": "Published condition body/ToC; no new symptom or outcome claims.",
+      "visualComposition": "Question-led anchors preserve every clinical paragraph and avoid treatment-sales framing.",
+      "interactionOrStatic": "Active source ToC and reading agenda only.",
+      "contentHierarchy": "Primary: Understand sourced signs, context and limitations. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "One readable column, collapsible navigation.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in reading.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/reading.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/conditions/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/C02-1440.png",
+          "before/C02-390.png"
+        ],
+        "after": [
+          "after/C02-1440.png",
+          "after/C02-390.png"
+        ],
+        "stateOrClip": "recordings/C02.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "C03",
+      "title": "Condition continuation",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Find source-backed related reading and an assessment path.",
+      "sourceTruth": "Existing published content/relationships only.",
+      "visualComposition": "Related-question shelf; when-to-consult wording only when actually in source.",
+      "interactionOrStatic": "Direct published links and request route.",
+      "contentHierarchy": "Primary: Find source-backed related reading and an assessment path. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Source-related rows before quiet request action.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in scenes/reading-close.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/scenes/reading-close.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/conditions/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/C03-1440.png",
+          "before/C03-390.png"
+        ],
+        "after": [
+          "after/C03-1440.png",
+          "after/C03-390.png"
+        ],
+        "stateOrClip": "recordings/C03.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "I01",
+      "title": "Directory opening/search",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Find a published guide immediately.",
+      "sourceTruth": "complete_groups and actual live published pages.",
+      "visualComposition": "Search-led editorial index with a current category count and topic-specific preview.",
+      "interactionOrStatic": "Live filtering with real result count and graceful clear/empty recovery.",
+      "contentHierarchy": "Primary: Find a published guide immediately. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Search precedes artwork; all important links work without hover.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in directory.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/directory.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/treatments/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/I01-1440.png",
+          "before/I01-390.png"
+        ],
+        "after": [
+          "after/I01-1440.png",
+          "after/I01-390.png"
+        ],
+        "stateOrClip": "recordings/I01.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "I02",
+      "title": "Directory categories",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Understand category relationships and scan actual destinations.",
+      "sourceTruth": "Existing category labels/page groupings, source excerpts.",
+      "visualComposition": "Unequal open reading groups with category anchors and meaningful source excerpts.",
+      "interactionOrStatic": "Current category link and relevant row preview; never gate guide links.",
+      "contentHierarchy": "Primary: Understand category relationships and scan actual destinations. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Native category disclosures/anchors with readable rows.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in directory.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/directory.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/conditions/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/I02-1440.png",
+          "before/I02-390.png"
+        ],
+        "after": [
+          "after/I02-1440.png",
+          "after/I02-390.png"
+        ],
+        "stateOrClip": "recordings/I02.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "I03",
+      "title": "Directory preview/empty",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Confirm the chosen topic or recover from no match.",
+      "sourceTruth": "entry.title/complete_excerpt/introduction and deterministic semantic media mapping.",
+      "visualComposition": "Preview combines actual title/excerpt and deliberate photo crop, replacing hash-assigned generic illustrations.",
+      "interactionOrStatic": "Focus mirrors pointer; clear search restores real groups and feedback.",
+      "contentHierarchy": "Primary: Confirm the chosen topic or recover from no match. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Text overview disclosure per guide; no invisible hover information.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in directory.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/directory.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/treatments/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/I03-1440.png",
+          "before/I03-390.png"
+        ],
+        "after": [
+          "after/I03-1440.png",
+          "after/I03-390.png"
+        ],
+        "stateOrClip": "recordings/I03.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "J01",
+      "title": "Journal feature",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Find substantive published education.",
+      "sourceTruth": "Live BlogPage source order, titles/intros/authors.",
+      "visualComposition": "Actual feature-story spread with distinct title-led cover and source excerpt, not notebook repetition.",
+      "interactionOrStatic": "Cover/heading opens actual story; native issue navigation.",
+      "contentHierarchy": "Primary: Find substantive published education. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Feature image and introduction compact, first story immediately legible.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in journal.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/journal.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/blog/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/J01-1440.png",
+          "before/J01-390.png"
+        ],
+        "after": [
+          "after/J01-1440.png",
+          "after/J01-390.png"
+        ],
+        "stateOrClip": "recordings/J01.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "J02",
+      "title": "Journal archive",
+      "status": "Art-directed",
+      "owner": "Codex; external proposals require review",
+      "round": 3,
+      "visitorPurpose": "Browse related questions with visual recognition.",
+      "sourceTruth": "Actual published article list and rights manifest; Antigravity second proposal reserved.",
+      "visualComposition": "Semantic photographic/type cover family with different crops/scales and topic titles.",
+      "interactionOrStatic": "Preserve reversible issue/fan; source previews and categories when supported.",
+      "contentHierarchy": "Primary: Browse related questions with visual recognition. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Reading list with selected cover details, one DOM per story.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in journal.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/journal.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/blog/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/J02-1440.png",
+          "before/J02-390.png"
+        ],
+        "after": [
+          "after/J02-1440.png",
+          "after/J02-390.png"
+        ],
+        "stateOrClip": "recordings/J02.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "J03",
+      "title": "Journal next reading",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Keep reading without losing a real route.",
+      "sourceTruth": "Published journal destinations only.",
+      "visualComposition": "Related actual story links and concern/treatment index destinations.",
+      "interactionOrStatic": "Deliberate static direct links.",
+      "contentHierarchy": "Primary: Keep reading without losing a real route. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Short accessible list, no conversion obstacle.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in scenes/reading-close.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/scenes/reading-close.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/blog/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/J03-1440.png",
+          "before/J03-390.png"
+        ],
+        "after": [
+          "after/J03-1440.png",
+          "after/J03-390.png"
+        ],
+        "stateOrClip": "recordings/J03.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "A01",
+      "title": "Article jacket/reviewer",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Identify the exact question and its review context.",
+      "sourceTruth": "BlogPage title/introduction/reviewer/date and source body.",
+      "visualComposition": "Long-title editorial jacket with real reviewer/date and topic-specific cover treatment.",
+      "interactionOrStatic": "Source chapter navigation, static artwork.",
+      "contentHierarchy": "Primary: Identify the exact question and its review context. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Title remains whole at320; no arbitrary word splits.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in reading.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/reading.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/blog/blackheads/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/A01-1440.png",
+          "before/A01-390.png"
+        ],
+        "after": [
+          "after/A01-1440.png",
+          "after/A01-390.png"
+        ],
+        "stateOrClip": "recordings/A01.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "A02",
+      "title": "Article long read",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Read useful clinical education comfortably.",
+      "sourceTruth": "Every source paragraph/list/table; no shortened clinical information.",
+      "visualComposition": "Long-form Manrope reading, varied source heading rhythm, optional chosen reading agenda.",
+      "interactionOrStatic": "Active contents/progress/copy published headings.",
+      "contentHierarchy": "Primary: Read useful clinical education comfortably. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Native disclosure and flowing prose, no sticky obstruction.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in reading.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/reading.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/blog/blackheads/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/A02-1440.png",
+          "before/A02-390.png"
+        ],
+        "after": [
+          "after/A02-1440.png",
+          "after/A02-390.png"
+        ],
+        "stateOrClip": "recordings/A02.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "A03",
+      "title": "Article continuation",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Follow another relevant published question.",
+      "sourceTruth": "Live BlogPage list and current source relationships.",
+      "visualComposition": "Three actual adjacent/related reading routes with titles and existing excerpts.",
+      "interactionOrStatic": "Direct links and quiet clinic context.",
+      "contentHierarchy": "Primary: Follow another relevant published question. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "One next-story feature plus text-only secondary choices.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in scenes/reading-close.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/scenes/reading-close.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/blog/blackheads/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/A03-1440.png",
+          "before/A03-390.png"
+        ],
+        "after": [
+          "after/A03-1440.png",
+          "after/A03-390.png"
+        ],
+        "stateOrClip": "recordings/A03.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "L01",
+      "title": "Clinic identity/arrival",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Know the actual branch and plan arrival.",
+      "sourceTruth": "Clinic.name/address/map; approved slot display; hero only when genuinely supplied.",
+      "visualComposition": "Branch address plate and visit essentials before media; no fictional clinic photographs.",
+      "interactionOrStatic": "Directions and selection of the real branch.",
+      "contentHierarchy": "Primary: Know the actual branch and plan arrival. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Identity/address then touch directions and verified slots.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in location.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/location.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/locations/paloura/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/L01-1440.png",
+          "before/L01-390.png"
+        ],
+        "after": [
+          "after/L01-1440.png",
+          "after/L01-390.png"
+        ],
+        "stateOrClip": "recordings/L01.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "L02",
+      "title": "Clinic comparison",
+      "status": "Owner accepted",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Compare two real branches.",
+      "sourceTruth": "Same truth and protection as H11.",
+      "visualComposition": "Reuse H11 benchmark without duplicated route introduction.",
+      "interactionOrStatic": "Selected dossier and compare/copy actions.",
+      "contentHierarchy": "Primary: Compare two real branches. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Keep approved mobile dossier and quick actions.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in branches.html. No generic new theme.",
+      "accessibilityPerformance": "Retain approved clinic controls/slots and real media; no added runtime.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/branches.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/locations/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/L02-1440.png",
+          "before/L02-390.png"
+        ],
+        "after": [
+          "after/L02-1440.png",
+          "after/L02-390.png"
+        ],
+        "stateOrClip": "recordings/L02.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "V3 benchmark approved; V4 regression evidence still required."
+    },
+    {
+      "id": "L03",
+      "title": "Visit preparation/directions",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Prepare the practical steps without assuming availability.",
+      "sourceTruth": "Existing checklist, Clinic.directions when supplied, real other branch URL.",
+      "visualComposition": "A compact arrival checklist with source direction text and neighbouring branch route.",
+      "interactionOrStatic": "Local checkbox count; no saved patient data or reservation.",
+      "contentHierarchy": "Primary: Prepare the practical steps without assuming availability. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Checklist with clear spacing, direct Maps/reception/request.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in location.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/location.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/locations/paloura/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/L03-1440.png",
+          "before/L03-390.png"
+        ],
+        "after": [
+          "after/L03-1440.png",
+          "after/L03-390.png"
+        ],
+        "stateOrClip": "recordings/L03.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "B01",
+      "title": "Request opening",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Understand and reach the request form quickly.",
+      "sourceTruth": "Existing request controller and honest process copy.",
+      "visualComposition": "Short request-process strip above early fields; quiet supporting context instead of another oversized hero.",
+      "interactionOrStatic": "Direct move to form and explicit reception-confirmation explanation.",
+      "contentHierarchy": "Primary: Understand and reach the request form quickly. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Form appears early, optional helper follows essential labels.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in booking.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/booking.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/book-appointment/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/B01-1440.png",
+          "before/B01-390.png"
+        ],
+        "after": [
+          "after/B01-1440.png",
+          "after/B01-390.png"
+        ],
+        "stateOrClip": "recordings/B01.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "B02",
+      "title": "Fields/help/error recovery",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Prepare accurate details and correct errors.",
+      "sourceTruth": "Existing form field schema, privacy wording and selected original nonhuman helper.",
+      "visualComposition": "Clear field groups and concise optional paper helper, with meaningful completeness feedback.",
+      "interactionOrStatic": "Native validation/focus recovery; existing patient OPD conditional field; no fake staff.",
+      "contentHierarchy": "Primary: Prepare accurate details and correct errors. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Generous touch labels and simple grouped sections; all field explanations readable.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in booking.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/booking.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/book-appointment/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/B02-1440.png",
+          "before/B02-390.png"
+        ],
+        "after": [
+          "after/B02-1440.png",
+          "after/B02-390.png"
+        ],
+        "stateOrClip": "recordings/B02.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "B03",
+      "title": "Request preparation/result",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Review and send a request while understanding its status.",
+      "sourceTruth": "Existing controller/real WhatsApp number; no confirmed-booking claim.",
+      "visualComposition": "One review/send action with explicit unconfirmed state and direct reception alternative.",
+      "interactionOrStatic": "Existing WhatsApp message preparation; tests intercept window.open.",
+      "contentHierarchy": "Primary: Review and send a request while understanding its status. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Full-width action and persistent honest status.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in booking.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/booking.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/book-appointment/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/B03-1440.png",
+          "before/B03-390.png"
+        ],
+        "after": [
+          "after/B03-1440.png",
+          "after/B03-390.png"
+        ],
+        "stateOrClip": "recordings/B03.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "X01",
+      "title": "Contact routes",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Choose call, WhatsApp, clinic or request quickly.",
+      "sourceTruth": "SiteSettings phones/WhatsApp and existing clinical brand/contact copy.",
+      "visualComposition": "Purpose-specific reception desk with contact hierarchy and two clinic context.",
+      "interactionOrStatic": "Direct genuine contact actions; no theatrical hover dependency.",
+      "contentHierarchy": "Primary: Choose call, WhatsApp, clinic or request quickly. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Call/WhatsApp/request before secondary explanatory content.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in contact.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/contact.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/contact/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/X01-1440.png",
+          "before/X01-390.png"
+        ],
+        "after": [
+          "after/X01-1440.png",
+          "after/X01-390.png"
+        ],
+        "stateOrClip": "recordings/X01.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "X02",
+      "title": "About identity",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Understand the practice and where its authority comes from.",
+      "sourceTruth": "page.title/introduction and published About body.",
+      "visualComposition": "Source-led identity opening with genuine physician/clinic doorways, not a stock facility image.",
+      "interactionOrStatic": "Direct professional/clinic/treatment paths.",
+      "contentHierarchy": "Primary: Understand the practice and where its authority comes from. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Short identity then three meaningful destinations.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in utility.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/utility.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/about/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/X02-1440.png",
+          "before/X02-390.png"
+        ],
+        "after": [
+          "after/X02-1440.png",
+          "after/X02-390.png"
+        ],
+        "stateOrClip": "recordings/X02.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "X03",
+      "title": "About long-form/practice",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Read the published practice context and locate care.",
+      "sourceTruth": "ExactPageLayout/StreamField About and existing branch data.",
+      "visualComposition": "Readable sourced chapters, quiet chapter orientation, ending at preserved clinic scene.",
+      "interactionOrStatic": "Native contents and practical locations, static prose.",
+      "contentHierarchy": "Primary: Read the published practice context and locate care. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Ordinary source reading; no decorative columns.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in utility.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/utility.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/about/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/X03-1440.png",
+          "before/X03-390.png"
+        ],
+        "after": [
+          "after/X03-1440.png",
+          "after/X03-390.png"
+        ],
+        "stateOrClip": "recordings/X03.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "S01",
+      "title": "Search task",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Enter or refine an actual site query.",
+      "sourceTruth": "Existing search_query/search_results and real published pages.",
+      "visualComposition": "Search-led opening with visible current term and simple clinical-information scope.",
+      "interactionOrStatic": "Native GET search and retained query; no artificial recommendations.",
+      "contentHierarchy": "Primary: Enter or refine an actual site query. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Input and submit visible first.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in search.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/search.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/search/?query=acne"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/S01-1440.png",
+          "before/S01-390.png"
+        ],
+        "after": [
+          "after/S01-1440.png",
+          "after/S01-390.png"
+        ],
+        "stateOrClip": "recordings/S01.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "S02",
+      "title": "Results/empty",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Scan relevant source results or recover when none match.",
+      "sourceTruth": "Native Wagtail search results/count/paginator.",
+      "visualComposition": "Open result titles with source context and pagination, explicit empty recovery.",
+      "interactionOrStatic": "Real result links and query correction.",
+      "contentHierarchy": "Primary: Scan relevant source results or recover when none match. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Readable rows; pagination touch targets.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in search.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/search.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/search/?query=acne"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/S02-1440.png",
+          "before/S02-390.png"
+        ],
+        "after": [
+          "after/S02-1440.png",
+          "after/S02-390.png"
+        ],
+        "stateOrClip": "recordings/S02.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "S03",
+      "title": "404 recovery",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Recover from a missing route.",
+      "sourceTruth": "404 status and existing public destinations.",
+      "visualComposition": "Direct search/concern/treatment/clinic recovery paths with clear hierarchy.",
+      "interactionOrStatic": "Useful native links, no animated error toy.",
+      "contentHierarchy": "Primary: Recover from a missing route. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Single concise recovery stack.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in not_found.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/not_found.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/studio-missing/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/S03-1440.png",
+          "before/S03-390.png"
+        ],
+        "after": [
+          "after/S03-1440.png",
+          "after/S03-390.png"
+        ],
+        "stateOrClip": "recordings/S03.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "U01",
+      "title": "Policies and supporting reads",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Understand policies and boundaries comfortably.",
+      "sourceTruth": "Exact published policy/disclaimer body, no deletions or embellished claims.",
+      "visualComposition": "Deliberately static reading sheet with genuine contents and quiet contact links.",
+      "interactionOrStatic": "Native contents; no graphics over legal/medical paragraphs.",
+      "contentHierarchy": "Primary: Understand policies and boundaries comfortably. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Readable source text and tables at320.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in utility.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/utility.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/privacy-policy/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/U01-1440.png",
+          "before/U01-390.png"
+        ],
+        "after": [
+          "after/U01-1440.png",
+          "after/U01-390.png"
+        ],
+        "stateOrClip": "recordings/U01.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "U02",
+      "title": "Area information",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Find local information without assuming a new branch exists.",
+      "sourceTruth": "local_search_area and published source; no invented clinic/availability.",
+      "visualComposition": "Local-information index explicitly points to two real Jammu branches.",
+      "interactionOrStatic": "Real area/treatment links and clinic routes.",
+      "contentHierarchy": "Primary: Find local information without assuming a new branch exists. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Plain linked local index with factual branch disclaimer.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in utility.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/utility.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/areas/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/U02-1440.png",
+          "before/U02-390.png"
+        ],
+        "after": [
+          "after/U02-1440.png",
+          "after/U02-390.png"
+        ],
+        "stateOrClip": "recordings/U02.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "U03",
+      "title": "Request-status utility",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Understand that the page cannot verify a sent/confirmed appointment.",
+      "sourceTruth": "Existing request-status text and real WhatsApp destination.",
+      "visualComposition": "Honest status explanation and reception route, no success theatre.",
+      "interactionOrStatic": "Direct reception contact; no generated confirmation.",
+      "contentHierarchy": "Primary: Understand that the page cannot verify a sent/confirmed appointment. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Status first, then practical contact.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in utility.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/utility.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "/appointment-request-received/"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/U03-1440.png",
+          "before/U03-390.png"
+        ],
+        "after": [
+          "after/U03-1440.png",
+          "after/U03-390.png"
+        ],
+        "stateOrClip": "recordings/U03.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    },
+    {
+      "id": "E01",
+      "title": "CMS builder/hybrid and missing media",
+      "status": "Art-directed",
+      "owner": "Codex",
+      "round": 3,
+      "visitorPurpose": "Keep editorial control and robust rendering.",
+      "sourceTruth": "Published builder/hybrid content and actual image availability.",
+      "visualComposition": "Native builder/hybrid content keeps its own semantic order; missing imagery leaves useful text, never a fake replacement.",
+      "interactionOrStatic": "Existing Wagtail edit fields/StreamField and static fallback.",
+      "contentHierarchy": "Primary: Keep editorial control and robust rendering. Secondary: source context and genuine related destinations. No essential information hidden solely for decoration.",
+      "mobileComposition": "Source blocks remain responsive; no empty imagery gate.",
+      "typographyColour": "Approved Bricolage/Manrope and content-role ink/paper/wine/sage/sand. Scene-specific scale/measure in page.html. No generic new theme.",
+      "accessibilityPerformance": "Server-rendered real text/links;44px control intent, explicit focus and keyboard/touch parity; native/reduced/noJS treatment; near-view graphics only; preserve mobile LCP≤2.5s and CLS≤0.1 in comparable lab checks.",
+      "sourceFiles": [
+        "home/templates/home/studio_v4/page.html",
+        "frontend/src/studio-v4.js",
+        "home/static/css/studio-v4.css"
+      ],
+      "routes": [
+        "*"
+      ],
+      "mediaRequirements": "Approved genuine physician/clinical source only; editorial media labelled illustrative and traced in rights register. Real branch/environment photography remains owner requirement.",
+      "proof": {
+        "before": [
+          "before/E01-1440.png",
+          "before/E01-390.png"
+        ],
+        "after": [
+          "after/E01-1440.png",
+          "after/E01-390.png"
+        ],
+        "stateOrClip": "recordings/E01.webm",
+        "checks": [],
+        "critique": "Pending actual browser comparison; no pass claimed."
+      },
+      "ownerAcceptance": "Pending owner review."
+    }
+  ]
+}

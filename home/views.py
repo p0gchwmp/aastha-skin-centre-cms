@@ -8,9 +8,9 @@ from django.shortcuts import redirect
 from .models import SiteSettings
 
 def page_not_found(request, exception):
-    from .complete_preview import enabled, studio_enabled, studio_v3_enabled
+    from .complete_preview import enabled, studio_enabled, studio_v3_enabled, studio_v4_enabled
     from django.views.defaults import page_not_found as default_not_found
-    return default_not_found(request,exception,template_name='home/studio_v3/not_found.html' if studio_v3_enabled(request) else 'home/studio/not_found.html' if studio_enabled(request) else 'home/complete/not_found.html' if enabled(request) else '404.html')
+    return default_not_found(request,exception,template_name='home/studio_v4/not_found.html' if studio_v4_enabled(request) else 'home/studio_v3/not_found.html' if studio_v3_enabled(request) else 'home/studio/not_found.html' if studio_enabled(request) else 'home/complete/not_found.html' if enabled(request) else '404.html')
 
 
 def _is_public_request(request):

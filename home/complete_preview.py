@@ -14,6 +14,7 @@ def enabled(request):
     if getattr(settings, "STUDIO_LOCAL_REVIEW", False):
         allowed.add("studio")
         if getattr(settings,"STUDIO_V3_LOCAL_REVIEW",False): allowed.add("studio-v2")
+        if getattr(settings,"STUDIO_V4_LOCAL_REVIEW",False): allowed.add("studio-v3")
     if getattr(settings, "RICHNESS_LOCAL_REVIEW", False):
         allowed.add("richness")
     if getattr(settings, "CARE_LOCAL_REVIEW", False):
@@ -56,7 +57,7 @@ def family(page):
 
 def studio_enabled(request):
     return bool(getattr(settings,'STUDIO_LOCAL_REVIEW',False)
-                and request.GET.get('prototype',getattr(settings,'COMPLETE_DEFAULT_VARIANT','')) in ({'studio','studio-v2'} if getattr(settings,'STUDIO_V3_LOCAL_REVIEW',False) else {'studio'})
+                and request.GET.get('prototype',getattr(settings,'COMPLETE_DEFAULT_VARIANT','')) in ({'studio','studio-v2','studio-v3'} if getattr(settings,'STUDIO_V4_LOCAL_REVIEW',False) else {'studio','studio-v2'} if getattr(settings,'STUDIO_V3_LOCAL_REVIEW',False) else {'studio'})
                 and enabled(request))
 
 def page_enabled(request,page):
@@ -65,3 +66,7 @@ def page_enabled(request,page):
 
 def studio_v3_enabled(request):
     return bool(getattr(settings,'STUDIO_V3_LOCAL_REVIEW',False) and studio_enabled(request) and selected_variant(request) != 'studio-v2')
+
+
+def studio_v4_enabled(request):
+    return bool(getattr(settings,'STUDIO_V4_LOCAL_REVIEW',False) and studio_v3_enabled(request) and selected_variant(request) != 'studio-v3')

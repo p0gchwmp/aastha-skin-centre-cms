@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load static %}
+{% block body_class %}flagship-preview studio-preview{% endblock %}
+{% block public_styles %}{% endblock %}{% block public_scripts %}<script src="{% static 'js/analytics-events.js' %}" defer></script>{% endblock %}
+{% block extra_head %}{% include "home/studio_v4/assets.html" %}{% endblock %}
+{% block site_header %}{% endblock %}{% block site_footer %}{% endblock %}
+{% block content %}<div class="st v3 v4 st-inner st-family-{{ complete_family|default:'utility' }}" data-v4 data-v3 data-studio>{% include "home/studio_v4/header.html" %}<main id="main-content">{% block studio_content %}{% endblock %}</main>{% include "home/studio_v4/footer.html" %}<div class="st-page-progress" data-st-progress aria-hidden="true"></div></div>{% endblock %}
+{% block extra_js %}{% if complete_family == 'booking' %}<script src="{% static 'js/appointment-form-controller.js' %}" defer></script>{% endif %}<script src="{% static 'ui/studio-v4.js' %}" type="module"></script>{% endblock %}
