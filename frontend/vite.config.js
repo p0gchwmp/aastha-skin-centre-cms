@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 const frontendRoot = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+  // Django serves entries beneath STATIC_URL/ui, including hashed review entries.
+  base: "./",
   plugins: [react()],
   build: {
     outDir: path.resolve(frontendRoot, "../home/static/ui"),
