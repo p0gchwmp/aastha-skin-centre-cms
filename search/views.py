@@ -44,10 +44,10 @@ def search(request):
     except EmptyPage:
         search_results = paginator.page(paginator.num_pages)
 
-    from home.complete_preview import enabled, studio_enabled
+    from home.complete_preview import enabled, studio_enabled, studio_v3_enabled
     response = TemplateResponse(
         request,
-        "home/studio/search.html" if studio_enabled(request) else "home/complete/search.html" if enabled(request) else "search/search.html",
+        "home/studio_v3/search.html" if studio_v3_enabled(request) else "home/studio/search.html" if studio_enabled(request) else "home/complete/search.html" if enabled(request) else "search/search.html",
         {
             "search_query": search_query,
             "search_results": search_results,

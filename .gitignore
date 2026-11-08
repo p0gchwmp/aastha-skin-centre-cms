@@ -17,3 +17,8 @@ __pycache__/
 htmlcov/
 .pytest_cache/
 .DS_Store
+
+# Isolated creative technology lab outputs
+/tools/creative-lab/node_modules/
+/home/static/creative-lab/
+/home/static/creative-lab-glass/

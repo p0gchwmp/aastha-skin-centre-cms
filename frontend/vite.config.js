@@ -14,6 +14,7 @@ export default defineConfig({
     cssCodeSplit: false,
     rollupOptions: {
       input: {
+        "studio-v3": path.resolve(frontendRoot, "src/studio-v3.js"),
         "studio": path.resolve(frontendRoot, "src/studio.js"),
         "flagship": path.resolve(frontendRoot, "src/flagship.js"),
         "flagship-rich": path.resolve(frontendRoot, "src/flagship-rich.js"),
