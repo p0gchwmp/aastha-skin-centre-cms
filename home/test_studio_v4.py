@@ -29,6 +29,28 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
         with patch.dict(os.environ, {'AASTHA_EDITORIAL_V37': '0'}):
             self.assertFalse(studio_v4_enabled(factory.get('/')))
 
+    def test_artwork_requires_local_v4_and_explicit_review_query(self):
+        from home.templatetags.studio_v4_artwork import active, v4_artwork
+
+        factory = RequestFactory()
+        review = factory.get("/?artwork-study=1")
+        with patch.dict(os.environ, {"AASTHA_EDITORIAL_V37": "1"}):
+            with override_settings(STUDIO_V4_ARTWORK_REVIEW=False):
+                self.assertFalse(active(review))
+            with override_settings(STUDIO_V4_ARTWORK_REVIEW=True):
+                self.assertTrue(active(review))
+                self.assertFalse(active(factory.get("/")))
+                self.assertFalse(active(factory.get("/?artwork-study=1&prototype=studio-v3")))
+                self.assertFalse(active(factory.get("/?artwork-study=1", HTTP_HOST="www.aasthaskincentre.in")))
+                self.assertFalse(active(factory.get("/book-appointment/?artwork-study=1")))
+                self.assertIsNone(v4_artwork({"request": review}, "acne-scar-treatment"))
+                response = self.client.get("/?artwork-study=1")
+                self.assertContains(response, 'data-artwork-placement="p01"')
+                from bs4 import BeautifulSoup
+                atlas = BeautifulSoup(response.content, "html.parser")
+                self.assertEqual(atlas.select_one("[data-atlas-panel]")["data-atlas-panel"], "hair")
+                self.assertNotContains(self.client.get("/"), "/__artwork-review/")
+
     def test_source_backed_discovery_and_native_fallback(self):
         from bs4 import BeautifulSoup
         soup = BeautifulSoup(self.get('/').content, 'html.parser')

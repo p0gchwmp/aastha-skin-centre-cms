@@ -138,10 +138,30 @@ stage.addEventListener("pointerdown", start);
 stage.addEventListener("pointermove", move);
 stage.addEventListener("pointerup", release);
 stage.addEventListener("pointercancel", release);
-[toggle, grip].forEach(button => button.addEventListener("click", () => {
-  if (button === grip && performance.now() < suppressClickUntil) return;
+// A touch drag can suppress Chromium's next compatibility click.
+let tapStart;
+let lastTouchToggle = -Infinity;
+toggle.addEventListener("pointerdown", event => {
+  if (event.pointerType === "touch") {
+    tapStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  }
+});
+toggle.addEventListener("pointercancel", () => { tapStart = undefined; });
+toggle.addEventListener("pointerup", event => {
+  const start = tapStart;
+  tapStart = undefined;
+  if (!start || event.pointerId !== start.id) return;
+  if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 9) return;
+  lastTouchToggle = performance.now();
   setOpen(!opened);
-}));
+});
+toggle.addEventListener("click", event => {
+  if (event.detail && performance.now() - lastTouchToggle < 400) return;
+  setOpen(!opened);
+});
+grip.addEventListener("click", () => {
+  if (performance.now() >= suppressClickUntil) setOpen(!opened);
+});
 new ResizeObserver(() => {
   paper?.resize();
   if (paper) draw();

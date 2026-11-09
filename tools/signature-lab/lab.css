@@ -115,3 +115,34 @@ h1 { margin: 0; font-size: clamp(3.8rem,9.3vw,9.2rem); font-weight: 580; letter-
   left: 0; top: 0; right: auto; bottom: auto;
   transform: translate(calc(var(--grip-x) - 24px), calc(var(--grip-y) - 24px));
 }
+
+/* Reserve the action row before enhancement reveals its button. */
+.folio-controls { display:grid; grid-template-columns:minmax(0,1fr) max-content; }
+.folio-controls > div { min-height:44px; }
+@media(max-width:560px) {
+  .folio-controls { grid-template-columns:minmax(0,1fr); }
+  .folio-controls > div { gap:6px 10px; }
+}
+.plate--symbolic .plate-window { clip-path:none; aspect-ratio:3/4; border:1px solid #d1b8a8; background:#efe2cb; }
+.plate--symbolic .plate-window img { object-fit:contain; }
+.plate--symbolic .plate-number { bottom:36px; right:-9px; color:#3d2831; background:#f6e6cf; font-size:clamp(3rem,6vw,5.6rem); padding:4px 14px 9px 7px; }
+.plate--symbolic .plate-art::before { display:none; }
+.plate--type .plate-window { clip-path:none; background:none; border:1px solid var(--accent); }
+.plate--type .plate-art::before { display:none; }
+.plate--type .plate-number { bottom:12px; right:12px; font-size:clamp(3rem,6vw,6rem); }
+.plate-type { display:grid; align-content:center; min-height:100%; padding:clamp(12px,3vw,44px); color:var(--accent); }
+.plate-type small { font-size:.73rem; letter-spacing:.06em; }
+.plate-type strong { font:550 clamp(2rem,6.5vw,6.7rem)/1.05 var(--serif); letter-spacing:-.065em; }
+.plate-type i { height:26px; border-block:1px solid currentColor; width:62%; margin-top:14px; }
+.plate[data-theme=rose] .plate-type { background:#743d4f; padding-block-end:22%; }
+.plate[data-theme=rose] .plate-type strong { font-size:clamp(2rem,5.2vw,5rem); }
+@media(max-width:700px) {
+  .atlas-proof:has([data-artwork-study]) .lab-title { padding-block:22px 20px; }
+  .atlas-proof:has([data-artwork-study]) .lab-title h1 { font-size:clamp(2.15rem,10vw,4.8rem); }
+  .atlas-proof:has([data-artwork-study]) .lab-title > p { font-size:.86rem; margin-top:12px; }
+  [data-artwork-study] .plate { display:grid; grid-template-columns:minmax(0,1fr); gap:22px; }
+  [data-artwork-study] .plate-reading { grid-row:1; margin:0; }
+  [data-artwork-study] .plate-art { grid-row:2; }
+  [data-artwork-study] .plate--symbolic .plate-art { width:min(100%,420px); margin-inline:auto; }
+  [data-artwork-study] .plate-type { padding-block:20px; }
+}

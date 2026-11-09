@@ -26,7 +26,7 @@ function select(next, animate) {
   atlas.dataset.specialty = plate.id.replace("plate-", "");
   if (!animate || reduced.matches || !plate.animate) return;
   const window = plate.querySelector(".plate-window");
-  const image = window.querySelector("img");
+  const image = window.firstElementChild;
   const timing = { duration: 465, easing: "cubic-bezier(.2,.75,.25,1)" };
   effects = [
     image.animate([{ transform: `translateX(${direction * 10}%) scale(1.2)`, opacity: .28 },

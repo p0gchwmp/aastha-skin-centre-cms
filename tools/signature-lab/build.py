@@ -32,14 +32,13 @@ def url(path):
     return escape(urljoin(PUBLIC, path), quote=True)
 
 
-def discovery(origin, output):
+def discovery(origin, output, artwork=None):
     home = get(origin, "/")
     index, plates = [], []
     for number, panel in enumerate(home.select("[data-atlas-panel]"), 1):
         key = panel["data-atlas-panel"]
         photo, theme = PLATES[key]
         filename = f"{photo}-guide-640.webp"
-        copy2(STATIC / "images/studio-v4-renditions" / filename, output / "media" / filename)
         label = escape(panel.select_one("h3").get_text(" ", strip=True))
         text = escape(panel.select_one(".v4-atlas-reading p").get_text(" ", strip=True))
         index.append(f'<a id="index-{key}" data-index href="#plate-{key}"><span>{number:02}</span>{label}</a>')
@@ -48,10 +47,29 @@ def discovery(origin, output):
             for link in panel.select(".v4-atlas-reading nav a")
         )
         loading = 'fetchpriority="high"' if number == 1 else 'loading="lazy"'
-        plates.append(f'''<section id="plate-{key}" class="plate" data-plate data-theme="{theme.lower()}">
+        caption = "Editorial photograph"
+        class_name = ""
+        if artwork and key in {"laser", "aesthetic"}:
+            name = "Laser" if key == "laser" else "Aesthetic"
+            word = f'<div class="plate-type" aria-hidden="true"><small>Published treatment guides</small><strong>{name}</strong><i></i></div>'
+            caption = "Typographic plate"
+            class_name = " plate--type"
+        elif artwork and key == "hair":
+            widths = (360, 540, 640, 760, 1086)
+            for width in widths:
+                name = f"p01-{width}.webp"
+                copy2(artwork / name, output / "media" / name)
+            srcset = ", ".join(f"media/p01-{width}.webp {width}w" for width in widths)
+            word = f'<img src="media/p01-540.webp" srcset="{srcset}" sizes="(max-width:560px) calc(100vw - 65px), (max-width:820px) 46vw, min(33vw, 510px)" {loading} decoding="async" width="1086" height="1448" alt="An engraved sweep of hair and a suspended red staircase.">'
+            caption = "The Architecture of a Strand · Symbolic illustration"
+            class_name = " plate--symbolic"
+        else:
+            copy2(STATIC / "images/studio-v4-renditions" / filename, output / "media" / filename)
+            word = f'<img src="media/{filename}" {loading} decoding="async" width="640" height="640" alt="">'
+        plates.append(f'''<section id="plate-{key}" class="plate{class_name}" data-plate data-theme="{theme.lower()}">
   <figure class="plate-art">
-    <div class="plate-window"><img src="media/{filename}" {loading} decoding="async" width="640" height="640" alt=""></div>
-    <figcaption>Editorial photograph</figcaption>
+    <div class="plate-window">{word}</div>
+    <figcaption>{caption}</figcaption>
     <span class="plate-number" aria-hidden="true">{number:02}</span>
   </figure>
   <div class="plate-reading">
@@ -62,7 +80,10 @@ def discovery(origin, output):
   </div>
 </section>''')
     assert len(plates) == len(PLATES)
-    return (HERE / "discovery.html").read_text(encoding="utf-8").replace("<!-- INDEX -->", "\n".join(index)).replace("<!-- PLATES -->", "\n".join(plates))
+    template = (HERE / "discovery.html").read_text(encoding="utf-8")
+    if artwork:
+        template = template.replace('data-atlas>', 'data-atlas data-artwork-study>')
+    return template.replace("<!-- INDEX -->", "\n".join(index)).replace("<!-- PLATES -->", "\n".join(plates))
 
 
 def folio(origin):
@@ -92,6 +113,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--origin", default="http://127.0.0.1:8047")
+    parser.add_argument("--artwork", type=Path, help="Opt in to review-only renditions")
     args = parser.parse_args()
     output = args.output
     (output / "media").mkdir(parents=True, exist_ok=True)
@@ -99,7 +121,7 @@ def main():
         copy2(HERE / file, output / file)
     copy2(STATIC / "fonts/bricolage-grotesque-latin-variable.ttf", output / "media")
     copy2(STATIC / "fonts/bricolage-grotesque-OFL.txt", output / "media")
-    for name, document in (("discovery", discovery(args.origin, output)), ("folio", folio(args.origin))):
+    for name, document in (("discovery", discovery(args.origin, output, args.artwork)), ("folio", folio(args.origin))):
         (output / f"{name}.html").write_text(document, encoding="utf-8")
 
 

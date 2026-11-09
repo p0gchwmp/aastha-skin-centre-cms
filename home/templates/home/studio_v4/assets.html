@@ -1,4 +1,5 @@
-{% load static %}
+{% load static studio_v4_artwork %}{% v4_artwork_active as artwork_review %}
 {% include "home/studio_v3/assets.html" %}
 <link rel="stylesheet" href="{% static 'css/studio-v4.css' %}">
 {% include "home/studio_v4/creative-assets.html" %}
+{% if artwork_review %}<link rel="stylesheet" href="{% static 'css/studio-v4-artwork.css' %}">{% endif %}
