@@ -143,9 +143,11 @@
   data-logo-large-url="{{ brand_assets.logo_large.url }}"
   data-logo-large-width="{{ brand_assets.logo_large.width }}"
   data-logo-large-height="{{ brand_assets.logo_large.height }}"
+  {% if not studio_v4_enabled or settings.home.SiteSettings.studio_publish_consultation_policy %}
   data-consultation-fee="{{ settings.home.SiteSettings.consultation_fee|floatformat:"0" }}"
   data-currency-symbol="{{ settings.home.SiteSettings.currency_symbol }}"
   data-follow-up-days="{{ settings.home.SiteSettings.follow_up_days }}"
+  {% endif %}
   data-primary-mobile="{{ settings.home.SiteSettings.primary_mobile }}"
   data-secondary-mobile="{{ settings.home.SiteSettings.secondary_mobile }}"
   data-whatsapp-mobile="{{ settings.home.SiteSettings.whatsapp_mobile }}"

@@ -328,7 +328,9 @@ class Command(BaseCommand):
 
         # Prove that one global edit changes text and action destinations.
         with transaction.atomic():
+            settings.studio_publish_consultation_policy = True
             settings.consultation_fee = 650
+            settings.follow_up_included = True
             settings.follow_up_days = 14
             settings.primary_mobile = "9999911111"
             settings.whatsapp_mobile = "9999922222"

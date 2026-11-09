@@ -16,9 +16,16 @@
       {% image complete_doctor.photo max-596x900 format-webp as portrait %}
       {% image complete_doctor.photo max-384x580 format-webp as portrait_small %}
       <div>
-        <img src="{{ portrait.url }}" srcset="{{ portrait_small.url }} {{ portrait_small.width }}w{% if portrait.width > portrait_small.width %}, {{ portrait.url }} {{ portrait.width }}w{% endif %}"
-             sizes="(max-width: 520px) 78vw, (max-width: 900px) 40vw, 450px"
-             width="{{ portrait.width }}" height="{{ portrait.height }}" alt="{{ complete_doctor.name }}, dermatologist at Aastha" fetchpriority="high" decoding="async">
+        {% image complete_doctor.photo studioportrait-360x299 format-webp as portrait_mobile %}
+        {% image complete_doctor.photo studioportrait-596x495 format-webp as portrait_mobile_large %}
+        <picture>
+          <source media="screen and (max-width: 520px)"
+                  srcset="{{ portrait_mobile.url }} {{ portrait_mobile.width }}w{% if portrait_mobile_large.width > portrait_mobile.width %}, {{ portrait_mobile_large.url }} {{ portrait_mobile_large.width }}w{% endif %}"
+                  sizes="calc(100vw - 60px)">
+          <img src="{{ portrait.url }}" srcset="{{ portrait_small.url }} {{ portrait_small.width }}w{% if portrait.width > portrait_small.width %}, {{ portrait.url }} {{ portrait.width }}w{% endif %}"
+               sizes="(max-width: 900px) 40vw, 432px"
+               width="{{ portrait.width }}" height="{{ portrait.height }}" alt="{{ complete_doctor.name }}, dermatologist at Aastha" fetchpriority="high" decoding="async">
+        </picture>
       </div>
       <figcaption>Aastha Skin &amp; Dermato-Cosmetic Centre, Jammu</figcaption>
     </figure>

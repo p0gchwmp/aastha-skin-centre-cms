@@ -14,7 +14,11 @@
     {% v4_topic story as cover %}
     <article id="story-{{ story.slug }}"{% if not cover.photo %} class="v4-journal-type"{% endif %}>
       <div class="v4-story-cover">
-        {% include "home/studio_v4/scenes/topic-cover.html" %}
+        {% if forloop.first %}
+          {% include "home/studio_v4/scenes/topic-cover.html" with journal_frame='featured' %}
+        {% else %}
+          {% include "home/studio_v4/scenes/topic-cover.html" with journal_frame='archive' %}
+        {% endif %}
       </div>
       <div>
         <p class="v4-editorial-label">{% if forloop.first %}Featured article{% else %}Article {{ forloop.counter|stringformat:"02d" }}{% endif %}</p>

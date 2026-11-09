@@ -1,1 +1,24 @@
-{% load static %}{% with 'images/studio/'|add:photo as base %}{% if photo == 'water-study' or photo == 'comb-study' or photo == 'notebook-study' or photo == 'skin-fold' or photo == 'hair-light' or photo == 'sun-study' %}<img src="{% static base|add:'-640.webp' %}" srcset="{% static base|add:'-640.webp' %} 640w, {% static base|add:'-1280.webp' %} 1280w" sizes="{{ sizes|default:'(max-width: 700px) 100vw, 50vw' }}" width="1280" height="1600" alt="{{ alt|default:'Illustrative editorial still life, not an Aastha procedure, product or result' }}" loading="{{ loading|default:'lazy' }}" decoding="async"{% if loading == 'eager' %} fetchpriority="high"{% endif %}>{% else %}{% with 'images/flagship/'|add:photo as retained %}<img src="{% static retained|add:'-480.webp' %}" srcset="{% static retained|add:'-480.webp' %} 480w, {% static retained|add:'-960.webp' %} 960w, {% static retained|add:'-1280.webp' %} 1280w" sizes="{{ sizes|default:'(max-width:700px) 100vw, 50vw' }}" width="1280" height="{% if photo == 'hair-ritual' or photo == 'cotton-detail' or photo == 'sun-care' %}854{% else %}1920{% endif %}" alt="{{ alt }}" loading="{{ loading|default:'lazy' }}" decoding="async"{% if loading == 'eager' %} fetchpriority="high"{% endif %}>{% endwith %}{% endif %}{% endwith %}
+{% load static editorial_studio_v4 %}
+{% if frame %}{% v4_photo_renditions photo frame as framed_srcset %}{% endif %}
+{% if framed_srcset %}
+  <picture>
+    <source media="{% if frame == 'guide' %}screen and (max-width: 700px){% else %}screen and (min-width: 701px){% endif %}"
+            srcset="{{ framed_srcset }}" sizes="{{ frame_sizes }}">
+{% endif %}
+{% if photo == 'water-study' or photo == 'comb-study' or photo == 'notebook-study' or photo == 'skin-fold' or photo == 'hair-light' or photo == 'sun-study' %}
+  {% with 'images/studio/'|add:photo as base %}
+    <img src="{% static base|add:'-640.webp' %}" srcset="{% static base|add:'-640.webp' %} 640w, {% static base|add:'-1280.webp' %} 1280w"
+         sizes="{{ sizes|default:'(max-width: 700px) 100vw, 50vw' }}" width="1280" height="1600"
+         alt="{{ alt|default:'Illustrative editorial still life, not an Aastha procedure, product or result' }}"
+         loading="{{ loading|default:'lazy' }}" decoding="async"{% if loading == 'eager' %} fetchpriority="high"{% endif %}>
+  {% endwith %}
+{% else %}
+  {% with 'images/flagship/'|add:photo as retained %}
+    <img src="{% static retained|add:'-480.webp' %}"
+         srcset="{% static retained|add:'-480.webp' %} 480w, {% static retained|add:'-960.webp' %} 960w, {% static retained|add:'-1280.webp' %} 1280w"
+         sizes="{{ sizes|default:'(max-width:700px) 100vw, 50vw' }}" width="1280"
+         height="{% if photo == 'hair-ritual' or photo == 'cotton-detail' or photo == 'sun-care' %}854{% else %}1920{% endif %}"
+         alt="{{ alt }}" loading="{{ loading|default:'lazy' }}" decoding="async"{% if loading == 'eager' %} fetchpriority="high"{% endif %}>
+  {% endwith %}
+{% endif %}
+{% if framed_srcset %}</picture>{% endif %}

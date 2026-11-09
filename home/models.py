@@ -371,6 +371,11 @@ class SiteSettings(BaseSiteSetting):
         related_name="+",
     )
 
+    studio_publish_consultation_policy = models.BooleanField(
+        "Show approved consultation policy in Studio V4",
+        default=False,
+        help_text="Enable after approving the fee, currency and included follow-up terms. Otherwise Studio V4 directs visitors to reception.",
+    )
     consultation_fee = models.DecimalField(
         max_digits=10,
         decimal_places=2,
@@ -451,6 +456,7 @@ class SiteSettings(BaseSiteSetting):
         ),
         MultiFieldPanel(
             [
+                FieldPanel("studio_publish_consultation_policy"),
                 FieldRowPanel(
                     [
                         FieldPanel("consultation_fee"),

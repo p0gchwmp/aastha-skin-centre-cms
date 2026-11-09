@@ -19,6 +19,22 @@ JOURNAL = {
     'cystic-acne': ('Cystic acne', 'notebook-study', 'photo', 'laser'),
     'acne-like-eruptions': ('Acne-like', '', 'type', 'hair'),
 }
+PHOTO_FRAMES = {
+    'guide': ((360, 640, 960), {'skin-hand', 'skin-daylight', 'skin-texture', 'cotton-detail', 'comb-study', 'notebook-study'}),
+    'journal': ((400, 640, 960, 1280), {'skin-hand', 'skin-daylight', 'notebook-study'}),
+    'journal-cut': ((360, 720), {'skin-hand', 'skin-daylight', 'skin-texture'}),
+}
+
+
+@register.simple_tag
+def v4_photo_renditions(photo, frame):
+    widths, photos = PHOTO_FRAMES[frame]
+    if photo not in photos:
+        return ''
+    return ', '.join(
+        f"{static(f'images/studio-v4-renditions/{photo}-{frame}-{width}.webp')} {width}w"
+        for width in widths
+    )
 
 
 @register.simple_tag
@@ -29,13 +45,13 @@ def v4_doctor_work(page):
     records = []
     for item in doctor_media_records():
         if item['kind'] == 'International lecture' and item.get('secondary_url'):
-            records.append({**item, 'url': item['secondary_url'], 'label': 'Conference programme'})
+            records.append({**item, 'url': item['secondary_url'], 'label': 'Conference talk · Speaker'})
         elif item['kind'] == 'Peer-reviewed publication':
-            records.append({**item, 'label': 'Peer-reviewed case report'})
+            records.append({**item, 'label': 'Peer-reviewed case report · Co-author'})
         elif item['kind'] == 'Authored article' and not any(
-            record['label'] == 'Patient education article' for record in records
+            record['kind'] == 'Authored article' for record in records
         ):
-            records.append({**item, 'label': 'Patient education article'})
+            records.append({**item, 'label': 'Patient education article · Author'})
     return records
 
 

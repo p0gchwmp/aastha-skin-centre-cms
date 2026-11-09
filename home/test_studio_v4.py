@@ -75,6 +75,36 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
                 for marker in markers:
                     self.assertContains(response, 'data-v4-scene="'+marker+'"')
 
+    def test_booking_policy_requires_publication_and_reads_site_settings(self):
+        from home.models import SiteSettings
+        from wagtail.models import Site
+
+        policy = SiteSettings.for_site(Site.objects.get(is_default_site=True))
+        policy.consultation_fee = "678.50"
+        policy.currency_symbol = "₹"
+        policy.follow_up_days = 17
+        policy.follow_up_included = True
+        policy.save()
+
+        reception = self.get('/book-appointment/')
+        self.assertContains(reception, 'to confirm the consultation fee and follow-up arrangements')
+        self.assertNotContains(reception, 'data-consultation-fee')
+        self.assertNotContains(reception, 'within 17 days')
+        self.assertNotContains(reception, '₹678.50')
+
+        policy.studio_publish_consultation_policy = True
+        policy.save(update_fields=['studio_publish_consultation_policy'])
+        public = self.get('/book-appointment/')
+        self.assertContains(public, '₹678.50')
+        self.assertContains(public, 'One follow-up consultation for the same concern is included within 17 days.')
+
+        policy.follow_up_included = False
+        policy.save(update_fields=['follow_up_included'])
+        fee_only = self.get('/book-appointment/')
+        self.assertContains(fee_only, '₹678.50')
+        self.assertContains(fee_only, 'Ask reception about follow-up arrangements.')
+        self.assertNotContains(fee_only, 'within 17 days')
+
     def test_builder_and_hybrid_keep_editor_authored_sections(self):
         from home.models import TreatmentPage
         page = TreatmentPage.objects.first()

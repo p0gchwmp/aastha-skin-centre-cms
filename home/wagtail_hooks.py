@@ -22,6 +22,12 @@ from .models import (
     ReusableSection,
     TreatmentPage,
 )
+from .studio_image_operations import StudioPortraitCrop
+
+
+@hooks.register("register_image_operations")
+def studio_image_operations():
+    return [("studioportrait", StudioPortraitCrop)]
 
 
 @hooks.register("insert_global_admin_css")
