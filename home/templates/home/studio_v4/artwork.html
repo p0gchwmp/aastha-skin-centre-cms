@@ -1,2 +1,6 @@
+{% if artwork.mobile_srcset %}<picture class="v4-artwork-picture">
+  <source media="(max-width: 700px)" type="image/avif" srcset="{{ artwork.mobile_srcset }}" sizes="{{ artwork.mobile_sizes }}">
+{% endif %}
 <img class="v4-artwork-image" src="{{ artwork.src }}" srcset="{{ artwork.srcset }}" sizes="{{ artwork_sizes }}"
      width="1086" height="1448" alt="{{ artwork.alt }}" decoding="async"{% if artwork_priority %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+{% if artwork.mobile_srcset %}</picture>{% endif %}

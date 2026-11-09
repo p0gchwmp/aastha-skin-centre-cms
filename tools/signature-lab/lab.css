@@ -6,8 +6,9 @@ button { font: inherit; cursor: pointer; }
 a { color: inherit; text-underline-offset: .22em; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 [hidden] { display: none!important; }
-.skip { position: absolute; z-index: 10; left: 16px; top: 12px; padding: 12px; background: #fff4e5; color: #302830; transform: translateY(-150%); }
-.skip:focus { transform: none; }
+.skip { position:fixed; z-index:10; left:16px; top:12px; background:#fff4e5; color:#302830; }
+.skip:not(:focus) { width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.skip:focus { padding:12px; }
 .lab-top,main { width: min(100% - 88px,1320px); margin-inline: auto; }
 .lab-top { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid currentColor; font-size: .82rem; }
 .lab-top a { display: inline-flex; align-items: center; min-height: 44px; gap: .6rem; }
@@ -130,12 +131,35 @@ h1 { margin: 0; font-size: clamp(3.8rem,9.3vw,9.2rem); font-weight: 580; letter-
 .plate--type .plate-window { clip-path:none; background:none; border:1px solid var(--accent); }
 .plate--type .plate-art::before { display:none; }
 .plate--type .plate-number { bottom:12px; right:12px; font-size:clamp(3rem,6vw,6rem); }
-.plate-type { display:grid; align-content:center; min-height:100%; padding:clamp(12px,3vw,44px); color:var(--accent); }
-.plate-type small { font-size:.73rem; letter-spacing:.06em; }
-.plate-type strong { font:550 clamp(2rem,6.5vw,6.7rem)/1.05 var(--serif); letter-spacing:-.065em; }
-.plate-type i { height:26px; border-block:1px solid currentColor; width:62%; margin-top:14px; }
-.plate[data-theme=rose] .plate-type { background:#743d4f; padding-block-end:22%; }
-.plate[data-theme=rose] .plate-type strong { font-size:clamp(2rem,5.2vw,5rem); }
+.plate-type {
+  display:grid; min-height:100%; padding:clamp(14px,3vw,36px); color:var(--accent);
+  align-content:center; gap:clamp(10px,2vw,24px);
+}
+.plate-type .plate-imprint { color:inherit; font-size:.73rem; font-weight:650; letter-spacing:.07em; }
+.plate-type strong { font:500 clamp(2.2rem,5.5vw,5.7rem)/.81 var(--serif); letter-spacing:-.07em; }
+.plate-type ul { list-style:none; margin:0; padding:0; font-size:clamp(.68rem,1.05vw,.94rem); }
+.plate-type li { border-top:1px solid currentColor; padding:.45em 0; }
+.plate--type .plate-window { aspect-ratio:auto; min-height:clamp(230px,32vw,410px); display:grid; }
+.plate--type .plate-number { bottom:14px; right:9px; font-size:clamp(2.8rem,5.1vw,5.25rem); }
+.plate-type--laser { background:#182e3a; border-inline-start:5px double #a4c5c8; }
+.plate-type--laser strong { max-width:5ch; }
+.plate-type--laser ul { margin-inline-start:13%; }
+.plate-type--laser li + li { margin-inline-start:11%; }
+.plate-type--aesthetic {
+  background:#f0d9bb; color:#542e3c; border-inline-end:8px solid #743d4f;
+  grid-template-columns:minmax(0,1fr); align-content:space-between;
+}
+.plate-type--aesthetic strong { text-align:right; font-size:clamp(2rem,4.6vw,4.8rem); }
+.plate-type--aesthetic ul { padding-inline-start:10px; border-inline-start:1px solid currentColor; }
+.plate-type--aesthetic li { border-top:0; padding:.3em 0; }
+.plate[data-theme=rose].plate--type .plate-number { color:#542e3c; background:#f0d9bb; padding:2px 5px; }
+.atlas[data-plate-ready] .atlas-plates { display:grid; }
+.atlas[data-plate-ready] .plate { grid-area:1 / 1; align-content:start; }
+.atlas[data-plate-ready] .plate[hidden] { display:grid!important; visibility:hidden; pointer-events:none; }
+@media print {
+  .atlas[data-plate-ready] .plate[hidden] { visibility:visible; }
+  .atlas[data-plate-ready] .atlas-plates { display:block; }
+}
 @media(max-width:700px) {
   .atlas-proof:has([data-artwork-study]) .lab-title { padding-block:22px 20px; }
   .atlas-proof:has([data-artwork-study]) .lab-title h1 { font-size:clamp(2.15rem,10vw,4.8rem); }
@@ -145,4 +169,11 @@ h1 { margin: 0; font-size: clamp(3.8rem,9.3vw,9.2rem); font-weight: 580; letter-
   [data-artwork-study] .plate-art { grid-row:2; }
   [data-artwork-study] .plate--symbolic .plate-art { width:min(100%,420px); margin-inline:auto; }
   [data-artwork-study] .plate-type { padding-block:20px; }
+  [data-artwork-study][data-plate-ready] .plate--type { grid-template-rows:auto 1fr; }
+  [data-artwork-study][data-plate-ready] .plate--type .plate-art {
+    align-self:stretch; display:grid; grid-template-rows:1fr auto;
+  }
 }
+
+.folio-controls button { min-inline-size:8rem; }
+.folio-controls button[hidden] { display:inline-flex!important; visibility:hidden; pointer-events:none; }

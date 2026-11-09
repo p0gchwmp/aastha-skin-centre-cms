@@ -469,3 +469,9 @@
   .v4 .v4-reading-body .st-prose summary .st-icon { display: none; }
   .v4 .v4-reading-body .st-prose p { orphans: 3; widows: 3; }
 }
+
+/* Keep the V4 bypass link available to keyboard and assistive technology. */
+.v4 .st-skip:not(:focus) {
+  width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+}
+.v4 .st-skip:focus { outline:2px solid var(--st-ink); outline-offset:2px; }

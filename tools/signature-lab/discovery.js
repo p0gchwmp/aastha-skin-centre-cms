@@ -24,6 +24,8 @@ function select(next, animate) {
   });
   const plate = plates[next];
   atlas.dataset.specialty = plate.id.replace("plate-", "");
+  const media = plate.querySelector("template[data-plate-image]");
+  if (media) media.replaceWith(media.content.cloneNode(true));
   if (!animate || reduced.matches || !plate.animate) return;
   const window = plate.querySelector(".plate-window");
   const image = window.firstElementChild;
@@ -71,6 +73,7 @@ choices.forEach((choice, i) => {
 });
 const hashIndex = () => Math.max(0, choices.findIndex(choice => choice.hash === location.hash));
 select(hashIndex(), false);
+atlas.dataset.plateReady = "";
 window.addEventListener("hashchange", () => select(hashIndex(), false));
 reduced.addEventListener("change", clearEffects);
 window.addEventListener("pagehide", clearEffects);

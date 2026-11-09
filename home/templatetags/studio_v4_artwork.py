@@ -45,6 +45,8 @@ def v4_artwork(context, key):
     return {
         "id": study, "title": title, "alt": alt, "src": f"{path}-540.webp",
         "srcset": ", ".join(f"{path}-{width}.webp {width}w" for width in widths),
+        "mobile_srcset": ", ".join(f"{path}-{width}.avif {width}w" for width in widths[:-1]) if study == "p03" else "",
+        "mobile_sizes": "calc(100vw - 66px)",
     }
 
 @register.simple_tag(takes_context=True)

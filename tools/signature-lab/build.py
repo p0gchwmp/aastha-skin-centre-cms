@@ -42,16 +42,19 @@ def discovery(origin, output, artwork=None):
         label = escape(panel.select_one("h3").get_text(" ", strip=True))
         text = escape(panel.select_one(".v4-atlas-reading p").get_text(" ", strip=True))
         index.append(f'<a id="index-{key}" data-index href="#plate-{key}"><span>{number:02}</span>{label}</a>')
+        destinations = [(url(link["href"]), escape(link.get_text(" ", strip=True)))
+                        for link in panel.select(".v4-atlas-reading nav a")]
         links = "".join(
-            f'<li><a href="{url(link["href"])}">{escape(link.get_text(" ", strip=True))}<span aria-hidden="true">↗</span></a></li>'
-            for link in panel.select(".v4-atlas-reading nav a")
+            f'<li><a href="{href}">{title}<span aria-hidden="true">↗</span></a></li>'
+            for href, title in destinations
         )
         loading = 'fetchpriority="high"' if number == 1 else 'loading="lazy"'
         caption = "Editorial photograph"
         class_name = ""
         if artwork and key in {"laser", "aesthetic"}:
-            name = "Laser" if key == "laser" else "Aesthetic"
-            word = f'<div class="plate-type" aria-hidden="true"><small>Published treatment guides</small><strong>{name}</strong><i></i></div>'
+            name = "Laser care" if key == "laser" else "Aesthetic care"
+            titles = "".join(f"<li>{title}</li>" for _, title in destinations)
+            word = f'<div class="plate-type plate-type--{key}" aria-hidden="true"><small class="plate-imprint">The treatment collection</small><strong>{name}</strong><ul>{titles}</ul></div>'
             caption = "Typographic plate"
             class_name = " plate--type"
         elif artwork and key == "hair":
@@ -66,6 +69,8 @@ def discovery(origin, output, artwork=None):
         else:
             copy2(STATIC / "images/studio-v4-renditions" / filename, output / "media" / filename)
             word = f'<img src="media/{filename}" {loading} decoding="async" width="640" height="640" alt="">'
+        if number != 1 and word.startswith("<img"):
+            word = f'<template data-plate-image>{word}</template><noscript>{word}</noscript>'
         plates.append(f'''<section id="plate-{key}" class="plate{class_name}" data-plate data-theme="{theme.lower()}">
   <figure class="plate-art">
     <div class="plate-window">{word}</div>

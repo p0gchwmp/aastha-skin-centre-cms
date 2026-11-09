@@ -78,6 +78,12 @@ def prepare(source, output):
                         entry["web_renditions"].append({"file": out.name, "width": width,
                                                         "height": resized.height, "bytes": out.stat().st_size,
                                                         "sha256": sha256(out.read_bytes()).hexdigest()})
+                        if key == "P03" and width != 1086:
+                            mobile = out.with_suffix(".avif")
+                            resized.save(mobile, "AVIF", quality=47, speed=5)
+                            entry["web_renditions"].append({"file": mobile.name, "width": width,
+                                                            "height": resized.height, "bytes": mobile.stat().st_size,
+                                                            "sha256": sha256(mobile.read_bytes()).hexdigest()})
         draw.text((x, 762), title, font=label, fill="#202e28")
         draw.text((x, 805), f"{key}  /  {context}", font=caption, fill="#49413a")
         results.append(entry)

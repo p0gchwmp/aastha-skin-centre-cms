@@ -41,7 +41,8 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
                 self.assertTrue(active(review))
                 self.assertFalse(active(factory.get("/")))
                 self.assertFalse(active(factory.get("/?artwork-study=1&prototype=studio-v3")))
-                self.assertFalse(active(factory.get("/?artwork-study=1", HTTP_HOST="www.aasthaskincentre.in")))
+                for path in ("/", "/blog/", "/blog/post-acne-dark-marks/", "/treatments/acne-scar-treatment/"):
+                    self.assertFalse(active(factory.get(path + "?artwork-study=1", HTTP_HOST="www.aasthaskincentre.in")))
                 self.assertFalse(active(factory.get("/book-appointment/?artwork-study=1")))
                 self.assertIsNone(v4_artwork({"request": review}, "acne-scar-treatment"))
                 response = self.client.get("/?artwork-study=1")
@@ -54,6 +55,13 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
                     editorial = self.client.get(path + "?artwork-study=1")
                     self.assertContains(editorial, 'class="v4-pih-plate"')
                     self.assertNotContains(editorial, "/__artwork-review/p02")
+                route = "/treatments/acne-scar-treatment/"
+                self.assertNotContains(self.client.get(route), "p03-640.avif")
+                treatment = self.client.get(route + "?artwork-study=1")
+                self.assertContains(treatment, 'type="image/avif"')
+                self.assertContains(treatment, "/__artwork-review/p03-640.avif")
+                self.assertContains(treatment, "/__artwork-review/p03-640.webp")
+
 
     def test_source_backed_discovery_and_native_fallback(self):
         from bs4 import BeautifulSoup
