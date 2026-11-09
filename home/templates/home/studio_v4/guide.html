@@ -1,5 +1,5 @@
-{% load studio_v4_creative %}
-{% v4_guide as guide %}
+{% load static studio_v4_creative %}
+{% v4_guide as guide %}{% v4_character_enabled as character_enabled %}
 {% if guide %}
 <details class="v4-guide" data-v4-guide>
   <summary id="aastha-guide" class="v4-guide-trigger">
@@ -8,10 +8,10 @@
   </summary>
   <div class="v4-guide-panel">
     <div class="v4-guide-intro">
-      <div class="v4-guide-portrait" aria-hidden="true">
+      {% if character_enabled %}<div class="v4-guide-portrait" aria-hidden="true" style="--guide-poster: url('{% static 'images/studio-v4-avatar/guide.webp' %}')">
         <template data-guide-rig>{% include "home/studio_v4/avatar-rig.html" with avatar_key="guide" body_path="images/studio-v4-avatar/dew.webp" ink="#214c3d" blush="#a8665d" fin="#739b83" face_y="4.5" eye_rx="5.9" eye_ry="7.3" %}</template>
       </div>
-      <div><strong>Derma Dew</strong><p>A guide to the clinic and its published information.</p></div>
+      {% endif %}<div><strong>{% if character_enabled %}Derma Dew{% else %}Aastha Guide{% endif %}</strong><p>A guide to the clinic and its published information.</p></div>
     </div>
     <div class="v4-guide-content">
       <h2>{{ guide.title }}</h2>

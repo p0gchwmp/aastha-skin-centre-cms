@@ -3,6 +3,8 @@ from django import template
 from django.conf import settings
 from wagtail.models import Page, Site
 
+from home.complete_preview import studio_v4_enabled, studio_v4_release_enabled
+
 register = template.Library()
 
 DESTINATIONS = {
@@ -42,15 +44,40 @@ GUIDE_CATEGORY_BY_ROUTE = {
 }
 
 
-@register.simple_tag
-def v4_creative_enabled():
-    return getattr(settings, "STUDIO_V4_CREATIVE_REVIEW", False)
+@register.simple_tag(takes_context=True)
+def v4_creative_enabled(context):
+    return studio_v4_release_enabled() or v4_creative_review(context)
+
+
+@register.simple_tag(takes_context=True)
+def v4_creative_review(context):
+    request = context.get("request")
+    return bool(
+        request and not studio_v4_release_enabled()
+        and getattr(settings, "STUDIO_V4_CREATIVE_REVIEW", False)
+        and studio_v4_enabled(request)
+    )
+
+
+@register.simple_tag(takes_context=True)
+def v4_booking_avatar_variant(context):
+    request = context.get("request")
+    if request and v4_creative_review(context) and request.GET.get("avatar") == "bloom":
+        return "bloom"
+    return "dew"
+
+
+@register.simple_tag(takes_context=True)
+def v4_character_enabled(context):
+    if studio_v4_release_enabled():
+        return getattr(settings, "STUDIO_V4_DERMA_DEW", False)
+    return v4_creative_review(context)
 
 
 @register.simple_tag(takes_context=True)
 def v4_guide(context):
     request = context.get("request")
-    if not request or not getattr(settings, "STUDIO_V4_CREATIVE_REVIEW", False):
+    if not request or not v4_creative_enabled(context):
         return {}
     site = Site.find_for_request(request)
     if not site:

@@ -22,6 +22,7 @@ document.querySelectorAll("[data-v4-guide]").forEach(guide => {
   let blink;
 
   function pose(key) {
+    if (!portrait) return;
     const [x, y, lean, left, right] = moods[key];
     portrait.dataset.guidePose = key;
     portrait.style.setProperty("--guide-x", x + "px");
@@ -36,7 +37,7 @@ document.querySelectorAll("[data-v4-guide]").forEach(guide => {
   }
 
   function activateFace() {
-    if (face) return;
+    if (!portrait || face) return;
     face = guide.querySelector("[data-guide-rig]").content.firstElementChild.cloneNode(true);
     face.querySelector("image").addEventListener("load", () => { portrait.dataset.rigReady = ""; }, { once: true });
     portrait.append(face);
@@ -64,7 +65,7 @@ document.querySelectorAll("[data-v4-guide]").forEach(guide => {
        { clipPath: "inset(0)", opacity: 1, transform: "translateY(0)" }],
       { duration: 280, easing: "cubic-bezier(.2,.75,.2,1)" },
     );
-    portrait.animate([{ transform: "translateY(8px) rotate(-5deg)" }, { transform: "none" }],
+    portrait?.animate([{ transform: "translateY(8px) rotate(-5deg)" }, { transform: "none" }],
       { duration: 350, easing: "cubic-bezier(.2,.75,.2,1)" });
   }
 
@@ -92,7 +93,7 @@ document.querySelectorAll("[data-v4-guide]").forEach(guide => {
       destinations.forEach(group => { group.hidden = group.dataset.guideDestinations !== selected; });
       pose(selected);
       clearTimeout(blink);
-      if (moving()) {
+      if (portrait && moving()) {
         portrait.classList.add("is-blinking");
         blink = setTimeout(() => portrait.classList.remove("is-blinking"), 115);
       }
@@ -134,8 +135,8 @@ document.querySelectorAll("[data-v4-guide]").forEach(guide => {
   const resetMotion = () => {
     if (moving()) return;
     settle();
-    portrait.getAnimations().forEach(effect => effect.cancel());
-    portrait.classList.remove("is-blinking");
+    portrait?.getAnimations().forEach(effect => effect.cancel());
+    portrait?.classList.remove("is-blinking");
   };
   reduced.addEventListener("change", resetMotion);
   root.addEventListener("studio:motion", resetMotion);

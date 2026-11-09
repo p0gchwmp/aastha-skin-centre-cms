@@ -60,7 +60,17 @@ def studio_enabled(request):
                 and request.GET.get('prototype',getattr(settings,'COMPLETE_DEFAULT_VARIANT','')) in ({'studio','studio-v2','studio-v3'} if getattr(settings,'STUDIO_V4_LOCAL_REVIEW',False) else {'studio','studio-v2'} if getattr(settings,'STUDIO_V3_LOCAL_REVIEW',False) else {'studio'})
                 and enabled(request))
 
+def studio_v4_release_enabled():
+    return getattr(settings, "STUDIO_V4_RELEASE", False)
+
+
+def studio_v4_renderer_enabled(request):
+    return studio_v4_release_enabled() or studio_v4_enabled(request)
+
+
 def page_enabled(request,page):
+    if studio_v4_release_enabled():
+        return family(page) != 'home'
     return enabled(request) and family(page) in getattr(settings,'COMPLETE_PAGE_FAMILIES',())
 
 

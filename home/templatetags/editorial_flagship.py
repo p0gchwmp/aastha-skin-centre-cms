@@ -61,7 +61,7 @@ def flagship_content(context):
             "procedural": [pages[s] for s in procedural if s in pages],
             "journal": journal,
             "care": [{"label": a, "title": b, "text": c, "image": d} for a, b, c, d in CARE]}
-    if context.get('flagship_rich_enabled'):
+    if context.get('flagship_rich_enabled') or context.get('studio_v4_release'):
         from .editorial_rich import enrich
         enrich(result)
     if context.get('complete_home_enabled'):

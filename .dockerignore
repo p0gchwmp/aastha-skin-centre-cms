@@ -37,3 +37,11 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+
+# Local release evidence, private studies, and generated collections
+/.git
+/.venv/
+/.env*
+/audit-artifacts/
+/staticfiles/
+/tools/studio_v4_private_static/

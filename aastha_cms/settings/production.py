@@ -43,3 +43,13 @@ try:
     from .local import *
 except ImportError:
     pass
+
+# Public renderer switches are owned by the deployment environment.
+STUDIO_V4_RELEASE = os.environ.get("AASTHA_STUDIO_V4") == "1"
+STUDIO_V4_DERMA_DEW = os.environ.get("AASTHA_STUDIO_V4_DERMA_DEW") == "1"
+COMPLETE_LOCAL_REVIEW = False
+FLAGSHIP_LOCAL_REVIEW = False
+EDITORIAL_PROTOTYPE_QUERIES = False
+
+if STUDIO_V4_DERMA_DEW:
+    STATICFILES_DIRS = [*STATICFILES_DIRS, BASE_DIR / "tools/studio_v4_character_static"]

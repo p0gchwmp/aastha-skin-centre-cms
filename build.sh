@@ -6,7 +6,7 @@ python tools/build_visual_cue_assets.py
 python tools/generate_responsive_clinical_images.py
 python tools/audit_clinical_result_images.py
 python tools/verify_exact_page_snapshots.py
-npm --prefix frontend install --no-audit --no-fund
+npm --prefix frontend ci --no-audit --no-fund
 npm --prefix frontend run build
 for js in home/static/js/editorial-v37*.js home/static/js/appointment-form-controller.js; do
   if [ -f "$js" ]; then
@@ -17,7 +17,7 @@ python manage.py collectstatic --no-input
 python manage.py migrate --no-input
 python manage.py initialize_cms
 python manage.py sync_public_clinic_facts
-python manage.py audit_editorial_v37
+AASTHA_STUDIO_V4=0 python manage.py audit_editorial_v37
 
 if [[ "${RENDER_EXTERNAL_HOSTNAME:-}" == "aastha-editorial-cms-staging.onrender.com" ]]; then
   mkdir -p audit-artifacts

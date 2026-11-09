@@ -1,6 +1,6 @@
-{% load wagtailcore_tags editorial_studio editorial_studio_v4 clinical_results studio_v4_creative studio_v4_artwork %}{% v4_creative_enabled as creative_review %}
+{% load wagtailcore_tags editorial_studio editorial_studio_v4 clinical_results studio_v4_creative studio_v4_artwork %}{% v4_creative_review as creative_review %}{% v4_pih_typography as pih_typography %}{% v4_artwork_active as artwork_review %}
 {% v4_topic page as topic %}{% v4_artwork page.slug as artwork %}
-<header class="v4-reading-cover v4-reading-{{ topic.key }}{% if topic.is_article %} v4-article-cover{% elif topic.is_condition %} v4-condition-cover{% endif %}{% if topic.photo or artwork %} has-jacket{% endif %}{% if artwork %} v4-art-opening v4-art-opening--{{ artwork.id }}{% endif %} st-wrap"{% if artwork %} data-artwork-placement="{{ artwork.id }}"{% endif %} data-v4-scene="{% if topic.is_article %}A01{% elif topic.is_condition %}C01{% else %}T01{% endif %}">
+<header class="v4-reading-cover v4-reading-{{ topic.key }}{% if topic.is_article %} v4-article-cover{% elif topic.is_condition %} v4-condition-cover{% endif %}{% if topic.photo or artwork or pih_typography %} has-jacket{% endif %}{% if artwork %} v4-art-opening v4-art-opening--{{ artwork.id }}{% elif pih_typography %} v4-art-opening v4-art-opening--p02{% endif %} st-wrap"{% if artwork %} data-artwork-placement="{{ artwork.id }}"{% elif artwork_review and pih_typography %} data-artwork-placement="p02"{% endif %} data-v4-scene="{% if topic.is_article %}A01{% elif topic.is_condition %}C01{% else %}T01{% endif %}">
   <div class="v4-reading-intro">
     <p class="v4-editorial-label">{% if topic.is_article %}<a href="/blog/">The skin journal</a>{% elif topic.is_condition %}<a href="/conditions/">Skin &amp; hair concerns</a>{% else %}<a href="/treatments/">Treatment collection</a>{% endif %}</p>
     <h1>{{ page.title }}</h1>
@@ -16,7 +16,7 @@
       </div>
     {% endif %}
   </div>
-  {% if artwork.text_only %}
+  {% if pih_typography %}
     {% include "home/studio_v4/pih-plate.html" %}
   {% elif artwork %}
     <figure class="v4-artwork-figure">

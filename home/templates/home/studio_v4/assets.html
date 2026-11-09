@@ -1,4 +1,4 @@
-{% load static studio_v4_artwork %}{% v4_artwork_active as artwork_review %}
+{% load static studio_v4_artwork %}{% v4_artwork_active as artwork_review %}{% v4_pih_typography as pih_typography %}
 {% if artwork_review %}
   {% v4_artwork "acne-scar-treatment" as treatment_artwork %}
   {% if treatment_artwork.mobile_srcset %}<link rel="preload" as="image" type="image/avif" media="(max-width: 700px)" imagesrcset="{{ treatment_artwork.mobile_srcset }}" imagesizes="{{ treatment_artwork.mobile_sizes }}" fetchpriority="high">{% endif %}
@@ -6,6 +6,10 @@
 {% include "home/studio_v3/assets.html" %}
 <link rel="stylesheet" href="{% static 'css/studio-v4.css' %}">
 {% include "home/studio_v4/creative-assets.html" %}
+{% if studio_v4_release and request.path == "/" %}
+  <link rel="stylesheet" href="{% static 'css/studio-v4-specialties.css' %}">
+{% endif %}
+{% if pih_typography or artwork_review %}<link rel="stylesheet" href="{% static 'css/studio-v4-pih.css' %}">{% endif %}
 {% if artwork_review %}<link rel="stylesheet" href="{% static 'css/studio-v4-artwork.css' %}">
   {% if request.path == "/" %}<script src="{% static 'js/studio-v4-artwork-atlas.js' %}" defer></script>{% endif %}
 {% endif %}

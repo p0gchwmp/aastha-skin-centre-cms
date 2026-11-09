@@ -1,4 +1,4 @@
-{% load wagtailcore_tags editorial_studio editorial_studio_v4 studio_v4_creative studio_v4_artwork %}{% v4_creative_enabled as creative_review %}
+{% load wagtailcore_tags editorial_studio editorial_studio_v4 studio_v4_creative studio_v4_artwork %}{% v4_creative_review as creative_review %}{% v4_pih_typography as pih_typography %}{% v4_artwork_active as artwork_review %}
 <header class="v4-journal-masthead st-wrap" data-v4-scene="J01">
   <p class="v4-editorial-label">Aastha publications</p>
   <h1>The skin journal.</h1>
@@ -14,10 +14,10 @@
 </header>
 <section class="v4-journal-covers st-wrap" id="journal-index" data-v3-journal data-v4-scene="J02" aria-label="Published articles">
   {% for story in complete_journal %}
-    {% v4_topic story as cover %}{% v4_artwork story.slug as artwork %}{% pageurl story as story_url %}
-    <article id="story-{{ story.slug }}"{% if artwork %} class="v4-journal-artwork" data-artwork-placement="p02-journal"{% elif not cover.photo %} class="v4-journal-type"{% endif %}>
+    {% v4_topic story as cover %}{% pageurl story as story_url %}
+    <article id="story-{{ story.slug }}"{% if pih_typography and story.slug == "post-acne-dark-marks" %} class="v4-journal-artwork"{% if artwork_review %} data-artwork-placement="p02-journal"{% endif %}{% elif not cover.photo %} class="v4-journal-type"{% endif %}>
       <div class="v4-story-cover">
-        {% if artwork.text_only %}
+        {% if pih_typography and story.slug == "post-acne-dark-marks" %}
           {% include "home/studio_v4/pih-plate.html" %}
         {% elif forloop.first %}
           {% include "home/studio_v4/scenes/topic-cover.html" with journal_frame='featured' %}
@@ -27,7 +27,7 @@
       </div>
       <div>
         <p class="v4-editorial-label">{% if forloop.first %}Featured article{% else %}Article {{ forloop.counter|stringformat:"02d" }}{% endif %}</p>
-        <h2><a href="{{ story_url }}{% if artwork %}?artwork-study=1{% endif %}">{{ story.title|studio_short }}</a></h2>
+        <h2><a href="{{ story_url }}{% if artwork_review and story.slug == "post-acne-dark-marks" %}?artwork-study=1{% endif %}">{{ story.title|studio_short }}</a></h2>
         <p>{{ story.introduction }}</p>
         {% if story.author and story.author.live %}<p class="st-note">By {{ story.author.name }}</p>{% endif %}
       </div>

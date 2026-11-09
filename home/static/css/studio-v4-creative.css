@@ -38,7 +38,7 @@
 .v4-guide-panel h2 { font: 550 clamp(1.6rem,4vw,3rem)/1.1 var(--st-display); margin: 0 0 .7rem; }
 .v4-guide-intro p { font-size: .875rem; line-height: 1.45; margin: .7rem 0 0; }
 .v4-guide[open] .v4-guide-portrait {
-  width: min(100%,145px); aspect-ratio: 1; background: #dce8da url('../images/studio-v4-avatar/guide.webp') center / contain no-repeat;
+  width: min(100%,145px); aspect-ratio: 1; background: #dce8da var(--guide-poster, none) center / contain no-repeat;
   border-radius: 55% 48% 50% 45%;
 }
 .v4-guide-primary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }

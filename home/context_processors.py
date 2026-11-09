@@ -5,7 +5,7 @@ import os
 from django.conf import settings
 
 from .models import ClinicLocation, Doctor, SiteSettings
-from .complete_preview import studio_v3_enabled, studio_v4_enabled
+from .complete_preview import studio_v3_enabled, studio_v4_release_enabled, studio_v4_renderer_enabled
 
 
 def _env_flag(name: str, default: bool = False) -> bool:
@@ -22,7 +22,7 @@ def site_collections(request):
         return {}
     from .complete_preview import enabled as complete_enabled, richness_enabled, care_enabled, studio_enabled
     complete = complete_enabled(request)
-    complete_home = complete and request.path == '/'
+    complete_home = (complete or studio_v4_release_enabled()) and request.path == '/'
 
     clinics = list(
         ClinicLocation.objects.filter(is_active=True, live=True).order_by(
@@ -66,7 +66,14 @@ def site_collections(request):
         "care_edition_enabled": care_enabled(request),
         "studio_enabled": studio_enabled(request),
         "studio_v3_enabled": studio_v3_enabled(request),
-        "studio_v4_enabled": studio_v4_enabled(request),
+        "studio_v4_enabled": studio_v4_renderer_enabled(request),
+        "studio_v4_release": studio_v4_release_enabled(),
+        "editorial_prototype": (
+            request.GET.get("prototype", "")
+            if getattr(settings, "EDITORIAL_PROTOTYPE_QUERIES", True)
+            and not studio_v4_release_enabled()
+            else ""
+        ),
         # A loopback-only creative workbench, never a public renderer selector.
         "flagship_preview_enabled": bool(
             (settings.DEBUG or getattr(settings, "FLAGSHIP_LOCAL_REVIEW", False))
@@ -85,5 +92,5 @@ def site_collections(request):
         # Production-safe rollout switch. It is intentionally environment based
         # so the editorial frontend can be deployed and tested without changing
         # page data or publishing revisions in Wagtail.
-        "editorial_v37_enabled": _env_flag("AASTHA_EDITORIAL_V37", False),
+        "editorial_v37_enabled": studio_v4_release_enabled() or _env_flag("AASTHA_EDITORIAL_V37", False),
     }

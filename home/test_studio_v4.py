@@ -29,6 +29,79 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
         with patch.dict(os.environ, {'AASTHA_EDITORIAL_V37': '0'}):
             self.assertFalse(studio_v4_enabled(factory.get('/')))
 
+    @override_settings(
+        ROOT_URLCONF="aastha_cms.urls",
+        COMPLETE_LOCAL_REVIEW=False,
+        ALLOWED_HOSTS=["www.aasthaskincentre.in", "testserver"],
+        PUBLIC_SITE_HOST="www.aasthaskincentre.in",
+        PUBLIC_SITE_URL="https://www.aasthaskincentre.in",
+        STUDIO_V4_ARTWORK_REVIEW=True,
+        STUDIO_V4_CREATIVE_REVIEW=True,
+        STUDIO_V4_DERMA_DEW=False,
+        EDITORIAL_PROTOTYPE_QUERIES=False,
+    )
+    def test_release_selector_is_independent_of_host_query_and_legacy_flag(self):
+        from bs4 import BeautifulSoup
+
+        hostile_query = "?prototype=studio&artwork-study=1&cover=question&specimen=1&avatar=bloom&scroll=compare"
+        public_host = {"HTTP_HOST": "www.aasthaskincentre.in"}
+        routes = ("/", "/blog/", "/blog/post-acne-dark-marks/", "/treatments/acne-scar-treatment/",
+                  "/book-appointment/", "/search/")
+        with override_settings(STUDIO_V4_RELEASE=False):
+            for route in routes:
+                for host in ("testserver", "www.aasthaskincentre.in"):
+                    self.assertNotContains(self.client.get(route + hostile_query, HTTP_HOST=host), "data-v4 ")
+
+        with override_settings(STUDIO_V4_RELEASE=False), patch.dict(os.environ, {"AASTHA_EDITORIAL_V37": "1"}):
+            ordinary = self.client.get("/", **public_host).content
+            for variant in ("v5-1", "v4", "direction1"):
+                self.assertEqual(self.client.get(f"/?prototype={variant}", **public_host).content, ordinary)
+
+        with override_settings(STUDIO_V4_RELEASE=True), patch.dict(os.environ, {"AASTHA_EDITORIAL_V37": "0"}):
+            for route in routes:
+                response = self.client.get(route + hostile_query, **public_host)
+                self.assertContains(response, "data-v4 ")
+                for marker in ("/__artwork-review/", "data-artwork-placement", "Preserved local editions",
+                               "studio-v4-avatar/", "data-v4-scroll-proof", "v4-paper-folio"):
+                    self.assertNotContains(response, marker)
+                self.assertEqual(response.content, self.client.get(route, **public_host).content)
+                if route in ("/blog/", "/blog/post-acne-dark-marks/"):
+                    doc = BeautifulSoup(response.content, "html.parser")
+                    plate = doc.select_one(".v4-pih-plate")
+                    self.assertIsNotNone(plate)
+                    self.assertIsNone(plate.select_one("img, picture"))
+            home = self.client.get("/", **public_host)
+            self.assertEqual(BeautifulSoup(home.content, "html.parser").select_one("[data-v4]")["data-cover"], "publication")
+            self.assertContains(home, "data-v4-guide")
+            self.assertContains(home, "data-guide-choice")
+            home_document = BeautifulSoup(home.content, "html.parser")
+            for key, labels in {
+                "laser": ("Laser Hair Reduction", "Laser Tattoo Removal"),
+                "aesthetic": ("Botulinum Toxin", "Chemical Peel", "MNRF"),
+            }.items():
+                plate = home_document.select_one(f"#atlas-{key} .v4-specialty-plate")
+                self.assertIsNotNone(plate)
+                self.assertIsNone(plate.select_one("img, picture"))
+                visual_titles = [item.get_text(strip=True) for item in plate.select("li")]
+                linked_titles = [
+                    link.get_text(strip=True)
+                    for link in home_document.select(f"#atlas-{key} .v4-atlas-reading nav a")
+                ]
+                self.assertEqual(visual_titles, linked_titles)
+                for label in labels:
+                    self.assertTrue(any(label.casefold() in title.casefold() for title in visual_titles))
+
+            for route in ("/creative-lab/", "/__artwork-review/p01-540.webp", "/media/p02-540.webp"):
+                self.assertEqual(self.client.get(route, **public_host).status_code, 404)
+
+            with override_settings(STUDIO_V4_DERMA_DEW=True):
+                booking = self.client.get("/book-appointment/" + hostile_query, **public_host)
+                self.assertContains(booking, "studio-v4-avatar/dew.webp")
+                self.assertNotContains(booking, "studio-v4-avatar/bloom.webp")
+
+        with override_settings(STUDIO_V4_RELEASE=False):
+            self.assertNotContains(self.client.get("/" + hostile_query, **public_host), "data-v4 ")
+
     def test_artwork_requires_local_v4_and_explicit_review_query(self):
         from home.templatetags.studio_v4_artwork import active, v4_artwork
 
@@ -119,7 +192,7 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
 
         policy = SiteSettings.for_site(Site.objects.get(is_default_site=True))
         policy.consultation_fee = "678.50"
-        policy.currency_symbol = "₹"
+        policy.currency_symbol = "â‚¹"
         policy.follow_up_days = 17
         policy.follow_up_included = True
         policy.save()
@@ -128,18 +201,18 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
         self.assertContains(reception, 'to confirm the consultation fee and follow-up arrangements')
         self.assertNotContains(reception, 'data-consultation-fee')
         self.assertNotContains(reception, 'within 17 days')
-        self.assertNotContains(reception, '₹678.50')
+        self.assertNotContains(reception, 'â‚¹678.50')
 
         policy.studio_publish_consultation_policy = True
         policy.save(update_fields=['studio_publish_consultation_policy'])
         public = self.get('/book-appointment/')
-        self.assertContains(public, '₹678.50')
+        self.assertContains(public, 'â‚¹678.50')
         self.assertContains(public, 'One follow-up consultation for the same concern is included within 17 days.')
 
         policy.follow_up_included = False
         policy.save(update_fields=['follow_up_included'])
         fee_only = self.get('/book-appointment/')
-        self.assertContains(fee_only, '₹678.50')
+        self.assertContains(fee_only, 'â‚¹678.50')
         self.assertContains(fee_only, 'Ask reception about follow-up arrangements.')
         self.assertNotContains(fee_only, 'within 17 days')
 

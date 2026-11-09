@@ -1,5 +1,5 @@
 {% load static wagtailcore_tags wagtailimages_tags editorial_studio studio_v4_creative %}{% studio_content as content %}{% v4_creative_enabled as creative_review %}
-<div class="st v3 v4" data-v4{% if creative_review %} data-v4-creative-motion{% endif %} data-v3 data-studio data-cover="{{ request.GET.cover|default:'publication' }}">
+<div class="st v3 v4" data-v4{% if creative_review %} data-v4-creative-motion{% endif %} data-v3 data-studio data-cover="{% if not studio_v4_release %}{{ request.GET.cover|default:'publication' }}{% else %}publication{% endif %}">
 {% include "home/studio_v4/header.html" %}
 <main id="main-content" tabindex="-1">
 {% include "home/studio_v4/scenes/cover.html" %}
@@ -13,4 +13,4 @@
 {% include "home/studio_v4/scenes/journal.html" %}
 {% include "home/studio_v4/branches.html" with home=True %}
 {% include "home/studio_v4/scenes/visit-close.html" %}
-{% if request.GET.specimen %}{% include "home/studio_v4/specimen.html" %}{% endif %}</main>{% include "home/studio_v4/footer.html" %}<div class="st-page-progress" data-st-progress aria-hidden="true"></div></div>
+{% if not studio_v4_release and request.GET.specimen %}{% include "home/studio_v4/specimen.html" %}{% endif %}</main>{% include "home/studio_v4/footer.html" %}<div class="st-page-progress" data-st-progress aria-hidden="true"></div></div>

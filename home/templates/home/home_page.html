@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% load static wagtailcore_tags wagtailimages_tags exact_pages editorial_v5 editorial_complete %}
 {% block title %}{% if complete_home_enabled %}{% complete_document_title %}{% else %}{{ block.super }}{% endif %}{% endblock %}
-{% block body_class %}cms-home-page{% if flagship_preview_enabled %} flagship-preview{% elif editorial_v37_enabled and request.GET.prototype == 'v5' %} v5-preview{% elif editorial_v37_enabled and request.GET.prototype == 'v5-1' %} v5-preview v51-preview{% endif %}{% endblock %}
-{% block public_styles %}{% if not flagship_preview_enabled %}{{ block.super }}{% endif %}{% endblock %}
-{% block site_header %}{% if not flagship_preview_enabled %}{{ block.super }}{% endif %}{% endblock %}
-{% block site_footer %}{% if not flagship_preview_enabled %}{{ block.super }}{% endif %}{% endblock %}
-{% block public_scripts %}{% if not flagship_preview_enabled %}{{ block.super }}{% else %}<script src="{% static 'js/analytics-events.js' %}" defer></script>{% endif %}{% endblock %}
-{% block legacy_release_styles %}{% if editorial_v37_enabled and request.GET.prototype == 'v5-1' %}{# V5.1 supplies its own composition; do not load the superseded v24 page layer. #}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block body_class %}cms-home-page{% if flagship_preview_enabled or studio_v4_enabled %} flagship-preview{% elif editorial_v37_enabled and editorial_prototype == 'v5' %} v5-preview{% elif editorial_v37_enabled and editorial_prototype == 'v5-1' %} v5-preview v51-preview{% endif %}{% endblock %}
+{% block public_styles %}{% if not flagship_preview_enabled and not studio_v4_enabled %}{{ block.super }}{% endif %}{% endblock %}
+{% block site_header %}{% if not flagship_preview_enabled and not studio_v4_enabled %}{{ block.super }}{% endif %}{% endblock %}
+{% block site_footer %}{% if not flagship_preview_enabled and not studio_v4_enabled %}{{ block.super }}{% endif %}{% endblock %}
+{% block public_scripts %}{% if not flagship_preview_enabled and not studio_v4_enabled %}{{ block.super }}{% else %}<script src="{% static 'js/analytics-events.js' %}" defer></script>{% endif %}{% endblock %}
+{% block legacy_release_styles %}{% if editorial_v37_enabled and editorial_prototype == 'v5-1' %}{# V5.1 supplies its own composition; do not load the superseded v24 page layer. #}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block extra_head %}
   {% if studio_v4_enabled %}
     {% include "home/studio_v4/assets.html" %}
@@ -17,14 +17,14 @@
   {% elif flagship_preview_enabled %}
     {% include "home/editorial_v37/flagship_assets.html" %}
   {% elif editorial_v37_enabled %}
-    {% if request.GET.prototype == 'v5-1' %}
+    {% if editorial_prototype == 'v5-1' %}
       {% v5_physician as v5_doctor %}
       {% if v5_doctor.photo %}
       {% image v5_doctor.photo max-300x460 format-webp as v51_portrait_sm %}
       {% image v5_doctor.photo max-596x900 format-webp as v51_portrait_lg %}
       <link rel="preload" as="image" href="{{ v51_portrait_sm.url }}" imagesrcset="{{ v51_portrait_sm.url }} {{ v51_portrait_sm.width }}w, {{ v51_portrait_lg.url }} {{ v51_portrait_lg.width }}w" imagesizes="(max-width: 600px) 164px, (max-width: 900px) 240px, 296px" fetchpriority="high">
       {% endif %}
-    {% elif request.GET.prototype == 'v5' %}
+    {% elif editorial_prototype == 'v5' %}
       {% v5_physician as v5_doctor %}
       {% if v5_doctor.photo %}
       {% image v5_doctor.photo max-300x460 format-webp as v5_portrait_sm %}
@@ -41,20 +41,20 @@
       <link rel="preload" as="image" href="{{ homepage_hero_lg.url }}" imagesrcset="{{ homepage_hero_sm.url }} 420w, {{ homepage_hero_lg.url }} 596w" imagesizes="(max-width: 780px) calc(100vw - 28px), 40vw" fetchpriority="high">
     {% endif %}
     {% include "home/partials/editorial_v37_assets.html" %}
-    {% if request.GET.prototype == 'v5-1' %}
+    {% if editorial_prototype == 'v5-1' %}
       <link rel="stylesheet" href="{% static 'css/editorial-v37-v5.css' %}">
       <link rel="stylesheet" href="{% static 'css/editorial-v37-v51.css' %}">
-    {% elif request.GET.prototype == 'v5' %}
+    {% elif editorial_prototype == 'v5' %}
       <link rel="stylesheet" href="{% static 'css/editorial-v37-v5.css' %}">
-    {% elif request.GET.prototype == 'art-direction-v4' or request.GET.prototype == 'v4' %}
+    {% elif editorial_prototype == 'art-direction-v4' or editorial_prototype == 'v4' %}
       <link rel="stylesheet" href="{% static 'css/editorial-v37-v4.css' %}">
-    {% elif request.GET.prototype == 'interactive-v3' or request.GET.prototype == 'v3' or request.GET.prototype == 'skin-seen-differently' %}
+    {% elif editorial_prototype == 'interactive-v3' or editorial_prototype == 'v3' or editorial_prototype == 'skin-seen-differently' %}
       <link rel="stylesheet" href="{% static 'css/editorial-v37-v3.css' %}">
-    {% elif request.GET.prototype == 'living-skin' or request.GET.prototype == 'living-skin-v2' or request.GET.prototype == 'direction3' %}
+    {% elif editorial_prototype == 'living-skin' or editorial_prototype == 'living-skin-v2' or editorial_prototype == 'direction3' %}
       <link rel="stylesheet" href="{% static 'css/editorial-v37-living-skin.css' %}">
-    {% elif request.GET.prototype == 'direction1' or request.GET.prototype == 'atlas' %}
+    {% elif editorial_prototype == 'direction1' or editorial_prototype == 'atlas' %}
       <link rel="stylesheet" href="{% static 'css/editorial-v37-prototype1.css' %}">
-    {% elif request.GET.prototype == 'direction2' or request.GET.prototype == 'atelier' %}
+    {% elif editorial_prototype == 'direction2' or editorial_prototype == 'atelier' %}
       <link rel="stylesheet" href="{% static 'css/editorial-v37-prototype2.css' %}">
     {% endif %}
   {% else %}
@@ -74,19 +74,19 @@
     {% include "home/studio/homepage.html" %}
   {% elif flagship_preview_enabled %}
     {% if care_edition_enabled %}{% include "home/care/homepage.html" %}{% else %}{% include "home/editorial_v37/prototype_flagship.html" %}{% endif %}
-  {% elif request.GET.prototype == 'v5-1' %}
+  {% elif editorial_prototype == 'v5-1' %}
     {% include "home/editorial_v37/prototype_v51.html" %}
-  {% elif request.GET.prototype == 'v5' %}
+  {% elif editorial_prototype == 'v5' %}
     {% include "home/editorial_v37/prototype_v5.html" %}
-  {% elif request.GET.prototype == 'art-direction-v4' or request.GET.prototype == 'v4' %}
+  {% elif editorial_prototype == 'art-direction-v4' or editorial_prototype == 'v4' %}
     {% include "home/editorial_v37/prototype_v4.html" %}
-  {% elif request.GET.prototype == 'interactive-v3' or request.GET.prototype == 'v3' or request.GET.prototype == 'skin-seen-differently' %}
+  {% elif editorial_prototype == 'interactive-v3' or editorial_prototype == 'v3' or editorial_prototype == 'skin-seen-differently' %}
     {% include "home/editorial_v37/prototype_v3.html" %}
-  {% elif request.GET.prototype == 'living-skin' or request.GET.prototype == 'living-skin-v2' or request.GET.prototype == 'direction3' %}
+  {% elif editorial_prototype == 'living-skin' or editorial_prototype == 'living-skin-v2' or editorial_prototype == 'direction3' %}
     {% include "home/editorial_v37/prototype_living_skin.html" %}
-  {% elif request.GET.prototype == 'direction1' or request.GET.prototype == 'atlas' %}
+  {% elif editorial_prototype == 'direction1' or editorial_prototype == 'atlas' %}
     {% include "home/editorial_v37/prototype_direction1.html" %}
-  {% elif request.GET.prototype == 'direction2' or request.GET.prototype == 'atelier' %}
+  {% elif editorial_prototype == 'direction2' or editorial_prototype == 'atelier' %}
     {% include "home/editorial_v37/prototype_direction2.html" %}
   {% else %}
     {% include "home/editorial_v37/homepage.html" %}
@@ -124,17 +124,17 @@
     {% if flagship_rich_enabled %}<script src="{% static 'ui/flagship-rich.js' %}" type="module"></script>{% endif %}
     {% if complete_home_enabled %}<script src="{% static 'ui/complete.js' %}" type="module"></script>{% endif %}
     {% if care_edition_enabled %}<script src="{% static 'ui/care-edition.js' %}" type="module"></script>{% endif %}
-  {% elif editorial_v37_enabled and request.GET.prototype == 'v5-1' %}
+  {% elif editorial_v37_enabled and editorial_prototype == 'v5-1' %}
     <script src="{% static 'js/editorial-v37-v51.js' %}" defer></script>
-  {% elif editorial_v37_enabled and request.GET.prototype == 'v5' %}
+  {% elif editorial_v37_enabled and editorial_prototype == 'v5' %}
     <script src="{% static 'js/editorial-v37-v5.js' %}" defer></script>
-  {% elif editorial_v37_enabled and request.GET.prototype == 'art-direction-v4' or editorial_v37_enabled and request.GET.prototype == 'v4' %}
+  {% elif editorial_v37_enabled and editorial_prototype == 'art-direction-v4' or editorial_v37_enabled and editorial_prototype == 'v4' %}
     <script src="{% static 'js/editorial-v37-v4.js' %}" defer></script>
-  {% elif editorial_v37_enabled and request.GET.prototype == 'interactive-v3' or editorial_v37_enabled and request.GET.prototype == 'v3' or editorial_v37_enabled and request.GET.prototype == 'skin-seen-differently' %}
+  {% elif editorial_v37_enabled and editorial_prototype == 'interactive-v3' or editorial_v37_enabled and editorial_prototype == 'v3' or editorial_v37_enabled and editorial_prototype == 'skin-seen-differently' %}
     <script src="{% static 'js/editorial-v37-v3.js' %}" defer></script>
-  {% elif editorial_v37_enabled and request.GET.prototype == 'living-skin' or editorial_v37_enabled and request.GET.prototype == 'living-skin-v2' or editorial_v37_enabled and request.GET.prototype == 'direction3' %}
+  {% elif editorial_v37_enabled and editorial_prototype == 'living-skin' or editorial_v37_enabled and editorial_prototype == 'living-skin-v2' or editorial_v37_enabled and editorial_prototype == 'direction3' %}
     <script src="{% static 'js/editorial-v37-living-skin.js' %}" defer></script>
-  {% elif editorial_v37_enabled and request.GET.prototype %}
+  {% elif editorial_v37_enabled and editorial_prototype %}
     <script src="{% static 'js/editorial-v37-prototypes.js' %}" defer></script>
   {% endif %}
   {% if not editorial_v37_enabled %}
