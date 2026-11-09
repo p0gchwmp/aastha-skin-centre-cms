@@ -17,11 +17,8 @@
     {% v4_topic story as cover %}{% v4_artwork story.slug as artwork %}{% pageurl story as story_url %}
     <article id="story-{{ story.slug }}"{% if artwork %} class="v4-journal-artwork" data-artwork-placement="p02-journal"{% elif not cover.photo %} class="v4-journal-type"{% endif %}>
       <div class="v4-story-cover">
-        {% if artwork %}
-          <figure>
-            {% include "home/studio_v4/artwork.html" with artwork_sizes='(max-width: 390px) calc(100vw - 88px), (max-width: 700px) 42vw, min(29vw, 320px)' %}
-            <figcaption class="v4-artwork-caption"><cite>{{ artwork.title }}</cite><span>Illustrated portrait · fictional subject</span></figcaption>
-          </figure>
+        {% if artwork.text_only %}
+          {% include "home/studio_v4/pih-plate.html" %}
         {% elif forloop.first %}
           {% include "home/studio_v4/scenes/topic-cover.html" with journal_frame='featured' %}
         {% else %}

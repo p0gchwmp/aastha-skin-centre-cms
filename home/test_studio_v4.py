@@ -50,6 +50,10 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
                 atlas = BeautifulSoup(response.content, "html.parser")
                 self.assertEqual(atlas.select_one("[data-atlas-panel]")["data-atlas-panel"], "hair")
                 self.assertNotContains(self.client.get("/"), "/__artwork-review/")
+                for path in ("/blog/", "/blog/post-acne-dark-marks/"):
+                    editorial = self.client.get(path + "?artwork-study=1")
+                    self.assertContains(editorial, 'class="v4-pih-plate"')
+                    self.assertNotContains(editorial, "/__artwork-review/p02")
 
     def test_source_backed_discovery_and_native_fallback(self):
         from bs4 import BeautifulSoup

@@ -16,10 +16,12 @@
       </div>
     {% endif %}
   </div>
-  {% if artwork %}
+  {% if artwork.text_only %}
+    {% include "home/studio_v4/pih-plate.html" %}
+  {% elif artwork %}
     <figure class="v4-artwork-figure">
       {% include "home/studio_v4/artwork.html" with artwork_priority=True artwork_sizes='(max-width: 700px) calc(100vw - 66px), (max-width: 950px) 38vw, min(42vw, 540px)' %}
-      <figcaption class="v4-artwork-caption"><cite>{{ artwork.title }}</cite><span>{% if artwork.id == 'p02' %}Illustrated portrait · fictional subject{% else %}Symbolic illustration{% endif %}</span></figcaption>
+      <figcaption class="v4-artwork-caption"><cite>{{ artwork.title }}</cite><span>Symbolic illustration</span></figcaption>
     </figure>
   {% elif topic.photo %}
     <figure class="v4-reading-plate">

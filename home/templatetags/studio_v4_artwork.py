@@ -9,7 +9,6 @@ TREATMENT = "/treatments/acne-scar-treatment/"
 REVIEW_PATHS = {"/", "/blog/", ARTICLE, TREATMENT}
 PLACEMENTS = {
     "hair": ("p01", "The Architecture of a Strand", "An engraved sweep of hair and a suspended red staircase."),
-    "post-acne-dark-marks": ("p02", "What Remains", "A print portrait with faint dark marks across the lower cheek and jaw."),
     "acne-scar-treatment": ("p03", "The Unfolding Folio", "Layered paper folds in forest green, burgundy and ivory."),
 }
 ALLOWED = {
@@ -38,6 +37,8 @@ def v4_artwork(context, key):
     request = context.get("request")
     if not active(request) or key not in ALLOWED[request.path]:
         return None
+    if key == "post-acne-dark-marks":
+        return {"id": "p02", "text_only": True}
     study, title, alt = PLACEMENTS[key]
     path = f"/__artwork-review/{study}"
     widths = (360, 540, 640, 760, 1086)
