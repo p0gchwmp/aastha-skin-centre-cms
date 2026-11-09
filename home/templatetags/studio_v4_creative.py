@@ -31,6 +31,16 @@ CONTEXT = {
     "contact": ("Find the right clinic", ("karan", "paloura", "booking")),
 }
 
+GUIDE_CATEGORIES = (
+    ("skin", "Concerns", "Start with a skin or hair concern.", ("skin", "hair", "journal")),
+    ("care", "Treatments", "Read the published treatment guides.", ("care",)),
+    ("clinics", "Clinics", "Find both Jammu clinics and their consultation hours.", ("locations", "karan", "paloura")),
+    ("visit", "Booking", "Plan a consultation or contact reception.", ("booking", "reception", "doctor")),
+)
+GUIDE_CATEGORY_BY_ROUTE = {
+    route: key for key, _, _, routes in GUIDE_CATEGORIES for route in routes
+}
+
 
 @register.simple_tag
 def v4_creative_enabled():
@@ -59,10 +69,10 @@ def v4_guide(context):
             continue
         url = page.get_url(request=request)
         if url and url != request.path:
-            links[key] = (url, DESTINATIONS[key][1])
+            links[key] = (url, DESTINATIONS[key][1], GUIDE_CATEGORY_BY_ROUTE[key])
     if "hair" not in links and "care" in links:
         # The treatment directory has a verified, shareable hair category.
-        links["hair"] = (links["care"][0] + "?concern=hair", DESTINATIONS["hair"][1])
+        links["hair"] = (links["care"][0] + "?concern=hair", DESTINATIONS["hair"][1], "skin")
 
     family = context.get("complete_family") or "home"
     if current and current.url_path.startswith(root + "conditions/"):
@@ -70,4 +80,10 @@ def v4_guide(context):
     title, suggested = CONTEXT.get(family, CONTEXT["home"])
     primary = [links[key] for key in suggested if key in links]
     secondary = [link for key, link in links.items() if key not in suggested]
-    return {"title": title, "primary": primary, "secondary": secondary}
+    categories = [
+        {"key": key, "label": label, "intro": intro,
+         "links": [links[route] for route in routes if route in links]}
+        for key, label, intro, routes in GUIDE_CATEGORIES
+        if key == "visit" or any(route in links for route in routes)
+    ]
+    return {"title": title, "primary": primary, "secondary": secondary, "categories": categories}
