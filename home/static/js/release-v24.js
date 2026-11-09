@@ -94,7 +94,6 @@
         data.get('gender') ? `Gender: ${data.get('gender')}` : '',
         `Clinic: ${data.get('clinic') || 'No preference'}`,
         `Concern: ${data.get('concern') || ''}`,
-        data.get('opd') ? `OPD / patient number: ${data.get('opd')}` : '',
         data.get('date') ? `Preferred date: ${data.get('date')}` : '',
         `Preferred time: ${data.get('time') || 'Any available time'}`,
         data.get('message') ? `Message: ${data.get('message')}` : ''

@@ -206,7 +206,6 @@ class EditorialV37RolloutTests(SimpleTestCase):
             'name="mobile"',
             'name="clinic"',
             'name="concern"',
-            'name="opd"',
             'name="date"',
             'name="time"',
             'name="consent"',
@@ -217,6 +216,7 @@ class EditorialV37RolloutTests(SimpleTestCase):
             with self.subTest(contract=contract):
                 self.assertIn(contract, source)
         self.assertNotIn('name="patient_type"', source)
+        self.assertNotIn('name="opd"', source)
 
     def test_editorial_homepage_uses_production_routes_and_restored_care_story(self):
         root = Path(__file__).resolve().parents[1] / "home" / "templates" / "home"

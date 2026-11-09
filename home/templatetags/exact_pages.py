@@ -370,7 +370,9 @@ def exact_page_main(context):
         # current form contract at render time for the fallback page.
         soup = BeautifulSoup(source, "html.parser")
         for form in soup.select("form[data-appointment-form]"):
-            for field in form.select('[name="patient_type"]'):
+            for field in form.select(
+                '[name="patient_type"], [name="opd"], [name="opd_number"], [name="patient_number"]'
+            ):
                 label = field.find_parent("label")
                 if label and len(label.select("input, select, textarea")) == 1:
                     label.decompose()
@@ -379,9 +381,9 @@ def exact_page_main(context):
                         for associated in form.find_all("label", attrs={"for": field_id}):
                             associated.decompose()
                     field.decompose()
-            for opd in form.select("[data-opd-field]"):
-                opd.attrs.pop("hidden", None)
-                del opd["data-opd-field"]
+            for container in form.select("[data-opd-field]"):
+                if not container.select("input, select, textarea"):
+                    container.decompose()
         source = str(soup)
     return mark_safe(source)
 

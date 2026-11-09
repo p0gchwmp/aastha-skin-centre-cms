@@ -63,7 +63,6 @@
       const date = valueFor(data, "date", "preferred_date");
       const time = valueFor(data, "time", "preferred_time");
       const concern = valueFor(data, "concern");
-      const opd = valueFor(data, "opd", "opd_number", "patient_number");
       const age = valueFor(data, "age");
       const gender = valueFor(data, "gender");
       const note = valueFor(data, "message", "notes");
@@ -76,7 +75,6 @@
         gender ? `Gender: ${gender}` : "",
         `Clinic: ${clinic}`,
         concern ? `Concern: ${concern}` : "",
-        opd ? `OPD / patient number: ${opd}` : "",
         date ? `Preferred date: ${date}` : "",
         `Preferred time: ${time || "Any available time"}`,
         note ? `Message: ${note}` : "",
@@ -92,7 +90,7 @@
       const whatsappUrl = configuredUrl || `https://wa.me/91${whatsappNumber}`;
 
       // Deliberately expose only non-sensitive conversion dimensions. Patient
-      // names, mobile numbers, concerns, notes and OPD numbers are never sent to
+      // names, mobile numbers, concerns and notes are never sent to
       // analytics.
       document.dispatchEvent(
         new CustomEvent("aastha:appointment-request-opened", {

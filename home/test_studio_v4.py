@@ -119,8 +119,32 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
         booking = self.get('/book-appointment/')
         self.assertNotContains(booking, 'name="patient_type"')
         self.assertNotContains(booking, 'A little help with the request')
-        self.assertContains(booking, 'name="opd"')
+        self.assertNotContains(booking, 'name="opd"')
+        self.assertNotContains(booking, 'OPD or patient number')
         self.assertContains(booking, 'Confirm same-day doctor availability')
+
+    def test_legacy_booking_suppresses_historical_patient_identifiers(self):
+        from home.models import ExactPageLayout
+
+        source = (
+            '<form data-appointment-form><label>Name<input name="name"></label>'
+            '<label>OPD<input name="opd"></label>'
+            '<div data-opd-field hidden><label for="old-opd">OPD number</label>'
+            '<input id="old-opd" name="opd_number"></div>'
+            '<label>Patient number<input name="patient_number"></label>'
+            '<label>Patient Type<select name="patient_type"></select></label></form>'
+        )
+        layout, _ = ExactPageLayout.objects.update_or_create(
+            path='/book-appointment/', defaults={'html': source, 'enabled': True},
+        )
+        with patch.dict(os.environ, {'AASTHA_EDITORIAL_V37': '0'}):
+            response = self.client.get('/book-appointment/')
+        self.assertContains(response, 'name="name"')
+        for name in ('opd', 'opd_number', 'patient_number', 'patient_type'):
+            self.assertNotContains(response, f'name="{name}"')
+        self.assertNotContains(response, 'data-opd-field')
+        layout.refresh_from_db()
+        self.assertEqual(layout.html, source)
 
     def test_builder_and_hybrid_keep_editor_authored_sections(self):
         from home.models import TreatmentPage
