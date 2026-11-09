@@ -2,5 +2,6 @@
 {% if creative_review %}
   <link rel="stylesheet" href="{% static 'css/studio-v4-creative.css' %}">
   <script src="{% static 'js/studio-v4-guide.js' %}" defer></script>
+  {% if complete_family == 'treatment' %}<script src="{% static 'js/studio-v4-chapters.js' %}" defer></script>{% endif %}
   {% if complete_family == 'booking' %}<script src="{% static 'js/studio-v4-avatar.js' %}" defer></script>{% endif %}
 {% endif %}

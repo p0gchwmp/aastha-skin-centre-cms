@@ -50,6 +50,10 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
         self.assertEqual(v4_considerations({'html': '<h2 id="risks">Risks</h2><p>'+'a'*501+'</p>'}), [])
         self.assertEqual(v4_considerations({'html': '<h2 id="risks">Risks</h2><ul><li>Source list</li></ul><h2 id="other">Other section</h2><p>Do not attribute this paragraph to Risks.</p>'}), [])
 
+    def test_laser_hair_reduction_uses_the_laser_editorial_plate(self):
+        self.assertEqual(v4_topic("laser-hair-reduction")["key"], "laser")
+        self.assertEqual(v4_topic("hair-fall-treatment")["key"], "hair")
+
     def test_condition_and_missing_media_do_not_fabricate_content(self):
         from django.template.loader import render_to_string
         from home.models import ConditionPage

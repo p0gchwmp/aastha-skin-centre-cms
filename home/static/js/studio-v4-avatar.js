@@ -12,6 +12,7 @@ const poses = {
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const mobile = matchMedia("(max-width:950px)");
+const stageVisible = rig => rig.classList.contains("v4-avatar--mobile") === mobile.matches;
 const motionAllowed = () => !reduce.matches && !document.querySelector(".st.is-paused");
 const roots = [...document.querySelectorAll("[data-booking-avatar]")];
 const positions = new WeakMap();
@@ -44,7 +45,7 @@ function express(rig, state, gaze = 0, instant = false) {
   const target = [...pose.brow, ...pose.mouth];
   const previous = positions.get(rig) || { values:[0,0,1.5,2.8], frame:0 };
   cancelAnimationFrame(previous.frame);
-  if (instant || !motionAllowed() || rig.getClientRects().length === 0) {
+  if (instant || !motionAllowed() || !stageVisible(rig)) {
     drawFace(rig,target);
     positions.set(rig,{values:target,frame:0});
     return;
@@ -63,6 +64,7 @@ function express(rig, state, gaze = 0, instant = false) {
 const rigs = roots;
 const form = document.querySelector("[data-appointment-form]");
 if (form && rigs.length) {
+  // Poses use field identity and native validity flags only.
   const controls = [...form.elements].filter(field=>field.willValidate);
   const help = document.querySelector('[data-v4-scene="B03"] details');
   const checked = new Set();
@@ -192,12 +194,12 @@ if (form && rigs.length) {
     rigs.forEach(rig=>delete rig.dataset.state);
     render();
   });
-  rigs.forEach(rig=>rig.classList.add("guide-motion"));
-  render();
+  const startBreathing = () => rigs.forEach(rig => rig.classList.add("guide-motion"));
+  form.addEventListener("focusin", startBreathing, { once: true });
   const blink = setInterval(()=>{
     if (!motionAllowed() || document.hidden) return;
     for (const rig of rigs) {
-      if (!rig.getClientRects().length || !["IDLE","FIELD_FOCUS"].includes(rig.dataset.state)) continue;
+      if (!stageVisible(rig) || !["IDLE","FIELD_FOCUS"].includes(rig.dataset.state)) continue;
       const eyes = [...rig.querySelectorAll(".guide-eye")];
       eyes.forEach((eye, index) => {
         eye.style.setProperty("--blink-speed", index === 0 ? "80ms" : "105ms");

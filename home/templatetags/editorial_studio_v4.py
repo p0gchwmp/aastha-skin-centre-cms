@@ -61,6 +61,7 @@ def v4_topic(page):
     title = flagship_title(getattr(page, 'title', slug.replace('-', ' ')))
     key, photo = 'medical', 'skin-texture'
     for terms, category, image in [
+        (('laser-hair-reduction',), 'laser', 'cotton-detail'),
         (('hair', 'scalp', 'dandruff', 'alopecia'), 'hair', 'comb-study'),
         (('pigment', 'melasma', 'vitiligo', 'sun'), 'pigment', 'skin-daylight'),
         (('acne', 'scar', 'blackhead', 'whitehead'), 'acne', 'skin-hand'),

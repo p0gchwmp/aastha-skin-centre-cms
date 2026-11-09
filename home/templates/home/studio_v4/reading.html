@@ -1,4 +1,4 @@
-{% load wagtailcore_tags editorial_studio editorial_studio_v4 clinical_results %}
+{% load wagtailcore_tags editorial_studio editorial_studio_v4 clinical_results studio_v4_creative %}{% v4_creative_enabled as creative_review %}
 {% v4_topic page as topic %}
 <header class="v4-reading-cover v4-reading-{{ topic.key }}{% if topic.is_article %} v4-article-cover{% elif topic.is_condition %} v4-condition-cover{% endif %}{% if topic.photo %} has-jacket{% endif %} st-wrap" data-v4-scene="{% if topic.is_article %}A01{% elif topic.is_condition %}C01{% else %}T01{% endif %}">
   <div class="v4-reading-intro">
@@ -33,8 +33,11 @@
       </details>
       <div class="st-reading-meter" aria-hidden="true"><span data-reading-meter></span></div>
       <p data-reading-label>Published guide</p>
-      <details class="v3-reading-points" data-v3-reading-points>
-        <summary><span>Prepare a question</span>{% include "home/studio_v4/icon.html" with icon='book' %}</summary>
+      {% if creative_review and complete_family == 'treatment' and not topic.is_condition %}
+        <div class="v4-chapter-progress" data-v4-chapter hidden aria-hidden="true"><span></span><progress value="0"></progress></div>
+      {% endif %}
+      <details class="v3-reading-points{% if creative_review and complete_family == 'treatment' and not topic.is_condition %} v4-paper-folio{% endif %}" data-v3-reading-points>
+        <summary><span>{% if creative_review and complete_family == 'treatment' and not topic.is_condition %}<small>Consultation notes</small>{% endif %}Prepare a question</span>{% include "home/studio_v4/icon.html" with icon='book' %}</summary>
         <p>Choose reading points you want to discuss. These are the published guide’s headings; they do not recommend a treatment.</p>
         {% for item in complete_article.toc|slice:':6' %}<label><input type="checkbox" value="{{ item.title }}"><span>{{ item.title }}</span></label>{% endfor %}
         <p role="status" data-v3-points-status>No reading points selected.</p>
