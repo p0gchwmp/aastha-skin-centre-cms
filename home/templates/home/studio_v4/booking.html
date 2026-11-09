@@ -1,9 +1,12 @@
+{% load studio_v4_creative %}{% v4_creative_enabled as creative_review %}
+{% with avatar_variant=request.GET.avatar %}
 <noscript><style>.st .appointment-form[hidden]{display:none!important}</style></noscript>
 <header class="v4-request-opening st-wrap" data-v4-scene="B01">
   <h1>Request a<br>consultation.</h1>
   <div>
     <p>Tell reception your preferred branch, date and concern. Prepare a WhatsApp message to review and send.</p>
     <ol aria-label="Request process"><li>Prepare</li><li>Review &amp; send</li><li>Reception confirms</li></ol>
+    {% if creative_review and avatar_variant == 'bloom' %}{% include "home/studio_v4/avatar.html" with avatar_key="hero" %}{% endif %}
   </div>
 </header>
 <div class="v4-request-desk st-wrap">
@@ -14,10 +17,12 @@
     <p class="st-request-fallback"><a href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">Request directly on WhatsApp</a> or <a href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">call reception</a>.</p>
     <p data-v3-form-progress role="status">Complete the required fields to prepare your message.</p>
     <div class="v4-request-errors" data-v4-request-errors role="alert" hidden><p data-v4-error-count></p><ul data-v4-error-list></ul></div>
+    {% if creative_review %}{% include "home/studio_v4/avatar.html" with avatar_key="mobile" %}{% endif %}
     {% include "home/partials/appointment_form.html" with complete_request_form=True %}
     <noscript><p>Use the WhatsApp or telephone links above to request a visit. The message preparation form needs JavaScript.</p></noscript>
   </section>
   <aside data-v4-scene="B03">
+    {% if creative_review and avatar_variant != 'bloom' %}{% include "home/studio_v4/avatar.html" with avatar_key="rail" %}{% endif %}
     <h2>Request first.<br>Reception confirms.</h2>
     <p>The form opens WhatsApp with a prepared message. Review it there and send it to complete your request.</p>
     {% if clinic_locations %}
@@ -35,3 +40,4 @@
     <a class="st-text-link" href="/locations/">Compare the Jammu branches{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
   </aside>
 </div>
+{% endwith %}

@@ -1,0 +1,5 @@
+{% if avatar_variant == 'bloom' %}
+  {% include "home/studio_v4/avatar-stage.html" with avatar_name="Barrier Bloom" body="bloom" body_path="images/studio-v4-avatar/bloom.webp" ink="#492e34" blush="#b26454" fin="#a76050" face_y="-3" eye_rx="6.5" eye_ry="5.9" %}
+{% else %}
+  {% include "home/studio_v4/avatar-stage.html" with avatar_name="Derma Dew" body="dew" body_path="images/studio-v4-avatar/dew.webp" ink="#214c3d" blush="#a8665d" fin="#739b83" face_y="4.5" eye_rx="5.9" eye_ry="7.3" %}
+{% endif %}

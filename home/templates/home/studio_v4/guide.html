@@ -1,0 +1,27 @@
+{% load static studio_v4_creative %}
+{% v4_guide as guide %}
+{% if guide %}
+<details class="v4-guide" data-v4-guide>
+  <summary id="aastha-guide" class="v4-guide-trigger">
+    <span class="v4-guide-mark" aria-hidden="true"></span> Aastha Guide
+    <span class="v4-guide-toggle" aria-hidden="true"></span>
+  </summary>
+  <div class="v4-guide-panel">
+    <div class="v4-guide-intro">
+      <div class="v4-guide-portrait" aria-hidden="true"></div>
+      <p>A guide to the clinic and its published information.</p>
+    </div>
+    <div class="v4-guide-content">
+      <h2>{{ guide.title }}</h2>
+      <nav aria-label="Suggested destinations" class="v4-guide-primary">
+        {% for url, label in guide.primary %}<a href="{{ url }}">{{ label }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% endfor %}
+      </nav>
+      <nav aria-label="More Aastha destinations" class="v4-guide-more">
+        {% for url, label in guide.secondary %}<a href="{{ url }}">{{ label }}</a>{% endfor %}
+        <a href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">Call reception</a>
+        <a href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp reception</a>
+      </nav>
+    </div>
+  </div>
+</details>
+{% endif %}

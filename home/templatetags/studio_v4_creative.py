@@ -1,0 +1,74 @@
+"""Route-aware, read-only navigation for the optional V4 review guide."""
+from django import template
+from django.conf import settings
+from wagtail.models import Page, Site
+
+register = template.Library()
+
+DESTINATIONS = {
+    "skin": ("conditions", "Skin concerns"),
+    "hair": ("conditions/hair-loss", "Hair & scalp"),
+    "care": ("treatments", "Treatments"),
+    "doctor": ("dr-cheena-langer", "Meet Dr. Cheena Langer"),
+    "journal": ("blog", "Skin journal"),
+    "locations": ("locations", "Jammu clinics"),
+    "karan": ("locations/karan-nagar", "Karan Nagar / Amphalla"),
+    "paloura": ("locations/paloura", "Paloura Chowk"),
+    "booking": ("book-appointment", "Request a consultation"),
+    "reception": ("contact", "Contact reception"),
+}
+CONTEXT = {
+    "home": ("Where would you like to start?", ("skin", "doctor", "booking")),
+    "concern": ("Explore a concern", ("care", "hair", "doctor")),
+    "directory": ("Explore a concern", ("skin", "hair", "care")),
+    "treatment": ("From reading to consultation", ("doctor", "skin", "booking")),
+    "journal": ("Keep reading and exploring", ("skin", "care", "doctor")),
+    "article": ("Keep reading and exploring", ("journal", "skin", "doctor")),
+    "doctor": ("Plan a visit with Dr. Langer", ("locations", "booking", "reception")),
+    "locations": ("Plan your visit", ("karan", "paloura", "reception")),
+    "location": ("Plan your visit", ("locations", "booking", "reception")),
+    "booking": ("Prepare for your visit", ("locations", "doctor", "reception")),
+    "contact": ("Find the right clinic", ("karan", "paloura", "booking")),
+}
+
+
+@register.simple_tag
+def v4_creative_enabled():
+    return getattr(settings, "STUDIO_V4_CREATIVE_REVIEW", False)
+
+
+@register.simple_tag(takes_context=True)
+def v4_guide(context):
+    request = context.get("request")
+    if not request or not getattr(settings, "STUDIO_V4_CREATIVE_REVIEW", False):
+        return {}
+    site = Site.find_for_request(request)
+    if not site:
+        return {}
+    root = site.root_page.url_path
+    paths = {key: f"{root}{slug}/" for key, (slug, _) in DESTINATIONS.items()}
+    pages = {
+        page.url_path: page
+        for page in Page.objects.live().public().filter(url_path__in=paths.values())
+    }
+    links = {}
+    current = context.get("page")
+    for key, path in paths.items():
+        page = pages.get(path)
+        if not page:
+            continue
+        url = page.get_url(request=request)
+        if url and url != request.path:
+            links[key] = (url, DESTINATIONS[key][1])
+    if "hair" not in links and "care" in links:
+        # The treatment directory has a verified, shareable hair category.
+        links["hair"] = (links["care"][0] + "?concern=hair", DESTINATIONS["hair"][1])
+
+    family = context.get("complete_family") or "home"
+    if current and current.url_path.startswith(root + "conditions/"):
+        family = "concern"
+    title, suggested = CONTEXT.get(family, CONTEXT["home"])
+    primary = [links[key] for key in suggested if key in links]
+    secondary = [link for key, link in links.items() if key not in suggested]
+    return {"title": title, "primary": primary, "secondary": secondary}
+

@@ -1,0 +1,10 @@
+<defs><clipPath id="avatar-{{ avatar_key }}-{{ side }}"><ellipse cx="{{ eye_x }}" cy="58" rx="{{ eye_rx }}" ry="{{ eye_ry }}"/></clipPath></defs>
+<g class="guide-eye">
+  <ellipse cx="{{ eye_x }}" cy="58" rx="{{ eye_rx }}" ry="{{ eye_ry }}" fill="#fffaf0" stroke="{{ ink }}" stroke-width="1.2"/>
+  <g clip-path="url(#avatar-{{ avatar_key }}-{{ side }})">
+    <g class="guide-pupil">
+      <ellipse cx="{{ eye_x }}" cy="58.7" rx="3.4" ry="4.15" fill="{{ ink }}"/>
+      <circle cx="{{ eye_x }}" cy="56.4" r="1.12" fill="#fffaf0" transform="translate(-1.15 0)"/>
+    </g>
+  </g>
+</g>
