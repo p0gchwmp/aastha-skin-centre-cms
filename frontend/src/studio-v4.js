@@ -2,6 +2,22 @@ import './studio-v3.js';
 import {scroll} from 'motion';
 const root=document.querySelector('[data-v4]');
 if(root){
+ if (root.hasAttribute('data-v4-creative-motion')) {
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  let mounted = false;
+  const mount = () => {
+   if (mounted || preference.matches || root.classList.contains('is-paused')) return;
+   mounted = true;
+   import('./creative-motion.js').then(({ mountCreativeMotion }) => {
+    mountCreativeMotion(root);
+    root.dataset.v4MotionReady = '';
+   }).catch(() => { mounted = false; });
+  };
+  root.addEventListener('studio:motion', mount);
+  if (document.readyState === 'complete') mount();
+  else window.addEventListener('load', mount, { once: true });
+ }
+
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),moving=()=>!reduced.matches&&!root.classList.contains('is-paused');
  if(root.querySelector('.v4-question-cover'))root.querySelectorAll('[data-v4-concern-jump]').forEach(link=>link.addEventListener('click',event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const choice=root.querySelector(`[data-atlas-choice="${link.dataset.v4ConcernJump}"]`);if(!choice)return;event.preventDefault();choice.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:event.detail}));history.pushState({},'',link.hash);root.querySelector('#skin-atlas').scrollIntoView({behavior:moving()&&event.detail!==0?'smooth':'instant',block:'start'});if(event.detail===0)choice.focus({preventScroll:true})}));
  root.querySelectorAll('.st-desktop-nav a,.v4-menu-panel nav a').forEach(a=>{if(new URL(a.href).pathname===location.pathname)a.setAttribute('aria-current','page')});

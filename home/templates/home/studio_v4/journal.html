@@ -1,4 +1,4 @@
-{% load wagtailcore_tags editorial_studio editorial_studio_v4 %}
+{% load wagtailcore_tags editorial_studio editorial_studio_v4 studio_v4_creative %}{% v4_creative_enabled as creative_review %}
 <header class="v4-journal-masthead st-wrap" data-v4-scene="J01">
   <p class="v4-editorial-label">Aastha publications</p>
   <h1>The skin journal.</h1>
@@ -8,6 +8,9 @@
     <button type="button" class="st-text-link" data-v3-journal-view aria-pressed="false" hidden>Fan the covers{% include "home/studio_v4/icon.html" with icon='book' %}</button>
   </div>
   <p class="st-note">Journal imagery is illustrative.</p>
+  {% if creative_review and request.GET.scroll == "compare" %}
+    <button type="button" data-v4-scroll-proof class="st-text-link" aria-pressed="false" hidden>Smooth wheel scrolling</button>
+  {% endif %}
 </header>
 <section class="v4-journal-covers st-wrap" id="journal-index" data-v3-journal data-v4-scene="J02" aria-label="Published articles">
   {% for story in complete_journal %}

@@ -1,5 +1,5 @@
-{% load static wagtailcore_tags wagtailimages_tags editorial_studio %}{% studio_content as content %}
-<div class="st v3 v4" data-v4 data-v3 data-studio data-cover="{{ request.GET.cover|default:'publication' }}">
+{% load static wagtailcore_tags wagtailimages_tags editorial_studio studio_v4_creative %}{% studio_content as content %}{% v4_creative_enabled as creative_review %}
+<div class="st v3 v4" data-v4{% if creative_review %} data-v4-creative-motion{% endif %} data-v3 data-studio data-cover="{{ request.GET.cover|default:'publication' }}">
 {% include "home/studio_v4/header.html" %}
 <main id="main-content">
 {% include "home/studio_v4/scenes/cover.html" %}

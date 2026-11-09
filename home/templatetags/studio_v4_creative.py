@@ -71,4 +71,3 @@ def v4_guide(context):
     primary = [links[key] for key in suggested if key in links]
     secondary = [link for key, link in links.items() if key not in suggested]
     return {"title": title, "primary": primary, "secondary": secondary}
-
