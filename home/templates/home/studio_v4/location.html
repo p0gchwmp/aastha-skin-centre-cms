@@ -1,7 +1,64 @@
 {% load wagtailcore_tags wagtailimages_tags editorial_studio_v3 %}
-{% if complete_clinic %}<header class="st-location-cover v4-location-identity st-wrap" data-v4-scene="L01"><h1>{% if complete_clinic %}{{ complete_clinic.name }}.{% else %}Aastha,  <br>in Jammu.{% endif %}</h1><div><p>{% if complete_clinic %}<span class="v4-branch-address">{{ complete_clinic.address }}</span>{% else %}Karan Nagar / Amphalla and Paloura. <br>Two branches for your visit.{% endif %}</p><a href="#jammu-clinics" class="st-text-link">Plan your visit{% include "home/studio_v4/icon.html" with icon='pin' %}</a>{% if complete_clinic %}<button type="button" data-v4-copy-address="{{ complete_clinic.address }}" disabled>Copy address{% include "home/studio_v4/icon.html" with icon='copy' %}</button><p role="status" data-v4-address-status class="v4-address-status"></p>{% endif %}</div></header>{% endif %}
-{% if complete_clinic.hero_image %}<figure class="st-location-photo st-wrap">{% image complete_clinic.hero_image max-1440x1000 format-webp loading="lazy" decoding="async" %}<figcaption>{{ complete_clinic.name }}</figcaption></figure>{% endif %}
-{% if complete_clinic %}<section class="st-arrival-card v4-arrival-card st-wrap" aria-labelledby="arrival-heading"><h2 id="arrival-heading">Your visit, <br>at a glance.</h2><div><span>Clinic hours</span><strong>10:00 AM–8:00 PM</strong><span>Dr. Cheena Langer</span><strong>{{ complete_clinic|v3_doctor_slot }}</strong><p>Confirm the day’s doctor availability with reception.</p></div><a class="st-button" href="{{ complete_clinic.google_maps_url }}" target="_blank" rel="noopener">Open directions{% include "home/studio_v4/icon.html" with icon='pin' %}</a></section>{% endif %}
-{% if complete_clinic %}{% include "home/studio_v4/branches.html" %}{% else %}{% include "home/studio_v4/branches.html" with index=True %}{% endif %}
-<section class="st-visit-preparation v4-visit-preparation st-wrap" data-v4-scene="L03"><h2>A little <br>preparation.</h2><div><p>Before travelling, contact reception to confirm your preferred branch, date and doctor availability.</p><fieldset data-visit-checklist><legend>Your visit checklist</legend><label><input type="checkbox">I have chosen a branch.</label><label><input type="checkbox">I have confirmed availability with reception.</label><label><input type="checkbox">I have checked the directions.</label><p data-checklist-status role="status">Your checklist stays on this page.</p></fieldset><a class="st-text-link" href="/book-appointment/">Prepare a request{% include "home/studio_v4/icon.html" with icon='calendar' %}</a></div></section>
-{% if complete_clinic %}<nav class="v4-neighbour-branch st-wrap" aria-label="Other Jammu branch">{% if complete_clinic.slug == 'paloura' %}<a href="/locations/karan-nagar/">Also in Karan Nagar / Amphalla{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% else %}<a href="/locations/paloura/">Also in Paloura{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% endif %}</nav>{% endif %}{% if complete_clinic.directions %}<section class="st-profile-story st-wrap"><h2>Getting here.</h2><div class="st-prose">{{ complete_clinic.directions|richtext }}</div></section>{% endif %}
+{% if complete_clinic %}
+  <header class="v4-branch-opening st-wrap v4-branch-{{ complete_clinic.slug }}" data-v4-scene="L01">
+    <div>
+      <p class="v4-editorial-label">Aastha clinics <span>Jammu, India</span></p>
+      <h1>{{ complete_clinic.name }}</h1>
+      <address>{{ complete_clinic.address }}</address>
+      <div class="st-actions">
+        {% if complete_clinic.google_maps_url %}<a class="st-button" href="{{ complete_clinic.google_maps_url }}" target="_blank" rel="noopener">Open directions{% include "home/studio_v4/icon.html" with icon='pin' %}</a>{% endif %}
+        <button class="st-text-link" type="button" data-v4-copy-address="{{ complete_clinic.address }}" disabled>Copy address{% include "home/studio_v4/icon.html" with icon='copy' %}</button>
+      </div>
+      <p role="status" data-v4-address-status class="v4-address-status"></p>
+    </div>
+    <section class="v4-branch-hours" aria-labelledby="arrival-heading">
+      <h2 id="arrival-heading">Visiting hours</h2>
+      <dl>
+        <div><dt>Clinic hours</dt><dd>10:00 AM–8:00 PM</dd></div>
+        <div><dt>Doctor consultation</dt><dd>{{ complete_clinic|v3_doctor_slot }}</dd></div>
+      </dl>
+      <p>Confirm the day’s doctor availability with reception before travelling.</p>
+      <nav aria-label="Contact this clinic">
+        <a class="st-text-link" href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">Call{% include "home/studio_v4/icon.html" with icon='phone' %}</a>
+        <a class="st-text-link" href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp{% include "home/studio_v4/icon.html" with icon='chat' %}</a>
+      </nav>
+      <p class="v4-print-reception">Reception {{ settings.home.SiteSettings.primary_mobile }}</p>
+    </section>
+  </header>
+  {% if complete_clinic.hero_image %}
+    <figure class="st-location-photo st-wrap">
+      {% image complete_clinic.hero_image max-1440x1000 format-webp loading="lazy" decoding="async" %}
+      <figcaption>{{ complete_clinic.name }}</figcaption>
+    </figure>
+  {% endif %}
+  {% if complete_clinic.directions %}
+    <section class="st-profile-story st-wrap"><h2>Getting here</h2><div class="st-prose">{{ complete_clinic.directions|richtext }}</div></section>
+  {% endif %}
+{% else %}
+  {% include "home/studio_v4/branches.html" with index=True %}
+{% endif %}
+
+<section class="st-visit-preparation v4-visit-preparation st-wrap" data-v4-scene="L03">
+  <h2>Before you travel</h2>
+  <div>
+    <p>Contact reception to confirm your preferred branch, date and doctor availability.</p>
+    <fieldset data-visit-checklist>
+      <legend>Your visit checklist</legend>
+      <label><input type="checkbox">I have chosen a branch.</label>
+      <label><input type="checkbox">I have confirmed availability with reception.</label>
+      <label><input type="checkbox">I have checked the directions.</label>
+      <p data-checklist-status role="status">Your checklist stays on this page.</p>
+    </fieldset>
+    <a class="st-text-link" href="/book-appointment/">Prepare a request{% include "home/studio_v4/icon.html" with icon='calendar' %}</a>
+  </div>
+</section>
+{% if complete_clinic %}
+  <nav class="v4-neighbour-branch st-wrap" aria-label="Other Jammu branch">
+    {% if complete_clinic.slug == 'paloura' %}
+      <a href="/locations/karan-nagar/">Also in Karan Nagar / Amphalla{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+    {% else %}
+      <a href="/locations/paloura/">Also in Paloura{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+    {% endif %}
+    <a href="/locations/#jammu-clinics">Compare both Jammu branches{% include "home/studio_v4/icon.html" with icon='pin' %}</a>
+  </nav>
+{% endif %}

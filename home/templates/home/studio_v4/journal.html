@@ -1,1 +1,32 @@
-{% load wagtailcore_tags editorial_studio %}<header class="v4-journal-masthead st-wrap" data-v4-scene="J01"><h1>The skin journal.</h1><div><p>Questions worth a closer look. Published guides to help you understand a concern and prepare your questions.</p><details><summary>Inside the journal{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary><nav aria-label="Articles in this issue">{% for story in complete_journal %}<a href="#story-{{ story.slug }}">{{ story.title|studio_short }}</a>{% endfor %}</nav></details><button type="button" class="st-text-link" data-v3-journal-view aria-pressed="false" hidden>Fan the covers{% include "home/studio_v4/icon.html" with icon='book' %}</button></div><p class="st-note">All journal visuals are illustrative editorial studies, not clinical examples.</p></header><section class="v4-journal-covers st-wrap" data-v3-journal data-v4-scene="J02" aria-label="Published articles">{% for story in complete_journal %}<article id="story-{{ story.slug }}"><a class="v4-story-cover" href="{% pageurl story %}" aria-label="Read {{ story.title }}">{% include "home/studio_v4/scenes/topic-cover.html" %}<span>Read the article{% include "home/studio_v4/icon.html" with icon='arrow' %}</span></a><div><h2><a href="{% pageurl story %}">{{ story.title|studio_short }}</a></h2><p>{{ story.introduction }}</p>{% if story.author and story.author.live %}<p class="st-note">By {{ story.author.name }}</p>{% endif %}</div></article>{% endfor %}</section><nav class="v4-journal-end st-wrap" aria-label="Keep exploring" data-v4-scene="J03"><a href="/conditions/">Explore a concern{% include "home/studio_v4/icon.html" with icon='arrow' %}</a><a href="/treatments/">Read treatment information{% include "home/studio_v4/icon.html" with icon='arrow' %}</a><a href="/locations/">Plan your visit{% include "home/studio_v4/icon.html" with icon='pin' %}</a></nav>
+{% load wagtailcore_tags editorial_studio editorial_studio_v4 %}
+<header class="v4-journal-masthead st-wrap" data-v4-scene="J01">
+  <p class="v4-editorial-label">Aastha publications</p>
+  <h1>The skin journal.</h1>
+  <div>
+    <p>Questions worth a closer look. Published guides to help you understand a concern and prepare your questions.</p>
+    {% if complete_journal %}<a class="st-text-link" href="#journal-index">Browse the issue{% include "home/studio_v4/icon.html" with icon='book' %}</a>{% endif %}
+    <button type="button" class="st-text-link" data-v3-journal-view aria-pressed="false" hidden>Fan the covers{% include "home/studio_v4/icon.html" with icon='book' %}</button>
+  </div>
+  <p class="st-note">Journal imagery is illustrative.</p>
+</header>
+<section class="v4-journal-covers st-wrap" id="journal-index" data-v3-journal data-v4-scene="J02" aria-label="Published articles">
+  {% for story in complete_journal %}
+    {% v4_topic story as cover %}
+    <article id="story-{{ story.slug }}"{% if not cover.photo %} class="v4-journal-type"{% endif %}>
+      <div class="v4-story-cover">
+        {% include "home/studio_v4/scenes/topic-cover.html" %}
+      </div>
+      <div>
+        <p class="v4-editorial-label">{% if forloop.first %}Featured article{% else %}Article {{ forloop.counter|stringformat:"02d" }}{% endif %}</p>
+        <h2><a href="{% pageurl story %}">{{ story.title|studio_short }}</a></h2>
+        <p>{{ story.introduction }}</p>
+        {% if story.author and story.author.live %}<p class="st-note">By {{ story.author.name }}</p>{% endif %}
+      </div>
+    </article>
+  {% endfor %}
+</section>
+<nav class="v4-journal-end st-wrap" aria-label="Keep exploring" data-v4-scene="J03">
+  <a href="/conditions/">Explore a concern{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+  <a href="/treatments/">Read treatment information{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+  <a href="/locations/">Plan your visit{% include "home/studio_v4/icon.html" with icon='pin' %}</a>
+</nav>

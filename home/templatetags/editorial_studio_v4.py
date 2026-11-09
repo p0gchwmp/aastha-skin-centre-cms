@@ -2,6 +2,7 @@
 from django import template
 from django.templatetags.static import static
 from bs4 import BeautifulSoup
+from home.doctor_media import doctor_media_records
 from home.templatetags.editorial_flagship import flagship_title, CONCERNS
 from home.models import TreatmentPage, BlogPage
 
@@ -11,13 +12,31 @@ JOURNAL = {
     'post-acne-dark-marks': ('Dark marks', 'skin-texture', 'cut', 'medical'),
     'post-acne-red-marks': ('Red marks', 'skin-hand', 'cut', 'acne'),
     'blackheads': ('Blackheads', 'skin-hand', 'photo', 'acne'),
-    'whiteheads': ('Whiteheads', 'skin-texture', 'cut', 'aesthetic'),
+    'whiteheads': ('Whiteheads', '', 'type', 'aesthetic'),
     'acne-papules': ('Papules', '', 'type', 'medical'),
     'acne-pustules': ('Pustules', '', 'type', 'acne'),
     'acne-nodules': ('Nodules', 'skin-daylight', 'cut', 'pigment'),
     'cystic-acne': ('Cystic acne', 'notebook-study', 'photo', 'laser'),
     'acne-like-eruptions': ('Acne-like', '', 'type', 'hair'),
 }
+
+
+@register.simple_tag
+def v4_doctor_work(page):
+    """Select dated work from the existing public profile source record."""
+    if getattr(page, 'slug', '') != 'dr-cheena-langer':
+        return []
+    records = []
+    for item in doctor_media_records():
+        if item['kind'] == 'International lecture' and item.get('secondary_url'):
+            records.append({**item, 'url': item['secondary_url'], 'label': 'Conference programme'})
+        elif item['kind'] == 'Peer-reviewed publication':
+            records.append({**item, 'label': 'Peer-reviewed case report'})
+        elif item['kind'] == 'Authored article' and not any(
+            record['label'] == 'Patient education article' for record in records
+        ):
+            records.append({**item, 'label': 'Patient education article'})
+    return records
 
 
 @register.simple_tag

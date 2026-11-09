@@ -1,4 +1,60 @@
-{% load wagtailcore_tags editorial_studio editorial_studio_v4 clinical_results %}{% v4_topic page as topic %}
-<header class="v4-reading-cover v4-reading-{{ topic.key }}{% if topic.is_article %} v4-article-cover{% elif topic.is_condition %} v4-condition-cover{% endif %} st-wrap" data-v4-scene="{% if topic.is_article %}A01{% elif topic.is_condition %}C01{% else %}T01{% endif %}"><div><h1>{{ page.title }}</h1>{% if page.introduction %}<p class="st-lede">{{ page.introduction }}</p>{% endif %}<div class="st-actions">{% if topic.is_article %}<a class="st-button" href="#published-guide">Read the article{% include "home/studio_v4/icon.html" with icon='book' %}</a><a class="st-text-link" href="/blog/">All published articles{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% else %}<a class="st-button" href="/book-appointment/">Request an assessment{% include "home/studio_v4/icon.html" with icon='arrow' %}</a><a class="st-text-link" href="#published-guide">Read the guide{% include "home/studio_v4/icon.html" with icon='book' %}</a>{% endif %}</div>{% if not topic.is_article %}<p class="st-note">Diagnosis and treatment suitability require individual assessment.</p>{% endif %}</div><aside class="v4-reading-jacket"><a href="#published-guide" aria-label="Read {{ page.title }}">{% include "home/studio_v4/scenes/topic-cover.html" with story=page %}</a><p class="v4-art-caption">Illustrative editorial study; not a clinical example.</p><details open><summary>Opening chapters{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary><nav aria-label="Guide opening chapters">{% for item in complete_article.toc|slice:':3' %}<a href="#{{ item.anchor }}">{{ item.title }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% endfor %}</nav></details></aside></header>
-<div class="st-reading-layout st-wrap" id="published-guide" data-st-reading data-v4-scene="{% if topic.is_article %}A02{% elif topic.is_condition %}C02{% else %}T02{% endif %}">{% if complete_article.toc %}<aside class="st-reading-contents" id="reading-contents" tabindex="-1"><details open><summary>In this guide{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary><nav aria-label="On this page">{% for item in complete_article.toc %}<a href="#{{ item.anchor }}">{{ item.title }}</a>{% endfor %}</nav></details><div class="st-reading-meter" aria-hidden="true"><span data-reading-meter></span></div><p data-reading-label>Published guide</p><details class="v3-reading-points" data-v3-reading-points><summary><span>Prepare a question</span>{% include "home/studio_v4/icon.html" with icon='book' %}</summary><p>Choose reading points you want to discuss. These are the published guide’s headings; they do not recommend a treatment.</p>{% for item in complete_article.toc|slice:':6' %}<label><input type="checkbox" value="{{ item.title }}"><span>{{ item.title }}</span></label>{% endfor %}<p role="status" data-v3-points-status>No reading points selected.</p><button type="button" data-v3-copy-points hidden>Copy selected reading points</button></details>{% v4_considerations complete_article as source_considerations %}{% if source_considerations %}<details class="v4-reading-lens"><summary>From this published guide{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>{% for point in source_considerations %}<div><a href="#{{ point.anchor }}">{{ point.title }}</a><p>{{ point.text }}</p></div>{% endfor %}</details>{% endif %}<a href="/dr-cheena-langer/" class="st-reading-doctor">About your dermatologist{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></aside>{% endif %}<article class="st-prose">{% if page.reviewed_by and page.reviewed_by.live %}<p class="st-reviewer">Medical reviewer: <a href="/dr-cheena-langer/">{{ page.reviewed_by.name }}</a>{% if page.medical_review_date %}<span>Reviewed {{ page.medical_review_date|date:'j F Y' }}</span>{% endif %}</p>{% endif %}{% if complete_article.html %}{{ complete_article.html }}{% elif page.body %}{% include_block page.body %}{% endif %}{% if complete_family == 'treatment' %}<div data-v4-scene="T03">{% clinical_result_gallery %}</div>{% endif %}<a class="st-text-link st-back-contents" href="#reading-contents">Back to contents{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></article></div>
+{% load wagtailcore_tags editorial_studio editorial_studio_v4 clinical_results %}
+{% v4_topic page as topic %}
+<header class="v4-reading-cover v4-reading-{{ topic.key }}{% if topic.is_article %} v4-article-cover{% elif topic.is_condition %} v4-condition-cover{% endif %}{% if topic.photo %} has-jacket{% endif %} st-wrap" data-v4-scene="{% if topic.is_article %}A01{% elif topic.is_condition %}C01{% else %}T01{% endif %}">
+  <div class="v4-reading-intro">
+    <p class="v4-editorial-label">{% if topic.is_article %}<a href="/blog/">The skin journal</a>{% elif topic.is_condition %}<a href="/conditions/">Skin &amp; hair concerns</a>{% else %}<a href="/treatments/">Treatment collection</a>{% endif %}</p>
+    <h1>{{ page.title }}</h1>
+    {% if page.introduction %}<p class="st-lede">{{ page.introduction }}</p>{% endif %}
+    {% if topic.is_article %}
+      {% if page.author and page.author.live %}<p class="v4-reading-byline">By <a href="/dr-cheena-langer/">{{ page.author.name }}</a></p>{% endif %}
+      <a class="st-text-link v4-read-start" href="#published-guide">Read the article{% include "home/studio_v4/icon.html" with icon='book' %}</a>
+    {% else %}
+      <p class="st-note">Diagnosis and treatment suitability require individual assessment.</p>
+      <div class="st-actions">
+        <a class="st-text-link v4-read-start" href="#published-guide">Read the guide{% include "home/studio_v4/icon.html" with icon='book' %}</a>
+        <a class="st-text-link" href="/book-appointment/">Request an assessment{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+      </div>
+    {% endif %}
+  </div>
+  {% if topic.photo %}
+    <figure class="v4-reading-plate">
+      {% include "home/studio_v4/photo.html" with photo=topic.photo alt='' sizes='(max-width: 700px) 88vw, (max-width: 1000px) 32vw, 350px' %}
+      <figcaption>Illustrative editorial study</figcaption>
+    </figure>
+  {% endif %}
+</header>
+
+<div class="st-reading-layout v4-reading-body st-wrap{% if not complete_article.toc %} has-no-index{% endif %}" id="published-guide" data-st-reading data-v4-scene="{% if topic.is_article %}A02{% elif topic.is_condition %}C02{% else %}T02{% endif %}">
+  {% if complete_article.toc %}
+    <aside class="st-reading-contents" id="reading-contents" tabindex="-1">
+      <details open>
+        <summary>In this guide{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
+        <nav aria-label="On this page">{% for item in complete_article.toc %}<a href="#{{ item.anchor }}">{{ item.title }}</a>{% endfor %}</nav>
+      </details>
+      <div class="st-reading-meter" aria-hidden="true"><span data-reading-meter></span></div>
+      <p data-reading-label>Published guide</p>
+      <details class="v3-reading-points" data-v3-reading-points>
+        <summary><span>Prepare a question</span>{% include "home/studio_v4/icon.html" with icon='book' %}</summary>
+        <p>Choose reading points you want to discuss. These are the published guide’s headings; they do not recommend a treatment.</p>
+        {% for item in complete_article.toc|slice:':6' %}<label><input type="checkbox" value="{{ item.title }}"><span>{{ item.title }}</span></label>{% endfor %}
+        <p role="status" data-v3-points-status>No reading points selected.</p>
+        <button type="button" data-v3-copy-points hidden>Copy selected reading points</button>
+      </details>
+      {% v4_considerations complete_article as source_considerations %}
+      {% if source_considerations %}
+        <details class="v4-reading-lens">
+          <summary>From this published guide{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
+          {% for point in source_considerations %}<div><a href="#{{ point.anchor }}">{{ point.title }}</a><p>{{ point.text }}</p></div>{% endfor %}
+        </details>
+      {% endif %}
+      <a href="/dr-cheena-langer/" class="st-reading-doctor">About your dermatologist{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+    </aside>
+  {% endif %}
+  <article class="st-prose">
+    {% if page.reviewed_by and page.reviewed_by.live %}<p class="st-reviewer">Medical reviewer: <a href="/dr-cheena-langer/">{{ page.reviewed_by.name }}</a>{% if page.medical_review_date %}<span>Reviewed {{ page.medical_review_date|date:'j F Y' }}</span>{% endif %}</p>{% endif %}
+    {% if complete_article.html %}{{ complete_article.html }}{% elif page.body %}{% include_block page.body %}{% endif %}
+    {% if complete_family == 'treatment' %}<div data-v4-scene="T03">{% clinical_result_gallery %}</div>{% endif %}
+    {% if complete_article.toc %}<a class="st-text-link st-back-contents" href="#reading-contents">Back to contents{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% endif %}
+  </article>
+</div>
 {% include "home/studio_v4/scenes/reading-close.html" %}

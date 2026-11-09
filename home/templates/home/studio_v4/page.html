@@ -10,6 +10,7 @@
 {% elif complete_family == 'location' or complete_family == 'locations' %}{% include "home/studio_v4/location.html" %}
 {% elif complete_family == 'booking' %}{% include "home/studio_v4/booking.html" %}
 {% elif complete_family == 'contact' %}{% include "home/studio_v4/contact.html" %}
+{% elif complete_family == 'about' %}{% include "home/studio_v4/about.html" %}
 {% else %}{% include "home/studio_v4/utility.html" %}{% endif %}
 {% if page.layout_mode == 'hybrid' and page.layout_additions %}<div class="st-builder st-wrap">{% include_block page.layout_additions %}</div>{% endif %}
 {% endblock %}
