@@ -13,6 +13,17 @@
   </div>
   {% if complete_doctor.photo %}
     <figure class="v4-physician-portrait">
+      {% if studio_v4_release %}
+        {% srcset_image complete_doctor.photo studioportrait-{320x266,360x299,440x365,520x432,596x495,720x598} format-webp as mobile_portraits %}
+        <div><picture>
+          <source media="(max-width: 520px)"
+                  srcset="{% for rendition in mobile_portraits.renditions %}{{ rendition.url }} {{ rendition.width }}w{% if not forloop.last %}, {% endif %}{% endfor %}"
+                  sizes="calc(100vw - 60px)">
+          {% with complete_doctor.name|add:", dermatologist at Aastha" as portrait_alt %}
+            {% srcset_image complete_doctor.photo width-{240,320,384,432,480,560,640,760,880} format-webp sizes="(max-width: 700px) calc(44vw - 35px), (max-width: 1100px) 39vw, 432px" alt=portrait_alt fetchpriority="high" decoding="async" %}
+          {% endwith %}
+        </picture></div>
+      {% else %}
       {% image complete_doctor.photo max-596x900 format-webp as portrait %}
       {% image complete_doctor.photo max-384x580 format-webp as portrait_small %}
       <div>
@@ -27,6 +38,7 @@
                width="{{ portrait.width }}" height="{{ portrait.height }}" alt="{{ complete_doctor.name }}, dermatologist at Aastha" fetchpriority="high" decoding="async">
         </picture>
       </div>
+      {% endif %}
       <figcaption>Aastha Skin &amp; Dermato-Cosmetic Centre, Jammu</figcaption>
     </figure>
   {% endif %}

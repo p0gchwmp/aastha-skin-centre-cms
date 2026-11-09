@@ -2,7 +2,10 @@ from .base import *
 
 DEBUG = False
 SECRET_KEY = os.environ["SECRET_KEY"]
-MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+MIDDLEWARE[1:1] = [
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.middleware.gzip.GZipMiddleware",
+]
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get(

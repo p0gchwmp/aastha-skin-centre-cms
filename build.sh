@@ -3,6 +3,7 @@ set -o errexit
 
 python -m pip install -r requirements.txt
 python tools/build_visual_cue_assets.py
+python tools/build_studio_v4_renditions.py --release
 python tools/generate_responsive_clinical_images.py
 python tools/audit_clinical_result_images.py
 python tools/verify_exact_page_snapshots.py

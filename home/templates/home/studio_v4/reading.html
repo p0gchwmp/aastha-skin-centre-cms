@@ -25,7 +25,7 @@
     </figure>
   {% elif topic.photo %}
     <figure class="v4-reading-plate">
-      {% include "home/studio_v4/photo.html" with photo=topic.photo alt='' frame='guide' frame_sizes='calc(100vw - 60px)' sizes='(max-width: 700px) calc(100vw - 60px), (max-width: 1000px) 28vw, 324px' loading='eager' %}
+      {% include "home/studio_v4/photo.html" with photo=topic.photo alt='' frame='guide' frame_media='(max-width: 700px)' desktop_frame='screen-reading' frame_sizes='calc(100vw - 60px)' sizes='(max-width: 700px) calc(100vw - 60px), (max-width: 1000px) 28vw, 324px' loading='eager' priority='high' %}
       <figcaption>Illustrative editorial study</figcaption>
     </figure>
   {% endif %}

@@ -1,4 +1,5 @@
 {% extends "home/studio_v4/base.html" %}{% load wagtailcore_tags editorial_complete %}
+{% block og_type %}{% if complete_family == "article" %}article{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block title %}{% complete_document_title %}{% endblock %}
 {% block studio_content %}
 <nav class="st-breadcrumbs st-wrap" aria-label="Breadcrumb"><a href="/">Aastha</a>{% for ancestor in page.get_ancestors %}{% if ancestor.depth > 2 %}<a href="{% pageurl ancestor %}">{{ ancestor|complete_label }}</a>{% endif %}{% endfor %}<span aria-current="page">{{ page|complete_label }}</span></nav>

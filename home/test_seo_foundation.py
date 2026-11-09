@@ -243,6 +243,23 @@ class SEOFoundationTests(WagtailPageTestCase):
         physician = entities_of_type(graph, "Physician")[0]
         self.assertEqual(profile["mainEntity"]["@id"], physician["@id"])
 
+    def test_article_and_profile_use_one_canonical_graph_in_both_renderers(self):
+        for release in (False, True):
+            with self.subTest(release=release), override_settings(STUDIO_V4_RELEASE=release):
+                article_response = self.get_public(self.article.url)
+                self.assertEqual(len(json_ld_payloads(article_response)), 1)
+                graph = schema_graph(article_response)
+                article, = entities_of_type(graph, "BlogPosting")
+                webpage, = entities_of_type(graph, "WebPage")
+                breadcrumb, = entities_of_type(graph, "BreadcrumbList")
+                self.assertEqual(webpage["url"], f"{PUBLIC_URL}{self.article.url}")
+                self.assertEqual(webpage["mainEntity"]["@id"], article["@id"])
+                self.assertEqual(article["mainEntityOfPage"]["@id"], webpage["@id"])
+                self.assertEqual(webpage["breadcrumb"]["@id"], breadcrumb["@id"])
+                self.assertEqual(breadcrumb["itemListElement"][-1]["item"], webpage["url"])
+                self.assertContains(article_response, '<meta property="og:type" content="article">')
+                self.assertEqual(len(json_ld_payloads(self.get_public(self.doctor_page.url))), 1)
+
     def test_organization_uses_verified_social_profiles(self):
         graph = schema_graph(self.get_public(self.condition.url))
         organization = entities_of_type(graph, "Organization")[0]

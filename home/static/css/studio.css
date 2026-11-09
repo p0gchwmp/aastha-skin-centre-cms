@@ -3,7 +3,7 @@
 /* User brief overrides catalog section counts and preset themes. Clinical text and existing page facts stay authoritative. */
 :root{--st-paper:#f7f6f0;--st-white:#fffefa;--st-ink:#183d36;--st-muted:#48635c;--st-wine:#712b44;--st-rose:#efced5;--st-sage:#dce4d7;--st-apricot:#f4d6bc;--st-petrol:#123c40;--st-deep:#102f2a;--st-line:#b7c8be;--st-dark-line:#57766d;--st-clear:transparent;--st-error:#9b213d;--st-focus:#83374f;--st-display:"Bricolage Grotesque",sans-serif;--st-body:"Manrope",sans-serif;--st-max:1536px;--st-gutter:clamp(22px,4.4vw,80px);--st-ease:cubic-bezier(.22,1,.36,1);--st-shadow:0 16px 36px rgb(16 47 42 / .13);--st-gallery-caption:#364c46}
 @font-face{font-family:"Manrope";font-style:normal;font-weight:400 800;font-display:swap;src:url("../fonts/manrope-latin-variable.woff2") format("woff2")}
-@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:200 800;font-display:swap;src:url("../fonts/bricolage-grotesque-latin-variable.ttf") format("truetype")}
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:200 800;font-display:swap;src:url("../fonts/bricolage-grotesque-latin-variable.woff2") format("woff2"),url("../fonts/bricolage-grotesque-latin-variable.ttf") format("truetype")}
 html:has(.st),body:has(.st){overflow-x:clip;scroll-behavior:auto;background:var(--st-paper);color:var(--st-ink)}
 body:has(.st){margin:0;font-family:var(--st-body);font-size:16px;line-height:1.6}
 .st,.st *{box-sizing:border-box}.st{background:var(--st-paper);color:var(--st-ink);isolation:isolate}.st [hidden]{display:none!important}.st-symbols{position:absolute;width:0;height:0;overflow:hidden}

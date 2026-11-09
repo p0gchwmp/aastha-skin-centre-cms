@@ -5,6 +5,7 @@ from bs4 import BeautifulSoup
 from home.doctor_media import doctor_media_records
 from home.templatetags.editorial_flagship import flagship_title, CONCERNS
 from home.models import TreatmentPage, BlogPage
+from home.studio_v4_photo_specs import SCREEN_RENDITIONS, STUDIO_PHOTOS
 
 register = template.Library()
 JOURNAL = {
@@ -35,6 +36,25 @@ def v4_photo_renditions(photo, frame):
         f"{static(f'images/studio-v4-renditions/{photo}-{frame}-{width}.webp')} {width}w"
         for width in widths
     )
+
+
+@register.simple_tag
+def v4_screen_photo(photo, frame):
+    if frame not in SCREEN_RENDITIONS:
+        return None
+    _, widths, photos = SCREEN_RENDITIONS[frame]
+    if photo not in photos:
+        return None
+    prefix = f"images/studio-v4-renditions/{photo}-{frame}"
+    height = 1600 if photo in STUDIO_PHOTOS else (
+        854 if photo in {"cotton-detail", "hair-ritual", "sun-care"} else 1920
+    )
+    return {
+        "src": static(f"{prefix}-400.webp") if frame == "screen" else "",
+        "srcset": ", ".join(f"{static(f'{prefix}-{width}.webp')} {width}w" for width in widths),
+        "width": 1280,
+        "height": height,
+    }
 
 
 @register.simple_tag

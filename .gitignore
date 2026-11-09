@@ -6,6 +6,9 @@
 venv/
 frontend/node_modules/
 home/static/ui/
+home/static/images/studio-v4-renditions/*-screen-*.webp
+home/static/images/clinical-results/*/*-672w.webp
+home/static/css/studio-v4-release-bundle.css
 db.sqlite3
 *.sqlite3
 media/

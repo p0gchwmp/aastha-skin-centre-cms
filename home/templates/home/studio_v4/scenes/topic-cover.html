@@ -2,7 +2,15 @@
 {% v4_topic story as topic %}
 <div class="v4-topic-cover v4-topic-{{ topic.key }} v4-topic-mode-{{ topic.mode }}" aria-hidden="true">
   {% if topic.photo %}
-    {% if journal_frame == 'featured' %}
+    {% if studio_v4_release and journal_frame == 'featured' %}
+      {% include "home/studio_v4/photo.html" with photo=topic.photo alt='' frame='journal-mobile' frame_media='(max-width: 700px)' frame_sizes='calc(100vw - 44px)' desktop_frame='screen-journal' sizes='min(49vw, 680px)' loading='eager' %}
+    {% elif studio_v4_release and journal_frame %}
+      {% if topic.mode == 'cut' %}
+        {% include "home/studio_v4/photo.html" with photo=topic.photo alt='' frame='journal-cut' frame_media='(min-width: 701px)' frame_sizes='(max-width: 1100px) 42vw, 25vw' sizes='(max-width: 390px) calc(100vw - 44px), 35vw' %}
+      {% else %}
+        {% include "home/studio_v4/photo.html" with photo=topic.photo alt='' frame='journal' frame_media='(min-width: 701px)' frame_sizes='(max-width: 1100px) 45vw, 28vw' sizes='(max-width: 390px) calc(100vw - 44px), 35vw' %}
+      {% endif %}
+    {% elif journal_frame == 'featured' %}
       {% include "home/studio_v4/photo.html" with photo=topic.photo alt='' frame='journal' frame_sizes='(max-width: 1100px) 48vw, min(640px, 45vw)' sizes='calc(100vw - 44px)' loading='eager' %}
     {% elif journal_frame == 'archive' and topic.mode == 'cut' %}
       {% include "home/studio_v4/photo.html" with photo=topic.photo alt='' frame='journal-cut' frame_sizes='auto, (max-width: 1100px) 42vw, 25vw' sizes='auto, (max-width: 360px) 86vw, 38vw' %}

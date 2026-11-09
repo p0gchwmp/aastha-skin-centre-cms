@@ -74,6 +74,15 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
             self.assertEqual(BeautifulSoup(home.content, "html.parser").select_one("[data-v4]")["data-cover"], "publication")
             self.assertContains(home, "data-v4-guide")
             self.assertContains(home, "data-guide-choice")
+            self.assertContains(home, "studio-v4-release-bundle.css")
+            self.assertContains(home, "bricolage-grotesque-latin-variable.woff2")
+            self.assertContains(home, "data-release-atlas-photo")
+            self.assertContains(home, "width-280.format-webp")
+            journal = self.client.get("/blog/", **public_host)
+            self.assertContains(journal, "-screen-journal-mobile-672.webp")
+            gallery = self.client.get("/treatments/acne-scar-treatment/", **public_host)
+            self.assertContains(gallery, "acne-scar-treatment-01-672w.webp")
+
             home_document = BeautifulSoup(home.content, "html.parser")
             for key, labels in {
                 "laser": ("Laser Hair Reduction", "Laser Tattoo Removal"),

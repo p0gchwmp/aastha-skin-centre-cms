@@ -15,7 +15,7 @@ export function mountCreativeMotion(root) {
   };
 
   const opening = root.querySelector('.v4-opening');
-  if (opening && !scrollY && !location.hash) {
+  if (opening && !root.hasAttribute('data-v4-release') && !scrollY && !location.hash) {
     animate(opening.querySelector('h1'), { y: 14 }, { y: 0, duration: .72, ease: 'power3.out' });
     animate(opening.querySelector('.v4-opening-portrait img'), { clipPath: 'inset(4% 0 0 0)' },
       { clipPath: 'inset(0% 0 0 0)', duration: .83, ease: 'power3.out' });

@@ -14,7 +14,12 @@ if(root){
    }).catch(() => { mounted = false; });
   };
   root.addEventListener('studio:motion', mount);
-  if (document.readyState === 'complete') mount();
+  if (root.hasAttribute('data-v4-release')) {
+   // Render the publication first. The motion layer enhances the next interaction.
+   for (const event of ['pointerdown', 'keydown', 'scroll']) {
+    window.addEventListener(event, mount, { once: true, passive: true });
+   }
+  } else if (document.readyState === 'complete') mount();
   else window.addEventListener('load', mount, { once: true });
  }
 

@@ -20,6 +20,7 @@ from home.clinical_results import (
 
 
 RESPONSIVE_WIDTHS = (384, 512, 768)
+STUDIO_SECTION_WIDTH = 672
 ORIGINAL_MAX_WIDTH = 1200
 # The hero sits in a constrained visual card. On mobile, advertising roughly
 # 70% of the CSS slot lets high-density devices select the 512px/768px source
@@ -293,8 +294,10 @@ def responsive_asset_path(path: str, index: int, width: int) -> str:
     return original.removesuffix(".webp") + f"-{width}w.webp"
 
 
-def _responsive_srcset(path: str, index: int) -> str:
+def _responsive_srcset(path: str, index: int, *, studio_section: bool) -> str:
     widths = (*RESPONSIVE_WIDTHS, ORIGINAL_MAX_WIDTH)
+    if studio_section:
+        widths = tuple(sorted((*widths, STUDIO_SECTION_WIDTH)))
     return ", ".join(
         f"{static(responsive_asset_path(path, index, width))} {width}w"
         for width in widths
@@ -316,14 +319,16 @@ def _figure_markup(
     images: list[dict],
     *,
     hero: bool,
+    sizes: str | None = None,
 ) -> str:
     figures: list[str] = []
-    sizes = HERO_IMAGE_SIZES if hero else SECTION_IMAGE_SIZES
+    studio_section = sizes is not None and not hero
+    sizes = sizes or (HERO_IMAGE_SIZES if hero else SECTION_IMAGE_SIZES)
     escaped_sizes = escape(sizes, quote=True)
 
     for index, image in enumerate(images, start=1):
         image_url = escape(static(local_asset_path(normalised, index)), quote=True)
-        srcset = escape(_responsive_srcset(normalised, index), quote=True)
+        srcset = escape(_responsive_srcset(normalised, index, studio_section=studio_section), quote=True)
         alt = escape(image["alt"], quote=True)
         width, height = _local_dimensions(image)
         source_attr = (
@@ -394,7 +399,7 @@ def _error_markup() -> str:
     )
 
 
-def gallery_markup(path: str) -> str:
+def gallery_markup(path: str, *, sizes: str | None = None) -> str:
     """Render the full in-content gallery used by Wagtail fallback pages."""
     normalised = normalise_path(path)
     gallery = CLINICAL_RESULT_GALLERIES.get(normalised)
@@ -421,7 +426,7 @@ def gallery_markup(path: str) -> str:
           f"for {title.lower()}.</p>"
         + "</header>"
         + '<div class="clinical-results__viewport">'
-        + _figure_markup(normalised, images, hero=False)
+        + _figure_markup(normalised, images, hero=False, sizes=sizes)
         + "</div>"
         + _controls(count, compact=False)
         + _error_markup()

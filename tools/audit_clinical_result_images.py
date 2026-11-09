@@ -18,12 +18,14 @@ from home.clinical_results import CLINICAL_RESULT_GALLERIES
 from home.clinical_results_local import (
     ORIGINAL_MAX_WIDTH,
     RESPONSIVE_WIDTHS,
+    STUDIO_SECTION_WIDTH,
     local_asset_path,
     responsive_asset_path,
 )
 
 OUTPUT = ROOT / "audit-artifacts" / "clinical-result-images.json"
 STATIC_ROOT = ROOT / "home" / "static"
+AUDIT_WIDTHS = tuple(sorted((*RESPONSIVE_WIDTHS, STUDIO_SECTION_WIDTH)))
 
 
 def check(
@@ -92,7 +94,7 @@ def main() -> int:
             results.append(original)
             source_bytes = original.get("bytes") if original["ok"] else None
 
-            for width in RESPONSIVE_WIDTHS:
+            for width in AUDIT_WIDTHS:
                 results.append(
                     check(
                         route,
@@ -116,7 +118,7 @@ def main() -> int:
             len(gallery["images"])
             for gallery in CLINICAL_RESULT_GALLERIES.values()
         ),
-        "responsive_widths": list(RESPONSIVE_WIDTHS),
+        "responsive_widths": list(AUDIT_WIDTHS),
         "checked": len(results),
         "passed": sum(result["ok"] for result in results),
         "failed": [result for result in results if not result["ok"]],

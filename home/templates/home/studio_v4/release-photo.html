@@ -1,0 +1,12 @@
+{% load editorial_studio_v4 %}
+{% v4_screen_photo photo "screen" as original %}
+{% if frame %}{% v4_screen_photo photo "screen-"|add:frame as art_direction %}{% endif %}
+{% if desktop_frame %}{% v4_screen_photo photo desktop_frame as desktop %}{% endif %}
+{% if art_direction or desktop %}<picture>
+  {% if art_direction %}<source{% if frame_media %} media="{{ frame_media }}"{% endif %} srcset="{{ art_direction.srcset }}" sizes="{% if loading != 'eager' %}auto, {% endif %}{{ frame_sizes }}">{% endif %}
+  {% if desktop %}<source media="(min-width: 701px)" srcset="{{ desktop.srcset }}" sizes="{{ sizes }}">{% endif %}
+{% endif %}
+<img src="{{ original.src }}" srcset="{{ original.srcset }}" sizes="{% if loading != 'eager' %}auto, {% endif %}{{ sizes|default:'(max-width: 700px) calc(100vw - 44px), 50vw' }}"
+     width="{{ original.width }}" height="{{ original.height }}" alt="{{ alt }}"
+     loading="{{ loading|default:'lazy' }}" decoding="async"{% if priority %} fetchpriority="{{ priority }}"{% endif %}>
+{% if art_direction or desktop %}</picture>{% endif %}

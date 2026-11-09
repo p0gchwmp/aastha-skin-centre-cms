@@ -229,6 +229,10 @@ def _clinic_entity(
                 "addressCountry": "IN",
             },
             "telephone": clinic.mobile or clinic.landline or site_settings.primary_mobile,
+            "contactPoint": (
+                {"@type": "ContactPoint", "contactType": "reception", "telephone": clinic.landline}
+                if clinic.landline and clinic.mobile and clinic.landline != clinic.mobile else None
+            ),
             "email": clinic.email or site_settings.email,
             "hasMap": clinic.google_maps_url,
             "image": image,
@@ -492,6 +496,15 @@ def build_structured_data(
         request,
     )
     if page_entity:
+        if isinstance(page, BlogPage):
+            graph.append(_compact({
+                "@type": "WebPage",
+                "@id": f"{canonical_url}#webpage",
+                "url": canonical_url,
+                "name": page_entity["name"],
+                "mainEntity": {"@id": page_entity["@id"]},
+                "breadcrumb": {"@id": breadcrumb["@id"]} if breadcrumb else None,
+            }))
         graph.append(page_entity)
 
     return _compact({"@context": "https://schema.org", "@graph": graph})

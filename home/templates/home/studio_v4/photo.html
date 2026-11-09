@@ -1,3 +1,6 @@
+{% if studio_v4_release %}
+{% include "home/studio_v4/release-photo.html" %}
+{% else %}
 {% load static editorial_studio_v4 %}
 {% if frame %}{% v4_photo_renditions photo frame as framed_srcset %}{% endif %}
 {% if framed_srcset %}
@@ -22,3 +25,4 @@
   {% endwith %}
 {% endif %}
 {% if framed_srcset %}</picture>{% endif %}
+{% endif %}

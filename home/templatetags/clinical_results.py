@@ -47,7 +47,8 @@ def _request_path(context) -> str:
 
 @register.simple_tag(takes_context=True)
 def clinical_result_gallery(context):
-    return mark_safe(gallery_markup(_request_path(context)))
+    sizes = "auto, (max-width: 760px) calc(100vw - 64px), min(60vw, 660px)" if context.get("studio_v4_release") else None
+    return mark_safe(gallery_markup(_request_path(context), sizes=sizes))
 
 
 @register.simple_tag(takes_context=True)

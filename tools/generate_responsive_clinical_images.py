@@ -21,6 +21,7 @@ if str(ROOT) not in sys.path:
 from PIL import Image, ImageOps
 
 from home.clinical_results import CLINICAL_RESULT_GALLERIES
+from home.clinical_results_local import RESPONSIVE_WIDTHS, STUDIO_SECTION_WIDTH
 
 
 STATIC_ROOT = ROOT / "home" / "static"
@@ -28,8 +29,8 @@ OUTPUT = ROOT / "audit-artifacts" / "responsive-clinical-images.json"
 # 512px is a better bridge between the 384px mobile candidate and the 768px
 # tablet/retina candidate. It avoids downloading a 640px asset for a ~360px
 # clinical hero while retaining enough source detail for high-density screens.
-TARGET_WIDTHS = (384, 512, 768)
-QUALITY_BY_WIDTH = {384: 74, 512: 77, 768: 80}
+TARGET_WIDTHS = tuple(sorted((*RESPONSIVE_WIDTHS, STUDIO_SECTION_WIDTH)))
+QUALITY_BY_WIDTH = {384: 74, 512: 77, STUDIO_SECTION_WIDTH: 79, 768: 80}
 
 
 def original_asset_path(route: str, index: int) -> Path:

@@ -31,7 +31,9 @@ RUN python -m pip install --no-cache-dir --requirement requirements.txt
 COPY . ./
 COPY --from=frontend-build /app/home/static/ui ./home/static/ui
 
-RUN python manage.py collectstatic --no-input
+RUN python tools/build_studio_v4_renditions.py --release \
+    && python tools/generate_responsive_clinical_images.py \
+    && python manage.py collectstatic --no-input
 
 EXPOSE 8000
 
