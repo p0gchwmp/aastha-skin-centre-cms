@@ -34,7 +34,8 @@ class StudioV3ContractTests(studio_tests.StudioContractTests):
             self.assertEqual(self.get('/creative-lab/').status_code, 404)
 
     def test_locations_show_actual_actions_and_approved_slots(self):
-        response = self.get('/locations/')
+        with override_settings(STUDIO_V4_LOCAL_REVIEW=False):
+            response = self.get('/locations/')
         self.assertContains(response, 'data-v3-clinic-panel')
         self.assertContains(response, '11:00 AM–3:00 PM')
         self.assertContains(response, '6:00 PM–8:00 PM')

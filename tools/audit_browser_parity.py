@@ -206,7 +206,6 @@ def test_interactions(browser: Browser, cms: str) -> list[str]:
 
         for alternatives, value in [
             (("clinic", "branch"), "Karan Nagar"),
-            (("patient_type",), "New patient"),
         ]:
             for name in alternatives:
                 locator = form.locator(f'[name="{name}"]')

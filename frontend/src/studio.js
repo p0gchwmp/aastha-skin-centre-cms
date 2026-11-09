@@ -93,7 +93,6 @@ if(root){
 
  root.querySelectorAll('[data-appointment-form]').forEach(form=>{
   if(form.dataset.appointmentController==='v2')form.hidden=false;
-  const patient=form.querySelector('[data-patient-type]'),opd=form.querySelector('[data-opd-field]');patient?.addEventListener('change',()=>{if(opd)opd.hidden=patient.value!=='Existing patient'});
   form.addEventListener('invalid',e=>{const field=e.target;e.preventDefault();field.setAttribute('aria-invalid','true');let note=field.parentElement.querySelector('.st-form-field-note');if(!note){note=document.createElement('span');note.className='st-form-field-note';note.id=`st-error-${field.name}`;field.parentElement.append(note);field.setAttribute('aria-describedby',note.id)}note.textContent=field.validity.valueMissing?'Please complete this field.':field.validationMessage;requestAnimationFrame(()=>form.querySelector('[aria-invalid=true]')?.focus())},true);
   form.querySelectorAll('input,select,textarea').forEach(field=>field.addEventListener('input',()=>{if(field.validity.valid){field.removeAttribute('aria-invalid');field.parentElement.querySelector('.st-form-field-note')?.remove();field.removeAttribute('aria-describedby')}}));
  });

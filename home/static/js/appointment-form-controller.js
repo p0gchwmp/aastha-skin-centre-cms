@@ -63,7 +63,6 @@
       const date = valueFor(data, "date", "preferred_date");
       const time = valueFor(data, "time", "preferred_time");
       const concern = valueFor(data, "concern");
-      const patientType = valueFor(data, "patient_type");
       const opd = valueFor(data, "opd", "opd_number", "patient_number");
       const age = valueFor(data, "age");
       const gender = valueFor(data, "gender");
@@ -77,7 +76,6 @@
         gender ? `Gender: ${gender}` : "",
         `Clinic: ${clinic}`,
         concern ? `Concern: ${concern}` : "",
-        patientType ? `Patient type: ${patientType}` : "",
         opd ? `OPD / patient number: ${opd}` : "",
         date ? `Preferred date: ${date}` : "",
         `Preferred time: ${time || "Any available time"}`,

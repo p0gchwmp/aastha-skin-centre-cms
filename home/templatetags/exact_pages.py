@@ -7,6 +7,7 @@ from html import escape, unescape
 import re
 from urllib.parse import urlsplit
 
+from bs4 import BeautifulSoup
 from django import template
 from django.utils.safestring import mark_safe
 
@@ -354,15 +355,35 @@ def exact_page_main(context):
         "path_info",
         "/",
     )
+    path = normalise_path(public_path)
     layout = ExactPageLayout.objects.filter(
-        path=normalise_path(public_path),
+        path=path,
         enabled=True,
     ).first()
     if layout is None:
         return ""
 
     site_settings = SiteSettings.for_request(request)
-    return mark_safe(apply_global_facts(layout.html, site_settings))
+    source = apply_global_facts(layout.html, site_settings)
+    if path == "/book-appointment/":
+        # Historical exact layouts are preserved in the CMS. Project the
+        # current form contract at render time for the fallback page.
+        soup = BeautifulSoup(source, "html.parser")
+        for form in soup.select("form[data-appointment-form]"):
+            for field in form.select('[name="patient_type"]'):
+                label = field.find_parent("label")
+                if label and len(label.select("input, select, textarea")) == 1:
+                    label.decompose()
+                else:
+                    if field_id := field.get("id"):
+                        for associated in form.find_all("label", attrs={"for": field_id}):
+                            associated.decompose()
+                    field.decompose()
+            for opd in form.select("[data-opd-field]"):
+                opd.attrs.pop("hidden", None)
+                del opd["data-opd-field"]
+        source = str(soup)
+    return mark_safe(source)
 
 
 @register.simple_tag(takes_context=True)

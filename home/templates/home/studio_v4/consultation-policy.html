@@ -2,7 +2,7 @@
 <section class="v4-consultation-policy" aria-labelledby="consultation-policy-title">
   <h3 id="consultation-policy-title">Consultation policy</h3>
   {% if policy.studio_publish_consultation_policy %}
-    <p><strong>{{ policy.currency_symbol }}{{ policy.consultation_fee|floatformat:"-2u" }}</strong> for a dermatologist consultation at either clinic.</p>
+    <p>Dermatologist consultation: <strong>{{ policy.currency_symbol }}{{ policy.consultation_fee|floatformat:"-2u" }}</strong> at either clinic.</p>
     {% if policy.follow_up_included %}
       <p>One follow-up consultation for the same concern is included within {{ policy.follow_up_days }} days.</p>
     {% else %}

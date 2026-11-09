@@ -421,6 +421,8 @@
 .v4-consultation-policy h3 { font: 550 21px/1.15 var(--st-display); margin: 0 0 8px; }
 .v4-consultation-policy p { margin: 0; font-size: .875rem; line-height: 1.65; }
 .v4-consultation-policy p + p { margin-top: 7px; }
+.v4-request-branch small { display: block; margin-top: 4px; font-size: .8125rem; }
+.v4-request-branch > a { padding-block: 10px; }
 .v4-reading-body .related-care-links {
   display: flex;
   flex-wrap: wrap;

@@ -182,8 +182,6 @@
   if (appointmentForm) {
     const mobile = appointmentForm.querySelector('[name="mobile"]');
     const date = appointmentForm.querySelector("[data-appointment-date]");
-    const patientType = appointmentForm.querySelector("[data-patient-type]");
-    const opdField = appointmentForm.querySelector("[data-opd-field]");
     restrictToTenDigits(mobile);
 
     if (date) {
@@ -194,13 +192,6 @@
         .toISOString()
         .slice(0, 10);
     }
-
-    const updatePatientType = () => {
-      if (!patientType || !opdField) return;
-      opdField.hidden = patientType.value !== "Existing patient";
-    };
-    patientType?.addEventListener("change", updatePatientType);
-    updatePatientType();
 
     appointmentForm.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -220,7 +211,6 @@
         data.get("gender") ? `Gender: ${data.get("gender")}` : "",
         `Clinic: ${data.get("clinic") || "No preference"}`,
         `Concern: ${data.get("concern") || ""}`,
-        `Patient type: ${data.get("patient_type") || ""}`,
         data.get("opd")
           ? `OPD / patient number: ${data.get("opd")}`
           : "",

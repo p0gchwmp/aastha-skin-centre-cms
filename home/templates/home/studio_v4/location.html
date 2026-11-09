@@ -1,4 +1,4 @@
-{% load wagtailcore_tags wagtailimages_tags editorial_studio_v3 %}
+{% load wagtailcore_tags wagtailimages_tags %}
 {% if complete_clinic %}
   <header class="v4-branch-opening st-wrap v4-branch-{{ complete_clinic.slug }}" data-v4-scene="L01">
     <div>
@@ -15,7 +15,7 @@
       <h2 id="arrival-heading">Visiting hours</h2>
       <dl>
         <div><dt>Clinic hours</dt><dd>10:00 AM–8:00 PM</dd></div>
-        <div><dt>Doctor consultation</dt><dd>{{ complete_clinic|v3_doctor_slot }}</dd></div>
+        <div><dt>Doctor consultation</dt><dd>{% include "home/studio_v4/doctor-hours.html" with clinic=complete_clinic %}</dd></div>
       </dl>
       <p>Confirm the day’s doctor availability with reception before travelling.</p>
       <nav aria-label="Contact this clinic">

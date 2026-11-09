@@ -105,6 +105,23 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
         self.assertContains(fee_only, 'Ask reception about follow-up arrangements.')
         self.assertNotContains(fee_only, 'within 17 days')
 
+    def test_booking_and_clinic_surfaces_share_cms_schedule(self):
+        from home.models import ClinicLocation
+
+        ClinicLocation.objects.filter(slug='karan-nagar').update(
+            doctor_hours='Weekday test hours\nSunday test hours',
+        )
+        for path in ('/', '/locations/', '/locations/karan-nagar/', '/dr-cheena-langer/', '/book-appointment/'):
+            with self.subTest(path=path):
+                response = self.get(path)
+                self.assertContains(response, 'Weekday test hours<br>Sunday test hours')
+
+        booking = self.get('/book-appointment/')
+        self.assertNotContains(booking, 'name="patient_type"')
+        self.assertNotContains(booking, 'A little help with the request')
+        self.assertContains(booking, 'name="opd"')
+        self.assertContains(booking, 'Confirm same-day doctor availability')
+
     def test_builder_and_hybrid_keep_editor_authored_sections(self):
         from home.models import TreatmentPage
         page = TreatmentPage.objects.first()

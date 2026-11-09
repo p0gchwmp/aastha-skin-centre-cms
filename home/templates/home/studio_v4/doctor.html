@@ -1,4 +1,4 @@
-{% load wagtailcore_tags wagtailimages_tags editorial_studio_v3 editorial_studio_v4 %}
+{% load wagtailcore_tags wagtailimages_tags editorial_studio_v4 %}
 {% if page %}{% v4_doctor_work page as professional_work %}{% endif %}
 <header class="v4-physician-cover st-wrap{% if complete_doctor.photo %} has-portrait{% endif %}" data-v4-scene="D01">
   <div class="v4-physician-intro">
@@ -94,7 +94,7 @@
         {% for clinic in clinic_locations %}
           <div>
             <dt><a href="/locations/{{ clinic.slug }}/">{{ clinic.name }}</a></dt>
-            <dd>{{ clinic|v3_doctor_slot }}</dd>
+            <dd>{% include "home/studio_v4/doctor-hours.html" %}</dd>
           </div>
         {% endfor %}
       </dl>
