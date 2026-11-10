@@ -64,6 +64,14 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
         self.assertNotContains(response, "Documented academic engagement")
         self.assertNotContains(response, "invited faculty")
 
+    @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF="aastha_cms.urls")
+    def test_v4_search_excludes_the_held_area_subtree(self):
+        area = self.client.get("/areas/bakshi-nagar/")
+        self.assertEqual(area.status_code, 200)
+        result = self.client.get("/search/", {"query": "Bakshi Nagar"})
+        self.assertNotContains(result, "/areas/bakshi-nagar/")
+        self.assertContains(result, "/locations/karan-nagar/")
+
     def test_v4_boundary_preserves_all_protected_renderers(self):
         factory = RequestFactory()
         with patch.dict(os.environ, {'AASTHA_EDITORIAL_V37': '1'}):

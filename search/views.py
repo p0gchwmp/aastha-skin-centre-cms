@@ -2,6 +2,7 @@ from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.template.response import TemplateResponse
 
 from wagtail.models import Page
+from home.complete_preview import enabled, studio_enabled, studio_v3_enabled, studio_v4_renderer_enabled
 
 # To enable logging of search queries for use with the "Promoted search results" module
 # <https://docs.wagtail.org/en/stable/reference/contrib/searchpromotions.html>
@@ -14,13 +15,16 @@ from wagtail.models import Page
 def search(request):
     search_query = request.GET.get("query", None)
     page = request.GET.get("page", 1)
+    studio_v4 = studio_v4_renderer_enabled(request)
 
     # Search
     if search_query:
         search_results = [
             result.specific
             for result in Page.objects.live().public().search(search_query)
-            if not getattr(
+            # The local area subtree is on hold until its release disposition is decided.
+            if (not studio_v4 or "/areas/" not in result.url_path)
+            and not getattr(
                 result.specific,
                 "hide_from_internal_search",
                 False,
@@ -44,10 +48,9 @@ def search(request):
     except EmptyPage:
         search_results = paginator.page(paginator.num_pages)
 
-    from home.complete_preview import enabled, studio_enabled, studio_v3_enabled, studio_v4_renderer_enabled
     response = TemplateResponse(
         request,
-        "home/studio_v4/search.html" if studio_v4_renderer_enabled(request) else "home/studio_v3/search.html" if studio_v3_enabled(request) else "home/studio/search.html" if studio_enabled(request) else "home/complete/search.html" if enabled(request) else "search/search.html",
+        "home/studio_v4/search.html" if studio_v4 else "home/studio_v3/search.html" if studio_v3_enabled(request) else "home/studio/search.html" if studio_enabled(request) else "home/complete/search.html" if enabled(request) else "search/search.html",
         {
             "search_query": search_query,
             "search_results": search_results,

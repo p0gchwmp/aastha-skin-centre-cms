@@ -13,7 +13,7 @@ The local completion branch starts this batch at `37271d2`. Batch 1 evidence rem
 | About | Recovered the source visit sequence and medical and procedural guide groups. The original practice introduction and approved physician photo frame a practical route into care. | Creative approval pending. |
 | Contact | Direct reception call, WhatsApp, email and booking actions, followed by both real addresses, map and landline links. | The same schedule confirmation applies. |
 | Home | Added a direct opening index for concerns, treatments and clinic visits beside the existing approved portrait and consultation CTA. | Creative approval pending. |
-| /areas/ and 18 children | Retained as noindex in the local matrix. Kept out of the Batch 2 directories, primary navigation and release proposal. | Owner disposition pending. |
+| /areas/ and 18 children | Retained as noindex in the local matrix. Held out of V4 search, the directories, primary navigation and the release proposal. | Owner disposition pending. |
 
 Sources for the clinical reconciliation are the existing Wagtail published snapshots, the live clinic pages, the owner-confirmed project handoff and primary records. The clinical-copy hold affects presentation only. The stored source and revision history remain available for review. [Physician profile](https://www.aasthaskincentre.in/dr-cheena-langer/) · [Chemical Peels](https://www.aasthaskincentre.in/treatments/chemical-peels/) · [DERMACON programme](https://dermacon2024hyderabad.com/assets/images/Full_Programme_DERMACON2024.pdf) · [PigmentaryCon programme](https://pigmentarycon2024.com/pdf/PIGMENTARYCON-2024-schedule.pdf)
 
