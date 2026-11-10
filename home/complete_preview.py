@@ -80,3 +80,14 @@ def studio_v3_enabled(request):
 
 def studio_v4_enabled(request):
     return bool(getattr(settings,'STUDIO_V4_LOCAL_REVIEW',False) and studio_v3_enabled(request) and selected_variant(request) != 'studio-v3')
+
+
+def studio_v4_clinical_results_review_enabled(request):
+    """Clinic-supplied files lack a publication record usable by V4."""
+    return bool(
+        request
+        and not studio_v4_release_enabled()
+        and getattr(settings, "STUDIO_V4_CLINICAL_RESULTS_REVIEW", False)
+        and request.GET.get("clinical-results-review") == "1"
+        and studio_v4_enabled(request)
+    )

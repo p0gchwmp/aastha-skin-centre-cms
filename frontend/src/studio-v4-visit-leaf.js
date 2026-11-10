@@ -1,6 +1,8 @@
 import gsap from 'gsap';
 
-export function mountVisitLeaf(host, canMove) {
+export async function mountVisitLeaf(host, canMove) {
+  await document.fonts.ready;
+  if (!host.isConnected || !canMove()) return;
   const canvas = host.querySelector('canvas');
   const toggle = host.querySelector('button');
   const notes = document.getElementById(toggle.getAttribute('aria-controls'));
@@ -18,6 +20,8 @@ export function mountVisitLeaf(host, canMove) {
   const paperColor = colors.getPropertyValue('--st-white').trim();
   const backColor = colors.getPropertyValue('--st-sage').trim();
   const deskColor = colors.getPropertyValue('--st-deep').trim();
+  const display = colors.getPropertyValue('--st-display').trim();
+  const body = colors.getPropertyValue('--st-body').trim();
   const { width, height } = canvas;
   const x0 = 27;
   const y0 = 32;
@@ -33,7 +37,7 @@ export function mountVisitLeaf(host, canMove) {
   ink.lineWidth = 1;
   ink.strokeRect(15, 15, leafWidth - 30, leafHeight - 30);
   ink.fillStyle = textColor;
-  ink.font = '40px Georgia, serif';
+  ink.font = `550 40px ${display}`;
   ink.fillText('Visit notes', 34, 76);
   for (let y = 110; y <= 148; y += 19) {
     ink.beginPath();
@@ -48,9 +52,9 @@ export function mountVisitLeaf(host, canMove) {
     context.fillStyle = backColor;
     context.fillRect(x0, y0, leafWidth, leafHeight);
     context.fillStyle = textColor;
-    context.font = '27px Georgia, serif';
+    context.font = `550 25px ${display}`;
     context.fillText('Bring a question', 227, 113);
-    context.font = '15px Georgia, serif';
+    context.font = `650 15px ${body}`;
     context.fillText('Use the headings below', 231, 144);
 
     let x = x0;

@@ -20,7 +20,7 @@ if(root){
   menu.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.open=false;summary.focus()}});
   menu.addEventListener('focusout',e=>{if(e.relatedTarget&&!menu.contains(e.relatedTarget))menu.open=false});
   document.addEventListener('pointerdown',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false});
-  menu.querySelectorAll('[data-nav-note]').forEach(a=>{const show=()=>{menu.querySelector('[data-nav-preview]').textContent=a.dataset.navNote;const img=menu.querySelector('[data-nav-image]');if(a.dataset.navPhoto){img.src=a.dataset.navPhoto;img.hidden=false}else img.hidden=true};a.addEventListener('pointerenter',show);a.addEventListener('focus',show)});
+  menu.querySelectorAll('[data-nav-note]').forEach(a=>{const show=()=>{menu.querySelector('[data-nav-preview]').textContent=a.dataset.navNote;const img=menu.querySelector('[data-nav-image]');if(!img)return;if(a.dataset.navPhoto){img.src=a.dataset.navPhoto;img.hidden=false}else img.hidden=true};a.addEventListener('pointerenter',show);a.addEventListener('focus',show)});
  });
 
  // Real links are the no-JS atlas. Selection enhances them into a stable media stage.
@@ -29,8 +29,6 @@ if(root){
   const select=(key,move)=>{choices.forEach(a=>{const active=a.dataset.atlasChoice===key;a.setAttribute('aria-expanded',String(active));a.classList.toggle('is-selected',active)});panels.forEach(p=>{
    p.hidden=p.dataset.atlasPanel!==key;
    if(p.hidden)return;
-   const photo=p.querySelector('template[data-release-atlas-photo]');
-   if(photo)photo.replaceWith(photo.content);
    if(move)swap(p);
   });atlas.dataset.selected=key};
   choices.forEach(a=>a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();select(a.dataset.atlasChoice,e.detail!==0)}));
@@ -59,7 +57,7 @@ if(root){
   rail.addEventListener('pointerup',release);rail.addEventListener('pointercancel',release);rail.addEventListener('lostpointercapture',release);rail.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();suppress=false}},true);rail.addEventListener('dragstart',e=>e.preventDefault());new ResizeObserver(update).observe(rail);update();
  });
 
- const folio=root.querySelector('[data-st-folio]');
+ const folio=root.querySelector('[data-st-folio]:not([data-v4-interface="treatment-folio-v1"])');
  if(folio){
   const cards=[...folio.querySelectorAll('[data-folio-sheet]')],region=folio.querySelector('.st-folio-scroll'),stage=folio.querySelector('.st-folio-stage'),spread=folio.querySelector('[data-folio-spread]');
   const wide=matchMedia('(min-width:1101px)');let stop=null,metrics=[],progress=0,locked=false,focused=false,engine=null,version=0;

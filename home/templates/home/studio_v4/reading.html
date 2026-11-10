@@ -54,7 +54,7 @@
       {% endif %}
       <details id="visit-reading-points" data-v4-interface="visit-notes-v1" class="v3-reading-points{% if creative_review and complete_family == 'treatment' and not topic.is_condition %} v4-paper-folio{% endif %}" data-v3-reading-points>
         <summary><span>{% if creative_review and complete_family == 'treatment' and not topic.is_condition %}<small>Consultation notes</small>{% endif %}Prepare a question</span>{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</summary>
-        <p>Choose reading points you want to discuss. These are the published guideÃ¢â‚¬â„¢s headings; they do not recommend a treatment.</p>
+        <p>Choose headings from the published guide to discuss during consultation. Use them to prepare your questions.</p>
         {% for item in complete_article.toc|slice:':6' %}<label><input type="checkbox" value="{{ item.title }}"><span>{{ item.title }}</span></label>{% endfor %}
         <p role="status" data-v3-points-status>No reading points selected.</p>
         <button type="button" data-v3-copy-points hidden>Copy selected reading points</button>
@@ -72,7 +72,10 @@
   <article class="st-prose">
     {% if page.reviewed_by and page.reviewed_by.live %}<p class="st-reviewer">Medical reviewer: <a href="/dr-cheena-langer/">{{ page.reviewed_by.name }}</a>{% if page.medical_review_date %}<span>Reviewed {{ page.medical_review_date|date:'j F Y' }}</span>{% endif %}</p>{% endif %}
     {% if complete_article.html %}{{ complete_article.html }}{% elif page.body %}{% include_block page.body %}{% endif %}
-    {% if complete_family == 'treatment' %}<div data-v4-scene="T03">{% clinical_result_gallery %}</div>{% endif %}
+    {% if complete_family == 'treatment' %}
+      {% studio_v4_clinical_result_gallery as private_results %}
+      {% if private_results %}<div data-v4-scene="T03">{{ private_results }}</div>{% endif %}
+    {% endif %}
     {% if page.show_medical_disclaimer %}
       <p class="v4-reading-disclaimer">Use this guide to prepare for a consultation. <a href="/medical-disclaimer/">Read the medical disclaimer</a>.</p>
     {% endif %}

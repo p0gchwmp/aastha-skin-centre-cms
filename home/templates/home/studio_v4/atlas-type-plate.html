@@ -1,9 +1,6 @@
-{% load editorial_studio %}
-<figure class="v4-specialty-plate v4-specialty-plate--{{ concern.key }}">
-  <div aria-hidden="true">
-    <small>The treatment collection</small>
-    <strong>{{ concern.label }}</strong>
-    <ul>{% for guide in concern.pages %}<li>{{ guide.title|studio_short }}</li>{% endfor %}</ul>
+<figure class="v4-specialty-plate v4-specialty-plate--{{ concern.key }}" aria-hidden="true">
+  <div>
+    {% include "home/studio_v4/icon.html" with icon=concern.key %}
+    <span><strong>{{ concern.pages|length|stringformat:"02d" }}</strong> published guides</span>
   </div>
-  <figcaption>Typographic plate</figcaption>
 </figure>

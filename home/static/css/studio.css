@@ -6,7 +6,27 @@
 @font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:200 800;font-display:swap;src:url("../fonts/bricolage-grotesque-latin-variable.woff2") format("woff2"),url("../fonts/bricolage-grotesque-latin-variable.ttf") format("truetype")}
 html:has(.st),body:has(.st){overflow-x:clip;scroll-behavior:auto;background:var(--st-paper);color:var(--st-ink)}
 body:has(.st){margin:0;font-family:var(--st-body);font-size:16px;line-height:1.6}
-.st,.st *{box-sizing:border-box}.st{background:var(--st-paper);color:var(--st-ink);isolation:isolate}.st [hidden]{display:none!important}.st-symbols{position:absolute;width:0;height:0;overflow:hidden}
+.st,.st *{box-sizing:border-box}/* Studio V4 semantic tokens. Shared ink, paper, typography and spacing start above. */
+.v4 {
+  --v4-ground: var(--st-paper);
+  --v4-panel: var(--st-white);
+  --v4-inverse: var(--st-ink);
+  --v4-line: var(--st-line);
+  --v4-touch: 48px;
+  --v4-caption: .875rem;
+  --v4-portrait: 298px;
+  --v4-action-radius: 40px;
+  --v4-laser-field: #d6e5e4;
+  --v4-archive-ground: #eee0ce;
+  --v4-archive-paper: #f6e9d6;
+  --v4-archive-ink: #392720;
+  --v4-archive-muted: #6d3b2e;
+  --v4-archive-rule: #864c37;
+  --v4-archive-fold: #e8ceba;
+  --v4-archive-border: #a87a66;
+  --v4-archive-face: Georgia, serif;
+}
+.st{background:var(--st-paper);color:var(--st-ink);isolation:isolate}.st [hidden]{display:none!important}.st-symbols{position:absolute;width:0;height:0;overflow:hidden}
 .st h1,.st h2,.st h3,.st p,.st figure{margin:0}.st h1,.st h2,.st h3{font-family:var(--st-display);font-weight:550;letter-spacing:-.04em;min-width:0;overflow-wrap:break-word;text-wrap:balance;line-height:1.02}.st h1{font-size:clamp(56px,7.4vw,112px)}.st h2{font-size:clamp(40px,5.5vw,84px)}.st h3{font-size:clamp(26px,2.4vw,38px)}.st p{max-width:66ch}.st a{color:inherit;text-decoration-thickness:1px;text-underline-offset:5px}.st a:hover{text-decoration-thickness:2px}.st button,.st input,.st select,.st textarea{font:inherit;color:inherit}.st button,.st summary{cursor:pointer}.st button{border:0;background:var(--st-clear)}.st img{display:block;max-width:100%;height:auto}.st svg{display:block}.st ::selection{background:var(--st-rose);color:var(--st-deep)}.st input,.st textarea{caret-color:var(--st-wine)}
 .st :focus-visible{outline:3px solid var(--st-focus);outline-offset:5px;box-shadow:0 0 0 7px var(--st-white)}.st [id]{scroll-margin-top:110px}.st summary{list-style:none}.st summary::-webkit-details-marker{display:none}.st .st-icon{width:24px;height:24px;flex:0 0 24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .st-wrap{width:100%;max-width:var(--st-max);margin-inline:auto;padding-inline:var(--st-gutter)}.st-note{font-size:13px;color:var(--st-muted);margin-top:24px!important;line-height:1.6}.st-actions{display:flex;flex-wrap:wrap;align-items:center;gap:24px;margin-top:26px}.st-text-link{display:inline-flex;align-items:center;justify-content:space-between;gap:24px;min-height:44px;text-decoration:none;border-bottom:1px solid currentColor;padding-block:10px;font-weight:600}.st-text-link .st-icon{transition:transform 250ms var(--st-ease)}.st-text-link:hover .st-icon{transform:translateX(4px)}

@@ -10,8 +10,8 @@ export function mountDirectory(directory, canMove) {
   const groups = [...directory.querySelectorAll('[data-v4-directory-group]')];
   const entries = groups.flatMap(group => [...group.querySelectorAll('[data-v4-directory-entry]')]);
   const preview = directory.querySelector('[data-v4-directory-preview]');
-  const plate = preview.querySelector('figure');
-  const image = plate.querySelector('img');
+  const plate = preview.querySelector('[data-v4-directory-plate]');
+  const glyphs = [...plate.querySelectorAll('[data-v4-preview-glyph]')];
   const title = preview.querySelector('[data-v4-preview-title]');
   const previewCategory = preview.querySelector('[data-v4-preview-category]');
   const summary = preview.querySelector('[data-v4-preview-summary]');
@@ -31,23 +31,17 @@ export function mountDirectory(directory, canMove) {
     preview.hidden = false;
     if (active === entry) return;
     active = entry;
-    const { guideTitle, guidePhoto, guideTheme, guideSummary, guideSrcset } = entry.dataset;
+    const { guideTitle, guideTheme, guideSummary } = entry.dataset;
     preview.dataset.theme = guideTheme;
     previewCategory.textContent = entry.closest('section').querySelector('h2').textContent;
     title.textContent = guideTitle;
     summary.textContent = guideSummary;
     read.href = entry.querySelector('h3 a').href;
-    plate.hidden = !guidePhoto;
+    plate.className = 'v4-catalogue-mark v4-subject--' + guideTheme;
+    for (const glyph of glyphs) glyph.hidden = glyph.dataset.v4PreviewGlyph !== guideTheme;
     reveal?.cancel();
-    if (guidePhoto && image.getAttribute('src') !== guidePhoto) {
-      image.srcset = guideSrcset;
-      image.src = guidePhoto;
-      if (animate && canMove()) {
-        reveal = image.animate(
-          [{ clipPath: 'inset(0 0 12% 0)' }, { clipPath: 'inset(0)' }],
-          { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' },
-        );
-      }
+    if (animate && canMove()) {
+      reveal = plate.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 140 });
     }
   };
 
@@ -116,12 +110,16 @@ export function mountDirectory(directory, canMove) {
   const root = directory.closest('[data-v4]');
   root.addEventListener('studio:motion', stopReveal);
   preference.addEventListener('change', stopReveal);
-  desktop.addEventListener('change', () => update());
+  const syncViewport = () => update();
+  desktop.addEventListener('change', syncViewport);
   window.addEventListener('hashchange', syncHash);
   window.addEventListener('pagehide', event => {
     if (event.persisted) return;
     root.removeEventListener('studio:motion', stopReveal);
     preference.removeEventListener('change', stopReveal);
+    desktop.removeEventListener('change', syncViewport);
+    window.removeEventListener('hashchange', syncHash);
+    reveal?.cancel();
   });
   filters.hidden = false;
   count.hidden = false;

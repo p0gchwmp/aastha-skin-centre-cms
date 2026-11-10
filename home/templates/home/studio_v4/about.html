@@ -11,10 +11,8 @@
       </nav>
     </div>
     {% if physician.photo %}
-      <figure>
-        {% with physician.name|add:", dermatologist at Aastha" as portrait_alt %}
-          {% srcset_image physician.photo width-{160,240,320,400,480} format-webp sizes="(max-width: 700px) 120px, 190px" alt=portrait_alt decoding="async" %}
-        {% endwith %}
+      <figure class="v4-portrait">
+        {% include "home/studio_v4/portrait-image.html" with physician=physician portrait_primary=True portrait_sizes='(max-width: 700px) 150px, 250px' %}
         <figcaption>{{ physician.name }}</figcaption>
       </figure>
     {% endif %}

@@ -31,6 +31,20 @@ class StagingRobotsMiddleware:
         return response
 
 
+class StudioV4ClinicalAssetHoldMiddleware:
+    """Protect direct legacy result-image URLs while V4 is selected."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if getattr(django_settings, "STUDIO_V4_RELEASE", False):
+            prefix = django_settings.STATIC_URL.rstrip("/") + "/images/clinical-results/"
+            if request.path_info.startswith(prefix):
+                return HttpResponse(status=404, headers={"Cache-Control": "no-store"})
+        return self.get_response(request)
+
+
 class CanonicalHostRedirectMiddleware:
     """Redirect approved alternate custom hosts to the canonical public origin.
 

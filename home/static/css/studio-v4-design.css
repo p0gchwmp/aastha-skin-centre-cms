@@ -1,0 +1,131 @@
+/* V4 components. Semantic values come from the Studio token block. */
+.v4 { background: var(--v4-ground); }
+.v4 :is(.st-button, .st-pill) { border-radius: var(--v4-action-radius); }
+.v4 .v4-catalogue--conditions h1 { color: var(--st-ink); }
+.v4 .v4-about-prospectus { background: var(--v4-inverse); }
+.v4 .v4-branch-opening .v4-branch-hours {
+  padding: clamp(16px, 3vw, 34px);
+  background: var(--v4-panel);
+  border: 1px solid var(--v4-line);
+  color: var(--st-ink);
+}
+.v4 .v4-branch-opening .v4-branch-hours dl { display: grid; grid-template-columns: 1fr; gap: 0; }
+.v4 .v4-branch-opening .v4-branch-hours dl div { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--v4-line); padding-block: 8px; }
+.v4 .v4-branch-opening .v4-branch-hours dd { font-size: 1rem; }
+.v4 .v4-branch-opening .v4-branch-hours a:focus-visible { outline-color: var(--st-focus); }
+
+.v4 .v4-portrait {
+  width: min(100%, var(--v4-portrait)); max-width: var(--v4-portrait);
+  border: 1px solid var(--v4-line); box-shadow: none; border-radius: 0;
+  padding: 0; background: var(--v4-panel); color: var(--st-ink);
+}
+.v4 .v4-portrait > img {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 5;
+  object-fit: cover; object-position: 50% 16%; border: 0; border-radius: 0; filter: none;
+}
+.v4 .v4-portrait figcaption {
+  padding: 8px 12px; margin: 0; color: inherit; background: transparent;
+  font: 600 var(--v4-caption)/1.5 var(--st-body);
+}
+.v4 .v4-portrait figcaption a { font-size: inherit; }
+.v4 .v4-portrait figcaption span { font-size: .8rem; }
+.v4 .v4-about-prospectus .v4-portrait { max-width: 250px; }
+.v4 .st-doctor-feature { background: var(--v4-ground); border-block-start: 1px solid var(--v4-line); }
+
+.v4 .st-footer :is(p, a:not(.st-brand), summary) { font-size: var(--v4-caption); line-height: 1.5; }
+.v4 .st-footer .st-brand > span { font-size: var(--v4-caption); }
+.v4 .st-footer :is(nav a, summary), .v4 :is(.st-mobile-contact a, .v4-catalogue-filters button, .v4-opening-index a, .v4-journal-find input) {
+  min-height: var(--v4-touch);
+}
+.v4 .st-footer nav a { display: inline-flex; align-items: center; }
+.v4 .st-footer summary { align-content: center; }
+.v4 .st-footer .st-footer-bottom { gap: 8px 24px; }
+.v4 .v4-journal-window { background: var(--v4-panel); color: var(--st-ink); }
+.v4 .v4-journal-window figcaption { font-size: var(--v4-caption); }
+.v4 .v4-finder-input:focus-within .v4-icon-search-discovery,
+.v4 .st-directory-find:focus-within .v4-icon-search-discovery { color: var(--st-wine); }
+.v4 .v4-catalogue-filters button[aria-pressed="true"] .v4-icon { color: inherit; }
+.v4 .v4-opening-index a:focus-visible strong { text-decoration-thickness: 2px; }
+
+.v4-subject--acne { --v4-subject-field: var(--st-rose); --v4-subject-ink: var(--st-wine); }
+.v4-subject--pigment { --v4-subject-field: var(--st-apricot); --v4-subject-ink: var(--st-wine); }
+.v4-subject--hair { --v4-subject-field: var(--st-sage); --v4-subject-ink: var(--st-ink); }
+.v4-subject--medical { --v4-subject-field: var(--v4-panel); --v4-subject-ink: var(--st-ink); }
+.v4-subject--laser { --v4-subject-field: var(--v4-laser-field); --v4-subject-ink: var(--st-ink); }
+.v4-subject--aesthetic { --v4-subject-field: var(--v4-archive-ground); --v4-subject-ink: var(--st-wine); }
+
+.v4 .v4-collection { background: var(--v4-inverse); padding-block: clamp(36px, 7vw, 90px); }
+.v4 .v4-collection .st-section-intro { margin-bottom: clamp(18px, 3.4vw, 45px); }
+.v4 .v4-collection .st-folio-stage::before, .v4 .v4-collection .st-folio-stage::after { content: none; }
+.v4 .v4-collection .st-folio-sheets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.25vw, 18px); }
+.v4 .v4-collection .v4-sheet {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start;
+  align-content: space-between; gap: 15px 8px; min-height: clamp(158px, 15vw, 230px);
+  padding: clamp(12px, 2vw, 26px); border: 0; border-radius: 0; box-shadow: none;
+  background: var(--v4-subject-field); color: var(--v4-subject-ink);
+}
+.v4 .v4-sheet-index { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.v4 .v4-sheet-index span { margin: 0; font: 680 .85rem/1.35 var(--st-body); }
+.v4 .v4-sheet-index span:first-child { padding-block: 4px; border-block: 1px solid currentColor; }
+.v4 .v4-sheet-device { grid-column: 2; grid-row: 1; align-self: start; }
+.v4 .v4-sheet-device svg { width: clamp(32px, 5vw, 76px); height: auto; stroke-width: .7; }
+.v4 .v4-sheet h3 { grid-column: 1/-1; margin: 0; font: 550 clamp(1.34rem, 2.65vw, 2.75rem)/1.02 var(--st-display); overflow-wrap: break-word; }
+.v4 .v4-sheet h3 a { display: flex; align-items: end; justify-content: space-between; gap: 7px; min-height: var(--v4-touch); }
+.v4 .v4-sheet h3 a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .12em; }
+.v4 .v4-sheet.v4-subject--laser { background: var(--v4-subject-field); border-top: 4px double var(--v4-subject-ink); }
+.v4 .v4-sheet.v4-subject--medical .v4-sheet-device { align-self: center; border: 1px solid var(--v4-line); padding: 6px; }
+.v4 .v4-sheet.v4-subject--hair .v4-sheet-device { transform: rotate(-15deg); }
+.v4 .v4-sheet.v4-subject--pigment .v4-sheet-index { border-inline-start: 3px solid currentColor; padding-inline-start: 8px; }
+.v4 .v4-sheet.v4-subject--aesthetic h3 { border-block-start: 1px solid var(--v4-line); padding-block-start: 8px; }
+.v4 .v4-sheet.v4-subject--acne .v4-sheet-device { align-self: end; }
+
+.v4 .v4-exhibition-index .st-rail { align-items: stretch; }
+.v4 .v4-exhibition-index .v4-exhibit-index {
+  background: var(--v4-subject-field); color: var(--v4-subject-ink);
+  padding: clamp(14px, 2.6vw, 35px); min-height: 280px; border-top: 4px solid currentColor;
+}
+.v4 .v4-exhibit-index header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid currentColor; padding-bottom: 10px; }
+.v4 .v4-exhibit-index header svg { width: 36px; height: 36px; }
+.v4 .v4-exhibit-index h3 { font: 550 clamp(1.6rem, 3vw, 3rem)/1.05 var(--st-display); margin: 16px 0 6px; }
+.v4 .v4-exhibit-index > div > a { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: var(--v4-touch); border-top: 1px solid var(--v4-line); }
+.v4 .v4-exhibition-index .st-rail-controls > button { min-width: var(--v4-touch); min-height: var(--v4-touch); }
+
+.v4 .v4-catalogue-mark { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; min-height: 74px; background: var(--v4-subject-field); color: var(--v4-subject-ink); font-weight: 700; }
+.v4 .v4-catalogue-mark svg { width: 44px; height: 44px; stroke-width: .9; display: block; }
+.v4 .v4-catalogue-mark [hidden] { display: none; }
+.v4 .v4-scope-preview { grid-template-columns: minmax(0,1fr) auto; align-items: end; }
+.v4 .v4-scope-preview > .st-text-link { grid-column: auto; }
+
+@media (max-width: 900px) {
+  .v4 .v4-collection .st-folio-sheets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .v4 .v4-opening-portrait { margin-inline-end: 0; }
+  .v4 .v4-physician-portrait { max-width: min(74vw, var(--v4-portrait)); }
+  .v4 .v4-about-prospectus .v4-portrait { max-width: 150px; }
+  .v4 .st-footer .st-footer-columns { gap: 15px; }
+  .v4 .st-footer .st-footer-bottom nav { column-gap: 16px; }
+}
+@media (max-width: 380px) {
+  .v4 .v4-sheet h3 { font-size: 1.23rem; }
+  .v4 .v4-sheet-index span { font-size: .78rem; }
+  .v4 .st-footer .st-footer-columns { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v4 .v4-collection .v4-sheet { transform: none !important; }
+  .v4 .v4-collection .v4-sheet.v4-subject--hair .v4-sheet-device { transform: none; }
+}
+
+.v4 .v4-menu-panel .st-menu-visual { align-content: start; }
+.v4 .v4-menu-panel .v4-portrait { max-width: 170px; }
+.v4 .v4-menu-panel .v4-portrait img { height: auto; aspect-ratio: 4 / 5; }
+.v4 .v4-menu-panel nav > a > .v4-icon { margin-inline-end: .25em; vertical-align: middle; }
+.v4 .v4-catalogue-filters legend > .v4-icon { width: 18px; height: 18px; vertical-align: middle; }
+.v4 [data-v3-copy] { min-height: var(--v4-touch); }
+
+.v4 .v4-collection [data-folio-spread],
+.v4 .v3-reading-points :is(summary, label, button),
+.v4 .st-menu > summary,
+.v4 .st-directory-find [type="submit"] { min-height: var(--v4-touch); }
+.v4 .st-directory-find [type="submit"] { min-width: var(--v4-touch); }
+.v4 .v4-catalogue-filters legend > .v4-icon { display: inline-block; }

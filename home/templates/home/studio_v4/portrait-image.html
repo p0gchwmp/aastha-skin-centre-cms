@@ -1,0 +1,8 @@
+{% load wagtailimages_tags %}
+{% with physician.name|add:", dermatologist at Aastha" as portrait_alt %}
+  {% if portrait_primary %}
+    {% srcset_image physician.photo width-{160,240,280,320,440,560,596} format-webp sizes=portrait_sizes alt=portrait_alt fetchpriority="high" decoding="async" %}
+  {% else %}
+    {% srcset_image physician.photo width-{160,240,280,320,440,560,596} format-webp sizes=portrait_sizes alt=portrait_alt loading="lazy" decoding="async" %}
+  {% endif %}
+{% endwith %}

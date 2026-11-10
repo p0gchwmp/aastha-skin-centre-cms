@@ -10,9 +10,10 @@
 {% else %}
 {% include "home/studio_v3/assets.html" %}
 <link rel="stylesheet" href="{% static 'css/studio-v4.css' %}">
+<link rel="stylesheet" href="{% static 'css/studio-v4-design.css' %}">
 {% endif %}
 {% include "home/studio_v4/creative-assets.html" %}
-{% if studio_v4_release and request.path == "/" %}
+{% if request.path == "/" %}
   <link rel="stylesheet" href="{% static 'css/studio-v4-specialties.css' %}">
 {% endif %}
 {% if pih_typography or artwork_review %}<link rel="stylesheet" href="{% static 'css/studio-v4-pih.css' %}">{% endif %}

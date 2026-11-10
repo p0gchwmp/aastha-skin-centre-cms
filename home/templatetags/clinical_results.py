@@ -6,6 +6,7 @@ from django import template
 from django.utils.safestring import mark_safe
 
 from home.clinical_results_local import gallery_markup, hero_gallery_markup
+from home.complete_preview import studio_v4_clinical_results_review_enabled
 
 
 register = template.Library()
@@ -49,6 +50,13 @@ def _request_path(context) -> str:
 def clinical_result_gallery(context):
     sizes = "auto, (max-width: 760px) calc(100vw - 64px), min(60vw, 660px)" if context.get("studio_v4_release") else None
     return mark_safe(gallery_markup(_request_path(context), sizes=sizes))
+
+
+@register.simple_tag(takes_context=True)
+def studio_v4_clinical_result_gallery(context):
+    if not studio_v4_clinical_results_review_enabled(context.get("request")):
+        return ""
+    return mark_safe(gallery_markup(_request_path(context)))
 
 
 @register.simple_tag(takes_context=True)

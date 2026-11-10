@@ -9,14 +9,14 @@
           <a href="/conditions/">Patient concerns</a><span aria-current="page">Treatments</span>
         {% endif %}
       </nav>
-      <h1>{% if page.index_kind == 'conditions' %}What are you noticing?{% else %}Dermatology treatments in Jammu{% endif %}</h1>
+      <h1>{% if page.index_kind == 'conditions' %}Start with what you notice{% else %}Dermatology treatments in Jammu{% endif %}</h1>
       {% if page.introduction %}<p class="st-lede">{{ page.introduction }}</p>{% endif %}
     </div>
     {% if complete_groups %}
       <form class="st-directory-find" action="/search/" method="get">
         <label for="studio-guide-search">Find a published guide</label>
         <div class="st-search-input">
-          {% include "home/studio_v4/icon.html" with icon='search' %}
+          {% include "home/studio_v4/icon.html" with icon='search-discovery' %}
           <input id="studio-guide-search" name="query" type="search" placeholder="Acne, hair, laser…" autocomplete="off">
           <button type="submit" aria-label="Search published pages">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
         </div>
@@ -35,7 +35,7 @@
         </noscript>
         <div data-v4-directory-filters hidden>
           <fieldset class="v4-catalogue-filters">
-            <legend>Filter by category</legend>
+            <legend>{% include "home/studio_v4/icon.html" with icon='filter' %} Filter by category</legend>
             <button type="button" data-category="" aria-pressed="true">All categories</button>
             {% for group in complete_groups %}
               <button type="button" data-category="{{ group.key }}" aria-pressed="false">{{ group.label }}<span aria-hidden="true">{{ group.entries|length }}</span></button>
@@ -57,12 +57,9 @@
             {% for entry in group.entries %}
               {% with entry.page as guide %}
                 {% v4_topic guide as topic %}
-                {% if studio_v4_release %}{% v4_screen_photo topic.photo 'screen-guide' as preview_rendition %}{% endif %}
                 <article data-v4-directory-entry data-guide-title="{{ guide.title|studio_short }}"
                          {% if guide.pk == opening_guide.page.pk %}data-v4-directory-lead{% endif %}
-                         data-guide-photo="{{ topic.image_url }}" data-guide-theme="{{ topic.key }}"
-                         data-guide-srcset="{{ preview_rendition.srcset }}"
-                         data-guide-summary="{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}">
+                         data-guide-theme="{{ topic.key }}" data-guide-summary="{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}">
                   <h3><a href="{% pageurl guide %}">{{ entry.label|default:topic.title }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></h3>
                   {% if entry.description %}<p>{{ entry.description }}</p>{% endif %}
                   {% if guide.complete_excerpt or guide.introduction %}
@@ -79,14 +76,13 @@
         <p data-v4-directory-empty hidden>No matching guides. <button type="button" data-v4-directory-reset>Clear the filters</button> or <a href="/contact/">ask reception</a>.</p>
       </div>
       {% with guide=opening_guide.page %}
-      {% v4_topic guide as first_topic %}
-      {% if studio_v4_release %}{% v4_screen_photo first_topic.photo 'screen-guide' as first_rendition %}{% endif %}
+      {% v4_topic guide as first_topic %}{% v4_subject_keys as v4_subject_keys %}
       <aside class="v4-catalogue-preview" data-v4-directory-preview aria-label="Guide preview" data-v4-scene="I03">
-        <figure data-v4-directory-plate>
-          <img src="{{ first_topic.image_url }}"{% if first_rendition.srcset %} srcset="{{ first_rendition.srcset }}"{% endif %} width="660" height="300" sizes="(max-width: 960px) 25vw, (max-width: 1536px) 27vw, 400px" alt="" loading="lazy" decoding="async">
-          <figcaption>Editorial photograph</figcaption>
-        </figure>
-        <div>
+        <div class="v4-catalogue-mark v4-subject--{{ first_topic.key }}" data-v4-directory-plate aria-hidden="true">
+          <span>Guide index</span>
+          {% for key in v4_subject_keys %}<span data-v4-preview-glyph="{{ key }}"{% if key != first_topic.key %} hidden{% endif %}>{% include "home/studio_v4/icon.html" with icon=key %}</span>{% endfor %}
+        </div>
+        <div data-v4-preview-copy>
           <p class="v4-catalogue-preview-category" data-v4-preview-category>{{ opening_guide.group }}</p>
           <h2 data-v4-preview-title>{{ guide.title|studio_short }}</h2>
           <p data-v4-preview-summary>{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}</p>

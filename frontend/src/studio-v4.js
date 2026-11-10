@@ -1,5 +1,6 @@
 import './studio-v3.js';
 import {scroll} from 'motion';
+import { mountCollection } from './studio-v4-collection.js';
 import { mountJournal } from './studio-v4-journal.js';
 import { mountDirectory } from './studio-v4-directory.js';
 const root=document.querySelector('[data-v4]');
@@ -26,6 +27,8 @@ if(root){
  }
 
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),moving=()=>!reduced.matches&&!root.classList.contains('is-paused');
+ const collection = root.querySelector('[data-v4-interface="treatment-folio-v1"]');
+ if (collection) mountCollection(collection, root, moving);
  const journalIndex = root.querySelector('[data-v4-journal-index]');
  if (journalIndex) mountJournal(journalIndex);
  const directory = root.querySelector('[data-v4-directory]');
@@ -52,7 +55,7 @@ if(root){
  const companion=root.querySelector('.st-care-companion'),current=companion?.querySelector('[data-care-current]');if(current){const words=['Understand','Examine','Explain','Plan','Review'];const update=()=>companion.dataset.v4Stage=String(Math.max(0,words.indexOf(current.textContent)));const mo=new MutationObserver(update);mo.observe(current,{childList:true,characterData:true,subtree:true});update();window.addEventListener('pagehide',event=>{if(!event.persisted)mo.disconnect()},{once:true})}
  root.querySelectorAll('.st-footer a').forEach(a=>{if(new URL(a.href).pathname===location.pathname&&!a.hash)a.setAttribute('aria-current','page')});
 
- root.querySelectorAll('[data-v4-scope]').forEach(scope=>{const image=scope.querySelector('[data-v4-scope-preview-image]'),title=scope.querySelector('[data-v4-scope-preview-title]'),intro=scope.querySelector('[data-v4-scope-preview-intro]'),read=scope.querySelector('[data-v4-scope-preview-link]');scope.querySelectorAll('[data-v4-scope-link]').forEach(link=>{const update=()=>{image.src=link.dataset.v4ScopeImage;title.textContent=link.dataset.v4ScopeTitle;intro.textContent=link.dataset.v4ScopeIntro;read.href=link.href};link.addEventListener('pointerenter',update);link.addEventListener('focus',update)});if(innerWidth<=700)[...scope.querySelectorAll('.v4-scope-index>details')].slice(1).forEach(d=>d.open=false)});
+ root.querySelectorAll('[data-v4-scope]').forEach(scope=>{const title=scope.querySelector('[data-v4-scope-preview-title]'),intro=scope.querySelector('[data-v4-scope-preview-intro]'),read=scope.querySelector('[data-v4-scope-preview-link]');scope.querySelectorAll('[data-v4-scope-link]').forEach(link=>{const update=()=>{title.textContent=link.dataset.v4ScopeTitle;intro.textContent=link.dataset.v4ScopeIntro;read.href=link.href};link.addEventListener('pointerenter',update);link.addEventListener('focus',update)});if(innerWidth<=700)[...scope.querySelectorAll('.v4-scope-index>details')].slice(1).forEach(d=>d.open=false)});
  if(innerWidth<=700)root.querySelectorAll('.v4-reading-jacket>details').forEach(d=>d.open=false);
 
  root.querySelectorAll('[data-v4-copy-address]').forEach(button => {

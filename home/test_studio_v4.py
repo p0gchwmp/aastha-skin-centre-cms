@@ -150,12 +150,14 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
             self.assertContains(home, "data-guide-choice")
             self.assertContains(home, "studio-v4-release-bundle.css")
             self.assertContains(home, "bricolage-grotesque-latin-variable.woff2")
-            self.assertContains(home, "data-release-atlas-photo")
+            self.assertNotContains(home, "data-release-atlas-photo")
+            self.assertNotContains(home, "cotton-detail")
             self.assertContains(home, "width-280.format-webp")
             journal = self.client.get("/blog/", **public_host)
             self.assertContains(journal, "-screen-journal-mobile-672.webp")
             gallery = self.client.get("/treatments/acne-scar-treatment/", **public_host)
-            self.assertContains(gallery, "acne-scar-treatment-01-672w.webp")
+            self.assertNotContains(gallery, "clinical-results/")
+            self.assertNotContains(gallery, 'data-v4-scene="T03"')
 
             home_document = BeautifulSoup(home.content, "html.parser")
             for key, labels in {
@@ -165,14 +167,13 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
                 plate = home_document.select_one(f"#atlas-{key} .v4-specialty-plate")
                 self.assertIsNotNone(plate)
                 self.assertIsNone(plate.select_one("img, picture"))
-                visual_titles = [item.get_text(strip=True) for item in plate.select("li")]
                 linked_titles = [
                     link.get_text(strip=True)
                     for link in home_document.select(f"#atlas-{key} .v4-atlas-reading nav a")
                 ]
-                self.assertEqual(visual_titles, linked_titles)
+                self.assertEqual(int(plate.strong.get_text(strip=True)), len(linked_titles))
                 for label in labels:
-                    self.assertTrue(any(label.casefold() in title.casefold() for title in visual_titles))
+                    self.assertTrue(any(label.casefold() in title.casefold() for title in linked_titles))
 
             for route in ("/creative-lab/", "/__artwork-review/p01-540.webp", "/media/p02-540.webp"):
                 self.assertEqual(self.client.get(route, **public_host).status_code, 404)
@@ -184,6 +185,28 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
 
         with override_settings(STUDIO_V4_RELEASE=False):
             self.assertNotContains(self.client.get("/" + hostile_query, **public_host), "data-v4 ")
+
+    def test_result_assets_require_private_review(self):
+        from django.http import HttpResponse
+        from home.middleware import StudioV4ClinicalAssetHoldMiddleware
+
+        factory = RequestFactory()
+        route = "/treatments/acne-scar-treatment/"
+        asset = factory.get("/assets/images/clinical-results/example/example-01.webp")
+        asset_middleware = StudioV4ClinicalAssetHoldMiddleware(lambda request: HttpResponse())
+
+        with patch.dict(os.environ, {"AASTHA_EDITORIAL_V37": "1"}):
+            with override_settings(STUDIO_V4_RELEASE=False, STUDIO_V4_CLINICAL_RESULTS_REVIEW=False):
+                self.assertNotContains(self.get(route + "?clinical-results-review=1"), "clinical-results/")
+                self.assertEqual(asset_middleware(asset).status_code, 200)
+            with override_settings(STUDIO_V4_RELEASE=False, STUDIO_V4_CLINICAL_RESULTS_REVIEW=True):
+                self.assertNotContains(self.get(route), "clinical-results/")
+                self.assertContains(self.get(route + "?clinical-results-review=1"), "clinical-results/")
+            with override_settings(STUDIO_V4_RELEASE=True, STUDIO_V4_CLINICAL_RESULTS_REVIEW=True):
+                self.assertNotContains(self.get(route + "?clinical-results-review=1"), "clinical-results/")
+                held = asset_middleware(asset)
+                self.assertEqual(held.status_code, 404)
+                self.assertEqual(held["Cache-Control"], "no-store")
 
     def test_artwork_requires_local_v4_and_explicit_review_query(self):
         from home.templatetags.studio_v4_artwork import active, v4_artwork

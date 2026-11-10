@@ -91,6 +91,11 @@ def v4_doctor_work(page):
 
 
 @register.simple_tag
+def v4_subject_keys():
+    return ('acne', 'pigment', 'hair', 'medical', 'laser', 'aesthetic')
+
+
+@register.simple_tag
 def v4_topic(page):
     slug = str(getattr(page, 'slug', page))
     title = flagship_title(getattr(page, 'title', slug.replace('-', ' ')))

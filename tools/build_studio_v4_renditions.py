@@ -29,7 +29,7 @@ CROPS = {
 
 def build_release_styles():
     css = ROOT / "home/static/css"
-    sources = ("studio.css", "studio-v3.css", "studio-v4.css", "studio-v4-creative.css")
+    sources = ("studio.css", "studio-v3.css", "studio-v4.css", "studio-v4-creative.css", "studio-v4-design.css")
     combined = "\n".join((css / name).read_text(encoding="utf-8") for name in sources)
     (css / "studio-v4-release-bundle.css").write_text(combined, encoding="utf-8")
 
