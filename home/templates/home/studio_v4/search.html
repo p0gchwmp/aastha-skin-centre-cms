@@ -1,4 +1,40 @@
 {% extends "home/studio_v4/base.html" %}{% load wagtailcore_tags %}
 {% block title %}Search | {{ settings.home.SiteSettings.short_name }}{% endblock %}
 {% block robots_meta %}<meta name="robots" content="noindex,follow">{% endblock %}
-{% block studio_content %}<header class="st-search-cover v4-search-opening st-wrap" data-v4-scene="S01"><h1>Find a<br>published guide.</h1><form action="/search/" method="get"><label for="studio-search">Search the website</label><div class="st-search-input">{% include "home/studio_v4/icon.html" with icon='search' %}<input type="search" name="query" id="studio-search" value="{{ search_query|default:'' }}"><button class="st-button" type="submit">Search{% include "home/studio_v4/icon.html" with icon='arrow' %}</button></div></form></header><section class="st-search-results v4-search-results st-wrap" data-v4-scene="S02" aria-label="Search results">{% if search_query and search_results.paginator %}<p class="v4-search-count">{{ search_results.paginator.count }} published result{{ search_results.paginator.count|pluralize }} for “{{ search_query }}”</p>{% endif %}{% for result in search_results %}<article><h2><a href="{% pageurl result %}">{{ result.title }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></h2><p>{{ result.search_description|default:result.introduction }}</p></article>{% empty %}{% if search_query %}<h2>No matching page.</h2><p>Try a shorter phrase or <a href="/treatments/">browse the treatment collection</a>.</p>{% else %}<p>Search for a concern, treatment or topic, or <a href="/conditions/">explore concerns</a>.</p>{% endif %}{% endfor %}{% if search_results.has_other_pages %}<nav aria-label="Search result pages">{% if search_results.has_previous %}<a href="?query={{ search_query|urlencode }}&amp;page={{ search_results.previous_page_number }}">Previous</a>{% endif %}<span>Page {{ search_results.number }} of {{ search_results.paginator.num_pages }}</span>{% if search_results.has_next %}<a href="?query={{ search_query|urlencode }}&amp;page={{ search_results.next_page_number }}">Next</a>{% endif %}</nav>{% endif %}</section>{% endblock %}
+{% block studio_content %}
+<div class="v4-finder st-wrap">
+  <header data-v4-scene="S01">
+    <p class="v4-editorial-label">Aastha index</p>
+    <h1>Search the site</h1>
+    <form action="/search/" method="get" role="search">
+      <label for="studio-search">Concern, treatment or article</label>
+      <div class="st-search-input v4-finder-input">
+        {% include "home/studio_v4/icon.html" with icon='search-discovery' %}
+        <input type="search" name="query" id="studio-search" value="{{ search_query|default:'' }}">
+        <button type="submit">Search{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
+      </div>
+    </form>
+  </header>
+{% if search_query %}<section class="st-search-results v4-search-results" data-v4-scene="S02" aria-label="Search results">
+  {% if search_query and search_results.paginator %}<p class="v4-search-count">{{ search_results.paginator.count }} published result{{ search_results.paginator.count|pluralize }} for &ldquo;{{ search_query }}&rdquo;</p>{% endif %}
+  {% for result in search_results %}
+    <article><h2><a href="{% pageurl result %}">{{ result.title }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></h2><p>{{ result.search_description|default:result.introduction }}</p></article>
+  {% empty %}
+    <h2>No matching page.</h2><p>Try a shorter phrase or <a href="/treatments/">browse the treatment collection</a>.</p>
+  {% endfor %}
+  {% if search_results.has_other_pages %}
+    <nav aria-label="Search result pages">
+      {% if search_results.has_previous %}<a href="?query={{ search_query|urlencode }}&amp;page={{ search_results.previous_page_number }}">Previous</a>{% endif %}
+      <span>Page {{ search_results.number }} of {{ search_results.paginator.num_pages }}</span>
+      {% if search_results.has_next %}<a href="?query={{ search_query|urlencode }}&amp;page={{ search_results.next_page_number }}">Next</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>{% endif %}
+  <nav aria-label="Browse without searching">
+    <p class="v4-editorial-label">Browse by section</p>
+    <a href="/conditions/">Patient concerns{% include "home/studio_v4/icon.html" with icon='atlas-index' %}</a>
+    <a href="/treatments/">Treatment guides{% include "home/studio_v4/icon.html" with icon='medical' %}</a>
+    <a href="/blog/">The Skin Journal{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</a>
+  </nav>
+</div>
+{% endblock %}

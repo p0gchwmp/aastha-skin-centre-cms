@@ -12,6 +12,7 @@ from home.templatetags.editorial_studio_v4 import v4_topic, v4_considerations
                    ROOT_URLCONF='tools.studio_v3_urls')
 class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
     directory_preview_marker = 'data-v4-directory-preview'
+    journal_marker = 'data-v4-journal-index'
 
     @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF="aastha_cms.urls")
     def test_directory_retains_concern_labels_sharing_one_guide(self):
@@ -32,9 +33,17 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
     def test_published_condition_and_procedure_have_distinct_reading_entries(self):
         condition = self.client.get("/treatments/acne-treatment/")
         self.assertContains(condition, 'data-v4-scene="C01"')
-        self.assertContains(condition, 'class="v4-condition-index"')
+        self.assertContains(condition, "Explore the concern")
+        from bs4 import BeautifulSoup
+
+        doc = BeautifulSoup(condition.content, "html.parser")
+        jump_links = doc.select(".v4-opening-index a")
+        self.assertGreater(len(jump_links), 0)
+        for link in jump_links:
+            self.assertIsNotNone(doc.find(id=link["href"][1:]))
         procedure = self.client.get("/treatments/fractional-co2-laser/")
         self.assertContains(procedure, 'data-v4-scene="T01"')
+        self.assertContains(procedure, 'Before your visit')
         self.assertContains(procedure, 'data-v4-visit-leaf')
         self.assertContains(procedure, 'id="visit-reading-points"')
         booking = self.client.get("/book-appointment/")

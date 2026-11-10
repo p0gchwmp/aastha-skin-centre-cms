@@ -1,5 +1,6 @@
 import './studio-v3.js';
 import {scroll} from 'motion';
+import { mountJournal } from './studio-v4-journal.js';
 import { mountDirectory } from './studio-v4-directory.js';
 const root=document.querySelector('[data-v4]');
 if(root){
@@ -25,6 +26,8 @@ if(root){
  }
 
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),moving=()=>!reduced.matches&&!root.classList.contains('is-paused');
+ const journalIndex = root.querySelector('[data-v4-journal-index]');
+ if (journalIndex) mountJournal(journalIndex);
  const directory = root.querySelector('[data-v4-directory]');
  if (directory) mountDirectory(directory, moving);
  const visitLeaf = root.querySelector('[data-v4-visit-leaf]');
@@ -52,7 +55,29 @@ if(root){
  root.querySelectorAll('[data-v4-scope]').forEach(scope=>{const image=scope.querySelector('[data-v4-scope-preview-image]'),title=scope.querySelector('[data-v4-scope-preview-title]'),intro=scope.querySelector('[data-v4-scope-preview-intro]'),read=scope.querySelector('[data-v4-scope-preview-link]');scope.querySelectorAll('[data-v4-scope-link]').forEach(link=>{const update=()=>{image.src=link.dataset.v4ScopeImage;title.textContent=link.dataset.v4ScopeTitle;intro.textContent=link.dataset.v4ScopeIntro;read.href=link.href};link.addEventListener('pointerenter',update);link.addEventListener('focus',update)});if(innerWidth<=700)[...scope.querySelectorAll('.v4-scope-index>details')].slice(1).forEach(d=>d.open=false)});
  if(innerWidth<=700)root.querySelectorAll('.v4-reading-jacket>details').forEach(d=>d.open=false);
 
- root.querySelectorAll('[data-v4-copy-address]').forEach(button=>{button.hidden=false;button.addEventListener('click',async()=>{const status=root.querySelector('[data-v4-address-status]');try{await navigator.clipboard.writeText(button.dataset.v4CopyAddress);status.textContent='Branch address copied.'}catch{status.textContent='Copy unavailable. Select the address text above.'}})});
- const form=root.querySelector('[data-appointment-form]'),errors=root.querySelector('[data-v4-request-errors]');if(form&&errors){let pending=false;const update=()=>{pending=false;const invalid=[...form.querySelectorAll('input,select,textarea')].filter(f=>!f.validity.valid);errors.hidden=invalid.length===0;errors.querySelector('[data-v4-error-count]').textContent=invalid.length===1?'One field needs attention.':`${invalid.length} fields need attention.`;const list=errors.querySelector('[data-v4-error-list]');list.replaceChildren();invalid.forEach(field=>{const item=document.createElement('li'),button=document.createElement('button');button.type='button';button.textContent=field.name==='consent'?'Contact consent':field.closest('label')?.querySelector('span')?.textContent.replace('*','').trim()||field.name;button.addEventListener('click',()=>field.focus());item.append(button);list.append(item)})};form.addEventListener('invalid',()=>{if(!pending){pending=true;requestAnimationFrame(update)}},true);form.addEventListener('input',()=>{if(!errors.hidden)update()});form.addEventListener('change',()=>{if(!errors.hidden)update()})}
+ root.querySelectorAll('[data-v4-copy-address]').forEach(button => {
+  const status = button.closest('[data-v4-address-card]').querySelector('[data-v4-address-status]');
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+   button.removeAttribute('data-copied');
+   try {
+    await navigator.clipboard.writeText(button.dataset.v4CopyAddress);
+    button.dataset.copied = '';
+    status.textContent = 'Branch address copied.';
+   } catch {
+    status.textContent = 'Copy unavailable. Select the address text above.';
+   }
+  });
+ });
+ const appointment = root.querySelector('[data-appointment-form]');
+ const readiness = root.querySelector('[data-v4-request-readiness]');
+ if (appointment && readiness) {
+  const updateReadiness = () => readiness.toggleAttribute('data-ready',
+   [...appointment.elements].every(field => !field.willValidate || field.validity.valid));
+  appointment.addEventListener('input', updateReadiness);
+  appointment.addEventListener('change', updateReadiness);
+  updateReadiness();
+ }
+ const form=appointment,errors=root.querySelector('[data-v4-request-errors]');if(form&&errors){let pending=false;const update=()=>{pending=false;const invalid=[...form.querySelectorAll('input,select,textarea')].filter(f=>!f.validity.valid);errors.hidden=invalid.length===0;errors.querySelector('[data-v4-error-count]').textContent=invalid.length===1?'One field needs attention.':`${invalid.length} fields need attention.`;const list=errors.querySelector('[data-v4-error-list]');list.replaceChildren();invalid.forEach(field=>{const item=document.createElement('li'),button=document.createElement('button');button.type='button';button.textContent=field.name==='consent'?'Contact consent':field.closest('label')?.querySelector('span')?.textContent.replace('*','').trim()||field.name;button.addEventListener('click',()=>field.focus());item.append(button);list.append(item)})};form.addEventListener('invalid',()=>{if(!pending){pending=true;requestAnimationFrame(update)}},true);form.addEventListener('input',()=>{if(!errors.hidden)update()});form.addEventListener('change',()=>{if(!errors.hidden)update()})}
 
 }

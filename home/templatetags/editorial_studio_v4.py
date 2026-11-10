@@ -80,13 +80,13 @@ def v4_doctor_work(page):
     }]
     for item in doctor_media_records():
         if item['kind'] == 'International lecture' and item.get('secondary_url'):
-            records.append({**item, 'url': item['secondary_url'], 'label': 'Conference talk · Speaker'})
+            records.append({**item, 'url': item['secondary_url'], 'label': 'Conference talk Â· Speaker'})
         elif item['kind'] == 'Peer-reviewed publication':
-            records.append({**item, 'label': 'Peer-reviewed case report · Co-author'})
+            records.append({**item, 'label': 'Peer-reviewed case report Â· Co-author'})
         elif item['kind'] == 'Authored article' and not any(
             record.get('kind') == 'Authored article' for record in records
         ):
-            records.append({**item, 'label': 'Patient education article · Author'})
+            records.append({**item, 'label': 'Patient education article Â· Author'})
     return records
 
 
@@ -120,6 +120,19 @@ def v4_topic(page):
 
 
 @register.simple_tag
+def v4_reading_opening(toc, topic):
+    """Surface real guide sections without synthesizing clinical copy."""
+    if not toc:
+        return []
+    if topic['is_article'] or topic['is_condition']:
+        return toc[:3]
+    priority = ('suitab', 'expect', 'risk', 'recover', 'aftercare', 'safety', 'faq')
+    sections = [item for item in toc if any(term in item['title'].casefold() for term in priority)]
+    sections.extend(item for item in toc if item not in sections)
+    return sections[:3]
+
+
+@register.simple_tag
 def v4_considerations(article):
     """Return actual source headings and complete paragraphs, never generated advice."""
     soup = BeautifulSoup(str(article.get('html', '')), 'html.parser')
@@ -150,8 +163,20 @@ def v4_directory_lead(groups, index_kind, selected_concern):
 @register.simple_tag
 def v4_related(page):
     current = getattr(page, 'slug', '')
-    if page.__class__.__name__ == 'BlogPage':
-        return list(BlogPage.objects.live().public().exclude(pk=page.pk).order_by('path'))[:3]
+    if isinstance(page, BlogPage):
+        posts = BlogPage.objects.live().public().exclude(pk=page.pk).order_by('path')
+        if current not in JOURNAL:
+            return list(posts[:3])
+        marks = ('post-acne-dark-marks', 'post-acne-red-marks')
+        priorities = (*marks, 'oily-skin-and-acne') if current in marks else (
+            'oily-skin-and-acne', 'acne-like-eruptions', 'blackheads', 'whiteheads',
+        )
+        candidates = {post.slug: post for post in posts.filter(slug__in=priorities)}
+        related = [candidates[slug] for slug in priorities if slug in candidates][:2]
+        acne_guide = TreatmentPage.objects.live().public().filter(slug='acne-treatment').first()
+        if acne_guide:
+            related.append(acne_guide)
+        return related
     category = next((c for c in CONCERNS if current in c[4]), None)
     slugs = category[4] if category else ()
     return list(TreatmentPage.objects.live().public().filter(slug__in=slugs).exclude(pk=page.pk))[:3]

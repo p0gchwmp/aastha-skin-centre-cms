@@ -15,7 +15,10 @@
     <p>Fields marked * are required. Keep the message brief and avoid highly sensitive information.</p>
     {% include "home/studio_v4/consultation-policy.html" %}
     <p class="st-request-fallback"><a href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">Request directly on WhatsApp</a> or <a href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">call reception</a>.</p>
-    <p data-v3-form-progress role="status">Complete the required fields to prepare your message.</p>
+    <div class="v4-request-readiness" data-v4-request-readiness>
+      {% include "home/studio_v4/icon.html" with icon='booking-step' %}
+      <p data-v3-form-progress role="status">Complete the required fields to prepare your message.</p>
+    </div>
     <div class="v4-request-errors" data-v4-request-errors role="alert" hidden><p data-v4-error-count></p><ul data-v4-error-list></ul></div>
     {% if character_enabled %}{% include "home/studio_v4/avatar.html" with avatar_key="mobile" %}{% endif %}
     {% include "home/partials/appointment_form.html" with complete_request_form=True %}

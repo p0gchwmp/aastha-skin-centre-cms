@@ -24,17 +24,19 @@
   <h2 id="reception-branches-title">Find your Jammu clinic</h2>
   <div>
     {% for clinic in clinic_locations %}
-      <article>
+      <article data-v4-address-card>
         <h3><a href="/locations/{{ clinic.slug }}/">{{ clinic.name }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></h3>
         <address>{{ clinic.address }}</address>
         <p>Doctor consultation: {% include "home/studio_v4/doctor-hours.html" %}</p>
         <nav aria-label="Contact {{ clinic.name }}">
-          {% if clinic.google_maps_url %}<a href="{{ clinic.google_maps_url }}" rel="noopener" target="_blank">Directions</a>{% endif %}
+          {% if clinic.google_maps_url %}<a href="{{ clinic.google_maps_url }}" rel="noopener" target="_blank">Directions{% include "home/studio_v4/icon.html" with icon='wayfinding' %}</a>{% endif %}
           {% if clinic.landline %}<a href="tel:{{ clinic.landline|cut:' '|cut:'-' }}">{{ clinic.landline }}</a>{% endif %}
         </nav>
+        {% if clinic.address %}{% include "home/studio_v4/copy-address.html" %}{% endif %}
+        <p role="status" data-v4-address-status class="v4-address-status"></p>
       </article>
     {% endfor %}
   </div>
-  <p>Call reception before travelling to confirm the day’s clinic and doctor hours.</p>
+  <p>Call reception before travelling to confirm the dayâ€™s clinic and doctor hours.</p>
 </section>
 {% endif %}

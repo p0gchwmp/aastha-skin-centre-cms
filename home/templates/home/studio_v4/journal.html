@@ -1,38 +1,64 @@
-{% load wagtailcore_tags editorial_studio editorial_studio_v4 studio_v4_creative studio_v4_artwork %}{% v4_creative_review as creative_review %}{% v4_pih_typography as pih_typography %}{% v4_artwork_active as artwork_review %}
-<header class="v4-journal-masthead st-wrap" data-v4-scene="J01">
-  <p class="v4-editorial-label">Aastha publications</p>
-  <h1>The skin journal.</h1>
-  <div>
-    <p>Questions worth a closer look. Published guides to help you understand a concern and prepare your questions.</p>
-    {% if complete_journal %}<a class="st-text-link" href="#journal-index">Browse the issue{% include "home/studio_v4/icon.html" with icon='book' %}</a>{% endif %}
-    <button type="button" class="st-text-link" data-v3-journal-view aria-pressed="false" hidden>Fan the covers{% include "home/studio_v4/icon.html" with icon='book' %}</button>
+{% load wagtailcore_tags editorial_studio studio_v4_artwork %}
+{% v4_pih_typography as pih_typography %}{% v4_artwork_active as artwork_review %}
+<header class="v4-journal-edition st-wrap" data-v4-scene="J01">
+  <div class="v4-journal-ruler"><p class="v4-editorial-label">Aastha publications</p><span>Patient education in Jammu</span></div>
+  <div class="v4-journal-title">
+    <h1>The Skin Journal</h1>
+    <div>
+      <p>Read about skin changes, learn the terms used in a consultation, and prepare your questions.</p>
+      {% if complete_journal %}<a class="st-text-link" href="#journal-archive">Browse articles{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</a>{% endif %}
+    </div>
   </div>
-  <p class="st-note">Journal imagery is illustrative.</p>
-  {% if creative_review and request.GET.scroll == "compare" %}
-    <button type="button" data-v4-scroll-proof class="st-text-link" aria-pressed="false" hidden>Smooth wheel scrolling</button>
-  {% endif %}
 </header>
-<section class="v4-journal-covers st-wrap" id="journal-index" data-v3-journal data-v4-scene="J02" aria-label="Published articles">
+<section class="v4-journal-rack st-wrap" id="journal-index" data-v4-journal-index data-v4-scene="J02" aria-label="Published articles">
   {% for story in complete_journal %}
-    {% v4_topic story as cover %}{% pageurl story as story_url %}
-    <article id="story-{{ story.slug }}"{% if pih_typography and story.slug == "post-acne-dark-marks" %} class="v4-journal-artwork"{% if artwork_review %} data-artwork-placement="p02-journal"{% endif %}{% elif not cover.photo %} class="v4-journal-type"{% endif %}>
-      <div class="v4-story-cover">
+    {% pageurl story as story_url %}
+    {% if forloop.first %}
+      <article class="v4-journal-lead" data-journal-story id="story-{{ story.slug }}">
+        <div class="v4-journal-lead-copy">
+          <p class="v4-editorial-label"><span>01</span> Featured article</p>
+          <h2><a href="{{ story_url }}">{{ story.title|studio_short }}{% include "home/studio_v4/icon.html" with icon='arrow-northeast' %}</a></h2>
+          <p>{{ story.introduction }}</p>
+          {% if story.author and story.author.live %}<p class="v4-journal-author">By {{ story.author.name }}</p>{% endif %}
+        </div>
         {% if pih_typography and story.slug == "post-acne-dark-marks" %}
           {% include "home/studio_v4/pih-plate.html" %}
-        {% elif forloop.first %}
-          {% include "home/studio_v4/scenes/topic-cover.html" with journal_frame='featured' %}
         {% else %}
-          {% include "home/studio_v4/scenes/topic-cover.html" with journal_frame='archive' %}
+          <figure class="v4-journal-window">
+            <div>
+              {% if studio_v4_release %}
+                {% include "home/studio_v4/photo.html" with photo='notebook-study' alt='' frame='journal-mobile' frame_media='(max-width: 700px)' desktop_frame='screen-journal' frame_sizes='calc(100vw - 66px)' sizes='(max-width: 700px) calc(100vw - 66px), min(46vw, 650px)' loading='eager' priority='high' %}
+              {% else %}
+                {% include "home/studio_v4/photo.html" with photo='notebook-study' alt='' frame='journal' frame_sizes='45vw' sizes='90vw' loading='eager' %}
+              {% endif %}
+            </div>
+            <figcaption>Editorial photograph by Taiye Salawu</figcaption>
+          </figure>
         {% endif %}
+      </article>
+      <div class="v4-journal-register" id="journal-archive" tabindex="-1">
+        <h2>Article index</h2>
+        <div class="v4-journal-find" data-v4-journal-find hidden>
+          <label for="journal-filter">Filter articles</label>
+          <div>{% include "home/studio_v4/icon.html" with icon='search-discovery' %}<input type="search" id="journal-filter" placeholder="e.g. dark marks" autocomplete="off"></div>
+          <p role="status" data-v4-journal-count></p>
+        </div>
       </div>
-      <div>
-        <p class="v4-editorial-label">{% if forloop.first %}Featured article{% else %}Article {{ forloop.counter|stringformat:"02d" }}{% endif %}</p>
-        <h2><a href="{{ story_url }}{% if artwork_review and story.slug == "post-acne-dark-marks" %}?artwork-study=1{% endif %}">{{ story.title|studio_short }}</a></h2>
-        <p>{{ story.introduction }}</p>
-        {% if story.author and story.author.live %}<p class="st-note">By {{ story.author.name }}</p>{% endif %}
-      </div>
-    </article>
+    {% else %}
+      <article class="v4-journal-entry{% if pih_typography and story.slug == 'post-acne-dark-marks' %} v4-journal-entry--plate{% endif %}" data-journal-story id="story-{{ story.slug }}"{% if artwork_review and pih_typography and story.slug == 'post-acne-dark-marks' %} data-artwork-placement="p02-journal"{% endif %}>
+        <span class="v4-journal-number" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+        <div>
+          <h3><a href="{{ story_url }}{% if artwork_review and story.slug == 'post-acne-dark-marks' %}?artwork-study=1{% endif %}">{{ story.title|studio_short }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></h3>
+          <p>{{ story.introduction }}</p>
+          {% if story.author and story.author.live %}<p class="v4-journal-author">By {{ story.author.name }}</p>{% endif %}
+        </div>
+        {% if pih_typography and story.slug == 'post-acne-dark-marks' %}{% include "home/studio_v4/pih-plate.html" %}{% endif %}
+      </article>
+    {% endif %}
+  {% empty %}
+    <p>No published articles are available.</p>
   {% endfor %}
+  <p class="v4-journal-empty" data-v4-journal-empty hidden>Try another word or clear the filter to see all articles.</p>
 </section>
 <nav class="v4-journal-end st-wrap" aria-label="Keep exploring" data-v4-scene="J03">
   <a href="/conditions/">Explore a concern{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>

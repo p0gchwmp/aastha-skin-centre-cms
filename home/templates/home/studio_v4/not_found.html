@@ -1,1 +1,20 @@
-{% extends "home/studio_v4/base.html" %}{% block title %}Page not found | Aastha{% endblock %}{% block studio_content %}<header class="st-utility-cover st-wrap"><h1>A different  <br>starting point.</h1><form class="v4-recovery-search" action="/search/" method="get"><label for="v4-recovery-query">Search the published information</label><div><input type="search" id="v4-recovery-query" name="query"><button type="submit">Search{% include "home/studio_v4/icon.html" with icon='search' %}</button></div></form><div><p class="st-lede">This page could not be found.</p><nav class="st-actions" aria-label="Page recovery"><a class="st-button" href="/">Return to Aastha{% include "home/studio_v4/icon.html" with icon='arrow' %}</a><a class="st-text-link" href="/search/">Search published pages{% include "home/studio_v4/icon.html" with icon='search' %}</a><a class="st-text-link" href="/treatments/">Open the treatment collection{% include "home/studio_v4/icon.html" with icon='book' %}</a></nav></div></header>{% endblock %}
+{% extends "home/studio_v4/base.html" %}
+{% block title %}Page not found | Aastha{% endblock %}
+{% block studio_content %}
+<header class="v4-missing st-wrap" data-v4-scene="U01">
+  <p class="v4-missing-code" aria-hidden="true">404</p>
+  <div>
+    <p class="v4-editorial-label">Aastha index</p>
+    <h1>Page not found</h1>
+    <p>The address may have changed. Search the published site or return to the homepage.</p>
+    <form class="v4-recovery-search" action="/search/" method="get" role="search">
+      <label for="v4-recovery-query">Search the published site</label>
+      <div><input type="search" id="v4-recovery-query" name="query"><button type="submit">Search{% include "home/studio_v4/icon.html" with icon='search-discovery' %}</button></div>
+    </form>
+    <nav aria-label="Page recovery" class="st-actions">
+      <a class="st-text-link" href="/">Return to Aastha{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+      <a class="st-text-link" href="/treatments/">Browse treatments{% include "home/studio_v4/icon.html" with icon='atlas-index' %}</a>
+    </nav>
+  </div>
+</header>
+{% endblock %}

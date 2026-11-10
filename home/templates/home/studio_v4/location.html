@@ -1,12 +1,12 @@
 {% load wagtailcore_tags wagtailimages_tags %}
 {% if complete_clinic %}
   <header class="v4-branch-opening st-wrap v4-branch-{{ complete_clinic.slug }}" data-v4-scene="L01">
-    <div class="v4-branch-address">
+    <div class="v4-branch-address" data-v4-address-card>
       <h1>{{ complete_clinic.name }}</h1>
       <address>{{ complete_clinic.address }}</address>
       <div class="st-actions">
-        {% if complete_clinic.google_maps_url %}<a class="st-button" href="{{ complete_clinic.google_maps_url }}" target="_blank" rel="noopener">Open directions{% include "home/studio_v4/icon.html" with icon='pin' %}</a>{% endif %}
-        <button class="st-text-link" type="button" data-v4-copy-address="{{ complete_clinic.address }}" hidden>Copy address{% include "home/studio_v4/icon.html" with icon='copy' %}</button>
+        {% if complete_clinic.google_maps_url %}<a class="st-button" href="{{ complete_clinic.google_maps_url }}" target="_blank" rel="noopener">Open directions{% include "home/studio_v4/icon.html" with icon='wayfinding' %}</a>{% endif %}
+        {% include "home/studio_v4/copy-address.html" with clinic=complete_clinic %}
         {% if complete_clinic.landline %}<a class="st-text-link" href="tel:{{ complete_clinic.landline|cut:' '|cut:'-' }}">{{ complete_clinic.landline }}{% include "home/studio_v4/icon.html" with icon='phone' %}</a>{% endif %}
       </div>
       <p role="status" data-v4-address-status class="v4-address-status"></p>
@@ -17,7 +17,7 @@
         <div><dt>Clinic hours</dt><dd>{{ complete_clinic.reception_hours|default:"Confirm with reception"|linebreaksbr }}</dd></div>
         <div><dt>Doctor consultation</dt><dd>{% include "home/studio_v4/doctor-hours.html" with clinic=complete_clinic %}</dd></div>
       </dl>
-      <p>Confirm the day’s doctor availability with reception before travelling.</p>
+      <p>Confirm the dayâ€™s doctor availability with reception before travelling.</p>
       <nav aria-label="Contact this clinic">
         <a class="st-text-link" href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">Call{% include "home/studio_v4/icon.html" with icon='phone' %}</a>
         <a class="st-text-link" href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp{% include "home/studio_v4/icon.html" with icon='chat' %}</a>

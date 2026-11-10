@@ -1,17 +1,17 @@
 {% load wagtailcore_tags editorial_studio editorial_studio_v4 clinical_results studio_v4_creative studio_v4_artwork %}{% v4_creative_review as creative_review %}{% v4_pih_typography as pih_typography %}{% v4_artwork_active as artwork_review %}
-{% v4_topic page as topic %}{% v4_artwork page.slug as artwork %}
-<header class="v4-reading-cover v4-reading-{{ topic.key }}{% if topic.is_article %} v4-article-cover{% elif topic.is_condition %} v4-condition-cover{% endif %}{% if topic.photo or artwork or pih_typography %} has-jacket{% endif %}{% if artwork %} v4-art-opening v4-art-opening--{{ artwork.id }}{% elif pih_typography %} v4-art-opening v4-art-opening--p02{% endif %} st-wrap"{% if artwork %} data-artwork-placement="{{ artwork.id }}"{% elif artwork_review and pih_typography %} data-artwork-placement="p02"{% endif %} data-v4-scene="{% if topic.is_article %}A01{% elif topic.is_condition %}C01{% else %}T01{% endif %}">
+{% v4_topic page as topic %}{% v4_reading_opening complete_article.toc topic as opening_sections %}{% v4_artwork page.slug as artwork %}
+<header class="v4-reading-cover v4-reading-{{ topic.key }}{% if topic.is_article %} v4-article-cover{% elif topic.is_condition %} v4-condition-cover{% endif %}{% if opening_sections or artwork or pih_typography %} has-jacket{% endif %}{% if opening_sections and not artwork and not pih_typography %} v4-indexed-opening{% endif %}{% if artwork %} v4-art-opening v4-art-opening--{{ artwork.id }}{% elif pih_typography %} v4-art-opening v4-art-opening--p02{% endif %} st-wrap"{% if artwork %} data-artwork-placement="{{ artwork.id }}"{% elif artwork_review and pih_typography %} data-artwork-placement="p02"{% endif %} data-v4-scene="{% if topic.is_article %}A01{% elif topic.is_condition %}C01{% else %}T01{% endif %}">
   <div class="v4-reading-intro">
     <p class="v4-editorial-label">{% if topic.is_article %}<a href="/blog/">The skin journal</a>{% elif topic.is_condition %}<a href="/conditions/">Skin &amp; hair concerns</a>{% else %}<a href="/treatments/">Treatment collection</a>{% endif %}</p>
     <h1>{{ page.title }}</h1>
     {% if page.introduction %}<p class="st-lede">{{ page.introduction }}</p>{% endif %}
     {% if topic.is_article %}
       {% if page.author and page.author.live %}<p class="v4-reading-byline">By <a href="/dr-cheena-langer/">{{ page.author.name }}</a></p>{% endif %}
-      <a class="st-text-link v4-read-start" href="#published-guide">Read the article{% include "home/studio_v4/icon.html" with icon='book' %}</a>
+      <a class="st-text-link v4-read-start" href="#published-guide">Read the article{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</a>
     {% else %}
       <p class="st-note">Diagnosis and treatment suitability require individual assessment.</p>
       <div class="st-actions">
-        <a class="st-text-link v4-read-start" href="#published-guide">Read the guide{% include "home/studio_v4/icon.html" with icon='book' %}</a>
+        <a class="st-text-link v4-read-start" href="#published-guide">Read the guide{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</a>
         <a class="st-text-link" href="/book-appointment/">Request an assessment{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
       </div>
     {% endif %}
@@ -23,26 +23,16 @@
       {% include "home/studio_v4/artwork.html" with artwork_priority=True artwork_sizes='(max-width: 700px) calc(100vw - 66px), (max-width: 950px) 38vw, min(42vw, 540px)' %}
       <figcaption class="v4-artwork-caption"><cite>{{ artwork.title }}</cite><span>Symbolic illustration</span></figcaption>
     </figure>
-  {% elif topic.is_condition and complete_article.toc %}
-    <aside class="v4-condition-index" aria-labelledby="condition-index-title">
-      <h2 id="condition-index-title">Start with what you notice</h2>
+  {% elif opening_sections %}
+    <nav class="v4-opening-index" aria-labelledby="opening-index-title">
+      <p class="v4-editorial-label">{% if topic.is_article %}Reading list{% elif topic.is_condition %}Concern guide{% else %}Procedure guide{% endif %}</p>
+      <h2 id="opening-index-title">{% if topic.is_article %}In this article{% elif topic.is_condition %}Explore the concern{% else %}Before your visit{% endif %}</h2>
       <ol>
-        {% for item in complete_article.toc|slice:':3' %}
-          <li><a href="#{{ item.anchor }}">{{ item.title }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></li>
+        {% for item in opening_sections %}
+          <li><a href="#{{ item.anchor }}"><span aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span><strong>{{ item.title }}</strong>{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></li>
         {% endfor %}
       </ol>
-      {% if topic.photo %}
-        <figure>
-          {% include "home/studio_v4/photo.html" with photo=topic.photo alt='' frame='guide' frame_media='(max-width: 760px)' frame_sizes='calc(100vw - 44px)' sizes='(max-width: 760px) calc(100vw - 44px), 36vw' %}
-          <figcaption>Editorial photograph</figcaption>
-        </figure>
-      {% endif %}
-    </aside>
-  {% elif topic.photo %}
-    <figure class="v4-reading-plate">
-      {% include "home/studio_v4/photo.html" with photo=topic.photo alt='' frame='guide' frame_media='(max-width: 700px)' desktop_frame='screen-reading' frame_sizes='calc(100vw - 60px)' sizes='(max-width: 700px) calc(100vw - 60px), (max-width: 1000px) 28vw, 324px' loading='eager' priority='high' %}
-      <figcaption>Illustrative editorial study</figcaption>
-    </figure>
+    </nav>
   {% endif %}
 </header>
 
@@ -50,7 +40,7 @@
   {% if complete_article.toc %}
     <aside class="st-reading-contents" id="reading-contents" tabindex="-1">
       <details open>
-        <summary>In this guide{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
+        <summary>{% if opening_sections and not artwork and not pih_typography %}All sections{% else %}In this guide{% endif %}{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
         <nav aria-label="On this page">{% for item in complete_article.toc %}<a href="#{{ item.anchor }}">{{ item.title }}</a>{% endfor %}</nav>
       </details>
       <div class="st-reading-meter" aria-hidden="true"><span data-reading-meter></span></div>
@@ -62,9 +52,9 @@
           <button type="button" aria-expanded="false" aria-controls="visit-reading-points">Turn the page for visit notes</button>
         </div>
       {% endif %}
-      <details id="visit-reading-points" class="v3-reading-points{% if creative_review and complete_family == 'treatment' and not topic.is_condition %} v4-paper-folio{% endif %}" data-v3-reading-points>
-        <summary><span>{% if creative_review and complete_family == 'treatment' and not topic.is_condition %}<small>Consultation notes</small>{% endif %}Prepare a question</span>{% include "home/studio_v4/icon.html" with icon='book' %}</summary>
-        <p>Choose reading points you want to discuss. These are the published guide’s headings; they do not recommend a treatment.</p>
+      <details id="visit-reading-points" data-v4-interface="visit-notes-v1" class="v3-reading-points{% if creative_review and complete_family == 'treatment' and not topic.is_condition %} v4-paper-folio{% endif %}" data-v3-reading-points>
+        <summary><span>{% if creative_review and complete_family == 'treatment' and not topic.is_condition %}<small>Consultation notes</small>{% endif %}Prepare a question</span>{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</summary>
+        <p>Choose reading points you want to discuss. These are the published guideÃ¢â‚¬â„¢s headings; they do not recommend a treatment.</p>
         {% for item in complete_article.toc|slice:':6' %}<label><input type="checkbox" value="{{ item.title }}"><span>{{ item.title }}</span></label>{% endfor %}
         <p role="status" data-v3-points-status>No reading points selected.</p>
         <button type="button" data-v3-copy-points hidden>Copy selected reading points</button>
