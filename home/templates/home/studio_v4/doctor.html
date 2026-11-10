@@ -2,10 +2,10 @@
 {% if page %}{% v4_doctor_work page as professional_work %}{% endif %}
 <header class="v4-physician-cover st-wrap{% if complete_doctor.photo %} has-portrait{% endif %}" data-v4-scene="D01">
   <div class="v4-physician-intro">
-    <p class="v4-editorial-label">Physician profile <span>Jammu, India</span></p>
     <h1>{% firstof complete_doctor.name page.title %}</h1>
     <p class="v4-physician-degree">MD Dermatology, Venereology &amp; Leprology</p>
     <p>Dermatologist, laser and hair-transplant specialist.</p>
+    {% if studio_support.approach %}<p class="v4-physician-approach">{{ studio_support.approach }}</p>{% endif %}
     <div class="st-actions">
       <a class="st-button" href="/book-appointment/">Request a consultation{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
       {% if clinic_locations %}<a class="st-text-link" href="#jammu-clinics">Consultation hours{% include "home/studio_v4/icon.html" with icon='pin' %}</a>{% endif %}
@@ -49,22 +49,33 @@
   {% if complete_doctor.biography %}<a href="#professional-background">Professional background</a>{% endif %}
   {% if professional_work %}<a href="#selected-work">Selected work</a>{% endif %}
   {% if clinic_locations %}<a href="#jammu-clinics">Meet in Jammu</a>{% endif %}
+  {% if studio_support.faq %}<a href="#visit-questions">Common questions</a>{% endif %}
 </nav>
 
 <section class="v4-physician-focus st-wrap" id="clinical-focus" aria-labelledby="clinical-focus-title" data-v3-profile-chapter="Clinical focus" data-v4-scene="D02">
   <div>
-    <p class="v4-editorial-label">Clinical practice</p>
     <h2 id="clinical-focus-title">Clinical focus</h2>
     {% if complete_doctor.short_bio %}<p class="v4-physician-summary">{{ complete_doctor.short_bio }}</p>{% endif %}
     {% if complete_doctor.areas_of_interest %}<div class="st-prose">{{ complete_doctor.areas_of_interest|richtext }}</div>{% endif %}
   </div>
   <nav class="v4-physician-topics" aria-label="Read by clinical area">
+    {% if studio_support.links %}
+      {% include "home/studio_v4/care-links.html" with links=studio_support.links %}
+    {% else %}
     <a href="/treatments/?concern=medical"><span><strong>Medical dermatology</strong><small>Eczema, psoriasis and other skin conditions</small></span>{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
     <a href="/treatments/?concern=laser"><span><strong>Laser care</strong><small>Laser hair reduction and tattoo removal</small></span>{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
     <a href="/treatments/?concern=aesthetic"><span><strong>Procedural &amp; aesthetic care</strong><small>Chemical peels and other procedures</small></span>{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
     <a href="/treatments/?concern=hair"><span><strong>Hair &amp; scalp</strong><small>Hair fall, dandruff and alopecia areata</small></span>{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+    {% endif %}
   </nav>
 </section>
+
+{% if studio_support.steps %}
+  <section class="v4-care-sequence st-wrap" aria-labelledby="physician-sequence">
+    <h2 id="physician-sequence">What patients can expect</h2>
+    <ol>{% for step in studio_support.steps %}<li><h3>{{ step.title }}</h3><p>{{ step.text }}</p></li>{% endfor %}</ol>
+  </section>
+{% endif %}
 
 {% if complete_doctor.biography %}
   <section class="v4-physician-background st-wrap" id="professional-background" data-v3-profile-chapter="Professional background">
@@ -84,7 +95,7 @@
         {% for work in professional_work %}
           <li>
             <a href="{{ work.url }}">
-              <span><small>{{ work.label }}</small>{{ work.title }}</span>
+              <span><small>{{ work.date }} / {{ work.label }}</small>{{ work.title }}</span>
               {% include "home/studio_v4/icon.html" with icon='arrow' %}
             </a>
           </li>
@@ -107,6 +118,7 @@
           <div>
             <dt><a href="/locations/{{ clinic.slug }}/">{{ clinic.name }}</a></dt>
             <dd>{% include "home/studio_v4/doctor-hours.html" %}</dd>
+            <dd class="v4-physician-address">{{ clinic.address }}</dd>
           </div>
         {% endfor %}
       </dl>
@@ -118,3 +130,4 @@
     {% if settings.home.SiteSettings.primary_mobile %}<p class="v4-print-reception">Reception {{ settings.home.SiteSettings.primary_mobile }}{% if settings.home.SiteSettings.secondary_mobile %} / {{ settings.home.SiteSettings.secondary_mobile }}{% endif %}</p>{% endif %}
   </div>
 </section>
+{% include "home/studio_v4/profile-faq.html" %}

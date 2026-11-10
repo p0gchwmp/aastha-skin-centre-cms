@@ -5,21 +5,25 @@ export function mountDirectory(directory, canMove) {
   const count = form.querySelector('[data-v4-directory-count]');
   const filters = directory.querySelector('[data-v4-directory-filters]');
   const buttons = [...filters.querySelectorAll('button')];
+  const categorySelect = filters.querySelector('[data-v4-category-select]');
+  const spread = directory.querySelector('[data-v4-directory-spread]');
   const groups = [...directory.querySelectorAll('[data-v4-directory-group]')];
   const entries = groups.flatMap(group => [...group.querySelectorAll('[data-v4-directory-entry]')]);
   const preview = directory.querySelector('[data-v4-directory-preview]');
   const plate = preview.querySelector('figure');
   const image = plate.querySelector('img');
   const title = preview.querySelector('[data-v4-preview-title]');
+  const previewCategory = preview.querySelector('[data-v4-preview-category]');
   const summary = preview.querySelector('[data-v4-preview-summary]');
   const read = preview.querySelector('a');
   const empty = directory.querySelector('[data-v4-directory-empty]');
-  const desktop = matchMedia('(min-width: 761px)');
+  const desktop = matchMedia('(min-width: 961px)');
   let category = '';
   let active;
   let reveal;
 
   const show = (entry, animate = false) => {
+    spread.dataset.theme = entry?.dataset.guideTheme || '';
     if (!entry || !desktop.matches) {
       preview.hidden = true;
       return;
@@ -29,6 +33,7 @@ export function mountDirectory(directory, canMove) {
     active = entry;
     const { guideTitle, guidePhoto, guideTheme, guideSummary, guideSrcset } = entry.dataset;
     preview.dataset.theme = guideTheme;
+    previewCategory.textContent = entry.closest('section').querySelector('h2').textContent;
     title.textContent = guideTitle;
     summary.textContent = guideSummary;
     read.href = entry.querySelector('h3 a').href;
@@ -61,11 +66,15 @@ export function mountDirectory(directory, canMove) {
     }
     count.textContent = visible.length === 1 ? '1 matching entry' : `${visible.length} matching entries`;
     empty.hidden = visible.length > 0;
-    show(visible[0], animate);
+    const opening = !category && !terms.length
+      ? visible.find(entry => entry.hasAttribute('data-v4-directory-lead'))
+      : null;
+    show(opening || visible[0], animate);
   };
 
   const select = key => {
     category = key;
+    categorySelect.value = key;
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.category === key));
   };
 
@@ -75,14 +84,16 @@ export function mountDirectory(directory, canMove) {
     update();
   };
 
+  const choose = (key, animate = false) => {
+    select(key);
+    const url = category ? '#' + category : location.pathname + location.search;
+    history.replaceState(history.state, '', url);
+    update(animate);
+  };
   for (const button of buttons) {
-    button.addEventListener('click', event => {
-      select(button.dataset.category);
-      if (category) history.replaceState(history.state, '', '#' + category);
-      else history.replaceState(history.state, '', location.pathname + location.search);
-      update(event.detail > 0);
-    });
+    button.addEventListener('click', event => choose(button.dataset.category, event.detail > 0));
   }
+  categorySelect.addEventListener('change', () => choose(categorySelect.value));
   for (const entry of entries) {
     const link = entry.querySelector('h3 a');
     link.addEventListener('pointerenter', event => {
@@ -93,9 +104,7 @@ export function mountDirectory(directory, canMove) {
   search.addEventListener('input', () => update());
   empty.querySelector('button').addEventListener('click', () => {
     search.value = '';
-    select('');
-    history.replaceState(history.state, '', location.pathname + location.search);
-    update();
+    choose('');
     search.focus();
   });
   const stopReveal = () => { if (!canMove()) reveal?.cancel(); };

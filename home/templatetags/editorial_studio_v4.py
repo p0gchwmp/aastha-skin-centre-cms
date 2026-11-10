@@ -72,14 +72,19 @@ def v4_doctor_work(page):
     """Select dated work from the existing public profile source record."""
     if getattr(page, 'slug', '') != 'dr-cheena-langer':
         return []
-    records = []
+    records = [{
+        'date': '2024',
+        'label': 'DERMACON conference programme',
+        'title': 'Melasma: recent advances',
+        'url': 'https://dermacon2024hyderabad.com/assets/images/Full_Programme_DERMACON2024.pdf',
+    }]
     for item in doctor_media_records():
         if item['kind'] == 'International lecture' and item.get('secondary_url'):
             records.append({**item, 'url': item['secondary_url'], 'label': 'Conference talk · Speaker'})
         elif item['kind'] == 'Peer-reviewed publication':
             records.append({**item, 'label': 'Peer-reviewed case report · Co-author'})
         elif item['kind'] == 'Authored article' and not any(
-            record['kind'] == 'Authored article' for record in records
+            record.get('kind') == 'Authored article' for record in records
         ):
             records.append({**item, 'label': 'Patient education article · Author'})
     return records
@@ -129,6 +134,17 @@ def v4_considerations(article):
         if len(result) == 2:
             break
     return result
+
+
+@register.simple_tag
+def v4_directory_lead(groups, index_kind, selected_concern):
+    """Choose a live entry for the opening plate while keeping index order."""
+    if index_kind == 'treatments' and not selected_concern:
+        for group in groups:
+            for entry in group['entries']:
+                if entry['page'].slug == 'fractional-co2-laser':
+                    return {'page': entry['page'], 'group': group['label']}
+    return {'page': groups[0]['entries'][0]['page'], 'group': groups[0]['label']}
 
 
 @register.simple_tag

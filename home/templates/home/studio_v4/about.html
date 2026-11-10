@@ -1,25 +1,51 @@
 {% load wagtailcore_tags wagtailimages_tags editorial_studio %}
 {% studio_physician as physician %}
-<header class="v4-about-cover" data-v4-scene="X02">
+<header class="v4-about-cover v4-about-prospectus" data-v4-scene="X02">
   <div class="st-wrap{% if physician.photo %} has-portrait{% endif %}">
     <div>
-      <p class="v4-editorial-label">The practice <span>Jammu, India</span></p>
       <h1>{{ page.title }}</h1>
       {% if page.introduction %}<p class="st-lede">{{ page.introduction }}</p>{% endif %}
+      <nav class="st-actions" aria-label="About Aastha">
+        <a class="st-text-link" href="/dr-cheena-langer/">Meet Dr. Langer{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+        <a class="st-text-link" href="/locations/">Find a Jammu clinic{% include "home/studio_v4/icon.html" with icon='pin' %}</a>
+      </nav>
     </div>
     {% if physician.photo %}
       <figure>
-        {% image physician.photo max-384x580 format-webp as image %}
-        <img src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="{{ physician.name }}, dermatologist at Aastha" decoding="async">
+        {% with physician.name|add:", dermatologist at Aastha" as portrait_alt %}
+          {% srcset_image physician.photo width-{160,240,320,400,480} format-webp sizes="(max-width: 700px) 120px, 190px" alt=portrait_alt decoding="async" %}
+        {% endwith %}
         <figcaption>{{ physician.name }}</figcaption>
       </figure>
     {% endif %}
   </div>
 </header>
+{% if studio_support.steps %}
+  <section class="v4-care-sequence v4-about-sequence st-wrap" aria-labelledby="about-sequence-title">
+    <h2 id="about-sequence-title">Your first consultation</h2>
+    <ol>{% for step in studio_support.steps %}<li><h3>{{ step.title }}</h3><p>{{ step.text }}</p></li>{% endfor %}</ol>
+    {% include "home/studio_v4/consultation-policy.html" %}
+  </section>
+{% endif %}
 {% if complete_article.html or page.body %}
   <section class="v4-utility-reading v4-about-reading st-wrap" data-v4-scene="X03">
     <p class="v4-editorial-label">Our approach</p>
     <article class="st-prose">{% if complete_article.html %}{{ complete_article.html }}{% else %}{% include_block page.body %}{% endif %}</article>
+  </section>
+{% endif %}
+{% if studio_support.groups %}
+  <section class="v4-about-areas st-wrap" aria-labelledby="about-areas-title">
+    <h2 id="about-areas-title">Explore care at Aastha</h2>
+    <div>
+      {% for group in studio_support.groups %}
+        <section>
+          <h3>{{ group.title }}</h3>
+          <nav class="v4-physician-topics" aria-label="{{ group.title }} guides">
+            {% include "home/studio_v4/care-links.html" with links=group.links %}
+          </nav>
+        </section>
+      {% endfor %}
+    </div>
   </section>
 {% endif %}
 <nav class="v4-about-index st-wrap" aria-label="Inside the practice">

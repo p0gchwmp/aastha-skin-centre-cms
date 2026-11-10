@@ -1,0 +1,27 @@
+{% if studio_support.faq %}
+<section class="v4-visit-faq st-wrap" id="visit-questions" aria-labelledby="visit-questions-title">
+  <h2 id="visit-questions-title">Frequently asked questions</h2>
+  <div class="v4-visit-faq-items">
+    {% for item in studio_support.faq %}
+      <details>
+        <summary>{{ item.question }}{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
+        <div class="v4-visit-faq-answer">
+          {% if item.mode == 'credential' %}
+            <p>Dr. Cheena Langer, MD Dermatology, Venereology &amp; Leprology, is the consulting dermatologist.</p>
+          {% elif item.mode == 'doctor_hours' %}
+            <p>{% include "home/studio_v4/doctor-hours.html" with clinic=complete_clinic %}. Confirm same-day availability with reception.</p>
+          {% elif item.mode == 'sunday' %}
+            <p><a href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">Call reception</a> to confirm Sunday clinic hours and doctor availability before travelling.</p>
+          {% elif item.mode == 'fee' %}
+            {% include "home/studio_v4/consultation-policy-copy.html" %}
+          {% elif item.mode == 'branches' %}
+            <p>Dr. Langer consults at <a href="/locations/karan-nagar/">Karan Nagar / Amphalla</a> and <a href="/locations/paloura/">Paloura Chowk</a>. Confirm availability for your preferred branch with reception.</p>
+          {% else %}
+            <p>{{ item.answer }}</p>
+          {% endif %}
+        </div>
+      </details>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

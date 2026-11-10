@@ -1,0 +1,3 @@
+{% for link in links %}
+  <a href="{{ link.url }}"><span><strong>{{ link.label }}</strong>{% if link.note %}<small>{{ link.note }}</small>{% endif %}</span>{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+{% endfor %}

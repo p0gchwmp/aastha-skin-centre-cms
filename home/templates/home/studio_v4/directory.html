@@ -1,18 +1,18 @@
 {% load wagtailcore_tags editorial_studio editorial_studio_v4 %}
 <div class="v4-catalogue v4-catalogue--{{ page.index_kind }}" data-v4-directory data-v4-scene="I01">
   <header class="v4-catalogue-cover st-wrap">
-    <nav aria-label="Choose a directory">
-      {% if page.index_kind == 'conditions' %}
-        <span aria-current="page">Patient concerns</span><a href="/treatments/">Treatments</a>
-      {% else %}
-        <a href="/conditions/">Patient concerns</a><span aria-current="page">Treatments</span>
-      {% endif %}
-    </nav>
-    <h1>{% if page.index_kind == 'conditions' %}What are you noticing?{% else %}Dermatology treatments in Jammu{% endif %}</h1>
-    {% if page.introduction %}<p class="st-lede">{{ page.introduction }}</p>{% endif %}
-  </header>
-  {% if complete_groups %}
-    <section class="v4-catalogue-index st-wrap" aria-label="Explore published guides">
+    <div>
+      <nav aria-label="Choose a directory">
+        {% if page.index_kind == 'conditions' %}
+          <span aria-current="page">Patient concerns</span><a href="/treatments/">Treatments</a>
+        {% else %}
+          <a href="/conditions/">Patient concerns</a><span aria-current="page">Treatments</span>
+        {% endif %}
+      </nav>
+      <h1>{% if page.index_kind == 'conditions' %}What are you noticing?{% else %}Dermatology treatments in Jammu{% endif %}</h1>
+      {% if page.introduction %}<p class="st-lede">{{ page.introduction }}</p>{% endif %}
+    </div>
+    {% if complete_groups %}
       <form class="st-directory-find" action="/search/" method="get">
         <label for="studio-guide-search">Find a published guide</label>
         <div class="st-search-input">
@@ -22,16 +22,31 @@
         </div>
         <p data-v4-directory-count role="status" hidden></p>
       </form>
-      <nav class="v4-catalogue-jumps" data-v4-directory-jumps aria-label="Jump to a category">
-        {% for group in complete_groups %}<a href="#{{ group.key }}">{{ group.label }}</a>{% endfor %}
-      </nav>
-      <fieldset class="v4-catalogue-filters" data-v4-directory-filters hidden>
-        <legend>Filter by category</legend>
-        <button type="button" data-category="" aria-pressed="true">All categories</button>
-        {% for group in complete_groups %}<button type="button" data-category="{{ group.key }}" aria-pressed="false">{{ group.label }}</button>{% endfor %}
-      </fieldset>
-    </section>
-    <div class="v4-catalogue-spread st-wrap">
+    {% endif %}
+  </header>
+  {% if complete_groups %}
+    {% v4_directory_lead complete_groups page.index_kind request.GET.concern as opening_guide %}
+    <div class="v4-catalogue-spread st-wrap" data-v4-directory-spread>
+      <div class="v4-catalogue-index">
+        <nav class="v4-catalogue-jumps" data-v4-directory-jumps aria-label="Jump to a category">
+          {% for group in complete_groups %}<a href="#{{ group.key }}">{{ group.label }}</a>{% endfor %}
+        </nav>
+        <div data-v4-directory-filters hidden>
+          <fieldset class="v4-catalogue-filters">
+            <legend>Filter by category</legend>
+            <button type="button" data-category="" aria-pressed="true">All categories</button>
+            {% for group in complete_groups %}
+              <button type="button" data-category="{{ group.key }}" aria-pressed="false">{{ group.label }}<span aria-hidden="true">{{ group.entries|length }}</span></button>
+            {% endfor %}
+          </fieldset>
+          <label class="v4-catalogue-select">Filter by category
+            <select data-v4-category-select>
+              <option value="">All categories</option>
+              {% for group in complete_groups %}<option value="{{ group.key }}">{{ group.label }}</option>{% endfor %}
+            </select>
+          </label>
+        </div>
+      </div>
       <div class="v4-catalogue-groups" data-v4-scene="I02">
         {% for group in complete_groups %}
           <section id="{{ group.key }}" data-v4-directory-group>
@@ -42,6 +57,7 @@
                 {% v4_topic guide as topic %}
                 {% if studio_v4_release %}{% v4_screen_photo topic.photo 'screen-guide' as preview_rendition %}{% endif %}
                 <article data-v4-directory-entry data-guide-title="{{ guide.title|studio_short }}"
+                         {% if guide.pk == opening_guide.page.pk %}data-v4-directory-lead{% endif %}
                          data-guide-photo="{{ topic.image_url }}" data-guide-theme="{{ topic.key }}"
                          data-guide-srcset="{{ preview_rendition.srcset }}"
                          data-guide-summary="{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}">
@@ -60,17 +76,22 @@
         {% endfor %}
         <p data-v4-directory-empty hidden>No matching guides. <button type="button" data-v4-directory-reset>Clear the filters</button> or <a href="/contact/">ask reception</a>.</p>
       </div>
-      <aside class="v4-catalogue-preview" data-v4-directory-preview aria-label="Guide preview" data-v4-scene="I03" hidden>
+      {% with guide=opening_guide.page %}
+      {% v4_topic guide as first_topic %}
+      {% if studio_v4_release %}{% v4_screen_photo first_topic.photo 'screen-guide' as first_rendition %}{% endif %}
+      <aside class="v4-catalogue-preview" data-v4-directory-preview aria-label="Guide preview" data-v4-scene="I03">
         <figure data-v4-directory-plate>
-          <img width="660" height="300" sizes="(max-width: 900px) 24vw, (max-width: 1536px) 26vw, 390px" alt="">
+          <img src="{{ first_topic.image_url }}"{% if first_rendition.srcset %} srcset="{{ first_rendition.srcset }}"{% endif %} width="660" height="300" sizes="(max-width: 960px) 25vw, (max-width: 1536px) 27vw, 400px" alt="" loading="lazy" decoding="async">
           <figcaption>Editorial photograph</figcaption>
         </figure>
         <div>
-          <h2 data-v4-preview-title></h2>
-          <p data-v4-preview-summary></p>
-          <a class="st-text-link" data-v4-preview-link href="{% pageurl complete_groups.0.entries.0.page %}">Read this guide{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+          <p class="v4-catalogue-preview-category" data-v4-preview-category>{{ opening_guide.group }}</p>
+          <h2 data-v4-preview-title>{{ guide.title|studio_short }}</h2>
+          <p data-v4-preview-summary>{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}</p>
+          <a class="st-text-link" data-v4-preview-link href="{% pageurl guide %}">Read this guide{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
         </div>
       </aside>
+      {% endwith %}
     </div>
   {% endif %}
   {% if page.body and not complete_groups %}<div class="st-builder st-wrap">{% include_block page.body %}</div>{% endif %}

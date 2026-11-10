@@ -41,6 +41,29 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
         self.assertContains(booking, "Common appointment questions")
         self.assertContains(booking, "Review and send your prepared message in WhatsApp.")
 
+    @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF="aastha_cms.urls")
+    def test_profile_and_branch_faqs_reuse_current_clinic_fields(self):
+        from home.models import ClinicLocation
+
+        ClinicLocation.objects.filter(slug="karan-nagar").update(doctor_hours="Verified review window")
+        physician = self.client.get("/dr-cheena-langer/")
+        self.assertContains(physician, "Frequently asked questions")
+        self.assertContains(physician, "dermacon2024hyderabad.com")
+        for slug in ("karan-nagar", "paloura"):
+            branch = self.client.get(f"/locations/{slug}/")
+            self.assertContains(branch, "Frequently asked questions")
+            self.assertContains(branch, "Confirm same-day availability with reception")
+            self.assertContains(branch, "to confirm Sunday clinic hours")
+        self.assertContains(self.client.get("/locations/karan-nagar/"), "Verified review window", count=2)
+
+    @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF="aastha_cms.urls")
+    def test_peels_retains_the_guide_and_excludes_unverified_academic_copy(self):
+        response = self.client.get("/treatments/chemical-peels/")
+        self.assertContains(response, "Frequently asked questions")
+        self.assertContains(response, "Discuss a peel in consultation")
+        self.assertNotContains(response, "Documented academic engagement")
+        self.assertNotContains(response, "invited faculty")
+
     def test_v4_boundary_preserves_all_protected_renderers(self):
         factory = RequestFactory()
         with patch.dict(os.environ, {'AASTHA_EDITORIAL_V37': '1'}):
@@ -187,8 +210,8 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
         self.assertEqual(len(soup.select('.v4-opening [data-v4-concern-jump]')), 0)
         clinic = BeautifulSoup(self.get('/locations/paloura/').content, 'html.parser')
         copy = clinic.select_one('[data-v4-copy-address]')
-        self.assertTrue(copy.has_attr('disabled'))
-        self.assertFalse(copy.has_attr('hidden'))
+        self.assertTrue(copy.has_attr('hidden'))
+        self.assertIsNotNone(clinic.select_one('main a[href^="https://maps.app.goo.gl/"]'))
 
     def test_source_considerations_are_whole_published_paragraphs(self):
         source = {'html': '<h2 id="risks">Risks and limitations</h2><p>Existing approved wording.</p><h2 id="other">Other content</h2><p>Unrelated wording.</p>'}

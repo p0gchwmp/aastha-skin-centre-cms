@@ -1,5 +1,7 @@
 # Studio V4 completion continuation
 
+See [the Batch 2 task register](STUDIO_V4_BATCH_2.md) for the subsequent clinic and physician reconciliation, directory redesign, React Bits study and remaining clinical decisions.
+
 Local implementation checkpoint `492bccdc20dfe9bea9a50a1cf53847f2b447e2bc` on `codex/aastha-v4-completion`. The branch starts at the verified activation checkpoint `8c847e476896f5d3d3a91bacc218dea89e3a04ce`. The source checkout had generated images and review artifacts outside Git, so the completion checkout was created directly from the commit and rebuilt against a disposable public-content seed.
 
 ## Inventory and findings

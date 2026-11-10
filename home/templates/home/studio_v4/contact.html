@@ -1,28 +1,40 @@
-<header class="v4-contact-opening st-wrap" data-v4-scene="X01">
-  <div>
-    <p class="v4-editorial-label">Reception desk</p>
-    <h1>Contact Aastha</h1>
-    <p>For consultation requests, branch information and same-day doctor availability.</p>
-  </div>
-  <section class="v4-contact-phone" aria-labelledby="reception-telephone">
-    <h2 id="reception-telephone">Call reception</h2>
-    <a href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">{{ settings.home.SiteSettings.primary_mobile }}{% include "home/studio_v4/icon.html" with icon='phone' %}</a>
-    <a href="tel:+91{{ settings.home.SiteSettings.secondary_phone_digits }}">{{ settings.home.SiteSettings.secondary_mobile }}{% include "home/studio_v4/icon.html" with icon='phone' %}</a>
-  </section>
+<header class="v4-contact-desk st-wrap" data-v4-scene="X01">
+  <h1>Contact Aastha</h1>
+  <p>Speak to reception about a consultation, directions or same-day availability.</p>
+  <dl class="v4-reception-channels">
+    <div>
+      <dt>Call reception</dt>
+      <dd><a href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">{{ settings.home.SiteSettings.primary_mobile }}</a></dd>
+      <dd><a href="tel:+91{{ settings.home.SiteSettings.secondary_phone_digits }}">{{ settings.home.SiteSettings.secondary_mobile }}</a></dd>
+    </div>
+    <div>
+      <dt>Send a message</dt>
+      <dd><a href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp reception</a></dd>
+      {% if settings.home.SiteSettings.email %}<dd><a href="mailto:{{ settings.home.SiteSettings.email }}">{{ settings.home.SiteSettings.email }}</a></dd>{% endif %}
+    </div>
+    <div>
+      <dt>Request a consultation</dt>
+      <dd><a href="/book-appointment/">Prepare a request</a></dd>
+      <dd>Reception confirms the branch, date and time.</dd>
+    </div>
+  </dl>
 </header>
-<section class="v4-reception-sheet st-wrap" aria-label="Message or visit Aastha">
-  <article>
-    <div><h2>Write to us</h2><p>Reception confirms the branch, date and time for consultation requests.</p></div>
-    <nav aria-label="Reception messages">
-      <a href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp reception{% include "home/studio_v4/icon.html" with icon='chat' %}</a>
-      {% if settings.home.SiteSettings.email %}<a href="mailto:{{ settings.home.SiteSettings.email }}">{{ settings.home.SiteSettings.email }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% endif %}
-    </nav>
-  </article>
-  <article>
-    <div><h2>Plan a visit</h2><p>Compare directions and consultation hours for the Jammu clinics.</p></div>
-    <nav aria-label="Plan a consultation">
-      <a href="/book-appointment/">Prepare a consultation request{% include "home/studio_v4/icon.html" with icon='calendar' %}</a>
-      <a href="/locations/#jammu-clinics">Compare both Jammu clinics{% include "home/studio_v4/icon.html" with icon='pin' %}</a>
-    </nav>
-  </article>
+{% if clinic_locations %}
+<section class="v4-contact-branches st-wrap" aria-labelledby="reception-branches-title">
+  <h2 id="reception-branches-title">Find your Jammu clinic</h2>
+  <div>
+    {% for clinic in clinic_locations %}
+      <article>
+        <h3><a href="/locations/{{ clinic.slug }}/">{{ clinic.name }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></h3>
+        <address>{{ clinic.address }}</address>
+        <p>Doctor consultation: {% include "home/studio_v4/doctor-hours.html" %}</p>
+        <nav aria-label="Contact {{ clinic.name }}">
+          {% if clinic.google_maps_url %}<a href="{{ clinic.google_maps_url }}" rel="noopener" target="_blank">Directions</a>{% endif %}
+          {% if clinic.landline %}<a href="tel:{{ clinic.landline|cut:' '|cut:'-' }}">{{ clinic.landline }}</a>{% endif %}
+        </nav>
+      </article>
+    {% endfor %}
+  </div>
+  <p>Call reception before travelling to confirm the day’s clinic and doctor hours.</p>
 </section>
+{% endif %}

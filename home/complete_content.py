@@ -7,6 +7,7 @@ from bs4 import BeautifulSoup
 from django.utils.safestring import mark_safe
 from .models import BlogPage, ConditionPage, ExactPageLayout, SiteSettings, TreatmentPage
 from .complete_preview import family, studio_v4_renderer_enabled
+from .studio_v4_content import supporting_content
 from .templatetags.exact_pages import apply_global_facts,normalise_path
 from django.utils.text import slugify
 
@@ -26,8 +27,11 @@ def published_article(page,request):
     for paragraph in list(article.find_all('p')):
         if 'invited faculty' in paragraph.get_text().casefold():
             details=paragraph.find_parent('details')
+            section = paragraph.find_parent('section', class_='article-section')
             paragraph.decompose()
             if details and not details.select('p,ul,ol'):details.decompose()
+            elif section and not section.select('p,ul,ol,details,table,figure'):
+                section.decompose()
     first=article.find('p')
     if first and ' '.join(first.get_text(' ',strip=True).split())==' '.join(page.introduction.split()):
         section=first.find_parent('section')
@@ -55,34 +59,19 @@ def published_article(page,request):
 def page_context(page,request):
     slug=page.slug
     kind=family(page)
+    studio_support = supporting_content(page, request, kind) if (
+        kind in {'booking', 'doctor', 'location', 'about'} and studio_v4_renderer_enabled(request)
+    ) else {}
     photo='hair-texture' if any(t in slug for t in ('hair','alopecia','scalp','dandruff')) else 'skin-daylight' if any(t in slug for t in ('pigment','melasma','vitiligo')) else 'skin-hand' if any(t in slug for t in ('acne','scar')) else 'skin-texture'
     return {'complete_family':kind,'complete_article':published_article(page,request) if kind in {'treatment','article','about','utility'} else {},
             'complete_groups':directory_groups(page,request) if kind=='directory' else [],
-            'studio_booking_faq': studio_booking_faq(page, request)
-                if kind == 'booking' and studio_v4_renderer_enabled(request) else [],
+            'studio_support': studio_support,
+            'studio_booking_faq': studio_support.get('faq', []) if kind == 'booking' else [],
             'complete_photo':photo,
             'complete_journal':list(BlogPage.objects.live().public().order_by('path')) if kind in {'journal','article'} else [],
             'complete_area_pages':list(page.get_children().live().public().specific()) if slug=='areas' else [],
             'complete_doctor':getattr(page,'doctor',None),
             'complete_clinic':getattr(page,'clinic',None)}
-
-
-def studio_booking_faq(page, request):
-    layout = ExactPageLayout.objects.filter(path=normalise_path(page.url or request.path), enabled=True).first()
-    if not layout:
-        return []
-    source = BeautifulSoup(layout.html, 'html.parser')
-    result = []
-    for entry in source.select('.appointment-faq-section details'):
-        question = entry.find('summary')
-        answer = entry.select_one('.faq-answer')
-        if question and answer:
-            question_text = question.get_text(' ', strip=True)
-            # The V4 form prepares a message. Sending it is a separate step.
-            if question_text == 'Is the appointment confirmed immediately?':
-                continue
-            result.append((question_text, answer.get_text(' ', strip=True)))
-    return result
 
 
 def directory_groups(page,request):
