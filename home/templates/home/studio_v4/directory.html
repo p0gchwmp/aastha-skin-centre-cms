@@ -28,9 +28,11 @@
     {% v4_directory_lead complete_groups page.index_kind request.GET.concern as opening_guide %}
     <div class="v4-catalogue-spread st-wrap" data-v4-directory-spread>
       <div class="v4-catalogue-index">
-        <nav class="v4-catalogue-jumps" data-v4-directory-jumps aria-label="Jump to a category">
-          {% for group in complete_groups %}<a href="#{{ group.key }}">{{ group.label }}</a>{% endfor %}
-        </nav>
+        <noscript>
+          <nav class="v4-catalogue-jumps" aria-label="Jump to a category">
+            {% for group in complete_groups %}<a href="#{{ group.key }}">{{ group.label }}</a>{% endfor %}
+          </nav>
+        </noscript>
         <div data-v4-directory-filters hidden>
           <fieldset class="v4-catalogue-filters">
             <legend>Filter by category</legend>

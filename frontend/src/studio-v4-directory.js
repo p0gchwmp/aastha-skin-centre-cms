@@ -58,11 +58,15 @@ export function mountDirectory(directory, canMove) {
       const inCategory = !category || group.id === category;
       const groupEntries = [...group.querySelectorAll('[data-v4-directory-entry]')];
       for (const entry of groupEntries) {
-        const text = (entry.textContent + ' ' + entry.dataset.guideTitle).toLocaleLowerCase();
-        entry.hidden = !inCategory || !terms.every(term => text.includes(term));
-        if (!entry.hidden) visible.push(entry);
+        const text = terms.length && inCategory
+          ? (entry.textContent + ' ' + entry.dataset.guideTitle).toLocaleLowerCase()
+          : '';
+        const hidden = !inCategory || !terms.every(term => text.includes(term));
+        if (entry.hidden !== hidden) entry.hidden = hidden;
+        if (!hidden) visible.push(entry);
       }
-      group.hidden = groupEntries.every(entry => entry.hidden);
+      const hidden = groupEntries.every(entry => entry.hidden);
+      if (group.hidden !== hidden) group.hidden = hidden;
     }
     count.textContent = visible.length === 1 ? '1 matching entry' : `${visible.length} matching entries`;
     empty.hidden = visible.length > 0;
@@ -121,6 +125,5 @@ export function mountDirectory(directory, canMove) {
   });
   filters.hidden = false;
   count.hidden = false;
-  directory.querySelector('[data-v4-directory-jumps]').hidden = true;
   syncHash();
 }

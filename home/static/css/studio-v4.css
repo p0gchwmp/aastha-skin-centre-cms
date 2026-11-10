@@ -595,6 +595,10 @@
   .v4-catalogue-spread { padding-top: 12px; gap: 22px; }
   .v4-catalogue-index { position: static; }
   .v4-catalogue-jumps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v4-catalogue-groups > section:not(:first-child) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 760px;
+  }
   .v4-catalogue-filters { display: none; }
   .v4-catalogue-select { display: grid; gap: 6px; font-size: .85rem; font-weight: 650; }
   .v4-catalogue-select select {
