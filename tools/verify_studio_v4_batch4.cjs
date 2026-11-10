@@ -4,7 +4,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { default: AxeBuilder } = require('@axe-core/playwright');
 
-const base = process.env.STUDIO_REVIEW_ORIGIN || 'http://127.0.0.1:8834';
+const base = process.env.STUDIO_REVIEW_ORIGIN || 'http://127.0.0.1:8835';
 const out = process.argv[2] || 'audit-artifacts/completion-batch-4';
 const routes = {
   home: '/', concerns: '/conditions/', treatments: '/treatments/',
@@ -12,7 +12,7 @@ const routes = {
   lhr: '/treatments/laser-hair-reduction/', article: '/blog/post-acne-dark-marks/', journal: '/blog/',
   about: '/about/', doctor: '/dr-cheena-langer/', karan: '/locations/karan-nagar/',
   paloura: '/locations/paloura/', clinics: '/locations/', contact: '/contact/', booking: '/book-appointment/',
-  search: '/search/?query=laser', peels: '/treatments/chemical-peels/',
+  search: '/search/?query=acne', peels: '/treatments/chemical-peels/',
 };
 const scenes = { collection: '#treatment-collection', atlas: '#skin-atlas', exhibition: '#treatment-exhibition', footer: '.st-footer' };
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];

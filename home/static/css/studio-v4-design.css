@@ -107,6 +107,10 @@
   .v4 .st-footer .st-footer-columns { gap: 15px; }
   .v4 .st-footer .st-footer-bottom nav { column-gap: 16px; }
 }
+@media (min-width: 381px) and (max-width: 520px) {
+  .v4 .v4-sheet h3 a { display: block; }
+  .v4 .v4-sheet h3 a > svg { display: inline-block; width: 18px; height: 18px; margin-inline-start: .25em; vertical-align: baseline; }
+}
 @media (max-width: 380px) {
   .v4 .v4-collection .st-folio-sheets { grid-template-columns: minmax(0, 1fr); }
   .v4 .v4-collection .v4-sheet { min-height: 112px; gap: 6px; }
