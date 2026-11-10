@@ -40,8 +40,10 @@
             {% for entry in group.entries %}
               {% with entry.page as guide %}
                 {% v4_topic guide as topic %}
+                {% if studio_v4_release %}{% v4_screen_photo topic.photo 'screen-guide' as preview_rendition %}{% endif %}
                 <article data-v4-directory-entry data-guide-title="{{ guide.title|studio_short }}"
                          data-guide-photo="{{ topic.image_url }}" data-guide-theme="{{ topic.key }}"
+                         data-guide-srcset="{{ preview_rendition.srcset }}"
                          data-guide-summary="{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}">
                   <h3><a href="{% pageurl guide %}">{{ entry.label|default:topic.title }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></h3>
                   {% if entry.description %}<p>{{ entry.description }}</p>{% endif %}
@@ -60,7 +62,7 @@
       </div>
       <aside class="v4-catalogue-preview" data-v4-directory-preview aria-label="Guide preview" data-v4-scene="I03" hidden>
         <figure data-v4-directory-plate>
-          <img width="640" height="400" alt="">
+          <img width="660" height="300" sizes="(max-width: 900px) 24vw, (max-width: 1536px) 26vw, 390px" alt="">
           <figcaption>Editorial photograph</figcaption>
         </figure>
         <div>

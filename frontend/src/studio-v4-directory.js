@@ -27,7 +27,7 @@ export function mountDirectory(directory, canMove) {
     preview.hidden = false;
     if (active === entry) return;
     active = entry;
-    const { guideTitle, guidePhoto, guideTheme, guideSummary } = entry.dataset;
+    const { guideTitle, guidePhoto, guideTheme, guideSummary, guideSrcset } = entry.dataset;
     preview.dataset.theme = guideTheme;
     title.textContent = guideTitle;
     summary.textContent = guideSummary;
@@ -35,6 +35,7 @@ export function mountDirectory(directory, canMove) {
     plate.hidden = !guidePhoto;
     reveal?.cancel();
     if (guidePhoto && image.getAttribute('src') !== guidePhoto) {
+      image.srcset = guideSrcset;
       image.src = guidePhoto;
       if (animate && canMove()) {
         reveal = image.animate(
