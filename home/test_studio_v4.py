@@ -54,7 +54,11 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
     def test_profile_and_branch_faqs_reuse_current_clinic_fields(self):
         from home.models import ClinicLocation
 
-        ClinicLocation.objects.filter(slug="karan-nagar").update(doctor_hours="Verified review window")
+        ClinicLocation.objects.filter(slug="karan-nagar").update(
+            doctor_hours="Verified review window", reception_hours="Verified reception window",
+        )
+        for path in ("/", "/locations/", "/locations/karan-nagar/"):
+            self.assertContains(self.client.get(path), "Verified reception window")
         physician = self.client.get("/dr-cheena-langer/")
         self.assertContains(physician, "Frequently asked questions")
         self.assertContains(physician, "dermacon2024hyderabad.com")
