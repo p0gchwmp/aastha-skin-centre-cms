@@ -4,7 +4,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { default: AxeBuilder } = require('@axe-core/playwright');
 
-const base = process.env.STUDIO_REVIEW_ORIGIN || 'http://127.0.0.1:8833';
+const base = process.env.STUDIO_REVIEW_ORIGIN || 'http://127.0.0.1:8834';
 const out = process.argv[2] || 'audit-artifacts/completion-batch-4';
 const routes = {
   home: '/', concerns: '/conditions/', treatments: '/treatments/',

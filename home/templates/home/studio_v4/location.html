@@ -17,7 +17,7 @@
         <div><dt>Clinic hours</dt><dd>{{ complete_clinic.reception_hours|default:"Confirm with reception"|linebreaksbr }}</dd></div>
         <div><dt>Doctor consultation</dt><dd>{% include "home/studio_v4/doctor-hours.html" with clinic=complete_clinic %}</dd></div>
       </dl>
-      <p>Confirm the dayâ€™s doctor availability with reception before travelling.</p>
+      <p>Confirm today's doctor availability with reception before travelling.</p>
       <nav aria-label="Contact this clinic">
         <a class="st-text-link" href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">Call{% include "home/studio_v4/icon.html" with icon='phone' %}</a>
         <a class="st-text-link" href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp{% include "home/studio_v4/icon.html" with icon='chat' %}</a>
