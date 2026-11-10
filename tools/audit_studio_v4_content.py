@@ -98,6 +98,9 @@ def inspect(html, url, status, robots=""):
         "schema": sorted(schema), "invalid_schema": invalid_schema,
         "faq": [text for text in labels("h2,h3,summary") if re.search(r"\bfaq|frequently asked", text, re.I)],
         "disclaimer": [text for text in labels("h2,h3") if re.search(r"disclaimer|medical note", text, re.I)],
+        "disclaimer_links": sorted({
+            link for a in main.select("a[href]") if (link := route(a["href"], url)) == "/medical-disclaimer/"
+        }),
         "cta": [a.get_text(" ", strip=True) for a in main.select(
             'a[href*="book-appointment"],a[href*="wa.me"],a[href^="tel:"]'
         )],
@@ -225,8 +228,12 @@ def export(out, source, client, identities, redirects, local_sitemap):
     rows = []
     for path in sorted(source["pages"].keys() | identities.keys() | redirects.keys()):
         live = source["pages"].get(path, {}).copy()
+        live.setdefault("disclaimer_links", [
+            link for link in live.get("body_links", []) if link == "/medical-disclaimer/"
+        ])
         response = client.get(path, secure=True)
-        local = inspect(response.content, LIVE + path, response.status_code, response.get("X-Robots-Tag", ""))
+        local = inspect(response.content.decode("utf-8", errors="replace"), LIVE + path,
+                        response.status_code, response.get("X-Robots-Tag", ""))
         row = compare(path, live, local, identities.get(path, {}), response.get("Location") or redirects.get(path))
         row["source_sitemap"] = path in source["sitemap"]
         row["v4_sitemap"] = path in local_sitemap
@@ -253,7 +260,7 @@ def export(out, source, client, identities, redirects, local_sitemap):
                "clinical_paragraphs_matched", "clinical_paragraphs_checked", "clinical_differences", "source_only_headings",
                "source_only_body_links", "visual_review", "media_rights"]
     subfields = ("status", "canonical", "title", "h1", "sections", "words", "faq",
-                 "disclaimer", "cta", "body_links", "images", "description", "schema",
+                 "disclaimer", "disclaimer_links", "cta", "body_links", "images", "description", "schema",
                  "indexability", "robots", "v4_scenes")
     header = [*columns, "cms_model", "cms_id", "cms_layout", "cms_exact_layout", "cms_review_date",
               *(f"{side}_{field}" for side in ("source", "v4") for field in subfields)]
