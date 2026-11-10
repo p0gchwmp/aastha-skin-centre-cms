@@ -5,8 +5,8 @@ writes a record/revision; clinical paragraphs are preserved, not AI rewritten.
 """
 from bs4 import BeautifulSoup
 from django.utils.safestring import mark_safe
-from .models import ExactPageLayout,SiteSettings,TreatmentPage,BlogPage
-from .complete_preview import family
+from .models import BlogPage, ConditionPage, ExactPageLayout, SiteSettings, TreatmentPage
+from .complete_preview import family, studio_v4_renderer_enabled
 from .templatetags.exact_pages import apply_global_facts,normalise_path
 from django.utils.text import slugify
 
@@ -58,6 +58,8 @@ def page_context(page,request):
     photo='hair-texture' if any(t in slug for t in ('hair','alopecia','scalp','dandruff')) else 'skin-daylight' if any(t in slug for t in ('pigment','melasma','vitiligo')) else 'skin-hand' if any(t in slug for t in ('acne','scar')) else 'skin-texture'
     return {'complete_family':kind,'complete_article':published_article(page,request) if kind in {'treatment','article','about','utility'} else {},
             'complete_groups':directory_groups(page,request) if kind=='directory' else [],
+            'studio_booking_faq': studio_booking_faq(page, request)
+                if kind == 'booking' and studio_v4_renderer_enabled(request) else [],
             'complete_photo':photo,
             'complete_journal':list(BlogPage.objects.live().public().order_by('path')) if kind in {'journal','article'} else [],
             'complete_area_pages':list(page.get_children().live().public().specific()) if slug=='areas' else [],
@@ -65,10 +67,32 @@ def page_context(page,request):
             'complete_clinic':getattr(page,'clinic',None)}
 
 
+def studio_booking_faq(page, request):
+    layout = ExactPageLayout.objects.filter(path=normalise_path(page.url or request.path), enabled=True).first()
+    if not layout:
+        return []
+    source = BeautifulSoup(layout.html, 'html.parser')
+    result = []
+    for entry in source.select('.appointment-faq-section details'):
+        question = entry.find('summary')
+        answer = entry.select_one('.faq-answer')
+        if question and answer:
+            question_text = question.get_text(' ', strip=True)
+            # The V4 form prepares a message. Sending it is a separate step.
+            if question_text == 'Is the appointment confirmed immediately?':
+                continue
+            result.append((question_text, answer.get_text(' ', strip=True)))
+    return result
+
+
 def directory_groups(page,request):
     """Reuse published catalogue groupings and reconcile new live CMS entries."""
     if type(page).__name__!='ContentIndexPage':return []
+    studio = studio_v4_renderer_enabled(request)
     pages=list(TreatmentPage.objects.live().public().order_by('title'))
+    concerns = studio and page.index_kind == 'conditions'
+    if concerns:
+        pages.extend(ConditionPage.objects.child_of(page).live().public().order_by('title'))
     layouts={item.path:item.html for item in ExactPageLayout.objects.filter(path__in=[p.url for p in pages],enabled=True)}
     for item in pages:
         item.complete_excerpt=item.introduction
@@ -85,16 +109,58 @@ def directory_groups(page,request):
         for h in soup.select('h2'):
             section=h.find_parent('section')
             if not section:continue
+            if studio and 'hub-category' not in section.get('class', []):
+                continue
             entries=[]
             for a in section.select('a[href]'):
+                if studio and 'hub-link' not in a.get('class', []):
+                    continue
                 url=normalise_path(a['href'])
-                if url in by_url and url not in seen:
-                    seen.add(url);entries.append(by_url[url])
-            if entries:groups.append({'key':slugify(h.get_text()),'label':h.get_text(' ',strip=True),'pages':entries})
+                if url not in by_url or (not studio and url in seen):
+                    continue
+                seen.add(url)
+                item = by_url[url]
+                if studio:
+                    label = a.find('strong')
+                    description = a.find('span')
+                    entries.append({
+                        'page': item,
+                        'label': label.get_text(' ', strip=True) if label else '',
+                        'description': description.get_text(' ', strip=True) if description else '',
+                    })
+                else:
+                    entries.append(item)
+            if entries:
+                group = {'key':slugify(h.get_text()),'label':h.get_text(' ',strip=True)}
+                if studio:
+                    intro = h.find_next_sibling('p')
+                    group.update(entries=entries, introduction=intro.get_text(' ', strip=True) if intro else '')
+                else:
+                    group['pages'] = entries
+                groups.append(group)
     remaining=[p for p in pages if p.url not in seen]
-    if remaining:groups.append({'key':'all-guides','label':'More published treatment guides' if groups else 'Published treatment guides','pages':remaining})
     from .templatetags.editorial_flagship import CONCERNS
     selected=next((c for c in CONCERNS if c[0]==request.GET.get('concern')),None)
+    if studio:
+        # A concern label is a way into a guide. Multiple labels can share
+        # one published page and retain their own wording and category.
+        if concerns and groups:
+            remaining = [item for item in remaining if isinstance(item, ConditionPage)]
+        if remaining:
+            groups.append({
+                'key': 'all-guides', 'label': 'More published guides' if groups else 'Published guides',
+                'entries': [{'page': item} for item in remaining],
+            })
+        if selected:
+            chosen = [item for item in pages if item.slug in selected[4]]
+            if chosen:
+                groups.insert(0, {
+                    'key': selected[0], 'label': selected[1],
+                    'entries': [{'page': item} for item in chosen],
+                })
+        return groups
+
+    if remaining:groups.append({'key':'all-guides','label':'More published treatment guides' if groups else 'Published treatment guides','pages':remaining})
     if selected:
         chosen=[p for p in pages if p.slug in selected[4]]
         if chosen:

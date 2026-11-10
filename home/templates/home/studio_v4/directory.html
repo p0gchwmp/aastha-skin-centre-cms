@@ -1,13 +1,76 @@
-{% load static wagtailcore_tags editorial_studio editorial_studio_v4 studio_v4_creative %}{% v4_creative_enabled as creative_review %}
-<div data-st-directory data-v4-scene="I01"><header class="v3-index-cover st-wrap"><div class="v3-index-title"><h1>{% if page.index_kind == 'conditions' %}A question <br>of skin.{% else %}The treatment <br>collection.{% endif %}</h1>{% if page.introduction %}<p class="st-lede">{{ page.introduction }}</p>{% endif %}<nav aria-label="Choose an index">{% if page.index_kind == 'conditions' %}<span aria-current="page">By concern</span><a href="/treatments/">By treatment{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% else %}<a href="/conditions/">By concern{% include "home/studio_v4/icon.html" with icon='arrow' %}</a><span aria-current="page">By treatment</span>{% endif %}</nav>{% if complete_groups %}<form class="st-directory-find" data-directory-tools action="/search/" method="get"><label for="studio-guide-search">Find a published guide</label><div class="st-search-input">{% include "home/studio_v4/icon.html" with icon='search' %}<input id="studio-guide-search" name="query" type="search" placeholder="Acne, hair, laser…" autocomplete="off"><button type="submit" aria-label="Search published pages">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button></div><p data-directory-count role="status">All published guides</p></form>{% else %}<p>{% if page.slug == 'treatments' %}No treatment guides are currently available.{% else %}No condition guides are currently available.{% endif %}</p><p>You can <a href="/book-appointment/">request a dermatology consultation for individual assessment.</a></p>{% endif %}</div>{% if complete_groups %}{% with complete_groups.0.pages.0 as first_guide %}<aside class="v4-index-feature"><a href="{% pageurl first_guide %}" aria-label="Read {{ first_guide.title }}">{% include "home/studio_v4/scenes/topic-cover.html" with story=first_guide %}</a><h2><a href="{% pageurl first_guide %}">{{ first_guide.title|studio_short }}</a></h2><p>Illustrative editorial detail, not a clinical example.</p></aside>{% endwith %}{% endif %}</header>{% if complete_groups %}<div class="st-directory st-wrap"><aside><nav aria-label="Collection categories">{% for group in complete_groups %}<a href="#{{ group.key }}">{{ group.label }}</a>{% endfor %}</nav><div class="st-directory-preview" data-guide-preview aria-live="polite" data-v4-scene="I03"><figure><img data-v3-guide-image src="{% static 'images/flagship/skin-texture-480.webp' %}" width="600" height="760" alt="Illustrative editorial skin detail; not a patient or result"></figure><span>From question to context.</span><p>Explore a guide to understand the published information before your consultation.</p></div></aside><div class="st-directory-groups" data-v4-scene="I02">{% for group in complete_groups %}<section id="{{ group.key }}" data-guide-group><h2>{{ group.label }}</h2>{% for entry in group.pages %}{% v4_topic entry as preview_topic %}<article data-guide-entry><h3><a href="{% pageurl entry %}" data-guide-link data-v3-preview="{{ preview_topic.image_url }}" data-preview="{{ entry.complete_excerpt|default:entry.introduction|studio_sentence }}">{{ entry.title|studio_short }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></h3><details{% if creative_review %} class="v4-directory-preview-leaf"{% endif %}><summary>Guide overview{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
-{% if creative_review %}<div class="v4-directory-preview-inset">
-  {% if preview_topic.photo %}
-    <figure>{% include "home/studio_v4/photo.html" with photo=preview_topic.photo alt='' frame='guide' frame_sizes='150px' sizes='150px' %}
-    <figcaption>Editorial detail</figcaption></figure>
+{% load wagtailcore_tags editorial_studio editorial_studio_v4 %}
+<div class="v4-catalogue v4-catalogue--{{ page.index_kind }}" data-v4-directory data-v4-scene="I01">
+  <header class="v4-catalogue-cover st-wrap">
+    <nav aria-label="Choose a directory">
+      {% if page.index_kind == 'conditions' %}
+        <span aria-current="page">Patient concerns</span><a href="/treatments/">Treatments</a>
+      {% else %}
+        <a href="/conditions/">Patient concerns</a><span aria-current="page">Treatments</span>
+      {% endif %}
+    </nav>
+    <h1>{% if page.index_kind == 'conditions' %}What are you noticing?{% else %}Dermatology treatments in Jammu{% endif %}</h1>
+    {% if page.introduction %}<p class="st-lede">{{ page.introduction }}</p>{% endif %}
+  </header>
+  {% if complete_groups %}
+    <section class="v4-catalogue-index st-wrap" aria-label="Explore published guides">
+      <form class="st-directory-find" action="/search/" method="get">
+        <label for="studio-guide-search">Find a published guide</label>
+        <div class="st-search-input">
+          {% include "home/studio_v4/icon.html" with icon='search' %}
+          <input id="studio-guide-search" name="query" type="search" placeholder="Acne, hair, laser…" autocomplete="off">
+          <button type="submit" aria-label="Search published pages">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
+        </div>
+        <p data-v4-directory-count role="status" hidden></p>
+      </form>
+      <nav class="v4-catalogue-jumps" data-v4-directory-jumps aria-label="Jump to a category">
+        {% for group in complete_groups %}<a href="#{{ group.key }}">{{ group.label }}</a>{% endfor %}
+      </nav>
+      <fieldset class="v4-catalogue-filters" data-v4-directory-filters hidden>
+        <legend>Filter by category</legend>
+        <button type="button" data-category="" aria-pressed="true">All categories</button>
+        {% for group in complete_groups %}<button type="button" data-category="{{ group.key }}" aria-pressed="false">{{ group.label }}</button>{% endfor %}
+      </fieldset>
+    </section>
+    <div class="v4-catalogue-spread st-wrap">
+      <div class="v4-catalogue-groups" data-v4-scene="I02">
+        {% for group in complete_groups %}
+          <section id="{{ group.key }}" data-v4-directory-group>
+            <h2>{{ group.label }}</h2>
+            {% if group.introduction %}<p class="v4-catalogue-summary">{{ group.introduction }}</p>{% endif %}
+            {% for entry in group.entries %}
+              {% with entry.page as guide %}
+                {% v4_topic guide as topic %}
+                <article data-v4-directory-entry data-guide-title="{{ guide.title|studio_short }}"
+                         data-guide-photo="{{ topic.image_url }}" data-guide-theme="{{ topic.key }}"
+                         data-guide-summary="{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}">
+                  <h3><a href="{% pageurl guide %}">{{ entry.label|default:topic.title }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></h3>
+                  {% if entry.description %}<p>{{ entry.description }}</p>{% endif %}
+                  {% if guide.complete_excerpt or guide.introduction %}
+                    <details>
+                      <summary>Guide overview{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
+                      <p>{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}</p>
+                    </details>
+                  {% endif %}
+                </article>
+              {% endwith %}
+            {% endfor %}
+          </section>
+        {% endfor %}
+        <p data-v4-directory-empty hidden>No matching guides. <button type="button" data-v4-directory-reset>Clear the filters</button> or <a href="/contact/">ask reception</a>.</p>
+      </div>
+      <aside class="v4-catalogue-preview" data-v4-directory-preview aria-label="Guide preview" data-v4-scene="I03" hidden>
+        <figure data-v4-directory-plate>
+          <img width="640" height="400" alt="">
+          <figcaption>Editorial photograph</figcaption>
+        </figure>
+        <div>
+          <h2 data-v4-preview-title></h2>
+          <p data-v4-preview-summary></p>
+          <a class="st-text-link" data-v4-preview-link href="{% pageurl complete_groups.0.entries.0.page %}">Read this guide{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+        </div>
+      </aside>
+    </div>
   {% endif %}
-  <div>
-{% endif %}
-<p>{{ entry.complete_excerpt|default:entry.introduction|studio_sentence }}</p><a href="{% pageurl entry %}">Read the complete guide</a>{% if creative_review %}</div></div>{% endif %}</details></article>{% endfor %}</section>{% endfor %}<p data-directory-empty hidden>No matching guide. Try another phrase, <button type="button" data-v4-clear-directory>clear the search</button> or <a href="/contact/">ask reception</a>.</p></div></div>{% endif %}
-{% if page.body and not complete_groups %}<div class="st-builder st-wrap">{% include_block page.body %}</div>{% endif %}
-
+  {% if page.body and not complete_groups %}<div class="st-builder st-wrap">{% include_block page.body %}</div>{% endif %}
+  {% include "home/studio_v4/directory-next.html" %}
 </div>

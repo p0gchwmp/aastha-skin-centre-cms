@@ -5,10 +5,12 @@ document.querySelectorAll("[data-v4-chapter]").forEach(chapter => {
   const meter = chapter.querySelector("progress");
   if (!links.length) return;
   meter.max = links.length;
+  let previous = -1;
 
   const update = () => {
     const active = links.findIndex(link => link.getAttribute("aria-current") === "location");
-    if (active < 0) return;
+    if (active < 0 || active === previous) return;
+    previous = active;
     const index = active + 1;
     label.textContent = `Chapter ${index} of ${links.length}`;
     meter.value = index;

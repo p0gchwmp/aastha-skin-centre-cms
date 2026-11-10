@@ -11,6 +11,36 @@ from home.templatetags.editorial_studio_v4 import v4_topic, v4_considerations
 @override_settings(STUDIO_V4_LOCAL_REVIEW=True, STUDIO_V3_LOCAL_REVIEW=True,
                    ROOT_URLCONF='tools.studio_v3_urls')
 class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
+    directory_preview_marker = 'data-v4-directory-preview'
+
+    @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF="aastha_cms.urls")
+    def test_directory_retains_concern_labels_sharing_one_guide(self):
+        from bs4 import BeautifulSoup
+
+        response = self.client.get("/conditions/")
+        self.assertEqual(response.status_code, 200)
+        directory = BeautifulSoup(response.content, "html.parser").select_one("[data-v4-directory]")
+        acne = directory.select_one("#acne-pimples-and-scars")
+        links = {link.get_text(strip=True): link["href"] for link in acne.select("h3 a")}
+        for label in ("Teenage acne", "Adult acne", "Hormonal acne", "Blackheads and active acne"):
+            self.assertEqual(links[label], "/treatments/acne-treatment/")
+        children = directory.select_one("#childrens-dermatology")
+        self.assertIsNotNone(children.select_one('a[href="/treatments/scabies-treatment/"]'))
+        self.assertEqual(self.client.get("/conditions/teenage-acne/").status_code, 404)
+
+    @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF="aastha_cms.urls")
+    def test_published_condition_and_procedure_have_distinct_reading_entries(self):
+        condition = self.client.get("/treatments/acne-treatment/")
+        self.assertContains(condition, 'data-v4-scene="C01"')
+        self.assertContains(condition, 'class="v4-condition-index"')
+        procedure = self.client.get("/treatments/fractional-co2-laser/")
+        self.assertContains(procedure, 'data-v4-scene="T01"')
+        self.assertContains(procedure, 'data-v4-visit-leaf')
+        self.assertContains(procedure, 'id="visit-reading-points"')
+        booking = self.client.get("/book-appointment/")
+        self.assertContains(booking, "Common appointment questions")
+        self.assertContains(booking, "Review and send your prepared message in WhatsApp.")
+
     def test_v4_boundary_preserves_all_protected_renderers(self):
         factory = RequestFactory()
         with patch.dict(os.environ, {'AASTHA_EDITORIAL_V37': '1'}):

@@ -1,5 +1,6 @@
 import './studio-v3.js';
 import {scroll} from 'motion';
+import { mountDirectory } from './studio-v4-directory.js';
 const root=document.querySelector('[data-v4]');
 if(root){
  if (root.hasAttribute('data-v4-creative-motion')) {
@@ -24,6 +25,19 @@ if(root){
  }
 
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),moving=()=>!reduced.matches&&!root.classList.contains('is-paused');
+ const directory = root.querySelector('[data-v4-directory]');
+ if (directory) mountDirectory(directory, moving);
+ const visitLeaf = root.querySelector('[data-v4-visit-leaf]');
+ if (visitLeaf && moving()) {
+  const observer = new IntersectionObserver(entries => {
+   if (!entries.some(entry => entry.isIntersecting)) return;
+   observer.disconnect();
+   if (moving()) import('./studio-v4-visit-leaf.js').then(({ mountVisitLeaf }) => {
+    if (moving()) mountVisitLeaf(visitLeaf, moving);
+   }).catch(() => {});
+  }, { rootMargin: '120px' });
+  observer.observe(visitLeaf.parentElement);
+ }
  if(root.querySelector('.v4-question-cover'))root.querySelectorAll('[data-v4-concern-jump]').forEach(link=>link.addEventListener('click',event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const choice=root.querySelector(`[data-atlas-choice="${link.dataset.v4ConcernJump}"]`);if(!choice)return;event.preventDefault();choice.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:event.detail}));history.pushState({},'',link.hash);root.querySelector('#skin-atlas').scrollIntoView({behavior:moving()&&event.detail!==0?'smooth':'instant',block:'start'});if(event.detail===0)choice.focus({preventScroll:true})}));
  root.querySelectorAll('.st-desktop-nav a,.v4-menu-panel nav a').forEach(a=>{if(new URL(a.href).pathname===location.pathname)a.setAttribute('aria-current','page')});
  const menu=root.querySelector('[data-st-menu]');if(menu)menu.addEventListener('toggle',()=>menu.querySelector('summary').setAttribute('aria-label',menu.open?'Close navigation':'Explore Aastha'));
@@ -36,10 +50,8 @@ if(root){
  root.querySelectorAll('.st-footer a').forEach(a=>{if(new URL(a.href).pathname===location.pathname&&!a.hash)a.setAttribute('aria-current','page')});
 
  root.querySelectorAll('[data-v4-scope]').forEach(scope=>{const image=scope.querySelector('[data-v4-scope-preview-image]'),title=scope.querySelector('[data-v4-scope-preview-title]'),intro=scope.querySelector('[data-v4-scope-preview-intro]'),read=scope.querySelector('[data-v4-scope-preview-link]');scope.querySelectorAll('[data-v4-scope-link]').forEach(link=>{const update=()=>{image.src=link.dataset.v4ScopeImage;title.textContent=link.dataset.v4ScopeTitle;intro.textContent=link.dataset.v4ScopeIntro;read.href=link.href};link.addEventListener('pointerenter',update);link.addEventListener('focus',update)});if(innerWidth<=700)[...scope.querySelectorAll('.v4-scope-index>details')].slice(1).forEach(d=>d.open=false)});
- root.querySelectorAll('[data-v4-clear-directory]').forEach(button=>button.addEventListener('click',()=>{const input=root.querySelector('#studio-guide-search');input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));input.focus()}));
  if(innerWidth<=700)root.querySelectorAll('.v4-reading-jacket>details').forEach(d=>d.open=false);
 
- root.querySelectorAll('[data-v3-preview]').forEach(link=>{const update=()=>{const image=root.querySelector('[data-v3-guide-image]');if(image)image.alt='Illustrative editorial photograph; not a patient or result'};link.addEventListener('pointerenter',update);link.addEventListener('focus',update)});
  root.querySelectorAll('[data-v4-copy-address]').forEach(button=>{button.disabled=false;button.addEventListener('click',async()=>{const status=root.querySelector('[data-v4-address-status]');try{await navigator.clipboard.writeText(button.dataset.v4CopyAddress);status.textContent='Branch address copied.'}catch{status.textContent='Copy unavailable. Select the address text above.'}})});
  const form=root.querySelector('[data-appointment-form]'),errors=root.querySelector('[data-v4-request-errors]');if(form&&errors){let pending=false;const update=()=>{pending=false;const invalid=[...form.querySelectorAll('input,select,textarea')].filter(f=>!f.validity.valid);errors.hidden=invalid.length===0;errors.querySelector('[data-v4-error-count]').textContent=invalid.length===1?'One field needs attention.':`${invalid.length} fields need attention.`;const list=errors.querySelector('[data-v4-error-list]');list.replaceChildren();invalid.forEach(field=>{const item=document.createElement('li'),button=document.createElement('button');button.type='button';button.textContent=field.name==='consent'?'Contact consent':field.closest('label')?.querySelector('span')?.textContent.replace('*','').trim()||field.name;button.addEventListener('click',()=>field.focus());item.append(button);list.append(item)})};form.addEventListener('invalid',()=>{if(!pending){pending=true;requestAnimationFrame(update)}},true);form.addEventListener('input',()=>{if(!errors.hidden)update()});form.addEventListener('change',()=>{if(!errors.hidden)update()})}
 

@@ -1,0 +1,12 @@
+<section class="v4-catalogue-next st-wrap" aria-labelledby="catalogue-next-title">
+  <h2 id="catalogue-next-title">{% if page.index_kind == 'conditions' %}Describe what you’re experiencing.{% else %}Start with a diagnosis.{% endif %}</h2>
+  <div>
+    <p>{% if page.index_kind == 'conditions' %}Bring your questions to a consultation with Dr. Cheena Langer.{% else %}Dr. Cheena Langer can discuss the options for your concern at either Jammu clinic.{% endif %}</p>
+    <div class="st-actions">
+      <a class="st-button" href="/book-appointment/">Request an assessment</a>
+      {% with policy=settings.home.SiteSettings %}
+        {% if policy.whatsapp_url %}<a class="st-text-link" href="{{ policy.whatsapp_url }}">WhatsApp reception</a>{% endif %}
+      {% endwith %}
+    </div>
+  </div>
+</section>

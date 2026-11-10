@@ -10,6 +10,7 @@ from home.templatetags.editorial_studio_v3 import v3_doctor_slot
 
 @override_settings(STUDIO_V3_LOCAL_REVIEW=True, ROOT_URLCONF='tools.studio_v3_urls')
 class StudioV3ContractTests(studio_tests.StudioContractTests):
+    directory_preview_marker = 'data-v3-guide-image'
     def test_v3_requires_every_local_boundary_and_keeps_v2(self):
         factory = RequestFactory()
         with patch.dict(os.environ, {'AASTHA_EDITORIAL_V37': '1'}):
@@ -46,7 +47,7 @@ class StudioV3ContractTests(studio_tests.StudioContractTests):
 
     def test_context_tools_do_not_replace_published_content_or_requests(self):
         for path, marker in [('/treatments/acne-scar-treatment/', 'data-v3-reading-points'),
-                             ('/treatments/', 'data-v3-guide-image'),
+                             ('/treatments/', self.directory_preview_marker),
                              ('/blog/', 'data-v3-journal'),
                              ('/dr-cheena-langer/', 'data-v3-profile-chapter'),
                              ('/book-appointment/', 'data-v3-form-progress')]:

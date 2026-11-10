@@ -25,6 +25,16 @@ PHOTO_FRAMES = {
     'journal': ((400, 640, 960, 1280), {'skin-hand', 'skin-daylight', 'notebook-study'}),
     'journal-cut': ((360, 720), {'skin-hand', 'skin-daylight', 'skin-texture'}),
 }
+# These existing treatment permalinks open with a condition and its assessment.
+# Their editorial presentation can differ without cloning the Wagtail page.
+CONDITION_GUIDES = {
+    'acne-treatment', 'alopecia-areata-treatment', 'contact-dermatitis-treatment',
+    'eczema-atopic-dermatitis-treatment', 'fungal-infection-treatment',
+    'lichen-planus-treatment', 'melasma-treatment', 'molluscum-contagiosum-treatment',
+    'psoriasis-treatment', 'rosacea-treatment', 'scabies-treatment',
+    'seborrheic-dermatitis-dandruff', 'skin-allergy-treatment',
+    'urticaria-hives-treatment', 'vitiligo-treatment',
+}
 
 
 @register.simple_tag
@@ -97,7 +107,9 @@ def v4_topic(page):
     path = ('images/studio/' + photo + '-640.webp') if photo in {'comb-study', 'notebook-study', 'hair-light', 'skin-fold', 'water-study', 'sun-study'} else ('images/flagship/' + photo + '-480.webp')
     return {'key': key, 'photo': photo, 'word': word, 'title': title,
             'mode': mode, 'image_url': static(path) if photo else '',
-            'is_condition': page.__class__.__name__ == 'ConditionPage',
+            'is_condition': page.__class__.__name__ == 'ConditionPage' or (
+                isinstance(page, TreatmentPage) and slug in CONDITION_GUIDES
+            ),
             'is_article': page.__class__.__name__ == 'BlogPage',
             'caption': 'Illustrative editorial study; not a patient, procedure or treatment result.'}
 

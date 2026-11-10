@@ -40,3 +40,18 @@
     <a class="st-text-link" href="/locations/">Compare the Jammu branches{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
   </aside>
 </div>
+<section class="st-faq st-wrap" aria-labelledby="request-questions">
+  <h2 id="request-questions">Common appointment questions</h2>
+  <div>
+    <details>
+      <summary>Is the appointment confirmed immediately?{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
+      <p>Review and send your prepared message in WhatsApp. Reception confirms the branch, date and time with you.</p>
+    </details>
+    {% for question, answer in studio_booking_faq %}
+      <details>
+        <summary>{{ question }}{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
+        <p>{{ answer }}</p>
+      </details>
+    {% endfor %}
+  </div>
+</section>

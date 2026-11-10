@@ -2,6 +2,6 @@
 {% if creative_enabled %}
   {% if not studio_v4_release %}<link rel="stylesheet" href="{% static 'css/studio-v4-creative.css' %}">{% endif %}
   <script src="{% static 'js/studio-v4-guide.js' %}" defer></script>
-  {% if creative_review and complete_family == 'treatment' %}<script src="{% static 'js/studio-v4-chapters.js' %}" defer></script>{% endif %}
+  {% if complete_family == 'treatment' or complete_family == 'article' %}<script src="{% static 'js/studio-v4-chapters.js' %}" defer></script>{% endif %}
   {% if character_enabled and complete_family == 'booking' %}<script src="{% static 'js/studio-v4-avatar.js' %}" defer></script>{% endif %}
 {% endif %}
