@@ -9,10 +9,12 @@ from wagtail.documents import urls as wagtaildocs_urls
 
 from search import views as search_views
 from home import views as home_views
+from home.studio_v4_cinematic import serve_candidate
 
 handler404 = home_views.page_not_found
 
 urlpatterns = [
+    path("__cinematic-review/<slug:key>-<int:width>.webp", serve_candidate),
     path("healthz/", home_views.healthz, name="healthz"),
     path("favicon.ico", home_views.favicon, name="favicon"),
     path("admin/", include(wagtailadmin_urls)),

@@ -54,3 +54,5 @@
 | E01 | CMS builder/hybrid and missing media | 3 | Integrated | home/templates/home/studio_v4/page.html, frontend/src/studio-v4.js, home/static/css/studio-v4.css |
 
 The JSON register carries each scene’s visitor job, source truth, composition, behavior, hierarchy, mobile design, safeguards and evidence. Independent critique reports and final QA are packaged separately. No scene is newly owner accepted.
+
+Batch 5 adds a private image-led candidate for H04, H05, H06, I03, J01 and appropriate T01/C01/A01 openings. See [the implementation and pending-decision register](STUDIO_V4_BATCH_5.md) and [the twenty-scene update](studio-v4-batch-5/scene-status.csv). These are local Creative Director candidates; the earlier “Integrated” state does not imply artwork or owner approval.

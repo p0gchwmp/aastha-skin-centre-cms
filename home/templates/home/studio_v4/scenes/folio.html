@@ -1,5 +1,5 @@
-{% load wagtailcore_tags %}
-<section id="treatment-collection" class="st-collection v4-collection" data-st-folio data-v4-interface="treatment-folio-v1" data-st-scene data-v4-scene="H05">
+{% load wagtailcore_tags studio_v4_cinematic %}{% v5_cinematic as cinematic_review %}
+<section id="treatment-collection" class="st-collection v4-collection{% if cinematic_review %} v5-collection{% endif %}" data-st-folio{% if cinematic_review %} data-cinematic-collection{% endif %} data-v4-interface="treatment-folio-v1" data-st-scene data-v4-scene="H05">
   <div class="st-wrap">
     <header class="st-section-intro">
       <h2>Treatment pathways</h2>
@@ -12,10 +12,20 @@
       {% for sheet in content.folios %}
         <article class="st-folio-sheet v4-sheet v4-subject--{{ sheet.key }}" data-folio-sheet data-v4-sheet-key="{{ sheet.key }}">
           <div class="v4-sheet-index"><span>{{ forloop.counter|stringformat:"02d" }}</span><span>{{ sheet.label }}</span></div>
-          <span class="v4-sheet-device" aria-hidden="true">{% include "home/studio_v4/icon.html" with icon=sheet.key %}</span>
+          {% if cinematic_review %}
+            {% v5_editorial sheet.key as editorial %}{% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 700px) 86vw, 31vw' %}
+          {% else %}<span class="v4-sheet-device" aria-hidden="true">{% include "home/studio_v4/icon.html" with icon=sheet.key %}</span>{% endif %}
           <h3><a href="{% pageurl sheet.page %}">{{ sheet.title }}{% include "home/studio_v4/icon.html" with icon='arrow-northeast' %}</a></h3>
         </article>
       {% endfor %}
     </div></div></div>
+    {% if cinematic_review %}
+      <nav class="v5-collection-controls" aria-label="Browse treatment sheets" hidden>
+        <button type="button" data-v5-sheet-prev aria-label="Previous treatment sheet">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
+        <p role="status" data-v5-sheet-status>Six published treatment guides</p>
+        <button type="button" data-v5-sheet-next aria-label="Next treatment sheet">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
+      </nav>
+      <p class="v5-art-note">Original conceptual artwork for creative review. Read the guide for clinical information.</p>
+    {% endif %}
   </div>
 </section>

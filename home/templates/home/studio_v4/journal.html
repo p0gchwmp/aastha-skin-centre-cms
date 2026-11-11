@@ -1,4 +1,4 @@
-{% load wagtailcore_tags editorial_studio studio_v4_artwork %}
+{% load wagtailcore_tags editorial_studio studio_v4_artwork studio_v4_cinematic editorial_studio_v4 %}{% v5_cinematic as cinematic_review %}
 {% v4_pih_typography as pih_typography %}{% v4_artwork_active as artwork_review %}
 <header class="v4-journal-edition st-wrap" data-v4-scene="J01">
   <div class="v4-journal-ruler"><p class="v4-editorial-label">Aastha publications</p><span>Patient education in Jammu</span></div>
@@ -23,6 +23,9 @@
         </div>
         {% if pih_typography and story.slug == "post-acne-dark-marks" %}
           {% include "home/studio_v4/pih-plate.html" %}
+        {% elif cinematic_review %}
+          {% v4_topic story as story_topic %}{% v5_editorial story_topic.key as editorial %}
+          {% include "home/studio_v4/editorial-image.html" with editorial_loading='eager' editorial_sizes='(max-width: 700px) 90vw, 48vw' %}
         {% else %}
           <figure class="v4-journal-window">
             <div>

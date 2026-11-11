@@ -1,4 +1,5 @@
-{% load static studio_v4_artwork %}{% v4_artwork_active as artwork_review %}{% v4_pih_typography as pih_typography %}
+{% load static studio_v4_artwork studio_v4_cinematic %}{% v4_artwork_active as artwork_review %}{% v4_pih_typography as pih_typography %}{% v5_cinematic as cinematic_review %}
+{% if cinematic_review and not artwork_review and not pih_typography %}{% v5_cover as cover_art %}{% if cover_art %}<link rel="preload" as="image" type="image/webp" imagesrcset="{{ cover_art.srcset }}" imagesizes="{{ cover_art.sizes }}" fetchpriority="high">{% endif %}{% endif %}
 {% if artwork_review %}
   {% v4_artwork "acne-scar-treatment" as treatment_artwork %}
   {% if treatment_artwork.mobile_srcset %}<link rel="preload" as="image" type="image/avif" media="(max-width: 700px)" imagesrcset="{{ treatment_artwork.mobile_srcset }}" imagesizes="{{ treatment_artwork.mobile_sizes }}" fetchpriority="high">{% endif %}
@@ -6,7 +7,7 @@
 {% if studio_v4_release %}
 <link rel="preload" href="{% static 'fonts/bricolage-grotesque-latin-variable.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{% static 'fonts/manrope-latin-variable.woff2' %}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{% static 'css/studio-v4-release-bundle.css' %}">
+{% if cinematic_review %}<link rel="stylesheet" href="{% static 'css/studio-v4-cinematic-bundle.css' %}">{% else %}<link rel="stylesheet" href="{% static 'css/studio-v4-release-bundle.css' %}">{% endif %}
 {% else %}
 {% include "home/studio_v3/assets.html" %}
 <link rel="stylesheet" href="{% static 'css/studio-v4.css' %}">
@@ -20,3 +21,5 @@
 {% if artwork_review %}<link rel="stylesheet" href="{% static 'css/studio-v4-artwork.css' %}">
   {% if request.path == "/" %}<script src="{% static 'js/studio-v4-artwork-atlas.js' %}" defer></script>{% endif %}
 {% endif %}
+
+{% if cinematic_review and not studio_v4_release %}<link rel="stylesheet" href="{% static 'css/studio-v4-cinematic.css' %}">{% endif %}

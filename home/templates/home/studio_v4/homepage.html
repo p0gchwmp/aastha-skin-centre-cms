@@ -1,5 +1,5 @@
-{% load static wagtailcore_tags wagtailimages_tags editorial_studio studio_v4_creative %}{% studio_content as content %}{% v4_creative_enabled as creative_review %}
-<div class="st v3 v4" data-v4{% if studio_v4_release %} data-v4-release{% endif %}{% if creative_review %} data-v4-creative-motion{% endif %} data-v3 data-studio data-cover="{% if not studio_v4_release %}{{ request.GET.cover|default:'publication' }}{% else %}publication{% endif %}">
+{% load static wagtailcore_tags wagtailimages_tags editorial_studio studio_v4_creative studio_v4_cinematic %}{% studio_content as content %}{% v4_creative_enabled as creative_review %}
+<div class="st v3 v4" data-v4{% v5_cinematic as cinematic_review %}{% if cinematic_review %} data-v5-cinematic{% endif %}{% if studio_v4_release %} data-v4-release{% endif %}{% if creative_review %} data-v4-creative-motion{% endif %} data-v3 data-studio data-cover="{% if not studio_v4_release %}{{ request.GET.cover|default:'publication' }}{% else %}publication{% endif %}">
 {% include "home/studio_v4/header.html" %}
 <main id="main-content" tabindex="-1">
 {% include "home/studio_v4/scenes/cover.html" %}

@@ -1,0 +1,114 @@
+[
+  {
+    "key": "acne",
+    "prompt": "Portrait format 4:5. A museum-quality editorial photograph of an original monumental sculptural relief: a large floating curved slab of matte ivory ceramic, its clean upper face bearing just seven deep circular perforations of varying sizes, rough broken edge at one side exposing chalky material; a tiny detached ceramic disc below it creates a counterpoint. Sculpture hangs over a rich oxblood burgundy ground. Very bold close composition, hard late-afternoon sidelight, long deep shadow, dramatic real material grain, exquisitely art directed like a modern design journal cover. The sculpture occupies 75 percent of the frame. No people, no skin, no anatomy, no medical equipment, no products or text, no explanatory diagram, no fake before and after. This is symbolic editorial fine-art sculpture for a skin-care publication, never a depiction of a patient or a treatment mechanism. Avoid jewelry, shiny plastic, marble spa props and generic AI gradients.",
+    "tool": "image_gen.imagegen",
+    "mode": "text-only generation",
+    "model": "Provider default, model identifier not exposed by tool",
+    "reference_images": [],
+    "source_hint": "Generated images are saved to C:\\Users\\GIGABYTE\\.codex\\generated_images\\01a1c57a-b934-7823-930f-7de7221db6b9 as C:\\Users\\GIGABYTE\\.codex\\generated_images\\01a1c57a-b934-7823-930f-7de7221db6b9\\exec-4646fcae-a533-41bc-a024-f4e2f9b75383.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "status": "REVISE; excluded from page placements after independent critique",
+    "sha256": "23921c480cec7265ab152cb931a861dcd859c1f17853ddc6d7fb1415634a28c2",
+    "original": "audit-artifacts\\completion-batch-5\\artwork\\originals\\acne.png",
+    "dimensions": [
+      1122,
+      1402
+    ]
+  },
+  {
+    "key": "hair",
+    "prompt": "Portrait format 4:5. A luxury international art journal photograph of an original suspended textile installation: hundreds of very fine dark chocolate and graphite silk threads form one sweeping S-shaped ribbon through the entire frame, fanning apart at its lower end. Absolutely no human head, body, face, skin, follicles or anatomy. Thread as material, not real patient hair. Background in warm pale parchment, one sculptural amber-coloured light from the side, crisp fine filament detail, exquisite dark lustre and subtle shadows. The upper ribbon enters from top left and the fan curves toward lower right, asymmetrical, closely cropped, tangible analog studio photography with confident quiet space. Sophisticated and memorable, real physical thread texture. No words, logos, hardware, medical tools, combs, bottles, gradients, stock beauty advert or cartoon.",
+    "tool": "image_gen.imagegen",
+    "mode": "text-only generation",
+    "model": "Provider default, model identifier not exposed by tool",
+    "reference_images": [],
+    "source_hint": "Generated images are saved to C:\\Users\\GIGABYTE\\.codex\\generated_images\\01a1c57a-b934-7823-930f-7de7221db6b9 as C:\\Users\\GIGABYTE\\.codex\\generated_images\\01a1c57a-b934-7823-930f-7de7221db6b9\\exec-9a54593b-9437-4b10-b137-cc780a462af3.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "status": "LOCAL_CREATIVE_CANDIDATE; rights and clinical-context approval pending",
+    "sha256": "5a9e5e653f662968f497bba8f9b4e64a7df3be634baa9cdc56783a3ffd69699a",
+    "original": "audit-artifacts\\completion-batch-5\\artwork\\originals\\hair.png",
+    "dimensions": [
+      1122,
+      1402
+    ]
+  },
+  {
+    "key": "laser",
+    "prompt": "Portrait format 4:5. Photograph for an exceptional modern editorial arts publication. An original translucent cast-glass cylindrical monolith with a dramatically slanted top and small internal air bubbles standing upright off-centre on a deep blue-black stage. A single thin plane of warm white light cuts diagonally behind it, lighting only the edges and producing a long luminous amber refraction on the ground. Tight powerful composition, monolith fills 80 percent of image height, indigo shadows, honest imperfect glass surface, heavy physical presence, museum sculpture photography, subtle analog grain. Not a laser apparatus, not a wavelength or scientific diagram, no actual medical devices, no anatomy, no person, no skin, no treatment depiction or outcomes. No rainbow, text, words, brand, prism triangle, sci-fi, product packaging or generic glassmorphism. Symbolic optical fine-art still life.",
+    "tool": "image_gen.imagegen",
+    "mode": "text-only generation",
+    "model": "Provider default, model identifier not exposed by tool",
+    "reference_images": [],
+    "source_hint": "Generated images are saved to C:\\Users\\GIGABYTE\\.codex\\generated_images\\01a1c57a-b934-7823-930f-7de7221db6b9 as C:\\Users\\GIGABYTE\\.codex\\generated_images\\01a1c57a-b934-7823-930f-7de7221db6b9\\exec-9160d1c9-fe30-4ee5-b8bb-6dc7d3747539.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "status": "LOCAL_CREATIVE_CANDIDATE; rights and clinical-context approval pending",
+    "sha256": "52178e7e93696089f46ef5bb78912b5efddf206456135d15297d6bb05dda5b0c",
+    "original": "audit-artifacts\\completion-batch-5\\artwork\\originals\\laser.png",
+    "dimensions": [
+      1122,
+      1402
+    ]
+  },
+  {
+    "key": "pigment",
+    "prompt": "Portrait format 4:5. A striking original editorial art photograph of three large translucent circular sheets of handmade dyed paper suspended at different depths: one saturated ultramarine blue, one vivid ochre orange, one muted rust. They partially overlap across a pale warm ivory background, their overlapping colours become rich and subtle. One large circle cut off by the frame at upper left, a very small sliver of paper at lower right. Fine paper fibres and torn edges visible, sophisticated physical light passing through actual coloured material. Exceptional international design-publication cover quality, bold geometric composition with quiet negative space, crisp directional shadow, no words or lettering. This is a symbolic colour study for a dermatology publication, not a depiction of skin, pigment lesions or treatment. No faces, humans, anatomy, bruises, blood, cosmetics, skincare bottles, rainbow gradients or elementary diagrams.",
+    "tool": "image_gen.imagegen",
+    "mode": "text-only generation",
+    "model": "Provider default, model identifier not exposed by tool",
+    "reference_images": [],
+    "source_hint": "Generated images are saved to C:\\Users\\GIGABYTE\\.codex\\generated_images\\01a1c57a-b934-7823-930f-7de7221db6b9 as C:\\Users\\GIGABYTE\\.codex\\generated_images\\01a1c57a-b934-7823-930f-7de7221db6b9\\exec-ed828098-9532-4c2b-bd47-dd32d84b55c4.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "status": "LOCAL_CREATIVE_CANDIDATE; rights and clinical-context approval pending",
+    "sha256": "5bbdf6e7c11fccf87acabbcdcfa6eba075b46cb7d6c1b2f0293d443e250f0de4",
+    "original": "audit-artifacts\\completion-batch-5\\artwork\\originals\\pigment.png",
+    "dimensions": [
+      1122,
+      1402
+    ]
+  },
+  {
+    "key": "medical",
+    "prompt": "Portrait format 4:5. A museum-quality analog editorial photograph of an original sculpture made of a single broad sheet of very finely woven seafoam green linen. The cloth has been shaped into three deep architectural pleats, standing upright at a dramatic diagonal across a dark pine green backdrop. It fills most of the frame. Side light reveals the extremely fine weave and luminous fabric ridges, deep sculptural shadows, an assertive cropped silhouette, confident graphic composition with real tactile material detail. A tiny warm ivory flat plane enters from bottom left to balance the image. Beautiful contemporary art-catalogue photography, sophisticated cinematic lighting, no text or logo. Pure textile art, not a bandage, mask, hospital drape, patient, human body, anatomy or treatment result. Avoid spa towels, flowers, medication, medical tools, cartoon, diagrams and AI gradients.",
+    "tool": "image_gen.imagegen",
+    "mode": "text-only generation",
+    "model": "Provider default, model identifier not exposed by tool",
+    "reference_images": [],
+    "source_hint": "Generated images are saved to C:\\Users\\GIGABYTE\\.codex\\generated_images\\01a1c57a-b934-7823-930f-7de7221db6b9 as C:\\Users\\GIGABYTE\\.codex\\generated_images\\01a1c57a-b934-7823-930f-7de7221db6b9\\exec-758519be-55da-429f-93c3-22f0db2e7fed.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "status": "LOCAL_CREATIVE_CANDIDATE; rights and clinical-context approval pending",
+    "sha256": "c77f69f000bd797f3a998908a4f52586c065e3f6bc2b51b162db7d16466b6049",
+    "original": "audit-artifacts\\completion-batch-5\\artwork\\originals\\medical.png",
+    "dimensions": [
+      1122,
+      1402
+    ]
+  },
+  {
+    "key": "aesthetic",
+    "prompt": "Portrait format 4:5. An exceptional international art-and-fashion journal photograph of one original sculptural ribbon made of thick matte oxblood-red paper, folded and twisted into an asymmetric open loop. A large sharp folded plane crosses diagonally, with one elegant rolled edge catching warm light. The sculptural paper loop occupies 80 percent of the frame against a pale apricot studio ground. Dramatic side light with a long wine-black shadow, exquisite dry paper texture and fine edge detail, bold confident composition and cinematic materiality. A real photographed gallery object, no computer generated shine. No words, logos, humans, faces, skin, bodies, anatomy, medical devices or cosmetic packaging. This is a conceptual art object for a clinic publication, never a patient or treatment illustration. Avoid perfect symmetry, gift bows, hearts, flowers, gradients and minimalist vector graphics.",
+    "tool": "image_gen.imagegen",
+    "mode": "text-only generation",
+    "model": "Provider default, model identifier not exposed by tool",
+    "reference_images": [],
+    "source_hint": "Generated images are saved to C:\\Users\\GIGABYTE\\.codex\\generated_images\\01a1c57a-b934-7823-930f-7de7221db6b9 as C:\\Users\\GIGABYTE\\.codex\\generated_images\\01a1c57a-b934-7823-930f-7de7221db6b9\\exec-5e307ed1-a3a8-4a4e-bf5b-d187d020c1c0.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "status": "LOCAL_CREATIVE_CANDIDATE; rights and clinical-context approval pending",
+    "sha256": "923d36064fddddd73f80a8c154cf02196432f8d76c277f726c03128605654297",
+    "original": "audit-artifacts\\completion-batch-5\\artwork\\originals\\aesthetic.png",
+    "dimensions": [
+      1122,
+      1402
+    ]
+  },
+  {
+    "key": "acne-r2",
+    "prompt": "Portrait format 4:5. Museum-quality editorial photograph of an original rectangular sculptural slab of dark charcoal fired clay, held upright at an angle on a rich oxblood burgundy ground. The slab is flat, weighty and visibly rectangular with a rough mineral-white kiln edge. Its matte black face carries a shallow abstract relief: six asymmetric rounded low ridges, subtle grooves and scraped marks. Dramatic slanting warm side light reveals relief and casts a deep angular shadow. Exceptional material detail, high visual contrast, bold crop occupying most of frame, contemporary architectural fine-art catalogue, analog grain, confident composition. Absolutely no circular holes, no perforations, no pale wedge or crescent, no cheese or food. No people, skin, body, anatomy, real clinical lesions, device, scientific diagram, text or product. This is clearly photographed ceramic artwork proposed for a skin-care journal, never treatment evidence. No shiny plastic, gradient backgrounds or props.",
+    "tool": "image_gen.imagegen",
+    "mode": "text-only generation",
+    "model": "Provider default, model identifier not exposed by tool",
+    "reference_images": [],
+    "source_hint": "Generated images are saved to C:\\Users\\GIGABYTE\\.codex\\generated_images\\01a1c57a-b934-7823-930f-7de7221db6b9 as C:\\Users\\GIGABYTE\\.codex\\generated_images\\01a1c57a-b934-7823-930f-7de7221db6b9\\exec-aba28e05-5cdf-42c8-8746-155165045ce9.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "status": "LOCAL_CREATIVE_CANDIDATE; supersedes cheese-reading first study; review pending",
+    "sha256": "490ba6b83fc75444922e36c9cb7a3e44d41bd9470778a6b2d62b9cf19cb0ae36",
+    "original": "audit-artifacts\\completion-batch-5\\artwork\\originals\\acne-r2.png",
+    "dimensions": [
+      1122,
+      1402
+    ]
+  }
+]

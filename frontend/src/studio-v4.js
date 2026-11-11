@@ -28,7 +28,11 @@ if(root){
 
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),moving=()=>!reduced.matches&&!root.classList.contains('is-paused');
  const collection = root.querySelector('[data-v4-interface="treatment-folio-v1"]');
- if (collection) mountCollection(collection, root, moving);
+ if (collection?.hasAttribute('data-cinematic-collection')) {
+  import('./studio-v4-cinematic.js').then(({ mountCinematicCollection }) => {
+   mountCinematicCollection(collection, root, moving);
+  }).catch(() => {});
+ } else if (collection) mountCollection(collection, root, moving);
  const journalIndex = root.querySelector('[data-v4-journal-index]');
  if (journalIndex) mountJournal(journalIndex);
  const directory = root.querySelector('[data-v4-directory]');

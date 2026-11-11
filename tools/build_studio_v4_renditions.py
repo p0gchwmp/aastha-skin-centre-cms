@@ -32,6 +32,10 @@ def build_release_styles():
     sources = ("studio.css", "studio-v3.css", "studio-v4.css", "studio-v4-creative.css", "studio-v4-design.css")
     combined = "\n".join((css / name).read_text(encoding="utf-8") for name in sources)
     (css / "studio-v4-release-bundle.css").write_text(combined, encoding="utf-8")
+    # A single stylesheet request for the explicitly private review, without altering the public bundle.
+    (css / "studio-v4-cinematic-bundle.css").write_text(
+        combined + "\n" + (css / "studio-v4-cinematic.css").read_text(encoding="utf-8"), encoding="utf-8"
+    )
 
 
 def main():

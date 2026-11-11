@@ -186,6 +186,40 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
         with override_settings(STUDIO_V4_RELEASE=False):
             self.assertNotContains(self.client.get("/" + hostile_query, **public_host), "data-v4 ")
 
+    @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF="aastha_cms.urls")
+    def test_cinematic_candidates_require_flag_and_local_host(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+
+        path = "/__cinematic-review/hair-640.webp"
+        with TemporaryDirectory() as directory:
+            Path(directory, "hair-640.webp").write_bytes(b"local-review-fixture")
+            with override_settings(
+                STUDIO_V4_CINEMATIC_REVIEW=True,
+                STUDIO_V4_CINEMATIC_ASSET_ROOT=directory,
+                ALLOWED_HOSTS=["testserver", "www.aasthaskincentre.in"],
+            ):
+                self.assertContains(self.client.get("/"), "data-cinematic-collection")
+                self.assertContains(self.client.get("/"), "/__cinematic-review/")
+                cover = self.client.get("/treatments/laser-hair-reduction/")
+                self.assertContains(cover, 'imagesrcset="/__cinematic-review/laser-360.webp')
+                self.assertContains(cover, '/__cinematic-review/laser-800.webp 800w')
+                self.assertNotContains(self.client.get("/blog/post-acne-dark-marks/"), '/__cinematic-review/')
+                private = self.client.get(path)
+                self.assertEqual(private.status_code, 200)
+                self.assertEqual(private["Content-Type"], "image/webp")
+                self.assertIn("private", private["Cache-Control"])
+                private.close()
+                public = {"HTTP_HOST": "www.aasthaskincentre.in"}
+                self.assertNotContains(self.client.get("/", **public), "/__cinematic-review/")
+                self.assertNotContains(self.client.get("/treatments/laser-hair-reduction/", **public), "/__cinematic-review/")
+                self.assertEqual(self.client.get(path, **public).status_code, 404)
+                self.assertEqual(self.client.get("/__cinematic-review/unknown-640.webp").status_code, 404)
+                self.assertEqual(self.client.get("/__cinematic-review/hair-999.webp").status_code, 404)
+            with override_settings(STUDIO_V4_CINEMATIC_REVIEW=False):
+                self.assertNotContains(self.client.get("/?cinematic=1"), "data-v5-cinematic")
+                self.assertEqual(self.client.get(path + "?cinematic=1").status_code, 404)
+
     def test_result_assets_require_private_review(self):
         from django.http import HttpResponse
         from home.middleware import StudioV4ClinicalAssetHoldMiddleware

@@ -1,0 +1,157 @@
+/* Private Batch 5 art-direction candidate. Images are served by a loopback-only route. */
+[data-v5-cinematic] { --v5-shadow: 0 18px 38px rgb(16 47 42 / .19); }
+[data-v5-cinematic] .v5-editorial {
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; margin: 0;
+  overflow: hidden; background: var(--st-paper); color: var(--st-ink);
+}
+[data-v5-cinematic] .v5-editorial img {
+  display: block; width: 100%; height: 100%; min-height: 0; aspect-ratio: 4 / 5;
+  object-fit: cover; position: static;
+}
+[data-v5-cinematic] .v5-editorial figcaption {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 12px;
+  padding: 8px 12px; position: static; margin: 0; background: var(--st-paper); color: var(--st-ink);
+  font: 500 .75rem/1.4 var(--st-body);
+}
+[data-v5-cinematic] .v5-editorial cite { font-style: normal; font-weight: 750; }
+[data-v5-cinematic] .v5-collection { background: var(--st-paper); color: var(--st-ink); overflow: clip; }
+[data-v5-cinematic] .v5-collection .st-folio-sheets { gap: 20px; }
+[data-v5-cinematic] .v5-collection .v4-sheet {
+  display: flex; flex-direction: column; justify-content: start; gap: 0;
+  padding: 0; background: var(--st-white); color: var(--st-ink);
+  border: 1px solid var(--st-line); min-height: 0; box-shadow: var(--v5-shadow);
+}
+[data-v5-cinematic] .v5-collection .v4-sheet-index { padding: 9px 14px; }
+[data-v5-cinematic] .v5-collection .v4-sheet-index span { font-size: .75rem; }
+[data-v5-cinematic] .v5-collection .v4-sheet-index span:first-child { border: 0; padding: 0; }
+[data-v5-cinematic] .v5-collection .v4-sheet > .v5-editorial { flex: 1; width: 100%; }
+[data-v5-cinematic] .v5-collection .v5-editorial img { aspect-ratio: 1.45; }
+[data-v5-cinematic] .v5-collection .v5-editorial figcaption { display: none; }
+[data-v5-cinematic] .v5-collection .v4-sheet h3 {
+  margin: 0; padding: 12px 14px; font-size: clamp(1.35rem, 2.1vw, 2rem);
+  border: 0; min-height: 78px; align-content: center; width: 100%;
+}
+[data-v5-cinematic] .v5-collection .v4-sheet h3 a { display: grid; }
+[data-v5-cinematic] .v5-art-note { max-width: 70ch; font-size: .8rem; margin-top: 24px; }
+[data-v5-cinematic] .v5-collection-controls { display: none; }
+[data-v5-cinematic] .v5-collection-controls button {
+  display: grid; place-items: center; width: 48px; min-height: 48px;
+  border: 1px solid var(--st-ink); color: var(--st-ink); background: transparent; border-radius: 50%;
+}
+[data-v5-cinematic] .v5-collection-controls button:first-child svg { transform: rotate(180deg); }
+[data-v5-cinematic] .v5-collection-controls p { margin: 0; font-size: .85rem; }
+[data-v5-cinematic] .v5-collection-controls button:disabled { opacity: .45; }
+[data-v5-cinematic] .v5-collection.is-cinematic-active .st-folio-scroll { height: calc(min(78svh, 760px) + 640px); }
+[data-v5-cinematic] .v5-collection.is-cinematic-active .st-folio-stage {
+  height: min(78svh, 760px); min-height: 610px; position: sticky; top: 100px;
+  display: flex; align-items: center; perspective: 1400px;
+}
+[data-v5-cinematic] .v5-collection.is-cinematic-active .v4-sheet { transform-origin: 50% 55%; }
+[data-v5-cinematic] .v5-collection.is-cinematic-active .v5-editorial img { height: clamp(110px, 16svh, 165px); aspect-ratio: auto; }
+[data-v5-cinematic] .v5-collection.is-cinematic-active .v4-sheet h3 { min-height: 72px; }
+[data-v5-cinematic] .v5-collection [data-folio-sheet]:focus-within { z-index: 20 !important; outline: 3px solid var(--st-wine); outline-offset: 4px; }
+
+[data-v5-cinematic] .v5-exhibition .st-rail { gap: clamp(20px, 4vw, 64px); padding-bottom: 25px; }
+[data-v5-cinematic] .v5-exhibition .v4-exhibit-index {
+  padding: 0; border: 0; background: transparent; color: var(--st-ink);
+  flex-basis: 44%; min-width: 0;
+}
+[data-v5-cinematic] .v5-exhibition .v4-exhibit-index:nth-child(even) { padding-top: 90px !important; }
+[data-v5-cinematic] .v5-exhibition .v5-editorial { height: clamp(330px, 39vw, 560px); }
+[data-v5-cinematic] .v5-exhibition .v5-editorial img { aspect-ratio: auto; }
+[data-v5-cinematic] .v5-exhibition .v4-exhibit-index header { margin-top: 16px; border: 0; padding-bottom: 0; }
+[data-v5-cinematic] .v5-exhibition .v4-exhibit-index header > svg { width: 24px; height: 24px; }
+[data-v5-cinematic] .v5-exhibition .v4-exhibit-index h3 { margin-block: 8px 15px; font-size: clamp(2rem, 3.8vw, 3.9rem); }
+[data-v5-cinematic] .v5-exhibition .v4-exhibit-index > div > a { font-size: .9rem; }
+[data-v5-cinematic] .v5-exhibition .st-exhibit > .v5-editorial { text-decoration: none; }
+[data-v5-cinematic] .v5-atlas .v4-atlas-leaf { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); min-height: 530px; }
+[data-v5-cinematic] .v5-atlas .v4-atlas-leaf > .v5-editorial { height: 100%; }
+[data-v5-cinematic] .v5-atlas .v4-atlas-leaf .v5-editorial img { aspect-ratio: auto; min-height: 380px; }
+[data-v5-cinematic] .v5-atlas .v4-atlas-reading { background: var(--st-white); }
+[data-v5-cinematic] [data-v5-directory] .v4-catalogue-preview { grid-column: 3; grid-row: 1; }
+[data-v5-cinematic] [data-v5-directory] .v4-catalogue-groups { grid-column: 2; grid-row: 1; }
+[data-v5-cinematic] [data-v5-directory] .v5-editorial img { aspect-ratio: 4 / 5; }
+[data-v5-cinematic] [data-v5-directory] [data-v5-preview-image-link] { display: block; text-decoration: none; }
+[data-v5-cinematic] .v5-reading-cover.has-jacket { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; }
+[data-v5-cinematic] .v5-reading-cover > .v5-editorial { max-height: 560px; }
+[data-v5-cinematic] .v5-reading-cover > .v5-editorial img { aspect-ratio: 1; }
+[data-v5-cinematic] .v5-chapter-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding-bottom: 35px; }
+[data-v5-cinematic] .v5-chapter-strip a { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--st-line); min-height: 58px; padding-block: 9px; }
+[data-v5-cinematic] .v4-journal-lead > .v5-editorial img { aspect-ratio: 1.2; }
+
+@media(max-width:1100px) {
+  [data-v5-cinematic] .v5-collection .st-folio-sheets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media(max-width:960px) {
+  [data-v5-cinematic] [data-v5-directory] .v4-catalogue-spread { display: flex; flex-direction: column; }
+  [data-v5-cinematic] [data-v5-directory] .v4-catalogue-preview { display: block; position: static; max-width: none; width: 100%; }
+  [data-v5-cinematic] [data-v5-directory] .v5-editorial img { aspect-ratio: 1.65; max-height: 360px; }
+}
+@media(max-width:700px) {
+  [data-v5-cinematic] .v5-collection .st-folio-sheets { display: grid; grid-template-columns: minmax(0,1fr); gap: 24px; }
+  [data-v5-cinematic] .v5-collection .v5-editorial img { aspect-ratio: 1.25; }
+  [data-v5-cinematic] .v5-collection.has-cinematic-controls .st-folio-scroll {
+    overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 18px; overscroll-behavior-x: contain;
+  }
+  [data-v5-cinematic] .v5-collection.has-cinematic-controls .st-folio-sheets {
+    display: flex; gap: 16px; width: max-content; padding: 5px; max-width: none;
+  }
+  [data-v5-cinematic] .v5-collection.has-cinematic-controls .v4-sheet {
+    flex: 0 0 auto; width: calc(84vw - 24px); max-width: 440px; scroll-snap-align: center;
+  }
+  [data-v5-cinematic] .v5-collection.has-cinematic-controls .v5-collection-controls { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  [data-v5-cinematic] .v5-exhibition .v4-exhibit-index { flex-basis: 88%; padding-top: 0 !important; }
+  [data-v5-cinematic] .v5-exhibition .v4-exhibit-index:nth-child(even) { padding-top: 0 !important; }
+  [data-v5-cinematic] .v5-exhibition .v5-editorial { height: 370px; }
+  [data-v5-cinematic] .v5-atlas .v4-atlas-leaf { display: block; }
+  [data-v5-cinematic] .v5-atlas .v4-atlas-leaf .v5-editorial img { min-height: 0; height: 300px; }
+  [data-v5-cinematic] .v5-reading-cover.has-jacket { display: block; }
+  [data-v5-cinematic] .v5-reading-cover > .v5-editorial { margin-top: 25px; }
+  [data-v5-cinematic] .v5-reading-cover > .v5-editorial img { aspect-ratio: 1.2; }
+  [data-v5-cinematic] .v5-chapter-strip { grid-template-columns: minmax(0,1fr); gap: 0; }
+}
+@media(prefers-reduced-motion:reduce) {
+  [data-v5-cinematic] .v5-collection.is-cinematic-active .st-folio-scroll { height: auto; }
+  [data-v5-cinematic] .v5-collection.is-cinematic-active .st-folio-stage { position: static; height: auto; min-height: 0; }
+}
+
+/* Context-review corrections: art fills the sheet and full optical object stays visible. */
+[data-v5-cinematic] .v5-collection .v4-sheet-index {
+  flex: 0 0 auto; min-height: 38px; width: 100%; height: auto; align-items: center;
+}
+[data-v5-cinematic] .v5-collection .v4-sheet > .v5-editorial {
+  flex: 0 0 auto; height: auto; max-height: none; align-self: stretch;
+}
+[data-v5-cinematic] .v5-collection.is-cinematic-active .v5-editorial img { height: clamp(135px,20svh,210px); }
+[data-v5-cinematic] .v5-reading-cover > .v5-editorial {
+  width: min(100%,460px); max-height: none; justify-self: end;
+}
+[data-v5-cinematic] .v5-reading-cover > .v5-editorial img {
+  height: auto; aspect-ratio: 4 / 5; object-fit: contain;
+}
+[data-v5-cinematic] .v5-directory-disclosure {
+  grid-column: 3; grid-row: 1; position: sticky; top: 110px; align-self: start;
+}
+[data-v5-cinematic] .v5-directory-disclosure > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  min-height: 48px; cursor: pointer; border-block: 1px solid var(--st-line);
+}
+[data-v5-cinematic] [data-v5-directory] .v5-directory-disclosure .v4-catalogue-preview { position: static; }
+@media(min-width:961px) {
+  [data-v5-cinematic] .v5-directory-disclosure[open] > summary { display: none; }
+}
+@media(max-width:960px) {
+  [data-v5-cinematic] .v5-directory-disclosure { position: static; }
+  [data-v5-cinematic] .v4-catalogue-index { position: static; width: 100%; }
+  [data-v5-cinematic] .v4-catalogue-filters { display: none; }
+  [data-v5-cinematic] .v4-catalogue-select { display: grid; gap: 6px; font-size: .85rem; font-weight: 650; }
+  [data-v5-cinematic] .v4-catalogue-select select {
+    width: 100%; min-width: 0; min-height: 44px; padding: 8px;
+    color: var(--st-ink); background: var(--catalogue-sheet); border: 1px solid var(--st-line); font: inherit;
+  }
+}
+@media(max-width:700px) {
+  [data-v5-cinematic] .v5-collection .v4-sheet { height: auto; }
+  [data-v5-cinematic] .v5-collection .v5-editorial img { height: auto; aspect-ratio: 4 / 3; }
+  [data-v5-cinematic] .v5-reading-cover > .v5-editorial { width: 100%; }
+}

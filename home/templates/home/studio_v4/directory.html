@@ -1,5 +1,5 @@
-{% load wagtailcore_tags editorial_studio editorial_studio_v4 %}
-<div class="v4-catalogue v4-catalogue--{{ page.index_kind }}" data-v4-directory data-v4-scene="I01">
+{% load wagtailcore_tags editorial_studio editorial_studio_v4 studio_v4_cinematic %}{% v5_cinematic as cinematic_review %}
+<div class="v4-catalogue v4-catalogue--{{ page.index_kind }}" data-v4-directory{% if cinematic_review %} data-v5-directory{% endif %} data-v4-scene="I01">
   <header class="v4-catalogue-cover st-wrap">
     <div>
       <nav aria-label="Choose a directory">
@@ -25,7 +25,7 @@
     {% endif %}
   </header>
   {% if complete_groups %}
-    {% v4_directory_lead complete_groups page.index_kind request.GET.concern as opening_guide %}
+    {% if cinematic_review %}{% v5_directory_lead complete_groups as opening_guide %}{% else %}{% v4_directory_lead complete_groups page.index_kind request.GET.concern as opening_guide %}{% endif %}
     <div class="v4-catalogue-spread st-wrap" data-v4-directory-spread>
       <div class="v4-catalogue-index">
         <noscript>
@@ -49,6 +49,12 @@
           </label>
         </div>
       </div>
+      {% if cinematic_review %}
+      <details class="v5-directory-disclosure" data-v5-preview-disclosure>
+        <summary>Preview the selected guide{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</summary>
+        {% include "home/studio_v4/directory-preview.html" %}
+      </details>
+      {% endif %}
       <div class="v4-catalogue-groups" data-v4-scene="I02">
         {% for group in complete_groups %}
           <section id="{{ group.key }}" data-v4-directory-group>
@@ -56,10 +62,10 @@
             {% if group.introduction %}<p class="v4-catalogue-summary">{{ group.introduction }}</p>{% endif %}
             {% for entry in group.entries %}
               {% with entry.page as guide %}
-                {% v4_topic guide as topic %}
+                {% v4_topic guide as topic %}{% v5_editorial topic.key as entry_editorial %}
                 <article data-v4-directory-entry data-guide-title="{{ guide.title|studio_short }}"
                          {% if guide.pk == opening_guide.page.pk %}data-v4-directory-lead{% endif %}
-                         data-guide-theme="{{ topic.key }}" data-guide-summary="{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}">
+                         data-guide-theme="{{ topic.key }}"{% if entry_editorial %} data-editorial-src="{{ entry_editorial.src }}" data-editorial-srcset="{{ entry_editorial.srcset }}" data-editorial-alt="{{ entry_editorial.alt }}" data-editorial-title="{{ entry_editorial.title }}"{% endif %} data-guide-summary="{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}">
                   <h3><a href="{% pageurl guide %}">{{ entry.label|default:topic.title }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></h3>
                   {% if entry.description %}<p>{{ entry.description }}</p>{% endif %}
                   {% if guide.complete_excerpt or guide.introduction %}
@@ -75,21 +81,7 @@
         {% endfor %}
         <p data-v4-directory-empty hidden>No matching guides. <button type="button" data-v4-directory-reset>Clear the filters</button> or <a href="/contact/">ask reception</a>.</p>
       </div>
-      {% with guide=opening_guide.page %}
-      {% v4_topic guide as first_topic %}{% v4_subject_keys as v4_subject_keys %}
-      <aside class="v4-catalogue-preview" data-v4-directory-preview aria-label="Guide preview" data-v4-scene="I03">
-        <div class="v4-catalogue-mark v4-subject--{{ first_topic.key }}" data-v4-directory-plate aria-hidden="true">
-          <span>Guide index</span>
-          {% for key in v4_subject_keys %}<span data-v4-preview-glyph="{{ key }}"{% if key != first_topic.key %} hidden{% endif %}>{% include "home/studio_v4/icon.html" with icon=key %}</span>{% endfor %}
-        </div>
-        <div data-v4-preview-copy>
-          <p class="v4-catalogue-preview-category" data-v4-preview-category>{{ opening_guide.group }}</p>
-          <h2 data-v4-preview-title>{{ guide.title|studio_short }}</h2>
-          <p data-v4-preview-summary>{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}</p>
-          <a class="st-text-link" data-v4-preview-link href="{% pageurl guide %}">Read this guide{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
-        </div>
-      </aside>
-      {% endwith %}
+      {% if not cinematic_review %}{% include "home/studio_v4/directory-preview.html" %}{% endif %}
     </div>
   {% endif %}
   {% if page.body and not complete_groups %}<div class="st-builder st-wrap">{% include_block page.body %}</div>{% endif %}

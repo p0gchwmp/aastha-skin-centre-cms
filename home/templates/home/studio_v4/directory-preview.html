@@ -1,0 +1,23 @@
+{% load wagtailcore_tags editorial_studio editorial_studio_v4 studio_v4_cinematic %}
+      {% with guide=opening_guide.page %}
+      {% v4_topic guide as first_topic %}{% v4_subject_keys as v4_subject_keys %}
+      <aside class="v4-catalogue-preview" data-v4-directory-preview aria-label="Guide preview" data-v4-scene="I03">
+        {% if cinematic_review %}
+          {% v5_editorial first_topic.key as editorial %}
+          <a data-v5-preview-image-link href="{% pageurl guide %}" aria-label="Read {{ guide.title|studio_short }}">
+            {% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 960px) 90vw, 34vw' %}
+          </a>
+        {% else %}
+        <div class="v4-catalogue-mark v4-subject--{{ first_topic.key }}" data-v4-directory-plate aria-hidden="true">
+          <span>Guide index</span>
+          {% for key in v4_subject_keys %}<span data-v4-preview-glyph="{{ key }}"{% if key != first_topic.key %} hidden{% endif %}>{% include "home/studio_v4/icon.html" with icon=key %}</span>{% endfor %}
+        </div>
+        {% endif %}
+        <div data-v4-preview-copy>
+          <p class="v4-catalogue-preview-category" data-v4-preview-category>{{ opening_guide.group }}</p>
+          <h2 data-v4-preview-title>{{ guide.title|studio_short }}</h2>
+          <p data-v4-preview-summary>{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}</p>
+          <a class="st-text-link" data-v4-preview-link href="{% pageurl guide %}">Read this guide{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+        </div>
+      </aside>
+      {% endwith %}
