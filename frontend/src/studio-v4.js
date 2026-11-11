@@ -42,6 +42,10 @@ if(root){
  const directory = root.querySelector('[data-v4-directory]');
  if (directory) mountDirectory(directory, moving);
  const visitLeaf = root.querySelector('[data-v4-visit-leaf]');
+ const clinicalFolio = root.querySelector('[data-v7-folio]');
+ if (clinicalFolio) import('./studio-v4-clinical-folio.js').then(({ mountClinicalFolio }) => {
+  mountClinicalFolio(clinicalFolio, root, moving);
+ }).catch(() => {});
  if (visitLeaf && moving()) {
   const observer = new IntersectionObserver(entries => {
    if (!entries.some(entry => entry.isIntersecting)) return;

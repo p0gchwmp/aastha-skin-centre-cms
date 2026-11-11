@@ -6,6 +6,16 @@ register = template.Library()
 
 
 @register.simple_tag(takes_context=True)
+def v7_folio(context):
+    if not enabled(context.get('request')) or not getattr(settings, 'STUDIO_V4_FOLIO_REVIEW', False):
+        return False
+    if context.get('complete_family') != 'treatment' or not context.get('complete_article', {}).get('toc'):
+        return False
+    from .editorial_studio_v4 import v4_topic
+    return not v4_topic(context.get('page'))['is_condition']
+
+
+@register.simple_tag(takes_context=True)
 def v6_atlas(context):
     request = context.get('request')
     return bool(enabled(request) and request.path == '/'

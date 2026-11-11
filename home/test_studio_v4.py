@@ -187,6 +187,46 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
             self.assertNotContains(self.client.get("/" + hostile_query, **public_host), "data-v4 ")
 
     @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF="aastha_cms.urls")
+    def test_clinical_folio_moves_one_source_checklist_without_changing_clinical_content(self):
+        from bs4 import BeautifulSoup
+
+        path = '/treatments/fractional-co2-laser/'
+        with override_settings(STUDIO_V4_CINEMATIC_REVIEW=True, STUDIO_V4_FOLIO_REVIEW=False):
+            before = BeautifulSoup(self.client.get(path).content, 'html.parser')
+        with override_settings(STUDIO_V4_CINEMATIC_REVIEW=True, STUDIO_V4_FOLIO_REVIEW=True):
+            after = BeautifulSoup(self.client.get(path).content, 'html.parser')
+        self.assertEqual(before.select_one('article.st-prose').decode_contents(), after.select_one('article.st-prose').decode_contents())
+        self.assertEqual([s.get_text() for s in before.select('script[type="application/ld+json"]')], [s.get_text() for s in after.select('script[type="application/ld+json"]')])
+        self.assertEqual(before.select_one('link[rel="canonical"]')['href'], after.select_one('link[rel="canonical"]')['href'])
+        self.assertEqual(len(after.select('[data-v3-reading-points]')), 1)
+        self.assertEqual(len(after.select('[data-v4-visit-leaf]')), 0)
+        self.assertIsNotNone(after.select_one('.v7-reading-column [data-v7-folio]'))
+        for link in after.select('.v7-reading-point a'):
+            self.assertIsNotNone(after.select_one('article.st-prose').find(id=link['href'][1:]))
+
+    @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF="aastha_cms.urls")
+    def test_v4_does_not_build_an_inapplicable_legacy_clinical_hero(self):
+        from unittest.mock import patch
+
+        # A portable private review deliberately excludes patient-result binaries.
+        # Rendering V4 must not resolve a legacy gallery that has no destination slot.
+        with patch('home.exact_editor_setup.hero_gallery_markup', side_effect=RuntimeError('Held clinical media is absent')) as legacy_hero:
+            self.assertContains(self.client.get('/treatments/laser-hair-reduction/'), 'data-v4 ')
+        legacy_hero.assert_not_called()
+
+    @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF="aastha_cms.urls")
+    def test_folio_requires_private_flag_and_procedure_context(self):
+        with override_settings(STUDIO_V4_CINEMATIC_REVIEW=True, STUDIO_V4_FOLIO_REVIEW=True,
+                               ALLOWED_HOSTS=['testserver', 'www.aasthaskincentre.in']):
+            self.assertContains(self.client.get('/treatments/fractional-co2-laser/'), 'data-v7-folio')
+            for path in ['/', '/book-appointment/', '/blog/', '/treatments/eczema-atopic-dermatitis-treatment/']:
+                self.assertNotContains(self.client.get(path), 'data-v7-folio')
+                self.assertNotContains(self.client.get(path), 'studio-v4-clinical-folio-bundle')
+            self.assertNotContains(self.client.get('/treatments/fractional-co2-laser/', HTTP_HOST='www.aasthaskincentre.in'), 'data-v7-folio')
+            with override_settings(STUDIO_V4_FOLIO_REVIEW=False):
+                self.assertNotContains(self.client.get('/treatments/fractional-co2-laser/?folio=1'), 'data-v7-folio')
+
+    @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF="aastha_cms.urls")
     def test_atlas_review_has_one_private_homepage_boundary(self):
         from bs4 import BeautifulSoup
 

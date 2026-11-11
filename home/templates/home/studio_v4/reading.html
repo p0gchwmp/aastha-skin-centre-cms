@@ -1,4 +1,4 @@
-{% load wagtailcore_tags editorial_studio editorial_studio_v4 clinical_results studio_v4_creative studio_v4_artwork studio_v4_cinematic %}{% v5_cinematic as cinematic_review %}{% v4_creative_review as creative_review %}{% v4_pih_typography as pih_typography %}{% v4_artwork_active as artwork_review %}
+{% load wagtailcore_tags editorial_studio editorial_studio_v4 clinical_results studio_v4_creative studio_v4_artwork studio_v4_cinematic %}{% v5_cinematic as cinematic_review %}{% v7_folio as folio_review %}{% v4_creative_review as creative_review %}{% v4_pih_typography as pih_typography %}{% v4_artwork_active as artwork_review %}
 {% v4_topic page as topic %}{% v5_editorial topic.key as editorial %}{% v4_reading_opening complete_article.toc topic as opening_sections %}{% v4_artwork page.slug as artwork %}
 <header class="v4-reading-cover {% if cinematic_review %}v5-reading-cover {% endif %}v4-reading-{{ topic.key }}{% if topic.is_article %} v4-article-cover{% elif topic.is_condition %} v4-condition-cover{% endif %}{% if opening_sections or artwork or pih_typography %} has-jacket{% endif %}{% if opening_sections and not artwork and not pih_typography %} v4-indexed-opening{% endif %}{% if artwork %} v4-art-opening v4-art-opening--{{ artwork.id }}{% elif pih_typography %} v4-art-opening v4-art-opening--p02{% endif %} st-wrap"{% if artwork %} data-artwork-placement="{{ artwork.id }}"{% elif artwork_review and pih_typography %} data-artwork-placement="p02"{% endif %} data-v4-scene="{% if topic.is_article %}A01{% elif topic.is_condition %}C01{% else %}T01{% endif %}">
   <div class="v4-reading-intro">
@@ -53,12 +53,13 @@
       <div class="st-reading-meter" aria-hidden="true"><span data-reading-meter></span></div>
       <p data-reading-label>Published guide</p>
       <div class="v4-chapter-progress" data-v4-chapter hidden aria-hidden="true"><span></span><progress value="0"></progress></div>
-      {% if studio_v4_release and complete_family == 'treatment' and not topic.is_condition %}
+      {% if not folio_review and studio_v4_release and complete_family == 'treatment' and not topic.is_condition %}
         <div class="v4-visit-leaf" data-v4-visit-leaf hidden>
           <canvas width="480" height="252" aria-hidden="true"></canvas>
           <button type="button" aria-expanded="false" aria-controls="visit-reading-points">Turn the page for visit notes</button>
         </div>
       {% endif %}
+      {% if not folio_review %}
       <details id="visit-reading-points" data-v4-interface="visit-notes-v1" class="v3-reading-points{% if creative_review and complete_family == 'treatment' and not topic.is_condition %} v4-paper-folio{% endif %}" data-v3-reading-points>
         <summary><span>{% if creative_review and complete_family == 'treatment' and not topic.is_condition %}<small>Consultation notes</small>{% endif %}Prepare a question</span>{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</summary>
         <p>Choose headings from the published guide to discuss during consultation. Use them to prepare your questions.</p>
@@ -66,6 +67,7 @@
         <p role="status" data-v3-points-status>No reading points selected.</p>
         <button type="button" data-v3-copy-points hidden>Copy selected reading points</button>
       </details>
+      {% endif %}
       {% v4_considerations complete_article as source_considerations %}
       {% if source_considerations %}
         <details class="v4-reading-lens">
@@ -76,6 +78,7 @@
       <a href="/dr-cheena-langer/" class="st-reading-doctor">About your dermatologist{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
     </aside>
   {% endif %}
+  {% if folio_review %}<div class="v7-reading-column">{% include "home/studio_v4/clinical-folio.html" %}{% endif %}
   <article class="st-prose">
     {% if page.reviewed_by and page.reviewed_by.live %}<p class="st-reviewer">Medical reviewer: <a href="/dr-cheena-langer/">{{ page.reviewed_by.name }}</a>{% if page.medical_review_date %}<span>Reviewed {{ page.medical_review_date|date:'j F Y' }}</span>{% endif %}</p>{% endif %}
     {% if complete_article.html %}{{ complete_article.html }}{% elif page.body %}{% include_block page.body %}{% endif %}
@@ -88,5 +91,6 @@
     {% endif %}
     {% if complete_article.toc %}<a class="st-text-link st-back-contents" href="#reading-contents">Back to contents{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% endif %}
   </article>
+  {% if folio_review %}</div>{% endif %}
 </div>
 {% include "home/studio_v4/scenes/reading-close.html" %}

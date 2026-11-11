@@ -3,6 +3,9 @@
 .v4 .v6-atlas .v4-atlas-index > a { min-height: 73px; font-size: clamp(20px,1.9vw,28px); }
 .v4 .v6-atlas .v4-atlas-index > a[aria-expanded=true] { border-bottom: 3px solid var(--st-wine); }
 .v4 .v6-atlas .v4-atlas-pages { min-width: 0; position: relative; isolation: isolate; }
+.v4 .v6-atlas .v6-atlas-mobile-guide { grid-column: 1 / -1; grid-row: 1; }
+.v4 .v6-atlas .v6-atlas-mobile-guide > a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; min-height: 52px; color: var(--atlas-ink); background: var(--atlas-ground); text-decoration: none; font-weight: 650; }
+.v4 .v6-atlas:not(.is-ready) .v4-atlas-leaf > :is(.v5-editorial,.v4-atlas-reading) { grid-row: 2; }
 .v4 .v6-atlas .v4-atlas-leaf {
   --atlas-ground: #edd1d6; --atlas-ink: #173f36;
   display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 0;
@@ -48,13 +51,16 @@
   .v4 .v6-atlas .v4-atlas-reading { min-height: 470px; padding: 25px; }
 }
 @media(max-width:700px) {
+  html:has(.v6-atlas) { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .v4 .v6-atlas { padding-top: 36px; padding-bottom: calc(65px + env(safe-area-inset-bottom)); }
+  .v4 .v6-atlas a { scroll-margin-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .v4 .v6-atlas .v4-atlas-index { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 16px; }
   .v4 .v6-atlas .v4-atlas-index > a { display: flex; align-items: center; justify-content: space-between; font-size: 17px; min-height: 58px; }
   .v4 .v6-atlas .v4-atlas-index > a > span { display: flex; align-items: center; flex: 1; min-width: 0; gap: 7px; }
   .v4 .v6-atlas .v4-atlas-index > a svg { width: 16px; height: 16px; flex: 0 0 16px; }
   .v4 .v6-atlas .v4-atlas-leaf { grid-template-columns: minmax(0,1fr); min-height: 0; }
-  .v4 .v6-atlas .v4-atlas-leaf > .v5-editorial { grid-column: 1; grid-row: 1; height: 290px; }
-  .v4 .v6-atlas .v4-atlas-reading { grid-column: 1; grid-row: 2; min-height: 340px; padding: 24px 22px; justify-content: start; }
+  .v4 .v6-atlas .v4-atlas-leaf > .v5-editorial { grid-column: 1; grid-row: 2 !important; height: 290px; }
+  .v4 .v6-atlas .v4-atlas-reading { grid-column: 1; grid-row: 3 !important; min-height: 300px; padding: 24px 22px; justify-content: start; }
   .v4 .v6-atlas .v4-atlas-reading h3 { font-size: 38px; max-width: none; margin-bottom: 18px; }
   .v4 .v6-atlas .v4-subject--pigment > .v5-editorial { width: 88%; justify-self: end; }
   .v4 .v6-atlas .v4-subject--hair > .v5-editorial { width: 92%; justify-self: start; }

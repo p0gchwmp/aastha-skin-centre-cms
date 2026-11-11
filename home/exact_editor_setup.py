@@ -231,6 +231,8 @@ V37_VISUAL_CUE_SRC_RE = re.compile(
 
 def inject_v37_clinical_hero(source: str, path: str) -> str:
     """Restore locally materialised clinical photography on mapped v37 routes."""
+    if not V37_DETAIL_MEDIA_RE.search(source):
+        return source
     gallery = hero_gallery_markup(path)
     if not gallery:
         return source
