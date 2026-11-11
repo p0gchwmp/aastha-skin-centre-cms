@@ -12,7 +12,7 @@ SUBJECTS = {
     "laser": ("Incident plane", "An original cast-glass sculpture illuminated by a plane of light."),
     "aesthetic": ("The considered fold", "An original sculptural ribbon composition."),
 }
-WIDTHS = (360, 640, 800, 960, 1120)
+WIDTHS = (360, 640, 700, 800, 960, 1120)
 
 
 def enabled(request):

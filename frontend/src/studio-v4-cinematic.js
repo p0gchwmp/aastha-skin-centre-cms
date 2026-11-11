@@ -1,9 +1,7 @@
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
-
 export async function mountCinematicCollection(scene, root, canMove) {
+  let gsap;
+  let ScrollTrigger;
+  let engine;
   const region = scene.querySelector('.st-folio-scroll');
   const stage = scene.querySelector('.st-folio-stage');
   const sheets = [...scene.querySelectorAll('[data-folio-sheet]')];
@@ -22,7 +20,7 @@ export async function mountCinematicCollection(scene, root, canMove) {
   let disposed = false;
 
   function flat() {
-    gsap.set(sheets, { clearProps: 'transform' });
+    if (gsap) gsap.set(sheets, { clearProps: 'transform' });
   }
 
   function pose(progress) {
@@ -52,7 +50,7 @@ export async function mountCinematicCollection(scene, root, canMove) {
     trigger = undefined;
     flat();
     scene.classList.remove('is-cinematic-active');
-    const active = desktop.matches && canMove();
+    const active = desktop.matches && canMove() && !!gsap;
     control.hidden = !active;
     controls.hidden = desktop.matches;
     control.setAttribute('aria-pressed', String(paused));
@@ -103,7 +101,25 @@ export async function mountCinematicCollection(scene, root, canMove) {
   region.addEventListener('focusout', event => {
     if (!region.contains(event.relatedTarget) && trigger) pose(trigger.progress);
   });
-  const reconcile = () => { sync(); updateRail(); };
+  const reconcile = async () => {
+    if (desktop.matches && canMove() && !gsap && !disposed) {
+      // Touch rails and reduced-motion visitors never need the desktop scroll engine.
+      engine ||= Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
+      try {
+        const [core, plugin] = await engine;
+        if (disposed) return;
+        gsap = core.default;
+        ScrollTrigger = plugin.ScrollTrigger;
+        gsap.registerPlugin(ScrollTrigger);
+      } catch {
+        // Published links and the static image-led layout remain available on a loading failure.
+        engine = undefined;
+      }
+    }
+    if (disposed) return;
+    sync();
+    updateRail();
+  };
   root.addEventListener('studio:motion', reconcile);
   desktop.addEventListener('change', reconcile);
   reduced.addEventListener('change', reconcile);

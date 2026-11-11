@@ -16,6 +16,8 @@ The new presentation requires `STUDIO_V4_CINEMATIC_REVIEW=True` and a loopback h
 
 Candidate images are deliberately outside `static/` and `media/`, under `audit-artifacts/completion-batch-5/artwork/`. A whitelisted view serves only selected subject/width combinations on the private local host, with private caching and noindex. The rejected original cream ceramic has no route. The candidate stylesheet is bundled for local review so it does not add another blocking stylesheet request. Cover images are discovered through responsive head preloads; other scenes use lazy loading and shared responsive renditions.
 
+The desktop scroll engine loads only when its wide-screen motion mode is usable. Touch rails and reduced-motion visits use the lightweight native controller. Intermediate 700- and 800-pixel renditions avoid forcing phone and medium-sized gallery slots to download the 960-pixel originals.
+
 Six live guide links and editorial subject keys are the collection interface. `mountCinematicCollection` owns only `[data-cinematic-collection]`; the accepted compact controller remains the fallback owner. Cursor's separate Atlas, tactile folio and icon controllers have not been imported. See [the source compatibility review](studio-v4-batch-5/CURSOR_REVIEW.md).
 
 ## Artwork and decisions
