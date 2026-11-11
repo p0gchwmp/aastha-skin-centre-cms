@@ -1,7 +1,15 @@
 from django import template
 from home.studio_v4_cinematic import enabled, editorial_image
+from django.conf import settings
 
 register = template.Library()
+
+
+@register.simple_tag(takes_context=True)
+def v6_atlas(context):
+    request = context.get('request')
+    return bool(enabled(request) and request.path == '/'
+                and getattr(settings, 'STUDIO_V4_ATLAS_REVIEW', False))
 
 
 @register.simple_tag(takes_context=True)

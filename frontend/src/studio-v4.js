@@ -27,6 +27,10 @@ if(root){
  }
 
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),moving=()=>!reduced.matches&&!root.classList.contains('is-paused');
+ const careAtlas = root.querySelector('[data-v6-atlas]');
+ if (careAtlas) import('./studio-v4-atlas.js').then(({ mountCareAtlas }) => {
+  mountCareAtlas(careAtlas, root, moving);
+ }).catch(() => {});
  const collection = root.querySelector('[data-v4-interface="treatment-folio-v1"]');
  if (collection?.hasAttribute('data-cinematic-collection')) {
   import('./studio-v4-cinematic.js').then(({ mountCinematicCollection }) => {
@@ -52,7 +56,7 @@ if(root){
  root.querySelectorAll('.st-desktop-nav a,.v4-menu-panel nav a').forEach(a=>{if(new URL(a.href).pathname===location.pathname)a.setAttribute('aria-current','page')});
  const menu=root.querySelector('[data-st-menu]');if(menu)menu.addEventListener('toggle',()=>menu.querySelector('summary').setAttribute('aria-label',menu.open?'Close navigation':'Explore Aastha'));
  const band=root.querySelector('.v4-band'),toggle=band?.querySelector('[data-v4-band-toggle]'),box=band?.querySelector('[data-v4-band-pause]');if(toggle&&box){band.querySelector('[data-v4-band-fallback]').hidden=true;const sync=()=>{toggle.hidden=reduced.matches;toggle.disabled=root.classList.contains('is-paused');toggle.firstChild.textContent=toggle.disabled?'Motion paused':box.checked?'Resume band':'Pause band';toggle.setAttribute('aria-pressed',String(box.checked||toggle.disabled))};toggle.addEventListener('click',()=>{box.checked=!box.checked;sync()});root.addEventListener('studio:motion',sync);reduced.addEventListener('change',sync);sync()}
- const atlas=root.querySelector('#skin-atlas');if(atlas){const stop=scroll(p=>atlas.style.setProperty('--leaf-turn',moving()&&innerWidth>700?String(Math.max(0,1-p*2)):'0'),{target:atlas,offset:['start end','start 35%']});window.addEventListener('pagehide',event=>{if(!event.persisted)stop()},{once:true})}
+ const atlas=root.querySelector('#skin-atlas');if(atlas&&!atlas.hasAttribute('data-v6-atlas')){const stop=scroll(p=>atlas.style.setProperty('--leaf-turn',moving()&&innerWidth>700?String(Math.max(0,1-p*2)):'0'),{target:atlas,offset:['start end','start 35%']});window.addEventListener('pagehide',event=>{if(!event.persisted)stop()},{once:true})}
  const cover=root.querySelector('[data-v4-cover]'),material=cover?.querySelector('.v4-cover-material');
  if(cover&&material){const stop=scroll(p=>{material.style.transform=moving()&&innerWidth>1100?`translateY(${-p*55}px) rotate(${p*3}deg)`:''},{target:cover,offset:['start start','end start']});const reset=()=>{if(!moving())material.style.removeProperty('transform')};root.addEventListener('studio:motion',reset);window.addEventListener('pagehide',event=>{if(event.persisted)return;stop();root.removeEventListener('studio:motion',reset)},{once:true})}
  root.querySelectorAll('[data-v4-exhibition]').forEach(scene=>{const rail=scene.querySelector('.st-rail'),items=[...rail.children],label=scene.querySelector('[data-v4-exhibit-current]'),progress=scene.querySelector('[data-v4-exhibit-progress]');let pending=false;const update=()=>{pending=false;const left=rail.getBoundingClientRect().left;let selected=0,best=Infinity;items.forEach((item,i)=>{const d=Math.abs(item.getBoundingClientRect().left-left);if(d<best){best=d;selected=i}});if(rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2)selected=items.length-1;label.textContent=items[selected].dataset.v4ExhibitTitle;progress.value=selected+1};const changed=()=>{if(!pending){pending=true;requestAnimationFrame(update)}};rail.addEventListener('scroll',changed,{passive:true});window.addEventListener('pagehide',event=>{if(!event.persisted)rail.removeEventListener('scroll',changed)},{once:true});update()});

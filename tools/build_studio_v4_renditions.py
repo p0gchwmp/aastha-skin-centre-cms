@@ -36,6 +36,10 @@ def build_release_styles():
     (css / "studio-v4-cinematic-bundle.css").write_text(
         combined + "\n" + (css / "studio-v4-cinematic.css").read_text(encoding="utf-8"), encoding="utf-8"
     )
+    (css / "studio-v4-atlas-bundle.css").write_text(
+        combined + "\n" + (css / "studio-v4-cinematic.css").read_text(encoding="utf-8")
+        + "\n" + (css / "studio-v4-atlas.css").read_text(encoding="utf-8"), encoding="utf-8"
+    )
 
 
 def main():

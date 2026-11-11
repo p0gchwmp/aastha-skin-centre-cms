@@ -187,6 +187,28 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
             self.assertNotContains(self.client.get("/" + hostile_query, **public_host), "data-v4 ")
 
     @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF="aastha_cms.urls")
+    def test_atlas_review_has_one_private_homepage_boundary(self):
+        from bs4 import BeautifulSoup
+
+        with override_settings(STUDIO_V4_CINEMATIC_REVIEW=True, STUDIO_V4_ATLAS_REVIEW=True,
+                               ALLOWED_HOSTS=['testserver', 'www.aasthaskincentre.in']):
+            local = self.client.get('/')
+            self.assertContains(local, 'data-v6-atlas')
+            document = BeautifulSoup(local.content, 'html.parser')
+            atlas = document.select_one('[data-v6-atlas]')
+            self.assertEqual(len(atlas.select('[data-atlas-choice]')), 6)
+            self.assertEqual(len(atlas.select('[data-atlas-panel]')), 6)
+            for link in atlas.select('.v4-atlas-reading nav a'):
+                self.assertEqual(self.client.get(link['href']).status_code, 200)
+            self.assertNotContains(self.client.get('/book-appointment/'), 'studio-v4-atlas-bundle')
+            self.assertNotContains(self.client.get('/', HTTP_HOST='www.aasthaskincentre.in'), 'data-v6-atlas')
+            self.assertNotContains(self.client.get('/', HTTP_HOST='www.aasthaskincentre.in'), 'studio-v4-atlas-bundle')
+            with override_settings(STUDIO_V4_ATLAS_REVIEW=False):
+                self.assertNotContains(self.client.get('/?atlas=1'), 'data-v6-atlas')
+            with override_settings(STUDIO_V4_CINEMATIC_REVIEW=False):
+                self.assertNotContains(self.client.get('/'), 'data-v6-atlas')
+
+    @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF="aastha_cms.urls")
     def test_cinematic_candidates_require_flag_and_local_host(self):
         from tempfile import TemporaryDirectory
         from pathlib import Path

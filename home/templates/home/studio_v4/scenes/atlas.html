@@ -1,7 +1,7 @@
-{% load wagtailcore_tags editorial_studio studio_v4_artwork studio_v4_cinematic %}{% v5_cinematic as cinematic_review %}
+{% load wagtailcore_tags editorial_studio studio_v4_artwork studio_v4_cinematic %}{% v5_cinematic as cinematic_review %}{% v6_atlas as atlas_review %}
 {% v4_artwork_active as artwork_review %}
 {% v4_artwork_atlas content.concerns as atlas_concerns %}
-<section id="skin-atlas" class="v4-atlas st-wrap{% if cinematic_review %} v5-atlas{% endif %}" data-st-atlas data-v4-interface="care-atlas-v1" data-release-atlas{% if artwork_review %} data-artwork-atlas{% endif %} data-v4-scene="H04">
+<section id="skin-atlas" class="v4-atlas st-wrap{% if cinematic_review %} v5-atlas{% endif %}{% if atlas_review %} v6-atlas{% endif %}" data-st-atlas data-v4-interface="care-atlas-v1"{% if atlas_review %} data-v6-atlas{% endif %} data-release-atlas{% if artwork_review %} data-artwork-atlas{% endif %} data-v4-scene="H04">
   <header class="st-section-intro"><h2>Start with a concern</h2><p>Explore published guides before deciding what to discuss in consultation.</p></header>
   <div class="v4-atlas-layout">
     <nav aria-label="Choose a concern" class="v4-atlas-index">
@@ -29,5 +29,6 @@
       {% endfor %}
     </div>
   </div>
+  {% if atlas_review %}<p class="v6-atlas-status" data-atlas-status role="status" aria-live="polite"></p>{% endif %}
   <p class="st-note">A clinical assessment establishes which care is appropriate for you.</p>
 </section>

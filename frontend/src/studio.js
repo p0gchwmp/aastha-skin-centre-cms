@@ -25,6 +25,7 @@ if(root){
 
  // Real links are the no-JS atlas. Selection enhances them into a stable media stage.
  root.querySelectorAll('[data-st-atlas]').forEach(atlas=>{
+  if(atlas.hasAttribute('data-v6-atlas'))return;
   const choices=[...atlas.querySelectorAll('[data-atlas-choice]')],panels=[...atlas.querySelectorAll('[data-atlas-panel]')];
   const select=(key,move)=>{choices.forEach(a=>{const active=a.dataset.atlasChoice===key;a.setAttribute('aria-expanded',String(active));a.classList.toggle('is-selected',active)});panels.forEach(p=>{
    p.hidden=p.dataset.atlasPanel!==key;
