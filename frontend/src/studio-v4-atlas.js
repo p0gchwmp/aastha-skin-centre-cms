@@ -21,17 +21,6 @@ export function mountCareAtlas(atlas, motionRoot, canMove) {
   let starts = 0, completions = 0, interruptions = 0, nearby = false;
   let observedWidth = stage.clientWidth;
   let listenerCount = 0;
-  let leadMobile;
-  const leads = panels.map(panel => ({ slot: panel.querySelector('[data-atlas-mobile-guide]'), nav: panel.querySelector('.v4-atlas-reading nav') }))
-    .filter(item => item.slot).map(item => ({ ...item, link: item.slot.querySelector('a') }));
-  function arrangeLeads() {
-    const mobile = innerWidth <= 700;
-    leadMobile = mobile;
-    for (const { slot, nav, link } of leads) {
-      if (mobile) slot.append(link); else nav.prepend(link);
-      slot.hidden = !mobile;
-    }
-  }
 
   function listen(target, event, handler, options = {}) {
     target.addEventListener(event, handler, { ...options, signal: events.signal });
@@ -138,7 +127,6 @@ export function mountCareAtlas(atlas, motionRoot, canMove) {
   const keyFromHash = () => choices.find(node => node.hash === location.hash)?.dataset.atlasChoice;
   for (const panel of panels) parts(panel).forEach((node, i) => node.setAttribute('data-flip-id', 'care-atlas-' + i));
   atlas.classList.add('is-ready');
-  arrangeLeads();
   apply(keyFromHash() || choices[0].dataset.atlasChoice);
   listen(index, 'click', event => {
     const choice = event.target.closest('[data-atlas-choice]');
@@ -189,7 +177,7 @@ export function mountCareAtlas(atlas, motionRoot, canMove) {
   cleanups.push(() => visibility.disconnect());
   const resize = new ResizeObserver(() => {
     const width = stage.clientWidth;
-    if (Math.abs(width - observedWidth) > 1 || leadMobile !== (innerWidth <= 700)) { observedWidth = width; settle(); arrangeLeads(); }
+    if (Math.abs(width - observedWidth) > 1) { observedWidth = width; settle(); }
   });
   resize.observe(stage);
   cleanups.push(() => resize.disconnect());
@@ -201,7 +189,6 @@ export function mountCareAtlas(atlas, motionRoot, canMove) {
     events.abort();
     listenerCount = 0;
     cleanups.forEach(cleanup => cleanup());
-    leads.forEach(({ slot, link }) => { slot.append(link); slot.hidden = false; });
     for (const [node, id] of originalIds) {
       if (id === null) node.removeAttribute('data-flip-id'); else node.setAttribute('data-flip-id', id);
     }

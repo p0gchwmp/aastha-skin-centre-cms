@@ -3,8 +3,8 @@ const {default:AxeBuilder}=require('@axe-core/playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
-const origin=process.env.STUDIO_REVIEW_ORIGIN||'http://127.0.0.1:8863';
-const out=process.argv[2]||'audit-artifacts/tactile-folio';
+const origin=process.env.STUDIO_REVIEW_ORIGIN||'http://127.0.0.1:8867';
+const out=process.argv[2]||'audit-artifacts/folio-creative-correction';
 const route='/treatments/fractional-co2-laser/';
 const report={origin,sourceSha:process.env.STUDIO_SOURCE_SHA||'working',layouts:[],journeys:[],failures:[],console:[],network:[]};
 const stats=p=>p.locator('[data-v7-folio]').evaluate(el=>el.clinicalFolioController.snapshot());
@@ -24,7 +24,7 @@ async function session(browser,options={}){
 function watch(p,scenario){
  p.on('pageerror',e=>report.console.push({scenario,type:'pageerror',text:e.message}));
  p.on('console',m=>{if(m.type()==='error')report.console.push({scenario,type:'console',text:m.text()})});
- p.on('response',r=>report.network.push({scenario,status:r.status(),type:r.request().resourceType(),url:r.url()}));
+ p.on('response',r=>report.network.push({scenario,status:r.status(),type:r.request().resourceType(),method:r.request().method(),hasBody:!!r.request().postData(),url:r.url()}));
  p.on('requestfailed',r=>report.network.push({scenario,url:r.url(),failure:r.failure()?.errorText}));
 }
 async function place(p){await p.locator('[data-v7-folio]').evaluate(el=>scrollTo({top:el.getBoundingClientRect().top+scrollY-20,behavior:'instant'}))}
@@ -61,7 +61,8 @@ async function capture(browser){
    const r=await button.boundingBox();assert(r.y>=0&&r.y+r.height<=900,'Last copy control remains in the safe viewport');
    await shot(p,'sheet-end-'+width);await p.keyboard.press('Escape');
    assert.equal(await p.locator('[data-v3-reading-points]').count(),1);
-   assert.equal(await p.locator('[data-folio-notes-home] [data-v3-reading-points]').count(),1);
+   assert.equal(await p.locator('[data-folio-notes-home] [data-folio-points-content]').count(),1);
+   assert.equal(await p.locator('dialog :is(details,summary)').count(),0);
   }
   await c.close();
  }
@@ -69,11 +70,12 @@ async function capture(browser){
 async function desktop(browser){
  const c=await session(browser,{viewport:{width:1440,height:1000},recordVideo:{dir:path.join(out,'raw-video'),size:{width:1152,height:800}}});
  const p=await c.newPage();watch(p,'desktop');await ready(p);await p.waitForFunction(()=>document.querySelector('[data-v7-folio]').clinicalFolioController.snapshot().engineLoaded);
- await p.waitForTimeout(650);
+ await p.waitForTimeout(1100);
  await p.evaluate(()=>{window.__folioFrames=[];const start=performance.now();function step(){const h=document.querySelector('[data-v7-folio]'),j=h.querySelector('[data-folio-jacket]');window.__folioFrames.push({time:performance.now()-start,...h.clinicalFolioController.snapshot(),transform:getComputedStyle(j).transform,bounds:j.getBoundingClientRect().toJSON()});if(performance.now()-start<7000)requestAnimationFrame(step)}requestAnimationFrame(step)});
  await shot(p,'desktop-closed');const over=await mouseDrag(p,'[data-folio-drag]',-370);assert(over.progress>1&&over.progress<1.081,'Physical resistance bounds overshoot');assert.equal((await stats(p)).bookTarget,1);
- await shot(p,'desktop-open');await p.waitForTimeout(850);
+ await shot(p,'desktop-open');await p.waitForTimeout(1500);
  const back=await mouseDrag(p,'[data-folio-drag]',330);assert(back.progress<.5);assert.equal((await stats(p)).bookTarget,0);await shot(p,'desktop-reclosed');
+ await p.waitForTimeout(900);
  await p.locator('[data-folio-toggle]').click();await p.waitForTimeout(55);await p.locator('[data-st-pause]').evaluate(el=>el.click());assert.equal((await stats(p)).ownedTweens,0);assert.equal((await stats(p)).progress,1);
  await p.locator('[data-st-pause]').evaluate(el=>el.click());
  const toggle=p.locator('[data-folio-toggle]');await toggle.focus();await toggle.press('Enter');assert.equal((await stats(p)).ownedTweens,0);await toggle.press('Enter');assert.equal((await stats(p)).progress,1);
@@ -89,10 +91,12 @@ async function desktop(browser){
 async function mobile(browser){
  const c=await session(browser,{viewport:{width:390,height:900},hasTouch:true,recordVideo:{dir:path.join(out,'raw-video'),size:{width:390,height:900}}});
  const p=await c.newPage();watch(p,'touch');await ready(p);await p.waitForFunction(()=>document.querySelector('[data-v7-folio]').clinicalFolioController.snapshot().engineLoaded);
- const before=await p.url();await p.locator('[data-folio-sheet-open]').tap();await p.waitForTimeout(400);
- assert.equal(await p.locator('dialog [data-v3-reading-points]').count(),1);assert.equal(await p.locator('[data-v3-reading-points]').count(),1);
+ const before=await p.url();await p.waitForTimeout(700);await p.locator('[data-folio-sheet-open]').tap();await p.waitForTimeout(700);
+ assert.equal(await p.locator('dialog [data-folio-points-content]').count(),1);assert.equal(await p.locator('[data-v3-reading-points]').count(),1);
+ assert.equal(await p.locator('dialog :is(details,summary)').count(),0);
  await p.locator('dialog input').first().check();
  const drag=await touchDrag(p,'[data-folio-sheet-drag]',-340);assert(drag.sheetY<0,'Upward drag has elastic resistance');assert.equal((await stats(p)).sheetState,'expanded');await shot(p,'touch-expanded');
+ await p.waitForTimeout(800);
  await p.locator('[data-folio-sheet-body]').evaluate(el=>el.scrollTop=el.scrollHeight);await p.locator('dialog [data-v3-copy-points]').tap();assert.equal(await p.evaluate(()=>window.__folioCopies.length),1);
  await p.waitForTimeout(650);
  await p.locator('[data-folio-sheet-body]').evaluate(el=>el.scrollTop=0);await touchDrag(p,'[data-folio-sheet-drag]',550);assert.equal((await stats(p)).sheetState,'closed');assert.equal(await p.locator('dialog:modal').count(),0);
@@ -116,6 +120,7 @@ async function keyboard(browser){
 async function reducedAndNoJS(browser){
  const c=await session(browser,{viewport:{width:390,height:900},reducedMotion:'reduce',recordVideo:{dir:path.join(out,'raw-video'),size:{width:390,height:900}}});
  const p=await c.newPage();watch(p,'reduced');await ready(p);assert.equal((await stats(p)).engineLoaded,false);assert.equal((await stats(p)).progress,1);
+ assert.equal(await p.locator('[data-folio-drag]:visible,[data-folio-controls]:visible').count(),0);
  await p.waitForTimeout(650);await p.locator('[data-folio-sheet-open]').click();await p.waitForTimeout(650);await p.locator('[data-folio-sheet-expand]').click();await p.waitForTimeout(650);assert.equal((await stats(p)).ownedTweens,0);await p.keyboard.press('Escape');await p.waitForTimeout(650);
  const v=p.video();await c.close();await v.saveAs(path.join(out,'reduced-motion.webm'));
  const n=await session(browser,{viewport:{width:320,height:900},javaScriptEnabled:false,recordVideo:{dir:path.join(out,'raw-video'),size:{width:320,height:900}}});
@@ -141,6 +146,63 @@ async function lifecycle(browser){
  await p.locator('[data-v7-folio]').evaluate(el=>el.clinicalFolioController.destroy());assert.equal(await p.locator('[data-folio-drag]').evaluate(el=>el.hasPointerCapture(window.__folioPointer)),false);await p.mouse.up();
  report.lifecycle=rounds;report.captureReleasedOnDestroy=true;await c.close();report.journeys.push('Three actual CDP listener/native-observer destroy/remount cycles remove owned handlers, observers and tweens; the original checklist keeps one change listener. Destruction during a real drag releases pointer capture.');
 }
+async function corrections(browser){
+ report.poses=[];report.themes=[];report.guideAudit=[];
+ for(const width of [1440,768,390,320]){
+  const c=await session(browser,{viewport:{width,height:900}}),p=await c.newPage();watch(p,'poses-'+width);await ready(p);
+  await p.waitForFunction(()=>document.querySelector('[data-v7-folio]').clinicalFolioController.snapshot().engineLoaded);
+  // Viewport screenshots do not resize the viewport and cancel a real captured drag.
+  const tab=p.locator('[data-folio-drag]'),r=await tab.boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
+  await p.mouse.move(x,y);await p.mouse.down();
+  for(const dx of [0,-70,-140,-210,-300]){
+   await p.mouse.move(x+dx,y,{steps:10});await p.waitForTimeout(90);
+   const data=await p.locator('[data-v7-folio]').evaluate(el=>{const rect=s=>el.querySelector(s).getBoundingClientRect().toJSON();return {state:el.clinicalFolioController.snapshot(),jacket:rect('[data-folio-jacket]'),handle:rect('[data-folio-drag]'),paper:rect('.v7-paper-inside'),stage:rect('.v7-paper-stage'),attached:el.querySelector('[data-folio-drag]').parentElement===el.querySelector('[data-folio-jacket]'),overflow:document.documentElement.scrollWidth-innerWidth}});
+   assert(data.state.bookDragging,'The native pointer is still captured at every pose');assert(data.attached);assert.equal(data.overflow,0);
+   assert(data.jacket.height/data.paper.height<1.14,'Perspective stays close to the paper stack');
+   assert(data.jacket.top>=data.stage.top-1&&data.jacket.bottom<=data.stage.bottom+1,'Cover clears both stage edges and controls');
+   assert(data.jacket.left>=data.stage.left-1&&data.jacket.right<=data.stage.right+1,'The rear cover stays inside the spread');
+   const cx=data.handle.x+data.handle.width/2;
+   assert(Math.min(Math.abs(cx-data.jacket.left),Math.abs(cx-data.jacket.right))<35,'Handle follows a physical jacket edge');
+   await shot(p,`pose-${width}-${Math.abs(dx)}`);
+   await p.screenshot({path:path.join(out,'after',`pose-material-${width}-${Math.abs(dx)}.png`),clip:await p.locator('.v7-jacket-well').boundingBox()});
+   report.poses.push({width,dx,...data});
+  }
+  assert(report.poses.filter(r=>r.width===width).at(-1).state.progress>.8);
+  await p.mouse.up();await p.waitForTimeout(500);assert.equal((await stats(p)).bookTarget,1);await shot(p,`open-${width}`);
+  await c.close();
+ }
+ const content=JSON.parse(await fs.readFile(path.join(out,'source-and-bundle-audit.json'),'utf8'));
+ const c=await session(browser,{viewport:{width:1440,height:1000}}),p=await c.newPage();watch(p,'37-guides');
+ for(const guide of content.routes.filter(r=>r.folio)){
+  await p.goto(origin+guide.path);await p.waitForFunction(()=>document.querySelector('[data-v7-folio]')?.clinicalFolioController);
+  const data=await p.locator('[data-v7-folio]').evaluate(el=>{const intro=document.querySelector('.v4-reading-cover .st-lede')?.textContent.trim(),text=document.querySelector('.v4-reading-cover').textContent+el.textContent;return {theme:el.dataset.folioTheme,cloth:getComputedStyle(el).getPropertyValue('--folio-cloth').trim(),mark:el.querySelector('.v7-monograph-mark').textContent,h1:document.querySelectorAll('h1').length,introCopies:intro?text.split(intro).length-1:0,checklists:document.querySelectorAll('[data-v3-reading-points]').length,checkboxes:el.querySelectorAll('input[type=checkbox]').length,collapsible:el.querySelectorAll('details,summary').length,oldTitleAndIntro:el.querySelectorAll('.v7-folio-source,.v7-folio-intro').length,contentsOpen:document.querySelector('#reading-contents > details').open,chapterStrips:document.querySelectorAll('.v5-chapter-strip').length,overflow:document.documentElement.scrollWidth-innerWidth}});
+  assert.equal(data.theme,guide.theme);assert.equal(data.h1,1);assert(data.introCopies<=1);assert.equal(data.checklists,1);assert(data.checkboxes>0);assert.equal(data.collapsible,0);assert.equal(data.oldTitleAndIntro,0);assert.equal(data.contentsOpen,false);assert.equal(data.chapterStrips,0);assert.equal(data.overflow,0);report.guideAudit.push({path:guide.path,...data});
+  if(!report.themes.some(r=>r.theme===data.theme)){
+   await place(p);await p.locator('[data-v7-folio]').screenshot({path:path.join(out,'after',`theme-${data.theme}.png`)});
+   await p.locator('.v7-jacket-well').screenshot({path:path.join(out,'after',`theme-${data.theme}-material.png`)});
+   const issues=await audit(p);assert.equal(issues.length,0);report.themes.push({path:guide.path,...data,axe:issues});
+  }
+  await p.setViewportSize({width:320,height:900});await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(45);
+  const fit=await p.locator('[data-v7-folio]').evaluate(el=>{const source=el.querySelector('.v7-jacket-front h3'),title=source.getBoundingClientRect(),mark=el.querySelector('.v7-monograph-mark').getBoundingClientRect(),paper=el.querySelector('.v7-paper-inside').getBoundingClientRect(),last=el.querySelector('.v7-paper-confirmation').getBoundingClientRect();return {titleBottom:title.bottom,markTop:mark.top,policyBottom:last.bottom,paperBottom:paper.bottom,wordOverflow:source.scrollWidth>source.clientWidth+1,overflow:document.documentElement.scrollWidth-innerWidth}});
+  assert.equal(fit.wordOverflow,false,'Source words fit without arbitrary mid-word breaks');assert(fit.titleBottom<=fit.markTop+1,'Long source titles clear the monograph stamp on phones');assert(fit.policyBottom<fit.paperBottom-5,'Published preparation content fits the paper');assert.equal(fit.overflow,0);report.guideAudit.at(-1).mobileFit=fit;
+  await p.setViewportSize({width:1440,height:1000});
+ }
+ assert.equal(report.guideAudit.length,37);assert.equal(report.themes.length,6);assert.equal(new Set(report.themes.map(r=>r.cloth)).size,6);assert.equal(new Set(report.themes.map(r=>r.mark)).size,6);
+ await c.close();
+ const mobile=await session(browser,{viewport:{width:390,height:844},hasTouch:true}),q=await mobile.newPage();watch(q,'empty-modal-regression');await ready(q);
+ await q.locator('[data-v3-reading-points] input').first().check();const url=q.url();await q.locator('[data-folio-sheet-open]').tap();await q.waitForTimeout(350);
+ assert.equal(await q.locator('dialog :is(details,summary)').count(),0);
+ for(let i=0;i<3;i++){await q.locator('#folio-sheet-title').tap();await q.locator('[data-folio-sheet-drag]').focus();await q.keyboard.press('Space');await q.waitForTimeout(320);assert.equal(await q.locator('dialog input').count(),6);assert.equal(await q.locator('dialog input').first().isChecked(),true);assert.equal(await q.locator('dialog [data-folio-points-content]').isVisible(),true)}
+ await shot(q,'empty-modal-regression');await q.keyboard.press('Escape');assert.equal(await q.locator('[data-folio-notes-home] input').first().isChecked(),true);assert.equal(q.url(),url);assert.equal(await q.evaluate(()=>window.__folioStorage.length),0);
+ await q.reload();await place(q);assert.equal(await q.locator('[data-v3-reading-points] input').first().isChecked(),false);
+ assert.equal(await q.evaluate(()=>localStorage.length+sessionStorage.length),0);await mobile.close();
+ const responsive=await session(browser,{viewport:{width:1440,height:900}}),r=await responsive.newPage();watch(r,'presentation-continuity');await ready(r);
+ await r.locator('[data-v3-reading-points] input').first().check();await r.setViewportSize({width:390,height:900});await r.locator('[data-folio-sheet-open]').click();assert.equal(await r.locator('dialog input').first().isChecked(),true);await r.locator('dialog input').nth(1).check();await r.locator('[data-folio-sheet-close]').click();await r.waitForFunction(()=>!document.querySelector('[data-folio-sheet]').open);assert.equal(await r.locator('[data-folio-sheet-open]').evaluate(el=>el===document.activeElement),true);
+ await r.locator('[data-folio-sheet-open]').click();await r.setViewportSize({width:1440,height:900});await r.waitForFunction(()=>!document.querySelector('[data-folio-sheet]').open);assert.equal(await r.locator('[data-folio-notes-home] input:checked').count(),2);assert.equal(await r.evaluate(()=>document.activeElement.matches('[data-folio-notes-home] input:checked')),true);
+ const scroll=await r.evaluate(()=>scrollY);await r.mouse.move(1200,700);await r.mouse.wheel(0,250);await r.waitForTimeout(300);assert(Math.abs(await r.evaluate(()=>scrollY)-scroll)>100,'The underlying page scrolls normally after closing and resizing');await responsive.close();
+ report.journeys.push('Twenty native pointer poses keep the handle attached and the whole cover within its spread. All 37 guides have one H1, one introduction, one non-collapsible checklist, collapsed full contents and no competing chapter strip. Six material palettes/monographs pass axe. Repeated modal header taps and Space cannot hide the selected checklist; selections survive sheet travel but do not survive reload or enter storage.');
+ report.journeys.push('Two selections survive desktop-to-mobile sheet-to-desktop travel. Close returns focus to the launch button; breakpoint return focuses a selected inline checkbox, and ordinary page scrolling is restored.');
+}
 async function atlas(browser){
  for(const width of [320,390]){
   const c=await session(browser,{viewport:{width,height:900},hasTouch:true,reducedMotion:'reduce'}),p=await c.newPage();watch(p,'atlas-'+width);await p.goto(origin+'/');
@@ -148,6 +210,8 @@ async function atlas(browser){
    await p.locator(`[data-atlas-choice=${key}]`).tap();await p.locator('#skin-atlas').evaluate(el=>scrollTo(0,el.getBoundingClientRect().top+scrollY-10));
    const result=await p.locator(`[data-atlas-panel=${key}]`).evaluate(el=>{const a=el.querySelector('[data-atlas-mobile-guide] a').getBoundingClientRect(),img=el.querySelector('img').getBoundingClientRect(),figure=el.querySelector('figure').getBoundingClientRect(),dock=document.querySelector('.st-mobile-contact').getBoundingClientRect();return {link:a.toJSON(),image:img.toJSON(),figure:figure.toJSON(),dock:dock.toJSON()}});
    assert(result.link.bottom<=result.image.top&&result.link.bottom<result.dock.top,'First real guide comes before prominent artwork and above dock');assert(result.figure.height>=250&&result.image.height>=185);
+   const complete=await p.locator(`[data-atlas-panel=${key}]`).evaluate(el=>{const featured=el.querySelector('[data-atlas-featured]'),guides=[...el.querySelectorAll('.v4-atlas-reading nav [data-atlas-guide]')];return {count:guides.length,hasFeatured:guides.some(a=>a.href===featured.href),namesDistinct:featured.getAttribute('aria-label')!==guides[0].textContent.trim()}});
+   assert(complete.count>=2&&complete.hasFeatured&&complete.namesDistinct);
    await shot(p,`atlas-${key}-${width}`);
    await p.locator(`[data-atlas-panel=${key}] .v4-atlas-reading nav a`).last().focus();await p.waitForTimeout(45);const r=await p.evaluate(()=>({bottom:document.activeElement.getBoundingClientRect().bottom,dock:document.querySelector('.st-mobile-contact').getBoundingClientRect().top}));assert(r.bottom<r.dock);
   }await c.close();
@@ -156,6 +220,6 @@ async function atlas(browser){
 }
 (async()=>{
  await fs.mkdir(path.join(out,'after'),{recursive:true});const b=await chromium.launch({executablePath:process.env.STUDIO_CHROME_PATH});
- try{for(const test of [desktop,mobile,keyboard,reducedAndNoJS,lifecycle,atlas,capture].filter(t=>!process.env.FOLIO_ONLY||process.env.FOLIO_ONLY===t.name)){try{await test(b)}catch(e){report.failures.push({test:test.name,error:String(e)});console.error(test.name,e.stack)}}assert.equal(report.failures.length,0);assert(report.layouts.every(r=>!r.axe.length&&!r.overflow&&!r.broken));assert.equal(report.console.length,0);assert(!report.network.some(r=>r.status>=400||r.failure));}
+ try{for(const test of [desktop,mobile,keyboard,reducedAndNoJS,lifecycle,atlas,capture,corrections].filter(t=>!process.env.FOLIO_ONLY||process.env.FOLIO_ONLY===t.name)){try{await test(b)}catch(e){report.failures.push({test:test.name,error:String(e)});console.error(test.name,e.stack)}}assert.equal(report.failures.length,0);assert(report.layouts.every(r=>!r.axe.length&&!r.overflow&&!r.broken));assert.equal(report.console.length,0);assert(!report.network.some(r=>r.status>=400||r.failure));}
  finally{await b.close();await fs.writeFile(path.join(out,'browser-report.json'),JSON.stringify(report,null,2));}
 })().catch(e=>{console.error(e);process.exitCode=1});

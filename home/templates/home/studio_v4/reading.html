@@ -37,7 +37,7 @@
     </nav>
   {% endif %}
 </header>
-{% if editorial and not pih_typography and not artwork and opening_sections %}
+{% if editorial and not pih_typography and not artwork and opening_sections and not folio_review %}
 <nav class="v5-chapter-strip st-wrap" aria-label="Start reading">
   {% for item in opening_sections %}<a href="#{{ item.anchor }}">{{ item.title }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% endfor %}
 </nav>
@@ -46,13 +46,13 @@
 <div class="st-reading-layout v4-reading-body st-wrap{% if not complete_article.toc %} has-no-index{% endif %}" id="published-guide" data-st-reading data-v4-scene="{% if topic.is_article %}A02{% elif topic.is_condition %}C02{% else %}T02{% endif %}">
   {% if complete_article.toc %}
     <aside class="st-reading-contents" id="reading-contents" tabindex="-1">
-      <details open>
+      <details{% if not folio_review %} open{% endif %}>
         <summary>{% if opening_sections and not artwork and not pih_typography %}All sections{% else %}In this guide{% endif %}{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
         <nav aria-label="On this page">{% for item in complete_article.toc %}<a href="#{{ item.anchor }}">{{ item.title }}</a>{% endfor %}</nav>
       </details>
       <div class="st-reading-meter" aria-hidden="true"><span data-reading-meter></span></div>
       <p data-reading-label>Published guide</p>
-      <div class="v4-chapter-progress" data-v4-chapter hidden aria-hidden="true"><span></span><progress value="0"></progress></div>
+      {% if not folio_review %}<div class="v4-chapter-progress" data-v4-chapter hidden aria-hidden="true"><span></span><progress value="0"></progress></div>{% endif %}
       {% if not folio_review and studio_v4_release and complete_family == 'treatment' and not topic.is_condition %}
         <div class="v4-visit-leaf" data-v4-visit-leaf hidden>
           <canvas width="480" height="252" aria-hidden="true"></canvas>
@@ -68,12 +68,13 @@
         <button type="button" data-v3-copy-points hidden>Copy selected reading points</button>
       </details>
       {% endif %}
-      {% v4_considerations complete_article as source_considerations %}
+      {% if not folio_review %}{% v4_considerations complete_article as source_considerations %}
       {% if source_considerations %}
         <details class="v4-reading-lens">
           <summary>From this published guide{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
           {% for point in source_considerations %}<div><a href="#{{ point.anchor }}">{{ point.title }}</a><p>{{ point.text }}</p></div>{% endfor %}
         </details>
+      {% endif %}
       {% endif %}
       <a href="/dr-cheena-langer/" class="st-reading-doctor">About your dermatologist{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
     </aside>

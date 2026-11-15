@@ -226,6 +226,46 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
             with override_settings(STUDIO_V4_FOLIO_REVIEW=False):
                 self.assertNotContains(self.client.get('/treatments/fractional-co2-laser/?folio=1'), 'data-v7-folio')
 
+    @override_settings(STUDIO_V4_RELEASE=True, STUDIO_V4_CINEMATIC_REVIEW=True,
+                       STUDIO_V4_FOLIO_REVIEW=True, ROOT_URLCONF="aastha_cms.urls")
+    def test_folio_checklist_has_no_collapsible_modal_state_and_uses_published_policy(self):
+        from bs4 import BeautifulSoup
+        from home.models import SiteSettings
+        from wagtail.models import Site
+
+        policy = SiteSettings.for_site(Site.objects.get(is_default_site=True))
+        policy.consultation_fee = '678.50'
+        policy.follow_up_days = 17
+        policy.save(update_fields=['consultation_fee', 'follow_up_days'])
+        soup = BeautifulSoup(self.client.get('/treatments/fractional-co2-laser/').content, 'html.parser')
+        folio = soup.select_one('[data-v7-folio]')
+        self.assertFalse(folio.select('details, summary'))
+        self.assertEqual(len(folio.select('[data-v3-reading-points]')), 1)
+        self.assertEqual(len(folio.select('[data-folio-points-content]')), 1)
+        self.assertEqual(len(folio.select('input[type="checkbox"]')), 6)
+        self.assertIn('678.50', folio.select_one('.v7-paper-policy').get_text())
+        self.assertIn('within 17 days', folio.select_one('.v7-paper-policy').get_text())
+        self.assertFalse(folio.select('.v7-folio-intro, .v7-folio-source'))
+        self.assertFalse(soup.select('.v5-chapter-strip'))
+        self.assertFalse(soup.select_one('#reading-contents > details').has_attr('open'))
+        self.assertEqual(len(soup.select('h1')), 1)
+        self.assertIsNotNone(folio.select_one('[data-folio-jacket] > [data-folio-drag]'))
+
+    @override_settings(STUDIO_V4_RELEASE=True, STUDIO_V4_CINEMATIC_REVIEW=True,
+                       STUDIO_V4_ATLAS_REVIEW=True, ROOT_URLCONF="aastha_cms.urls")
+    def test_atlas_featured_shortcut_preserves_the_complete_canonical_guide_list(self):
+        from bs4 import BeautifulSoup
+
+        soup = BeautifulSoup(self.client.get('/').content, 'html.parser')
+        for panel in soup.select('[data-atlas-panel]'):
+            featured = panel.select_one('[data-atlas-featured]')
+            guides = panel.select('.v4-atlas-reading nav [data-atlas-guide]')
+            self.assertIn(featured['href'], [a['href'] for a in guides])
+            self.assertGreaterEqual(len(guides), 2)
+            self.assertNotEqual(featured['aria-label'], guides[0].get('aria-label', guides[0].get_text()))
+        ids = [node['id'] for node in soup.select('[id]')]
+        self.assertEqual(len(ids), len(set(ids)))
+
     @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF="aastha_cms.urls")
     def test_atlas_review_has_one_private_homepage_boundary(self):
         from bs4 import BeautifulSoup

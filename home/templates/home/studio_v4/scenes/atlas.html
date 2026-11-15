@@ -13,7 +13,7 @@
       {% for concern in atlas_concerns %}
         {% v4_artwork concern.key as artwork %}
         <article id="atlas-{{ concern.key }}" data-atlas-panel="{{ concern.key }}" class="v4-atlas-leaf v4-subject--{{ concern.key }}{% if artwork %} v4-atlas-leaf--art{% endif %}"{% if artwork %} data-artwork-placement="{{ artwork.id }}"{% endif %}>
-          {% if atlas_review and concern.pages %}<nav class="v6-atlas-mobile-guide" data-atlas-mobile-guide aria-label="First published {{ concern.label }} guide"><a data-atlas-guide href="{% pageurl concern.pages.0 %}">{{ concern.pages.0.title|studio_short }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></nav>{% endif %}
+          {% if atlas_review and concern.pages %}<nav class="v6-atlas-mobile-guide" data-atlas-mobile-guide aria-label="Featured {{ concern.label }} guide"><a data-atlas-featured href="{% pageurl concern.pages.0 %}" aria-label="Featured guide: {{ concern.pages.0.title|studio_short }}">{{ concern.pages.0.title|studio_short }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></nav>{% endif %}
           {% if cinematic_review %}
             {% v5_editorial concern.key as editorial %}{% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 700px) 86vw, 40vw' %}
           {% elif artwork %}
@@ -23,7 +23,7 @@
           {% endif %}
           <div class="v4-atlas-reading">
             <h3>{{ concern.label }}</h3><p>{{ concern.intro|studio_sentence }}</p>
-            <nav aria-label="Published {{ concern.label }} guides">{% for guide in concern.pages %}{% if not atlas_review or not forloop.first %}<a data-atlas-guide href="{% pageurl guide %}">{{ guide.title|studio_short }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% endif %}{% endfor %}</nav>
+            <nav aria-label="Published {{ concern.label }} guides">{% for guide in concern.pages %}<a data-atlas-guide href="{% pageurl guide %}">{{ guide.title|studio_short }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% endfor %}</nav>
             <a class="st-text-link" href="/book-appointment/">Discuss your concern{% include "home/studio_v4/icon.html" with icon='chat' %}</a>
           </div>
         </article>

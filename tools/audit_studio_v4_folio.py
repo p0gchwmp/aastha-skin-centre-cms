@@ -29,7 +29,8 @@ def digest(text):
 def main():
     if settings.DATABASES['default']['ENGINE'] != 'django.db.backends.sqlite3':
         raise RuntimeError('Only an isolated SQLite fixture is permitted.')
-    out = ROOT / 'audit-artifacts/tactile-folio'
+    out = ROOT / (sys.argv[1] if len(sys.argv) > 1 else 'audit-artifacts/folio-creative-correction')
+    out.mkdir(parents=True, exist_ok=True)
     client = Client(HTTP_HOST='localhost')
     revision_count = Revision.objects.count()
     rows = []
@@ -48,9 +49,16 @@ def main():
         if folio:
             assert len(after.select('[data-v3-reading-points]')) == 1
             assert not after.select('[data-v4-visit-leaf]')
+            assert not folio.select('details, summary')
+            assert not folio.select('.v7-folio-source, .v7-folio-intro')
+            assert not after.select('.v5-chapter-strip')
+            assert not after.select_one('#reading-contents > details').has_attr('open')
+            assert len(after.select('h1')) == 1
+            assert not folio.select('script')
+            assert page.introduction not in folio.get_text(' ', strip=True)
             for link in folio.select('.v7-reading-point a'):
                 assert b.find(id=link['href'][1:]), url
-        rows.append({'path': url, 'folio': bool(folio), 'clinical_article_sha256': digest(b.decode_contents()), 'metadata_and_schema_equal': True})
+        rows.append({'path': url, 'folio': bool(folio), 'theme': folio.get('data-folio-theme') if folio else None, 'clinical_article_sha256': digest(b.decode_contents()), 'metadata_and_schema_equal': True})
     assert Revision.objects.count() == revision_count
     booking = BeautifulSoup(client.get('/book-appointment/').content, 'html.parser')
     text = booking.get_text(' ', strip=True)

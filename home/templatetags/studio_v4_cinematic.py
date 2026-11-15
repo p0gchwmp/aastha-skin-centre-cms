@@ -1,8 +1,27 @@
+import re
+
 from django import template
 from home.studio_v4_cinematic import enabled, editorial_image
 from django.conf import settings
 
 register = template.Library()
+
+
+@register.simple_tag
+def v7_folio_material(key, title=''):
+    """Editorial labels only; specialty membership remains owned by v4_topic."""
+    material = {
+        'acne': {'label': 'Acne & scars', 'mark': 'AC'},
+        'pigment': {'label': 'Pigmentation', 'mark': 'PG'},
+        'hair': {'label': 'Hair & scalp', 'mark': 'HS'},
+        'medical': {'label': 'Medical dermatology', 'mark': 'MD'},
+        'laser': {'label': 'Laser care', 'mark': 'LC'},
+        'aesthetic': {'label': 'Aesthetic care', 'mark': 'AE'},
+    }.get(key, {'label': 'Medical dermatology', 'mark': 'MD'})
+    longest_word = max((len(word) for word in re.findall(r'\w+', str(title))), default=0)
+    material['title_class'] = ('is-tight-title' if longest_word > 12 else
+                               'is-long-title' if len(str(title)) > 34 or longest_word > 10 else '')
+    return material
 
 
 @register.simple_tag(takes_context=True)

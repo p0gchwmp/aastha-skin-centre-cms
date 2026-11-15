@@ -6,6 +6,9 @@ const rubber = (n, distance) => distance * (1 - 1 / (n / distance + 1));
 export function mountClinicalFolio(host, root, canMove) {
   if (owners.has(host)) return owners.get(host);
   const jacket = host.querySelector('[data-folio-jacket]');
+  const bookBody = host.querySelector('[data-folio-book]');
+  const title = host.querySelector('.v7-jacket-front h3');
+  const monograph = host.querySelector('.v7-monograph-mark');
   const curl = host.querySelector('[data-folio-curl]');
   const stage = host.querySelector('.v7-paper-stage');
   const turn = host.querySelector('[data-folio-toggle]');
@@ -19,7 +22,7 @@ export function mountClinicalFolio(host, root, canMove) {
   const body = host.querySelector('[data-folio-sheet-body]');
   const slot = host.querySelector('[data-folio-sheet-slot]');
   const home = host.querySelector('[data-folio-notes-home]');
-  const notes = home.querySelector('[data-v3-reading-points]');
+  const notes = home.querySelector('[data-folio-points-content]');
   if (!jacket || !notes || !dialog) return;
   const abort = new AbortController();
   const mobile = matchMedia('(max-width:700px)');
@@ -32,10 +35,22 @@ export function mountClinicalFolio(host, root, canMove) {
   const listen = (node, type, fn, options = {}) => { node.addEventListener(type, fn, { ...options, signal: abort.signal }); listeners++; };
   function stopBook() { bookTween?.kill(); bookTween = undefined; }
   function stopSheet() { sheetTween?.kill(); sheetTween = undefined; }
+  function fitTitle() {
+    title.style.removeProperty('font-size');
+    let size = parseFloat(getComputedStyle(title).fontSize);
+    while (size > 18 && (title.scrollWidth > title.clientWidth || title.offsetTop + title.offsetHeight > monograph.offsetTop - 6)) {
+      size = Math.max(18, size - .5); title.style.fontSize = size + 'px';
+    }
+  }
   function paintBook() {
     const bend = Math.sin(clamp(book.p, 0, 1) * Math.PI);
-    jacket.style.transform = `rotateY(${-128 * book.p}deg) translateZ(${bend * 12}px)`;
-    curl.style.transform = `rotateY(${bend * 35}deg)`;
+    const pose = clamp(book.p, -.025, 1.02);
+    // Recenter the opening spread as one object; the handle is on the same cover.
+    bookBody.style.transform = `translate3d(${-(mobile.matches ? 6 : 22) * (1 - clamp(book.p, 0, 1))}%,0,0)`;
+    jacket.style.transform = `rotateY(${-(mobile.matches ? 108 : 154) * pose}deg)`;
+    const verso = pose * (mobile.matches ? 108 : 154) > 90;
+    tab.style.transform = `translateZ(${verso ? -4 : 4}px) rotateY(${verso ? 180 : 0}deg)`;
+    curl.style.transform = `translateZ(3px) rotateY(${-bend * 22}deg)`;
   }
   function paintSheet() { dialog.style.transform = `translate3d(0,${sheet.y}px,0)`; }
   async function load() {
@@ -70,7 +85,6 @@ export function mountClinicalFolio(host, root, canMove) {
     stopSheet();
     if (notes.parentElement !== home) home.append(notes);
     if (originalHomeStyle === null) home.removeAttribute('style'); else home.setAttribute('style', originalHomeStyle);
-    notes.open = true;
     sheetState = 'closed'; sheet.y = 0;
     dialog.removeAttribute('style'); body.removeAttribute('style');
     host.classList.remove('has-reading-sheet');
@@ -79,8 +93,8 @@ export function mountClinicalFolio(host, root, canMove) {
   function openSheet(event) {
     if (!mobile.matches || typeof dialog.showModal !== 'function') return;
     load(); stopSheet();
-    home.style.minHeight = notes.getBoundingClientRect().height + 'px';
-    notes.open = true; slot.append(notes);
+    home.style.minHeight = home.getBoundingClientRect().height + 'px';
+    slot.append(notes);
     sheet.y = sheetHeight() + 24; paintSheet();
     dialog.showModal();
     host.classList.add('has-reading-sheet');
@@ -144,14 +158,22 @@ export function mountClinicalFolio(host, root, canMove) {
     listen(handle, 'lostpointercapture', event => end(event, true));
   }
   function reconcile() {
+    fitTitle();
+    const mechanicalFocus = document.activeElement === tab || document.activeElement === turn;
     const dragA = bookDrag, dragB = sheetDrag; bookDrag = sheetDrag = undefined;
     releaseCapture(tab, dragA); releaseCapture(grip, dragB);
     stopBook(); stopSheet();
     if (!canMove()) turnTo(1, false); else turnTo(bookTarget, false);
     tab.disabled = !canMove(); turn.disabled = !canMove();
+    tab.hidden = !canMove(); host.querySelector('[data-folio-controls]').hidden = !canMove();
+    host.classList.toggle('is-folio-static', !canMove());
+    if (!canMove() && mechanicalFocus) host.querySelector('#folio-context').focus({ preventScroll: true });
     grip.setAttribute('aria-label', canMove() ? 'Resize reading sheet. Drag up to expand or down to close; Enter switches height.' : 'Switch reading sheet height');
-    if (!canMove()) { turn.textContent = 'Jacket kept open'; status.textContent = 'Reading without movement'; }
-    if (!mobile.matches && dialog.open) { dialog.close(); restoreNotes(false); }
+    paintBook();
+    if (!mobile.matches && dialog.open) {
+      const target = notes.querySelector('input:checked') || notes.querySelector('input');
+      dialog.close(); restoreNotes(false); target?.focus();
+    }
     else if (dialog.open) sheetTo(sheetState === 'closed' ? 'reading' : sheetState, false);
     if (nearby && canMove()) load();
   }
@@ -170,7 +192,7 @@ export function mountClinicalFolio(host, root, canMove) {
   listen(dialog, 'click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) sheetTo('closed'); } });
   listen(dialog, 'click', event => {
     const link = event.target.closest('.v7-reading-point a');
-    if (link) { sheetTo('closed', false); requestAnimationFrame(() => { const target = document.getElementById(link.hash.slice(1)); if (target) { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); } }); }
+    if (link) { sheetTo('closed', false); requestAnimationFrame(() => { if (disposed) return; const target = document.getElementById(link.hash.slice(1)); if (target) { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); } }); }
   });
   listen(root, 'studio:motion', reconcile); listen(reduced, 'change', reconcile);
   listen(host, 'focusin', event => {
@@ -192,6 +214,7 @@ export function mountClinicalFolio(host, root, canMove) {
   tab.hidden = false; host.querySelector('[data-folio-controls]').hidden = false;
   launch.hidden = typeof dialog.showModal !== 'function';
   paintBook(); reconcile();
+  document.fonts.ready.then(() => { if (!disposed) fitTitle(); });
   function destroy() {
     if (disposed) return;
     disposed = true;
@@ -200,8 +223,8 @@ export function mountClinicalFolio(host, root, canMove) {
     stopBook(); stopSheet(); gsap?.killTweensOf([book, sheet]);
     if (dialog.open) dialog.close(); restoreNotes(false);
     abort.abort(); listeners = 0; observer.disconnect();
-    jacket.removeAttribute('style'); curl.removeAttribute('style');
-    host.classList.remove('is-folio-ready');
+    jacket.removeAttribute('style'); curl.removeAttribute('style'); bookBody.removeAttribute('style'); tab.removeAttribute('style'); title.style.removeProperty('font-size');
+    host.classList.remove('is-folio-ready', 'is-folio-static');
     tab.hidden = true; host.querySelector('[data-folio-controls]').hidden = true; launch.hidden = true;
     owners.delete(host); delete host.clinicalFolioController;
   }

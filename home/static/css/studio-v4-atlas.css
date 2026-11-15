@@ -3,7 +3,8 @@
 .v4 .v6-atlas .v4-atlas-index > a { min-height: 73px; font-size: clamp(20px,1.9vw,28px); }
 .v4 .v6-atlas .v4-atlas-index > a[aria-expanded=true] { border-bottom: 3px solid var(--st-wine); }
 .v4 .v6-atlas .v4-atlas-pages { min-width: 0; position: relative; isolation: isolate; }
-.v4 .v6-atlas .v6-atlas-mobile-guide { grid-column: 1 / -1; grid-row: 1; }
+.v4 .v6-atlas .v6-atlas-mobile-guide { display: none; grid-column: 1 / -1; grid-row: 1; }
+.v4 .v6-atlas :is(a,button) { -webkit-tap-highlight-color: transparent; }
 .v4 .v6-atlas .v6-atlas-mobile-guide > a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; min-height: 52px; color: var(--atlas-ink); background: var(--atlas-ground); text-decoration: none; font-weight: 650; }
 .v4 .v6-atlas:not(.is-ready) .v4-atlas-leaf > :is(.v5-editorial,.v4-atlas-reading) { grid-row: 2; }
 .v4 .v6-atlas .v4-atlas-leaf {
@@ -51,6 +52,7 @@
   .v4 .v6-atlas .v4-atlas-reading { min-height: 470px; padding: 25px; }
 }
 @media(max-width:700px) {
+  .v4 .v6-atlas .v6-atlas-mobile-guide { display: block; }
   html:has(.v6-atlas) { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .v4 .v6-atlas { padding-top: 36px; padding-bottom: calc(65px + env(safe-area-inset-bottom)); }
   .v4 .v6-atlas a { scroll-margin-bottom: calc(80px + env(safe-area-inset-bottom)); }
