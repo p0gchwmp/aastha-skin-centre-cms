@@ -1,0 +1,5 @@
+{% load studio_v4_visual_pilots %}{% v8_art 'discovery' as art %}
+<figure class="v5-editorial v8-discovery" data-v8-pilot="discovery">
+  <div class="v8-discovery-window"><picture><source type="image/avif" srcset="{{ art.avif_srcset }}" sizes="(max-width: 700px) calc(100vw - 44px), (max-width: 960px) calc((100vw - 86px) / 2), 30vw"><img src="{{ art.src }}" srcset="{{ art.srcset }}" sizes="(max-width: 700px) calc(100vw - 44px), (max-width: 960px) calc((100vw - 86px) / 2), 30vw" width="{{ art.width }}" height="{{ art.height }}" alt="{{ art.alt }}" loading="lazy" decoding="async"></picture></div>
+  <figcaption><cite>{{ art.title }}</cite><span>Original material collage · private review</span></figcaption>
+</figure>

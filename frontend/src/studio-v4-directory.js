@@ -21,7 +21,7 @@ export function mountDirectory(directory, canMove) {
   const empty = directory.querySelector('[data-v4-directory-empty]');
   const desktop = matchMedia('(min-width: 961px)');
   const disclosure = directory.querySelector('[data-v5-preview-disclosure]');
-  if (disclosure) disclosure.open = desktop.matches;
+  if (disclosure) disclosure.open = desktop.matches || directory.hasAttribute('data-v8-directory');
   let category = '';
   let active;
   let reveal;
@@ -33,6 +33,10 @@ export function mountDirectory(directory, canMove) {
       return;
     }
     preview.hidden = false;
+    // The existing directory owns selection and published links. Artwork only listens.
+    if (directory.hasAttribute('data-v8-directory')) preview.dispatchEvent(new CustomEvent('studio:guide-preview', {
+      detail: {key: entry.dataset.guideTheme, full: !category && !search.value.trim(), animate}
+    }));
     if (active === entry) return;
     active = entry;
     const { guideTitle, guideTheme, guideSummary } = entry.dataset;
@@ -50,13 +54,13 @@ export function mountDirectory(directory, canMove) {
       }
       const imageLink = preview.querySelector('[data-v5-preview-image-link]');
       imageLink.href = read.href;
-      imageLink.setAttribute('aria-label', 'Read ' + guideTitle);
+      imageLink.setAttribute('aria-label', (directory.hasAttribute('data-v8-directory') ? plate.querySelector('cite').textContent + '. ' : '') + 'Read ' + guideTitle);
     } else {
       plate.className = 'v4-catalogue-mark v4-subject--' + guideTheme;
       for (const glyph of glyphs) glyph.hidden = glyph.dataset.v4PreviewGlyph !== guideTheme;
     }
     reveal?.cancel();
-    if (animate && canMove()) {
+    if (animate && canMove() && !directory.hasAttribute('data-v8-directory')) {
       reveal = plate.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 140 });
     }
   };
@@ -127,7 +131,7 @@ export function mountDirectory(directory, canMove) {
   root.addEventListener('studio:motion', stopReveal);
   preference.addEventListener('change', stopReveal);
   const syncViewport = () => {
-    if (disclosure) disclosure.open = desktop.matches;
+    if (disclosure) disclosure.open = desktop.matches || directory.hasAttribute('data-v8-directory');
     update();
   };
   desktop.addEventListener('change', syncViewport);

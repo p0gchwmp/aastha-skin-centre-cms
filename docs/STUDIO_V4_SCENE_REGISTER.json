@@ -1929,5 +1929,28 @@
       },
       "ownerAcceptance": "Pending owner review."
     }
-  ]
+  ],
+  "privateMilestones": {
+    "careAtlas": {
+      "checkpoint": "f63ba126923e7e28f7ae4b9d126f92126796f6d1",
+      "state": "Owner accepted for private development"
+    },
+    "tactileFolio": {
+      "checkpoint": "b880f3b25ced00f6afdb6b2341e7aa2fe20fde8a",
+      "state": "Owner accepted for private development"
+    },
+    "publicationApproval": false
+  },
+  "visualProductionPilots": {
+    "scope": [
+      "H06",
+      "I03",
+      "A01 whiteheads only"
+    ],
+    "state": "Three original candidates integrated privately; Creative Director review pending",
+    "artworkApproval": false,
+    "clinicalIllustrationApproval": false,
+    "record": "docs/premium-visual-pilots/IMPLEMENTATION.md",
+    "ledger": "docs/premium-visual-pilots/RIGHTS_AND_CLINICAL_LEDGER.md"
+  }
 }

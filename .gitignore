@@ -12,6 +12,7 @@ home/static/css/studio-v4-release-bundle.css
 home/static/css/studio-v4-cinematic-bundle.css
 home/static/css/studio-v4-atlas-bundle.css
 home/static/css/studio-v4-clinical-folio-bundle.css
+home/static/css/studio-v4-visual-pilots-bundle.css
 db.sqlite3
 *.sqlite3
 media/

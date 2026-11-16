@@ -1,5 +1,5 @@
-{% load wagtailcore_tags editorial_studio editorial_studio_v4 studio_v4_cinematic %}{% v5_cinematic as cinematic_review %}
-<div class="v4-catalogue v4-catalogue--{{ page.index_kind }}" data-v4-directory{% if cinematic_review %} data-v5-directory{% endif %} data-v4-scene="I01">
+{% load wagtailcore_tags editorial_studio editorial_studio_v4 studio_v4_cinematic studio_v4_visual_pilots %}{% v5_cinematic as cinematic_review %}{% v8_visual as visual_pilots %}
+<div class="v4-catalogue v4-catalogue--{{ page.index_kind }}" data-v4-directory{% if cinematic_review %} data-v5-directory{% endif %}{% if visual_pilots %} data-v8-directory{% endif %} data-v4-scene="I01">
   <header class="v4-catalogue-cover st-wrap">
     <div>
       <nav aria-label="Choose a directory">
@@ -50,8 +50,8 @@
         </div>
       </div>
       {% if cinematic_review %}
-      <details class="v5-directory-disclosure" data-v5-preview-disclosure>
-        <summary>Preview the selected guide{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</summary>
+      <details class="v5-directory-disclosure" data-v5-preview-disclosure{% if visual_pilots %} open{% endif %}>
+        <summary>{% if visual_pilots %}Artwork &amp; selected guide{% else %}Preview the selected guide{% endif %}{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</summary>
         {% include "home/studio_v4/directory-preview.html" %}
       </details>
       {% endif %}
@@ -62,7 +62,7 @@
             {% if group.introduction %}<p class="v4-catalogue-summary">{{ group.introduction }}</p>{% endif %}
             {% for entry in group.entries %}
               {% with entry.page as guide %}
-                {% v4_topic guide as topic %}{% v5_editorial topic.key as entry_editorial %}
+                {% v4_topic guide as topic %}{% if visual_pilots %}{% v8_art 'discovery' as entry_editorial %}{% else %}{% v5_editorial topic.key as entry_editorial %}{% endif %}
                 <article data-v4-directory-entry data-guide-title="{{ guide.title|studio_short }}"
                          {% if guide.pk == opening_guide.page.pk %}data-v4-directory-lead{% endif %}
                          data-guide-theme="{{ topic.key }}"{% if entry_editorial %} data-editorial-src="{{ entry_editorial.src }}" data-editorial-srcset="{{ entry_editorial.srcset }}" data-editorial-alt="{{ entry_editorial.alt }}" data-editorial-title="{{ entry_editorial.title }}"{% endif %} data-guide-summary="{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}">

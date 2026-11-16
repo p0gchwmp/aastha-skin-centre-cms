@@ -1,0 +1,7 @@
+{% load studio_v4_visual_pilots %}{% v8_art 'whiteheads' as art %}
+<figure class="v8-medical" data-v8-pilot="medical">
+  <div class="v8-medical-window"><img src="{{ art.src }}" srcset="{{ art.srcset }}" sizes="(max-width: 700px) 90vw, 46vw" width="{{ art.width }}" height="{{ art.height }}" alt="{{ art.alt }}" fetchpriority="high" decoding="async"></div>
+  <figcaption><span><small>Educational illustration candidate</small><cite>{{ art.title }}</cite></span><strong>Clinical review hold</strong><p>Anatomy and clinical context require review. This is an illustration study, not a patient photograph.</p></figcaption>
+  <button type="button" data-v8-detail aria-pressed="false" hidden>Inspect illustration detail</button>
+  <a href="{{ art.full }}">View the full illustration</a>
+</figure>

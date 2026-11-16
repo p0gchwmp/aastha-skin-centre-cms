@@ -1,0 +1,8 @@
+{% load studio_v4_visual_pilots %}{% v8_art 'exhibition' as art %}
+<figure class="v8-panorama" data-v8-pilot="exhibition">
+  <div class="v8-panorama-window" tabindex="0" aria-label="The Loom of Light artwork. On a small screen, scroll horizontally to explore the panorama.">
+    <img src="{{ art.src }}" srcset="{{ art.srcset }}" sizes="(max-width: 700px) 960px, 94vw" width="{{ art.width }}" height="{{ art.height }}" alt="{{ art.alt }}" loading="lazy" decoding="async">
+  </div>
+  <p class="v8-panorama-cue">Swipe or scroll to explore the artwork →</p>
+  <figcaption><span><small>Artwork candidate · 01</small><cite>{{ art.title }}</cite></span><span>Conceptual textile installation · <br>Private review · not clinical imagery</span><a href="{{ art.full }}">View the complete artwork</a></figcaption>
+</figure>

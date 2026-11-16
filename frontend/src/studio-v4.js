@@ -41,6 +41,9 @@ if(root){
  if (journalIndex) mountJournal(journalIndex);
  const directory = root.querySelector('[data-v4-directory]');
  if (directory) mountDirectory(directory, moving);
+ if (root.querySelector('[data-v8-pilot]')) import('./studio-v4-visual-pilots.js').then(({ mountVisualPilots }) => {
+  mountVisualPilots(root, moving);
+ }).catch(() => {});
  const visitLeaf = root.querySelector('[data-v4-visit-leaf]');
  const clinicalFolio = root.querySelector('[data-v7-folio]');
  if (clinicalFolio) import('./studio-v4-clinical-folio.js').then(({ mountClinicalFolio }) => {

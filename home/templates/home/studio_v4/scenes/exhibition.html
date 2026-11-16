@@ -1,7 +1,7 @@
-{% load wagtailcore_tags editorial_studio editorial_studio_v4 studio_v4_cinematic %}{% v5_cinematic as cinematic_review %}
+{% load wagtailcore_tags editorial_studio editorial_studio_v4 studio_v4_cinematic studio_v4_visual_pilots %}{% v5_cinematic as cinematic_review %}{% v8_visual as visual_pilots %}
 {% if cinematic_review %}{% v5_exhibitions content.exhibitions as exhibition_items %}{% endif %}
 {% if content.exhibitions %}
-<section class="st-exhibition st-wrap v4-exhibition-index{% if cinematic_review %} v5-exhibition{% endif %}" id="treatment-exhibition" data-st-rail data-v4-exhibition data-st-scene data-v4-scene="H06">
+<section class="st-exhibition st-wrap v4-exhibition-index{% if cinematic_review %} v5-exhibition{% endif %}{% if visual_pilots %} v8-exhibition{% endif %}" id="treatment-exhibition" data-st-rail data-v4-exhibition data-st-scene data-v4-scene="H06">
   <header class="st-section-intro">
     <h2>{% if cinematic_review %}A closer look at care{% else %}Compare related guides{% endif %}</h2>
     <div><p data-v4-exhibit-current>{% if cinematic_review %}{{ exhibition_items.0.label }}{% else %}{{ content.exhibitions.0.title }}{% endif %}</p><progress data-v4-exhibit-progress max="{{ content.exhibitions|length }}" value="1" aria-label="Exhibition position"></progress>
@@ -12,6 +12,7 @@
       </div>
     </div>
   </header>
+  {% if visual_pilots %}{% include "home/studio_v4/visual-pilots/exhibition.html" %}{% endif %}
   <div class="st-rail" tabindex="0" aria-label="Treatment guide groups">
     {% for exhibit in exhibition_items|default:content.exhibitions %}
       {% v4_topic exhibit.pages.0 as topic %}
@@ -19,7 +20,7 @@
         {% if cinematic_review %}
           <header><span>{{ exhibit.label }}</span>{% include "home/studio_v4/icon.html" with icon=topic.key %}</header>
           <h3>{{ exhibit.pages.0.title|studio_short }}</h3>
-          {% v5_editorial topic.key as editorial %}{% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 700px) 86vw, 45vw' %}
+          {% if not visual_pilots %}{% v5_editorial topic.key as editorial %}{% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 700px) 86vw, 45vw' %}{% endif %}
         {% else %}
           <header><span aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>{% include "home/studio_v4/icon.html" with icon=topic.key %}</header>
           <h3>{{ exhibit.title }}</h3><p class="v4-exhibit-context">{{ exhibit.label }}</p>
