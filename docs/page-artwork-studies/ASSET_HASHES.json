@@ -1,0 +1,182 @@
+[
+  {
+    "key": "eczema",
+    "original": "A-shelter-in-the-weather.png",
+    "width": 1448,
+    "height": 1086,
+    "original_sha256": "4d42788e10c38ac2385ed0f958aee209d66cbe1144c79db26cf8ea8ba5a2b303",
+    "renditions": [
+      {
+        "file": "eczema-320.webp",
+        "width": 320,
+        "bytes": 30772,
+        "sha256": "c419ff047d25d66b00d16fd6b32a006edc22b913b99326add4dc105dcc372a9e"
+      },
+      {
+        "file": "eczema-480.webp",
+        "width": 480,
+        "bytes": 69626,
+        "sha256": "cc69a00ada2728b1a50c064734472ff82fc89d4fc893e5d5a2a9da462b614245"
+      },
+      {
+        "file": "eczema-640.webp",
+        "width": 640,
+        "bytes": 125690,
+        "sha256": "f2a0446ba73505ba584fcf84703d47bf319ee5416c0f249907e57297a4ad5d1a"
+      },
+      {
+        "file": "eczema-960.webp",
+        "width": 960,
+        "bytes": 278408,
+        "sha256": "6365fca36e7093a9f46062fba6ddebee33c3ac05c3525c930d859ec554ecff93"
+      },
+      {
+        "file": "eczema-1280.webp",
+        "width": 1280,
+        "bytes": 454248,
+        "sha256": "dc216b12a0d23f6270aea31ec66c3c98f2b0eb932d40f1cc35bac586d380b177"
+      },
+      {
+        "file": "eczema-1448.webp",
+        "width": 1448,
+        "bytes": 563340,
+        "sha256": "1a5485eb34a3a61bf8baea802ed30a23d1fa343850b6438ad0c8f31550c3c607"
+      }
+    ]
+  },
+  {
+    "key": "laser-hair",
+    "original": "B-measured-light.png",
+    "width": 1448,
+    "height": 1086,
+    "original_sha256": "c375dc4f61737578316ce5e04f8421c079178697090b89a2fe955086006275e1",
+    "renditions": [
+      {
+        "file": "laser-hair-320.webp",
+        "width": 320,
+        "bytes": 8078,
+        "sha256": "f169a3d6719d24eda59cbd56b53d565ee079b6783da17aecdf6b04beb731ca2b"
+      },
+      {
+        "file": "laser-hair-480.webp",
+        "width": 480,
+        "bytes": 14418,
+        "sha256": "cf02eafd5ac6d8ee370eec741a338010af34eaecfc0c7f94717ea7a9a97cb7ed"
+      },
+      {
+        "file": "laser-hair-640.webp",
+        "width": 640,
+        "bytes": 22458,
+        "sha256": "3e0b343764224a672655fb38adc6f13cb3f9de30391205df5ee5697317d8fc57"
+      },
+      {
+        "file": "laser-hair-960.webp",
+        "width": 960,
+        "bytes": 44016,
+        "sha256": "81420d3119decc3838d01b722b2d8be42777a28e3753da0571f92324e1d31081"
+      },
+      {
+        "file": "laser-hair-1280.webp",
+        "width": 1280,
+        "bytes": 69844,
+        "sha256": "b518e482059fa36d9f74c92b98466d57743d0956b5c54f7783fa29eb9726c348"
+      },
+      {
+        "file": "laser-hair-1448.webp",
+        "width": 1448,
+        "bytes": 84086,
+        "sha256": "a779efffe93a031bdb24cabcb59afbf8607522a82db2d682f855fa9606afd178"
+      }
+    ]
+  },
+  {
+    "key": "oily-acne",
+    "original": "C-surface-and-rhythm.png",
+    "width": 1448,
+    "height": 1086,
+    "original_sha256": "28729508c205c631466a62f7e427fa2be45f3e51b74997290b23a7d9648f4427",
+    "renditions": [
+      {
+        "file": "oily-acne-320.webp",
+        "width": 320,
+        "bytes": 19452,
+        "sha256": "4b3929cd1085358662ab62f5e98b55ebe52edf8a98a95f0a4b2ae0834e8a8d05"
+      },
+      {
+        "file": "oily-acne-480.webp",
+        "width": 480,
+        "bytes": 46112,
+        "sha256": "0a5db41cbd25a88967549a5e56eab665b972edeaf5e38fa0ab2659f7e04f4191"
+      },
+      {
+        "file": "oily-acne-640.webp",
+        "width": 640,
+        "bytes": 85906,
+        "sha256": "c5694e44cd4c6eeb52ae7a378e017e5a599998bbc4d4d2d59fc775dff2d99ca5"
+      },
+      {
+        "file": "oily-acne-960.webp",
+        "width": 960,
+        "bytes": 210810,
+        "sha256": "fc9c506538fee07b69eead1508720c8008ba56ae25af7e2328ac43882b17e9fd"
+      },
+      {
+        "file": "oily-acne-1280.webp",
+        "width": 1280,
+        "bytes": 369416,
+        "sha256": "f42684d3018f396671486a13dda90a91a5fef3fcf7c7290ab35492339bfb7426"
+      },
+      {
+        "file": "oily-acne-1448.webp",
+        "width": 1448,
+        "bytes": 466808,
+        "sha256": "d76ea0616470e2764f65bc5409afc6d2ddf8c61a5d54e78f392da7cf00e7d31e"
+      }
+    ]
+  },
+  {
+    "key": "post-acne",
+    "original": "D-the-colour-that-remains.png",
+    "width": 1448,
+    "height": 1086,
+    "original_sha256": "4001e020dc430798237d935b4f48f330456b3abd1c1a092f2ea450c2f1dfa20f",
+    "renditions": [
+      {
+        "file": "post-acne-320.webp",
+        "width": 320,
+        "bytes": 4664,
+        "sha256": "b3d134e608986e0a00ffe4c10281fabe022c8c26acdf2ba759f0476349dd289a"
+      },
+      {
+        "file": "post-acne-480.webp",
+        "width": 480,
+        "bytes": 8500,
+        "sha256": "5a5517308734f9f8d600ea55859c76428bcee01c387a89f563d6be7684e66a9c"
+      },
+      {
+        "file": "post-acne-640.webp",
+        "width": 640,
+        "bytes": 13436,
+        "sha256": "6b3db3234b98bb481be4863557e5f7d9d39577584a860ae6a9e8f453916e42dd"
+      },
+      {
+        "file": "post-acne-960.webp",
+        "width": 960,
+        "bytes": 29902,
+        "sha256": "26b3d728b922014bda11eb11b5037577325dd93b034873e381c3f1368d7ef97b"
+      },
+      {
+        "file": "post-acne-1280.webp",
+        "width": 1280,
+        "bytes": 55682,
+        "sha256": "821e28d52fcf3d491b840db9e1e8ec1a979427fe5ea2970c4be8d112e641cb1c"
+      },
+      {
+        "file": "post-acne-1448.webp",
+        "width": 1448,
+        "bytes": 72810,
+        "sha256": "3bbf4c764e0b2353a162cbd97121e3e1642fa358ff02374b3a780fab62836c54"
+      }
+    ]
+  }
+]

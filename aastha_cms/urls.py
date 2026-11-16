@@ -11,10 +11,13 @@ from search import views as search_views
 from home import views as home_views
 from home.studio_v4_cinematic import serve_candidate
 from home.studio_v4_visual_pilots import serve as serve_visual_pilot
+from home.studio_v4_page_artwork import serve as serve_page_artwork
 
 handler404 = home_views.page_not_found
 
 urlpatterns = [
+    path("__page-artwork/<slug:key>-<int:width>.webp", serve_page_artwork),
+    path("__page-artwork/<slug:key>/original.png", serve_page_artwork),
     path("__visual-pilot/<slug:key>-<int:width>.webp", serve_visual_pilot),
     path("__visual-pilot/<slug:key>-<int:width>.avif", serve_visual_pilot, {"extension": "avif"}),
     path("__cinematic-review/<slug:key>-<int:width>.webp", serve_candidate),

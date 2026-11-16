@@ -1961,5 +1961,23 @@
       "originalArtworksPreserved": true,
       "newGeneratedArtworks": 0
     }
+  },
+  "privatePageArtworkBatch": {
+    "acceptedBaseline": "f3fe598cb4345fab5fd81c51f4fd9c31f971d4b1",
+    "acceptedScope": "Private corrected panorama, discovery and concerns opening; Atlas/Folio remain accepted",
+    "studies": [
+      "C01 eczema",
+      "T01 laser-hair-reduction",
+      "A01 oily-skin-and-acne",
+      "A01 post-acne-dark-marks complementary plate"
+    ],
+    "newOriginals": 4,
+    "newAnatomicalIllustrations": 0,
+    "state": "Private artwork candidates awaiting Creative Director, commercial-rights and applicable clinical-context review",
+    "record": "docs/page-artwork-studies/IMPLEMENTATION.md",
+    "ledger": "docs/page-artwork-studies/RIGHTS_AND_CLINICAL_LEDGER.md",
+    "P02TypographicCoverPreserved": true,
+    "closedComedoneReplacement": "Blocked until clinician-approved anatomical specification",
+    "acceptedExperiencesRebuilt": false
   }
 }

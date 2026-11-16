@@ -174,3 +174,11 @@
 [data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme=pigment] { --v9-stage: #e6cb9d; }
 [data-v5-cinematic] [data-v8-directory] [data-art-theme=pigment] .v9-subject-study { left: 0; top: 20%; width: 100%; height: 52%; }
 [data-art-theme=pigment] .v9-collage-layer { left: 8% !important; top: 0 !important; width: 17% !important; height: 95% !important; transform: rotate(-5deg) !important; }
+/* Dock clearance comes from spacing, never smaller clinical text. Native focus/anchor scrolling respects it. */
+@media(max-width:700px) {
+ html:has([data-v9-concerns]) { scroll-padding-bottom: calc(90px + env(safe-area-inset-bottom,0px)); }
+ [data-v9-concerns] a,[data-v9-concerns] input,[data-v9-concerns] select { scroll-margin-bottom: calc(90px + env(safe-area-inset-bottom,0px)); }
+ [data-v9-concerns] .v4-catalogue-cover { gap: 8px; }
+ [data-v9-concerns] .v9-concern-physician figcaption { padding-top: 4px; }
+ [data-v9-concerns] .v4-catalogue-groups section:first-child [data-v4-directory-entry]:first-of-type { margin-top: 0; }
+}

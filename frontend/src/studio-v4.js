@@ -45,6 +45,8 @@ if(root){
   mountVisualPilots(root, moving);
  }).catch(() => {});
  const visitLeaf = root.querySelector('[data-v4-visit-leaf]');
+ const pageArtwork = root.querySelector('[data-page-artwork]');
+ if(pageArtwork) import('./studio-v4-page-artwork.js').then(({mountPageArtwork})=>mountPageArtwork(pageArtwork,root,moving)).catch(()=>{});
  const clinicalFolio = root.querySelector('[data-v7-folio]');
  if (clinicalFolio) import('./studio-v4-clinical-folio.js').then(({ mountClinicalFolio }) => {
   mountClinicalFolio(clinicalFolio, root, moving);
