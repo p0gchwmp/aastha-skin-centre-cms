@@ -8,6 +8,7 @@ from home.studio_v4_page_artwork import WIDTHS, enabled as page_artwork_enabled
 
 ROUTE = '/blog/cystic-acne/'
 ORIGINAL = 'E-weight-and-space.png'
+ALTERNATIVE = 'E2-the-narrow-bearing.png'
 PREFIX = '/__cystic-artwork/'
 
 
@@ -23,6 +24,10 @@ def artwork_for(context):
         return None
     sets = {kind: ', '.join(f'{PREFIX}{w}.{kind} {w}w' for w in WIDTHS) for kind in ('webp', 'avif')}
     mobile = {kind: ', '.join(f'{PREFIX}{w}.{kind} {w}w' for w in WIDTHS if w <= 800) for kind in sets}
+    candidate = getattr(settings, 'STUDIO_V4_CYSTIC_CANDIDATE', 'E1')
+    layout = getattr(settings, 'STUDIO_V4_CYSTIC_LAYOUT', 'A')
+    if candidate not in {'E1', 'E2'} or layout not in {'A', 'B'}:
+        return None
     return {
         'key': 'cystic', 'title': 'Weight and Space', 'medium': 'Imagined ceramic still life',
         'placement': 'cover', 'width': 1448, 'height': 1086,
@@ -33,6 +38,10 @@ def artwork_for(context):
         'avif_srcset': sets['avif'], 'mobile_avif_srcset': mobile['avif'],
         'preload_type': 'image/avif', 'preload_srcset': sets['avif'], 'mobile_preload_srcset': mobile['avif'],
         'full': PREFIX + '1448.webp', 'original_url': PREFIX + 'original.png',
+        'candidate': candidate, 'layout': layout,
+        **({'title': 'The Narrow Bearing · E2',
+            'alt': 'A faceted charcoal mass spans a large angular opening, with a slender ivory pointed arch meeting its underside and the ground.'} if candidate == 'E2' else {}),
+        **({'sizes': '(max-width: 700px) calc(100vw - 44px), (max-width: 1100px) calc(100vw - 88px), 50vw'} if layout == 'B' else {}),
     }
 
 
@@ -40,7 +49,11 @@ def serve(request, width=None, extension='webp'):
     if not enabled(request) or (width is not None and width not in WIDTHS) or extension not in {'webp', 'avif'}:
         raise Http404
     root = Path(settings.STUDIO_V4_CYSTIC_ARTWORK_ROOT)
-    file = root / 'originals' / ORIGINAL if width is None else root / 'renditions' / f'cystic-{width}.{extension}'
+    candidate = getattr(settings, 'STUDIO_V4_CYSTIC_CANDIDATE', 'E1')
+    if candidate not in {'E1', 'E2'}:
+        raise Http404
+    original = ALTERNATIVE if candidate == 'E2' else ORIGINAL
+    file = root / 'originals' / original if width is None else root / 'renditions' / f'cystic-{width}.{extension}'
     if not file.is_file():
         raise Http404
     response = FileResponse(file.open('rb'), content_type='image/png' if width is None else f'image/{extension}')

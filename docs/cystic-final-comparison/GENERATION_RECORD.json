@@ -1,0 +1,30 @@
+{
+  "candidate": "E2",
+  "title": "The Narrow Bearing",
+  "provider": "OpenAI",
+  "tool": "image_gen.imagegen (built-in)",
+  "backendModel": "Not exposed by runtime; no model/version inferred.",
+  "recordedAtUtc": "2026-11-16 21:09:09 UTC",
+  "generationCalls": 1,
+  "automaticRefinementCalls": 0,
+  "inputImages": [],
+  "prompt": "Use case: photorealistic-natural.\nAsset type: one original commissioned editorial sculpture photograph, landscape 4:3, for a sophisticated art-led publication. Text-to-image only, no image inputs.\n\nSubject: a monumental, hand-built near-black fired-clay sculpture with a striking asymmetrical upright silhouette, containing an unexpectedly delicate chalk-ivory architectural support. The massive dark body rises on an integral thick left foot, folds diagonally overhead into a deep irregular faceted shoulder, and cantilevers to the right. Its shape is tall, angular and emphatically volumetric, NOT a flat slab or shelf. A large sharply cut trapezoidal opening through the lower body makes negative space its defining feature. Inside that opening, a very slender ivory pointed arch with two tapering, subtly bowed ceramic ribs meets the underside of the overhanging mass. Its tiny crown-to-mass contact and grounded feet are visible and physically plausible. First read: enormous dark weight and a bold void. Closer read: the impossibly delicate-looking but continuous architectural support bearing within it. No separate rectangular plinth; the sculpture and arch stand directly on the ground. One coherent object, not stacked product props.\n\nCraft: materially convincing matte fired clay, minute mineral inclusions, subtle hand-tooled facets, slightly imperfect intentional edges, real thickness and rich directional-light texture. The delicate ivory support is finely crafted mineral ceramic, not bone, teeth or skin. Clear contact shadows, credible gravity, no floating elements. Keep the sculpture's entire silhouette, both grounded feet, whole opening and cast shadow inside the frame with controlled negative space.\n\nArt direction: strong near-black and ivory contrast, a barely forest-green dark ground and restrained neutral ivory backdrop falling into deep shadow. No decorative beige or tan studio sweep. An off-centre three-quarter view, close and monumental yet with the full object visible; low directional side light enters the opening and exposes the small pale support as the visual reveal. Large dark planes retain fine matte detail. Original editorial tension, not generic gallery product photography. No glossy CGI, pristine plastic geometry, theatrical glowing rim or fantasy levitation.\n\nExclusions: no ordinary slab-on-block arrangement, flat tabletop, rectangular pedestal, spheres, biomorphic lumps, cysts, nodules, acne lesions, skin, pores, anatomy, teeth, bone, medical diagrams, patients, medical devices, procedures, extraction, healing or treatment results. No text, logo, watermark, copied reference artwork or named-artist imitation. This is an imagined architectural artwork, not a real device or a clinical explanation. Produce exactly one image from these original text instructions.",
+  "parameters": {
+    "transparent_background": false
+  },
+  "nativeSource": "C:/Users/GIGABYTE/.codex/generated_images/01a1c57a-b934-7823-930f-7de7221db6b9/exec-dbaa385f-1100-4a50-b346-79b71b95902e.png",
+  "workspaceOriginal": "audit-artifacts/cystic-final-comparison-2026-11-17/artwork/originals/E2-the-narrow-bearing.png",
+  "sha256": "c4b8e48a25ebf60aa65f9b9b55670b420e725f32f22f9cd3af14e1c218bac16a",
+  "dimensions": {
+    "width": 1448,
+    "height": 1086
+  },
+  "postProcessing": "None on the native PNG. Complete-frame responsive encodings only.",
+  "E1": {
+    "title": "Weight and Space",
+    "sourceCheckpoint": "58dd1322a3ffd8dd6fdcf860eb7d52eaa99a7449",
+    "sha256": "2b70799cf173558e05c389843712e5c1b2944964854f787f8375069a7bf35e65",
+    "status": "Preserved; engineering accepted, final artwork not selected."
+  },
+  "approval": "Private comparison only; owner, commercial rights, medical context and publication pending."
+}

@@ -13,6 +13,17 @@ class CysticArtworkBoundaryTests(SimpleTestCase):
     def request(self, path=ROUTE, host='localhost'):
         return RequestFactory().get(path, HTTP_HOST=host)
 
+    def test_comparison_choices_are_settings_only_and_original_stays_default(self):
+        context = {'request': self.request(ROUTE + '?candidate=E2&layout=B'), 'page': SimpleNamespace(slug='cystic-acne'), 'complete_family': 'article'}
+        self.assertEqual(artwork_for(context)['candidate'], 'E1')
+        self.assertEqual(artwork_for(context)['layout'], 'A')
+        with override_settings(STUDIO_V4_CYSTIC_CANDIDATE='E2', STUDIO_V4_CYSTIC_LAYOUT='B'):
+            self.assertEqual(artwork_for(context)['candidate'], 'E2')
+            self.assertEqual(artwork_for(context)['layout'], 'B')
+        with override_settings(STUDIO_V4_CYSTIC_CANDIDATE='unknown'):
+            self.assertIsNone(artwork_for(context))
+            with self.assertRaises(Http404): serve(self.request())
+
     def test_exact_route_slug_family_and_default_off_boundary(self):
         context = {'request': self.request(), 'page': SimpleNamespace(slug='cystic-acne'), 'complete_family': 'article'}
         self.assertEqual(artwork_for(context)['key'], 'cystic')

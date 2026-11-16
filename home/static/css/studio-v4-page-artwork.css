@@ -102,3 +102,15 @@
  .v10-art-study--cystic figcaption { display: block; }
  .v10-art-study--cystic figcaption > p { margin-block: 12px; }
 }
+
+/* Private final comparison: the same full-frame image, with a more immediate desktop balance. */
+[data-cystic-candidate=E2] .v10-art-window { background: #1b271f; }
+@media(min-width:1101px) {
+ .v4-reading-cover.v5-reading-cover:has([data-cystic-layout=B]) { grid-template-columns: minmax(0,.86fr) minmax(0,1.14fr); column-gap: 40px; align-items: start; }
+ .v4-reading-cover:has([data-cystic-layout=B]) .v4-reading-intro { align-self: center; padding-bottom: 80px; }
+ .v4-reading-cover.v5-reading-cover:has([data-cystic-layout=B]) h1 { font-size: clamp(2.3rem,3.7vw,3.6rem); }
+ .v10-art-study--cystic[data-cystic-layout=B] { display: block; }
+ .v10-art-study--cystic[data-cystic-layout=B] figcaption { grid-template-columns: .9fr 1.1fr; gap: 12px 22px; }
+ .v10-art-study--cystic[data-cystic-layout=B] .v10-art-imprint cite { font-size: 1.45rem; }
+ .v10-art-study--cystic[data-cystic-layout=B] .v10-art-actions { grid-column: 1 / -1; }
+}

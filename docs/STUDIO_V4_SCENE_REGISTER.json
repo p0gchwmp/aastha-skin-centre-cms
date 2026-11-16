@@ -2014,5 +2014,28 @@
     ],
     "newLibraries": 0,
     "acceptedExperiencesRebuilt": false
+  },
+  "privateCysticFinalComparison": {
+    "baseline": "58dd1322a3ffd8dd6fdcf860eb7d52eaa99a7449",
+    "engineeringAndPhotography": "Accepted; unchanged except focused comparison settings/layout",
+    "freshGenerationCalls": 1,
+    "candidates": {
+      "E1": {
+        "preserved": true,
+        "selected": false,
+        "creativeScore": 19
+      },
+      "E2": {
+        "title": "The Narrow Bearing",
+        "sha256": "c4b8e48a25ebf60aa65f9b9b55670b420e725f32f22f9cd3af14e1c218bac16a",
+        "creativeScore": 25,
+        "status": "Recommend for private final owner selection; clinical and commercial rights holds"
+      }
+    },
+    "creativeThreshold": 24,
+    "scoreMaximum": 30,
+    "recommendation": "E2 with desktop B; original phone reading order",
+    "record": "docs/cystic-final-comparison/CREATIVE_COMPARISON.md",
+    "productionActivation": false
   }
 }
