@@ -7,7 +7,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from home.studio_v4_page_artwork import STUDIES, WIDTHS
+from home.studio_v4_page_artwork import STUDIES, WIDTHS, AVIF_STUDIES
 
 
 def main():
@@ -23,11 +23,16 @@ def main():
                    'original_sha256': hashlib.sha256(original.read_bytes()).hexdigest(), 'renditions': []}
             for width in WIDTHS:
                 file = art / 'renditions' / f'{key}-{width}.webp'
-                image.resize((width, round(width * image.height / image.width)), Image.Resampling.LANCZOS).save(file, 'WEBP', quality=80, method=6)
+                resized = image.resize((width, round(width * image.height / image.width)), Image.Resampling.LANCZOS)
+                resized.save(file, 'WEBP', quality=74 if key in AVIF_STUDIES and width<=800 else 80, method=6)
                 row['renditions'].append({'file': file.name, 'width': width, 'bytes': file.stat().st_size, 'sha256': hashlib.sha256(file.read_bytes()).hexdigest()})
+                if key in AVIF_STUDIES:
+                    file = art / 'renditions' / f'{key}-{width}.avif'
+                    resized.save(file, 'AVIF', quality=45 if width<=800 else 60, speed=6)
+                    row['renditions'].append({'file': file.name, 'width': width, 'bytes': file.stat().st_size, 'sha256': hashlib.sha256(file.read_bytes()).hexdigest()})
             manifest.append(row)
     (art / 'renditions.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
-    print('Four original PNGs preserved; 24 proportionate responsive WebP renditions. Cropping is nondestructive CSS framing.')
+    print('Four original PNGs preserved; 32 WebP renditions and 16 AVIF print renditions. Cropping is nondestructive CSS framing.')
 
 
 if __name__ == '__main__':

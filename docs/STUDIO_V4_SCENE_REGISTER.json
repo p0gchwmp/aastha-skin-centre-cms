@@ -1978,6 +1978,8 @@
     "ledger": "docs/page-artwork-studies/RIGHTS_AND_CLINICAL_LEDGER.md",
     "P02TypographicCoverPreserved": true,
     "closedComedoneReplacement": "Blocked until clinician-approved anatomical specification",
-    "acceptedExperiencesRebuilt": false
+    "acceptedExperiencesRebuilt": false,
+    "responsiveDelivery": "A/C native AVIF with WebP fallback,700/800px steps,800px phone cap and matched responsive preloads; masters unchanged",
+    "finalEvidence": "audit-artifacts/page-artwork-final-review"
   }
 }

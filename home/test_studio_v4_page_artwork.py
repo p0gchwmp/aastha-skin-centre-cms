@@ -42,6 +42,7 @@ class PageArtworkBoundaryTests(SimpleTestCase):
             Path(root, 'renditions').mkdir()
             Path(root, 'originals').mkdir()
             Path(root, 'renditions/eczema-640.webp').write_bytes(b'private fixture')
+            Path(root, 'renditions/eczema-700.avif').write_bytes(b'private AVIF fixture')
             Path(root, 'originals/A-shelter-in-the-weather.png').write_bytes(b'private fixture original')
             for width, kind in [(640, 'image/webp'), (None, 'image/png')]:
                 response = serve(self.request(), 'eczema', width)
@@ -49,6 +50,12 @@ class PageArtworkBoundaryTests(SimpleTestCase):
                 self.assertEqual(response['X-Robots-Tag'], 'noindex, nofollow')
                 self.assertTrue(response['Cache-Control'].startswith('private'))
                 response.close()
+            response = serve(self.request(), 'eczema', 700, 'avif')
+            self.assertEqual(response['Content-Type'], 'image/avif')
+            self.assertEqual(response['X-Robots-Tag'], 'noindex, nofollow')
+            response.close()
+            with self.assertRaises(Http404):
+                serve(self.request(), 'laser-hair', 700, 'avif')
             with override_settings(STUDIO_V4_PAGE_ARTWORK_REVIEW=False):
                 with self.assertRaises(Http404):
                     serve(self.request(), 'eczema', 640)

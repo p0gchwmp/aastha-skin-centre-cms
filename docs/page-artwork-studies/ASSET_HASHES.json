@@ -9,20 +9,62 @@
       {
         "file": "eczema-320.webp",
         "width": 320,
-        "bytes": 30772,
-        "sha256": "c419ff047d25d66b00d16fd6b32a006edc22b913b99326add4dc105dcc372a9e"
+        "bytes": 25562,
+        "sha256": "d874bafbde1571a2548567564ea3dd1f802af6ad51906417131b7aa552e713bd"
+      },
+      {
+        "file": "eczema-320.avif",
+        "width": 320,
+        "bytes": 10659,
+        "sha256": "93aaf0726784f5a5505ad302867b34d095a5baeba740d5169667b916b49a900a"
       },
       {
         "file": "eczema-480.webp",
         "width": 480,
-        "bytes": 69626,
-        "sha256": "cc69a00ada2728b1a50c064734472ff82fc89d4fc893e5d5a2a9da462b614245"
+        "bytes": 59426,
+        "sha256": "3364ddb1a5d23df311461919aefa6fdaaa0038c167f84a4fe531c954cc9628c1"
+      },
+      {
+        "file": "eczema-480.avif",
+        "width": 480,
+        "bytes": 24119,
+        "sha256": "0f7331719577f80307547b212cb6860553771ed069faf149dc32f5c3bd6731dd"
       },
       {
         "file": "eczema-640.webp",
         "width": 640,
-        "bytes": 125690,
-        "sha256": "f2a0446ba73505ba584fcf84703d47bf319ee5416c0f249907e57297a4ad5d1a"
+        "bytes": 106062,
+        "sha256": "eb8ab0621c331bd5fa4114190c5ac90938c6bef642320101914ce2d3af028ec0"
+      },
+      {
+        "file": "eczema-640.avif",
+        "width": 640,
+        "bytes": 44102,
+        "sha256": "e28a68f5cad1e8177ed14034fcc99d793dc34e7d8fd504e85fa28f4d172c6bf0"
+      },
+      {
+        "file": "eczema-700.webp",
+        "width": 700,
+        "bytes": 128832,
+        "sha256": "3a3e827e0ba7fb0c823917cfd69fa5f1860f66c06fc5a166f636e4cec751f3d6"
+      },
+      {
+        "file": "eczema-700.avif",
+        "width": 700,
+        "bytes": 53828,
+        "sha256": "9818e1789604033e5ea16119d0ee8e6f7a5fd3ea754f5753a3837e8fe7c3983f"
+      },
+      {
+        "file": "eczema-800.webp",
+        "width": 800,
+        "bytes": 168890,
+        "sha256": "db332ba25106cf53180e3d005fc6058b5710f5023b82b27660f3bb8a3baa1f00"
+      },
+      {
+        "file": "eczema-800.avif",
+        "width": 800,
+        "bytes": 70260,
+        "sha256": "bc154c4ccaf73aed6f1bdff0b645e3e20d769dcf7f40d1c132dae20153420366"
       },
       {
         "file": "eczema-960.webp",
@@ -31,16 +73,34 @@
         "sha256": "6365fca36e7093a9f46062fba6ddebee33c3ac05c3525c930d859ec554ecff93"
       },
       {
+        "file": "eczema-960.avif",
+        "width": 960,
+        "bytes": 170361,
+        "sha256": "b010acfd5fd8a73ed605c78cc4d8a6d240e91dcac0807cfbcfdaef4e00e9c0c6"
+      },
+      {
         "file": "eczema-1280.webp",
         "width": 1280,
         "bytes": 454248,
         "sha256": "dc216b12a0d23f6270aea31ec66c3c98f2b0eb932d40f1cc35bac586d380b177"
       },
       {
+        "file": "eczema-1280.avif",
+        "width": 1280,
+        "bytes": 268553,
+        "sha256": "aad5b75def6dfd17e77b4de80589e2b5c8c0ebc63c7fc947709d0c7422b2c7f7"
+      },
+      {
         "file": "eczema-1448.webp",
         "width": 1448,
         "bytes": 563340,
         "sha256": "1a5485eb34a3a61bf8baea802ed30a23d1fa343850b6438ad0c8f31550c3c607"
+      },
+      {
+        "file": "eczema-1448.avif",
+        "width": 1448,
+        "bytes": 324746,
+        "sha256": "0deab7be08fd655f23439a06b069103e110bbc6755ff88a40f182f3b72e8d10f"
       }
     ]
   },
@@ -68,6 +128,18 @@
         "width": 640,
         "bytes": 22458,
         "sha256": "3e0b343764224a672655fb38adc6f13cb3f9de30391205df5ee5697317d8fc57"
+      },
+      {
+        "file": "laser-hair-700.webp",
+        "width": 700,
+        "bytes": 26050,
+        "sha256": "886d2383363a7f93fbbec607c0324fa6a33c0ff8832de936b576557c5837cb4f"
+      },
+      {
+        "file": "laser-hair-800.webp",
+        "width": 800,
+        "bytes": 32338,
+        "sha256": "f06a47b3b63641faedeccd4efd71b29ceb406e0808ab510feb43105afbd4cb2f"
       },
       {
         "file": "laser-hair-960.webp",
@@ -99,20 +171,62 @@
       {
         "file": "oily-acne-320.webp",
         "width": 320,
-        "bytes": 19452,
-        "sha256": "4b3929cd1085358662ab62f5e98b55ebe52edf8a98a95f0a4b2ae0834e8a8d05"
+        "bytes": 15442,
+        "sha256": "5f2d001268d2e54708629fdce309a701e22a5c538b7b99ccf70b20fe4aeac6da"
+      },
+      {
+        "file": "oily-acne-320.avif",
+        "width": 320,
+        "bytes": 7202,
+        "sha256": "e807d875ab8feb42c01abb0a574c58be553bcbef5448e2d6823cec2a3793c477"
       },
       {
         "file": "oily-acne-480.webp",
         "width": 480,
-        "bytes": 46112,
-        "sha256": "0a5db41cbd25a88967549a5e56eab665b972edeaf5e38fa0ab2659f7e04f4191"
+        "bytes": 36452,
+        "sha256": "bb1a71fc336777da78ae8714f7933dbdbebf6b0193896687ade26187d71ec7ff"
+      },
+      {
+        "file": "oily-acne-480.avif",
+        "width": 480,
+        "bytes": 16431,
+        "sha256": "1274e96b947f2c88341d75a9481d127c970a32706d395e5a474a67e2e781b819"
       },
       {
         "file": "oily-acne-640.webp",
         "width": 640,
-        "bytes": 85906,
-        "sha256": "c5694e44cd4c6eeb52ae7a378e017e5a599998bbc4d4d2d59fc775dff2d99ca5"
+        "bytes": 69292,
+        "sha256": "e215876f4cab79d82bb6f22c950d7baeb3c300d4bac14812ce4faee3611bc964"
+      },
+      {
+        "file": "oily-acne-640.avif",
+        "width": 640,
+        "bytes": 29807,
+        "sha256": "2bf5a3c6102a8338d499e024ff1ba0c291360e0cfa9d0b5a8718a6bd47746b92"
+      },
+      {
+        "file": "oily-acne-700.webp",
+        "width": 700,
+        "bytes": 85224,
+        "sha256": "485900124d3a533d0b3c07cb77441b96d2e6e1e2ce92b954d77957440992551b"
+      },
+      {
+        "file": "oily-acne-700.avif",
+        "width": 700,
+        "bytes": 37227,
+        "sha256": "081f1ae186e7495981b3917cbcd5bd24cc2ae72969dc7adcbaae04d64dbbc0d0"
+      },
+      {
+        "file": "oily-acne-800.webp",
+        "width": 800,
+        "bytes": 115356,
+        "sha256": "9111f60922f8fbba474f0681364f562b67e06f44621a3ed6b0c1528ccd8155fc"
+      },
+      {
+        "file": "oily-acne-800.avif",
+        "width": 800,
+        "bytes": 49892,
+        "sha256": "f049441075fd36ccee47e0be1a8d9d744dac18bf08069c0605fe645e1e1f35bd"
       },
       {
         "file": "oily-acne-960.webp",
@@ -121,16 +235,34 @@
         "sha256": "fc9c506538fee07b69eead1508720c8008ba56ae25af7e2328ac43882b17e9fd"
       },
       {
+        "file": "oily-acne-960.avif",
+        "width": 960,
+        "bytes": 138226,
+        "sha256": "709f55f1c84a2ef4eae325d4dafdc3e9fbbe65c57a0958163639ddfd2bbce5ba"
+      },
+      {
         "file": "oily-acne-1280.webp",
         "width": 1280,
         "bytes": 369416,
         "sha256": "f42684d3018f396671486a13dda90a91a5fef3fcf7c7290ab35492339bfb7426"
       },
       {
+        "file": "oily-acne-1280.avif",
+        "width": 1280,
+        "bytes": 231998,
+        "sha256": "56d21dd5cc8953d79b6e0359404d4195f8635aaa99d635ce1c43aebfd846128d"
+      },
+      {
         "file": "oily-acne-1448.webp",
         "width": 1448,
         "bytes": 466808,
         "sha256": "d76ea0616470e2764f65bc5409afc6d2ddf8c61a5d54e78f392da7cf00e7d31e"
+      },
+      {
+        "file": "oily-acne-1448.avif",
+        "width": 1448,
+        "bytes": 287967,
+        "sha256": "08b2f2f430ba0a6a2b7796b1924765175ef89c637dde7ae652165444ee1fc56e"
       }
     ]
   },
@@ -158,6 +290,18 @@
         "width": 640,
         "bytes": 13436,
         "sha256": "6b3db3234b98bb481be4863557e5f7d9d39577584a860ae6a9e8f453916e42dd"
+      },
+      {
+        "file": "post-acne-700.webp",
+        "width": 700,
+        "bytes": 15708,
+        "sha256": "7f9ee001f696aa10b086e83870a70ad799580fac1d012a0e867b1fc58eac476b"
+      },
+      {
+        "file": "post-acne-800.webp",
+        "width": 800,
+        "bytes": 19910,
+        "sha256": "95c411cfbbe7dfe51a96acb4f789ee514a6bdb9400b30e7313894bbf712010f0"
       },
       {
         "file": "post-acne-960.webp",

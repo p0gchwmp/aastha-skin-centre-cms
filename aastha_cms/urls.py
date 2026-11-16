@@ -17,6 +17,7 @@ handler404 = home_views.page_not_found
 
 urlpatterns = [
     path("__page-artwork/<slug:key>-<int:width>.webp", serve_page_artwork),
+    path("__page-artwork/<slug:key>-<int:width>.avif", serve_page_artwork, {"extension": "avif"}),
     path("__page-artwork/<slug:key>/original.png", serve_page_artwork),
     path("__visual-pilot/<slug:key>-<int:width>.webp", serve_visual_pilot),
     path("__visual-pilot/<slug:key>-<int:width>.avif", serve_visual_pilot, {"extension": "avif"}),

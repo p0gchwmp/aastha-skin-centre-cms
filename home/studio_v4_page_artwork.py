@@ -6,7 +6,8 @@ from django.http import FileResponse, Http404
 
 from home.studio_v4_cinematic import enabled as cinematic_enabled
 
-WIDTHS = (320, 480, 640, 960, 1280, 1448)
+WIDTHS = (320, 480, 640, 700, 800, 960, 1280, 1448)
+AVIF_STUDIES = {'eczema', 'oily-acne'}
 STUDIES = {
     'eczema': {
         'route': '/treatments/eczema-atopic-dermatitis-treatment/', 'family': 'treatment',
@@ -59,24 +60,33 @@ def artwork_for(context):
 
 
 def asset(key):
+    mobile_widths = tuple(w for w in WIDTHS if w <= 800)
+    srcset = ', '.join(f'/__page-artwork/{key}-{w}.webp {w}w' for w in WIDTHS)
+    mobile_srcset = ', '.join(f'/__page-artwork/{key}-{w}.webp {w}w' for w in mobile_widths)
+    avif = ', '.join(f'/__page-artwork/{key}-{w}.avif {w}w' for w in WIDTHS) if key in AVIF_STUDIES else ''
+    mobile_avif = ', '.join(f'/__page-artwork/{key}-{w}.avif {w}w' for w in mobile_widths) if key in AVIF_STUDIES else ''
     return {
         **STUDIES[key], 'key': key, 'width': 1448, 'height': 1086,
         'src': f'/__page-artwork/{key}-640.webp',
-        'srcset': ', '.join(f'/__page-artwork/{key}-{w}.webp {w}w' for w in WIDTHS),
+        'srcset': srcset, 'mobile_srcset': mobile_srcset,
+        'avif_srcset': avif, 'mobile_avif_srcset': mobile_avif,
+        'preload_type': 'image/avif' if avif else 'image/webp',
+        'preload_srcset': avif or srcset, 'mobile_preload_srcset': mobile_avif or mobile_srcset,
         'full': f'/__page-artwork/{key}-1448.webp',
         'original_url': f'/__page-artwork/{key}/original.png',
     }
 
 
-def serve(request, key, width=None):
-    if not enabled(request) or key not in STUDIES or (width is not None and width not in WIDTHS):
+def serve(request, key, width=None, extension='webp'):
+    if (not enabled(request) or key not in STUDIES or (width is not None and width not in WIDTHS)
+            or extension not in {'webp', 'avif'} or (extension == 'avif' and key not in AVIF_STUDIES)):
         raise Http404
     root = Path(settings.STUDIO_V4_PAGE_ARTWORK_ROOT)
     file = root / ('originals' if width is None else 'renditions') / (
-        STUDIES[key]['original'] if width is None else f'{key}-{width}.webp')
+        STUDIES[key]['original'] if width is None else f'{key}-{width}.{extension}')
     if not file.is_file():
         raise Http404
-    response = FileResponse(file.open('rb'), content_type='image/png' if width is None else 'image/webp')
+    response = FileResponse(file.open('rb'), content_type='image/png' if width is None else f'image/{extension}')
     response['Cache-Control'] = 'private, max-age=3600'
     response['X-Robots-Tag'] = 'noindex, nofollow'
     return response
