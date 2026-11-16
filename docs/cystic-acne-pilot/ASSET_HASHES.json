@@ -1,0 +1,120 @@
+{
+  "original": "E-weight-and-space.png",
+  "sha256": "2b70799cf173558e05c389843712e5c1b2944964854f787f8375069a7bf35e65",
+  "width": 1448,
+  "height": 1086,
+  "renditions": [
+    {
+      "file": "cystic-320.webp",
+      "width": 320,
+      "height": 240,
+      "bytes": 3406,
+      "sha256": "5d606c8718b8a2fd6b1190df7e76af72124d595ae2b546d857a3052c96a5161c"
+    },
+    {
+      "file": "cystic-320.avif",
+      "width": 320,
+      "height": 240,
+      "bytes": 3330,
+      "sha256": "49cc5fab88b4bdd042ad5986a3f9e320272528bdbc14e64e44b31f523bce9126"
+    },
+    {
+      "file": "cystic-480.webp",
+      "width": 480,
+      "height": 360,
+      "bytes": 6992,
+      "sha256": "0c3a97332322c4a721023d4b18ffccd6d2a8a221465d2d071ff41cc3195f4981"
+    },
+    {
+      "file": "cystic-480.avif",
+      "width": 480,
+      "height": 360,
+      "bytes": 6477,
+      "sha256": "4a6dd64b9d8bf69d28077cd64f857665d94b7edcfe34c6977fdaa30980a48c57"
+    },
+    {
+      "file": "cystic-640.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 12610,
+      "sha256": "3e8245e42c20e56f15d1768c16eb2a111056160d91fd10475beaa29e1539007c"
+    },
+    {
+      "file": "cystic-640.avif",
+      "width": 640,
+      "height": 480,
+      "bytes": 11890,
+      "sha256": "556493a30cf76c222b994e1d61ae22e924212f823f6931cd9156fe4d9e6170c0"
+    },
+    {
+      "file": "cystic-700.webp",
+      "width": 700,
+      "height": 525,
+      "bytes": 15602,
+      "sha256": "069f2de37161cff95d8d52dc1db53b05152b7c445bf098912f75731ee7bf076b"
+    },
+    {
+      "file": "cystic-700.avif",
+      "width": 700,
+      "height": 525,
+      "bytes": 14392,
+      "sha256": "f1d34a0f47c636807c2024a164712fce4d691eadbaad435b85227e8d048811f9"
+    },
+    {
+      "file": "cystic-800.webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 21114,
+      "sha256": "71972e5e3e11570cb7c9c6c968e7af7233132c0417b7d6a77cac19b377c770af"
+    },
+    {
+      "file": "cystic-800.avif",
+      "width": 800,
+      "height": 600,
+      "bytes": 19364,
+      "sha256": "1d281be61f6b3bfdddcfe5ee755e8d6251030459229d0f7942f6d470018c7239"
+    },
+    {
+      "file": "cystic-960.webp",
+      "width": 960,
+      "height": 720,
+      "bytes": 31772,
+      "sha256": "c4d635da46d8990598c66577a7fbcc2cbb2e4c5274f5562a557a13834dfc1be1"
+    },
+    {
+      "file": "cystic-960.avif",
+      "width": 960,
+      "height": 720,
+      "bytes": 28749,
+      "sha256": "961b3c01a987c2dce434e2c81555ec87da16cbd765a5a0d7dc4a175755b08713"
+    },
+    {
+      "file": "cystic-1280.webp",
+      "width": 1280,
+      "height": 960,
+      "bytes": 57650,
+      "sha256": "2256d11425a34ce82e9be5088b3857f5b84c566fe96cc1e75664f2bf434d834e"
+    },
+    {
+      "file": "cystic-1280.avif",
+      "width": 1280,
+      "height": 960,
+      "bytes": 51895,
+      "sha256": "43675bf37eed82ebd91313cb67dbac4abb36dfabf3e921a8833ff25f8ba79ec8"
+    },
+    {
+      "file": "cystic-1448.webp",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 73362,
+      "sha256": "d0389b2b8b92486d5cc00bc4e1191fbf6ea6baa9acb38fdeaddc66e26cceca58"
+    },
+    {
+      "file": "cystic-1448.avif",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 65994,
+      "sha256": "15c801df68100f4231d68cdd4d123d2514734facd533f53487e02b5dcbd75115"
+    }
+  ]
+}

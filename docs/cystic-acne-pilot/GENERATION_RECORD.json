@@ -1,0 +1,24 @@
+{
+  "title": "Weight and Space",
+  "study": "Cystic Acne /blog/cystic-acne/",
+  "provider": "OpenAI",
+  "tool": "image_gen.imagegen (built-in)",
+  "backendModel": "Not exposed by the built-in runtime; no model/version inferred.",
+  "recordedAtUtc": "2026-11-16 20:04:23 UTC",
+  "inputImages": [],
+  "copyrightReferenceInputs": false,
+  "prompt": "Use case: photorealistic-natural\nAsset type: original fine-art editorial still-life plate for an international art publication; landscape 4:3 composition.\nPrimary request: \"Weight and Space\" — one substantial, physically crafted charcoal ceramic slab resting on a small warm chalk-coloured architectural plinth. The slab has an original powerful asymmetrical silhouette, broad slightly irregular planes, a subtly bevelled broken-looking edge and believable thickness. It is monolithic and planar, never a sphere or a lump. A deep undercut shadow under its offset overhang conveys actual weight, with believable contact between slab and pedestal.\nScene/backdrop: a quiet seamless warm-chalk gallery ground and backdrop, no identifiable premises. The complete small plinth, its foot, and the whole cast shadow must remain visible, with deliberate breathing room on all sides. Arrange the sculptural mass off centre, a restrained low three-quarter viewpoint revealing its thickness and top plane. The image itself contains no typography; negative space serves the composition, not a product-ad copy block.\nStyle/medium: premium photographic still life of an imagined hand-built fired ceramic object, museum-commission editorial quality. Mature, memorable, tactile, specific; convincing natural photographic surface, not polished digital sculpture. Subtle fired-clay speckling, mineral mottling, fine hand-worked edge imperfections and matte grazing-light texture; enough surface variation to invite close inspection, without cracks resembling wounds. The chalk plinth has an honest fine-grained mineral finish.\nLighting/mood: subtle directional side light, soft but intentional falloff, rich near-black density with visible material detail, a deep forest-green cast in the shadows, warm chalk highlights. Quiet, concentrated, sculptural. No dramatic glowing rim or coloured light beam.\nPalette: warm chalk, near-black charcoal, restrained forest-green shadow and subtle natural material variation.\nComposition constraints: strong asymmetric mass and deliberate negative space; entire sculpture, complete plinth and shadow contained in the frame. Landscape 4:3 master, also readable as a complete composition on a narrow mobile screen.\nExclusions: no skin, pores, cysts, nodules, acne lesions, biological tissue, anatomy, diagrams, exaggerated spherical lump, extraction, healing, treatment-result symbolism, patients or other people, medical equipment, devices, brands, text or watermarks. No glossy CGI, generic corporate 3D illustration, floating object, paper collage, copied reference artwork or imitation of a named artist. Generate from these original text instructions only; no image inputs.",
+  "parameters": {
+    "transparent_background": false
+  },
+  "nativeOutput": "C:/Users/GIGABYTE/.codex/generated_images/01a1c57a-b934-7823-930f-7de7221db6b9/exec-57295edd-556d-41e8-bdc5-340c543eb9a5.png",
+  "workspaceMaster": "audit-artifacts/cystic-acne-pilot-2026-11-17/artwork/originals/E-weight-and-space.png",
+  "sha256": "2b70799cf173558e05c389843712e5c1b2944964854f787f8375069a7bf35e65",
+  "nativeDimensions": {
+    "width": 1448,
+    "height": 1086
+  },
+  "generationCalls": 1,
+  "postGenerationEditing": "None. Native PNG copied byte-for-byte; responsive encodings resize the complete frame.",
+  "disposition": "Private candidate only; owner, commercial-rights and medical-context/publication decisions pending."
+}

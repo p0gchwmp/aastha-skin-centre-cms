@@ -84,3 +84,21 @@
  .v10-art-dialog-image.is-texture img { max-height: none; }
 }
 @media(prefers-reduced-motion:reduce) { .v10-art-window img { transform: none !important; } }
+
+/* Weight and Space: one publication plate below its existing article introduction. */
+.v4-reading-cover.v5-reading-cover:has([data-page-artwork=cystic]) { grid-template-columns: minmax(0,1fr); row-gap: 28px; }
+.v4-reading-cover:has([data-page-artwork=cystic]) .v4-reading-intro { max-width: 760px; }
+.v4-reading-cover:has([data-page-artwork=cystic]) h1 { max-width: none; margin-bottom: 18px; }
+.v10-art-study--cystic { display: grid; grid-template-columns: minmax(0,1fr) 240px; gap: 28px; align-items: end; }
+.v10-art-study--cystic .v10-art-window { aspect-ratio: 4 / 3; background: #cbb99b; }
+.v10-art-study--cystic .v10-art-window img { object-fit: contain; }
+.v10-art-study--cystic figcaption { padding-block: 18px; }
+@media(max-width:1100px) {
+ .v10-art-study--cystic { display: block; }
+ .v10-art-study--cystic figcaption { grid-template-columns: 1fr 1fr; column-gap: 28px; }
+ .v10-art-study--cystic .v10-art-actions { grid-column: 1 / -1; }
+}
+@media(max-width:700px) {
+ .v10-art-study--cystic figcaption { display: block; }
+ .v10-art-study--cystic figcaption > p { margin-block: 12px; }
+}

@@ -1,0 +1,55 @@
+# Independent visual critique — Cystic Acne / Weight and Space
+
+17 November 2026. Independent reviewer of the single new pilot, separate from its generation and implementation. Review base: `ec2e60ac9ab2ceb64df503db7a9140e82016b5ac`, branch `codex/aastha-v4-completion`, with the new pilot present as local work. This is an art-direction assessment for private human selection, not owner selection, clinician approval, rights clearance or permission to publish.
+
+## Inspected inputs and limits
+
+- The approved assignment: `C:/Users/GIGABYTE/.codex/attachments/d739b1e3-74ad-4c3a-ba6c-711455797aa5/Pasted text.txt`, including its single-candidate scope and artistic quality gate.
+- `AGENTS.md`, the complete `docs/AASTHA_2_0_CREATIVE_DEVELOPMENT_BRIEF.md`, `docs/OMNIRUSH_HANDOFF_2026-10-19.md` and `EDITORIAL_V37_ROLLOUT.md`; Priority 3 in `docs/curated-visual-expansion/SIX_BRIEFS.md`; the prior `docs/page-artwork-studies/INDEPENDENT_REVIEW.md`.
+- The actual native master: `audit-artifacts/cystic-acne-pilot-2026-11-17/artwork/originals/E-weight-and-space.png`, 1448 × 1086. Independently calculated SHA-256: `2b70799cf173558e05c389843712e5c1b2944964854f787f8375069a7bf35e65`, matching the recorded source hash.
+- Every supplied actual Wagtail screenshot in both `audit-artifacts/cystic-acne-pilot-2026-11-17/before/` and `after/`: `opening-1440.png`, `opening-768.png`, `opening-390.png`, `opening-320.png`, `cystic-1440.png`, `cystic-768.png`, `cystic-390.png` and `cystic-320.png` — sixteen frames in total.
+- The actual `artwork/renditions/cystic-800.webp` and `cystic-1448.webp`, compared visually with the native master. The image viewer rejected `cystic-800.avif` as unsupported; neither AVIF rendition was directly inspected. Page captures were reviewed as rendered evidence, but their selected image format was not independently established by this reviewer.
+- `home/studio_v4_cystic_artwork.py`, `docs/cystic-acne-pilot/GENERATION_PROMPT.txt`, `GENERATION_RECORD.json` and `ASSET_HASHES.json`.
+- As an internal craft comparison, the previous native masters `audit-artifacts/page-artwork-studies/artwork/originals/A-shelter-in-the-weather.png`, `B-measured-light.png` and `C-surface-and-rhythm.png`.
+
+The six owner-supplied look-only reference originals were not provided to this reviewer or directly inspected. The earlier independent report records their unavailable original paths; this review does not turn that historical search into a new search or claim a side-by-side match. No external art-magazine commission or museum artwork was independently browsed for this critique. The applicable benchmark is the owner's written standard, supplemented by the inspected internal A/B/C masters. Originality below means a visual judgment of this candidate, not a copyright search or legal finding. The generation record reports one text-only call with no image inputs; I did not witness or repeat generation.
+
+This is screenshot and source-contract review. I did not independently operate the live page, measure Lighthouse/CLS, run keyboard or screen-reader journeys, test no-JavaScript behavior, inspect physical devices or verify browser-toolbar zoom. Those require separate technical evidence. Only this report was written; no artwork, application source or other deliverable was changed.
+
+## Artwork: convincing material, restrained invention
+
+The slab is a real visual proposition rather than a placeholder texture. Its low left tip, rising back-right plane and uneven front edge produce a recognisable asymmetrical silhouette. The small rectangular support is placed off centre beneath the mass, and the long low cast shadow counterbalances it. The complete plinth and shadow are visible in the native frame. The dark contact region reads as weight bearing on a support, rather than a floating generic object.
+
+Material handling is the strongest feature. Matte mineral mottling, warm specks, variable edge thickness and slight hand-worked irregularity give the slab a plausible fired or stone-like surface. The plinth's fine porous grain differs from the ceramic instead of reusing one surface everywhere. Side light reveals the thickness without glossy highlights or a theatrical glowing rim. There is no obvious repeated texture seam, impossible contact, watermark or extraneous generated object visible at the inspected scale.
+
+The result is quieter and more austere than A's directional carved landscape, B's red resin/charcoal rhythm and C's sweeping intaglio currents. That distinction gives the batch useful range. It also exposes the candidate's limitation: a dark ceramic object on a pale block against a seamless backdrop is familiar gallery-still-life grammar. The unusual overhang provides specificity, but the image alone does not demonstrate the radical originality implied by “museum commission.” I would describe it as a credible, carefully composed editorial candidate, not certify it as exceptional because the prompt requested that quality.
+
+The palette is warmer and browner than an almost-white chalk interpretation of the brief. The backdrop and plinth lean sand/ochre; charcoal is earthy, with restrained green in the shadow. It remains coherent with the warm publication page, but an owner seeking a crisper chalk/near-black contrast may find this too earthen. That is a selection question, not a rendering fault. The slab can also read as a broken ceramic vessel fragment or shallow tray rather than a monumental monolith. It remains planar, materially substantial and clearly unlike the prohibited spherical lump.
+
+## Relationship to the clinical article
+
+This is a better editorial fit than the previous shared glass-and-light image. The earlier artwork's luminous diagonal beam suggests laser optics and provides no particular identity for a cystic-acne reading chapter. The new object gives the chapter a considered, sober atmosphere without inventing a lesion photograph, clinical device or treatment demonstration.
+
+Its relevance is editorial, not explanatory. The artwork does not teach a reader to recognise cystic acne and should not be sold as doing so. The page's actual title, clinical introduction, byline and reading link do that work. “Weight and Space” supplies a visual pause after them. It would be misleading to relabel the slab's thickness as acne depth, its roughness as scarring, its shadow as hidden inflammation or its support as treatment protection.
+
+I see no explicit skin, pores, nodule, extraction, healing sequence or result imagery. The rough dark surface is mineral/ceramic in context; the complete architectural plinth is helpful evidence of an art object. Nevertheless, proximity to a disease heading can create associations beyond the author's intention. The honest caption calls it an imagined, generated conceptual still life and explicitly denies cyst, depth, mechanism and outcome meanings. Retain that clarity. It reduces ambiguity; it cannot substitute for Dr. Cheena Langer's contextual judgment. No medical-context approval is given here.
+
+## Actual Wagtail composition and phone reading
+
+The desktop after-frame turns the artwork into a substantial landscape plate with a narrow, lower-aligned caption at its right. This is materially different from the previous narrow art-right jacket. The image aligns with the article's left reading edge; title and introduction remain an independent, legible opening. The plinth, complete silhouette and cast shadow survive the placement.
+
+There is a deliberate tradeoff: at 1440px the right half above the image is largely empty, and the initial 900px viewport shows only the beginning of the plate. At 768px the image and caption form a longer stacked opening, pushing later section links below the earlier page's position. The visible reading link remains before the art. These are pacing choices, not evidence of lost article access. The owner should choose whether the slower, more exhibition-like opening earns its space beside a serious medical guide.
+
+Phone presentation is stronger than before. In the supplied 390px and 320px frames the full title, introduction, author and reading link precede the optional art. The image occupies approximately 260px and 207px of height respectively, rather than the earlier tall glass poster. The low tip, raised back, whole support and leftward shadow remain identifiable without an awkward crop. No text/image overlap or visible horizontal clipping appears in the inspected compositions.
+
+The fixed contact dock intersects the inspection-control area at the particular scroll positions captured in the phone opening screenshots. A still frame does not establish that the control is inaccessible: it may scroll fully above the dock. I therefore do not report a confirmed obstruction or keyboard pass. That interaction needs the implementation agent's actual scroll/focus evidence. The artwork caption is legible in the longer opening captures; the initial phone viewport ends before the full caption, so the material itself must continue to read as art without depending on immediate disclaimer visibility.
+
+The inspected WebP renditions preserve composition, broad colour relationships and the contact shadow. Fine native grain becomes softer, especially at 800px, but the hand-worked surface and distinct plinth texture survive. I found no major visible banding, contour damage or change of material identity. This conclusion covers those two WebP files and the supplied screenshots, not direct AVIF decoding or colour-calibrated print reproduction.
+
+## Defects, decisions and recommendation
+
+**No major visual defect requiring a replacement candidate or placement correction is established by the inspected inputs.** The full-object framing, controlled phone height, clinical reading order and conceptual caption meet the core visual intent of the approved pilot. This conclusion does not clear untested interaction, performance or accessibility requirements.
+
+The remaining creative questions are substantive but subjective: whether the familiar ceramic-gallery language is memorable enough for this owner's ambition; whether the sand-coloured lighting is sufficiently chalk-like; whether the slab feels like a substantial authored sculpture rather than a vessel fragment; and whether the generous desktop/tablet pacing improves this article. Resolve those with this actual candidate and page captures, not an unsupported claim that it already equals international museum work.
+
+**Recommendation: show this single candidate for explicit private owner selection; retain the clinical-context and commercial-rights holds.** It is credible enough to review, and materially better suited to this article than its reused glass predecessor. I do not recommend automatic approval, mass replacement generation, or broader artwork rollout on the strength of this critique. If the owner rejects its degree of invention, record that decision and obtain a focused revision brief before producing another candidate. No public release, push, deployment or production CMS mutation is authorized by this report.

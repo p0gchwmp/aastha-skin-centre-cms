@@ -12,10 +12,14 @@ from home import views as home_views
 from home.studio_v4_cinematic import serve_candidate
 from home.studio_v4_visual_pilots import serve as serve_visual_pilot
 from home.studio_v4_page_artwork import serve as serve_page_artwork
+from home.studio_v4_cystic_artwork import serve as serve_cystic_artwork
 
 handler404 = home_views.page_not_found
 
 urlpatterns = [
+    path("__cystic-artwork/<int:width>.webp", serve_cystic_artwork),
+    path("__cystic-artwork/<int:width>.avif", serve_cystic_artwork, {"extension": "avif"}),
+    path("__cystic-artwork/original.png", serve_cystic_artwork),
     path("__page-artwork/<slug:key>-<int:width>.webp", serve_page_artwork),
     path("__page-artwork/<slug:key>-<int:width>.avif", serve_page_artwork, {"extension": "avif"}),
     path("__page-artwork/<slug:key>/original.png", serve_page_artwork),

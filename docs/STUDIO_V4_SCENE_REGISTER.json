@@ -1996,5 +1996,23 @@
       "post-acne"
     ],
     "creativeRecommendationsRecord": "docs/curated-visual-expansion/DECISIONS.md"
+  },
+  "privateCysticArtworkBatch": {
+    "baseline": "ec2e60ac9ab2ceb64df503db7a9140e82016b5ac",
+    "scope": "One Cystic Acne original artwork and authentic two-branch photography preparation",
+    "route": "/blog/cystic-acne/",
+    "title": "Weight and Space",
+    "record": "docs/cystic-acne-pilot/IMPLEMENTATION.md",
+    "nativeMasterSha256": "2b70799cf173558e05c389843712e5c1b2944964854f787f8375069a7bf35e65",
+    "artworkProductionCalls": 1,
+    "status": "Private candidate; owner selection, commercial rights and clinical context pending",
+    "photoStatus": "Neither branch photo received or approved; existing nullable hero_image contracts preserved",
+    "otherProductionQueued": [
+      "Acne-Like Eruptions",
+      "Psoriasis",
+      "Fractional CO2"
+    ],
+    "newLibraries": 0,
+    "acceptedExperiencesRebuilt": false
   }
 }
