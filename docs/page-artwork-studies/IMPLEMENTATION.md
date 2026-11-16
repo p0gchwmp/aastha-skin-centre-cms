@@ -1,5 +1,7 @@
 # Four private page-specific editorial studies
 
+Technical implementation and responsive optimization were accepted at `e370a00` on17 November2026. [Newer creative recommendations](../curated-visual-expansion/DECISIONS.md) are separate: A/C advance to private owner selection; B remains conditional; D's proposed placement is held and the asset archived. The original implementation description below records the reviewed milestone. Its masters, derivatives and evidence are preserved; no new artwork or performance cycle is part of the coverage-planning handoff.
+
 Baseline: `f3fe598cb4345fab5fd81c51f4fd9c31f971d4b1`, accepted by the owner for private development. Existing committed and uncommitted work is preserved. No accepted experience is restarted. This collection contains exactly four text-only image-generation requests and four original PNGs.
 
 | Study / real Wagtail destination | Visual job and composition | Responsive / motion choice |

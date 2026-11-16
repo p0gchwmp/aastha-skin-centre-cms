@@ -1980,6 +1980,21 @@
     "closedComedoneReplacement": "Blocked until clinician-approved anatomical specification",
     "acceptedExperiencesRebuilt": false,
     "responsiveDelivery": "A/C native AVIF with WebP fallback,700/800px steps,800px phone cap and matched responsive preloads; masters unchanged",
-    "finalEvidence": "audit-artifacts/page-artwork-final-review"
+    "finalEvidence": "audit-artifacts/page-artwork-final-review",
+    "technicalAcceptance": {
+      "checkpoint": "e370a00b0d273ee88c12ff637d47116e00d5d220",
+      "date": "2026-11-17",
+      "scope": "Technical implementation and responsive-image optimization only"
+    },
+    "creativeRecommendations": {
+      "A": "Advance to private owner creative selection",
+      "B": "Retain private; review beam/blade/medical-equipment associations",
+      "C": "Advance to private owner creative selection",
+      "D": "Hold proposed placement; archive; preserve typographic cover"
+    },
+    "currentPlacementHold": [
+      "post-acne"
+    ],
+    "creativeRecommendationsRecord": "docs/curated-visual-expansion/DECISIONS.md"
   }
 }

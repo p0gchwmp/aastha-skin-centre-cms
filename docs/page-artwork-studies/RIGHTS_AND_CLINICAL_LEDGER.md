@@ -1,5 +1,7 @@
 # Rights and clinical-context register
 
+**17 November update:** technical milestone `e370a00` accepted. The separate [Creative Director recommendations](../curated-visual-expansion/DECISIONS.md) advance A/C to private owner selection, retain B subject to beam/blade/equipment association review, and hold D's proposed placement. D is now archive-only in the current private page flow; the typographic cover stays. The original proposed-mockup description below is historical. Commercial rights and medical-context clearance remain pending for all four.
+
 All four new originals are private review candidates. Placement acceptance is separate from artwork, commercial-rights and clinical-context approval. Built-in image generation did not expose the model identifier, seed or provider-internal generation settings; no invented values are recorded. Text prompts, local generated-output paths, original dimensions and SHA-256 hashes are preserved.
 
 | ID | Original / provenance | Intended association and risk | Required decisions |

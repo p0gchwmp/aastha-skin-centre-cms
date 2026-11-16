@@ -34,6 +34,8 @@ STUDIES = {
         'sizes': '(max-width: 700px) calc(100vw - 44px), (max-width: 1100px) 56vw, 56vw',
     },
     'post-acne': {
+        # Creative Director decision, 17 November: archive the asset; hold this placement.
+        'placement_enabled': False,
         'route': '/blog/post-acne-dark-marks/', 'family': 'article',
         'title': 'The Colour That Remains', 'original': 'D-the-colour-that-remains.png',
         'medium': 'Pigment contact-print study', 'placement': 'band',
@@ -53,6 +55,8 @@ def artwork_for(context):
     if not enabled(request) or not page:
         return None
     for key, study in STUDIES.items():
+        if not study.get('placement_enabled', True):
+            continue
         if (request.path == study['route'] and page.slug == study['route'].strip('/').split('/')[-1]
                 and context.get('complete_family') == study['family']):
             return asset(key)

@@ -34,7 +34,23 @@ export function mountPageArtwork(figure, root, canMove) {
     const engineInstance=await engine();
     if(!disposed&&token===revision&&dialog.open&&canMove()&&engineInstance)engineInstance.fromTo(full,{opacity:.65},{opacity:1,duration:.35,ease:'power2.out',clearProps:'opacity'});
   },{signal});
-  dialog.querySelector('[data-page-art-close]').addEventListener('click',()=>dialog.close(),{signal});
+  const closeButton=dialog.querySelector('[data-page-art-close]');
+  closeButton.addEventListener('click',()=>dialog.close(),{signal});
+  // Native momentum scrolling can suppress click after delivering touchend to Close.
+  // A stationary single-finger tap is still the same explicit close command.
+  let closeTouch;
+  closeButton.addEventListener('touchstart',event=>{
+    const touch=event.touches.length===1?event.touches[0]:null;
+    closeTouch=touch?{id:touch.identifier,x:touch.clientX,y:touch.clientY}:null;
+  },{passive:true,signal});
+  closeButton.addEventListener('touchcancel',()=>{closeTouch=null},{signal});
+  closeButton.addEventListener('touchend',event=>{
+    const start=closeTouch;closeTouch=null;
+    const touch=start&&[...event.changedTouches].find(t=>t.identifier===start.id);
+    if(!touch||Math.hypot(touch.clientX-start.x,touch.clientY-start.y)>10)return;
+    if(event.cancelable)event.preventDefault();
+    dialog.close();
+  },{passive:false,signal});
   dialog.addEventListener('close',()=>{++revision;gsap?.killTweensOf(full);full.style.removeProperty('opacity');fit();if(!disposed)opener.focus({preventScroll:true})},{signal});
   texture.addEventListener('click',()=>{const active=!viewport.classList.contains('is-texture');fit();if(active){viewport.classList.add('is-texture');texture.setAttribute('aria-pressed','true');texture.textContent='Fit complete artwork';viewport.focus({preventScroll:true})}},{signal});
   const motion=()=>{gsap?.killTweensOf(full);full.style.removeProperty('opacity');sync()};

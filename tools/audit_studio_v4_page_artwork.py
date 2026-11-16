@@ -30,7 +30,7 @@ def main():
         for selector in ['[data-v4-directory-entry] h3 a','.v4-reading-intro a','.st-reading-contents nav a']:
             assert [(a.get_text(' ',strip=True),a.get('href'))for a in before.select(selector)]==[(a.get_text(' ',strip=True),a.get('href'))for a in after.select(selector)],(route,selector)
         images=after.select('[data-page-artwork]')
-        expected=[key for key,s in STUDIES.items()if s['route']==route]
+        expected=[key for key,s in STUDIES.items()if s['route']==route and s.get('placement_enabled',True)]
         assert len(images)==len(expected),(route,len(images),expected)
         if route=='/blog/whiteheads/':assert not images
         rows.append({'route':route,'clinical_prose_metadata_schema_accepted_components_equal':True,'page_artwork':expected})

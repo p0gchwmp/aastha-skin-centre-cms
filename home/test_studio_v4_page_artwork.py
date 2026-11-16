@@ -26,7 +26,11 @@ class PageArtworkBoundaryTests(SimpleTestCase):
     def test_only_exact_published_page_and_family_receive_artwork(self):
         for key, study in STUDIES.items():
             context = {'request': self.request(study['route']), 'page': SimpleNamespace(slug=study['route'].strip('/').split('/')[-1]), 'complete_family': study['family']}
-            self.assertEqual(artwork_for(context)['key'], key)
+            selected = artwork_for(context)
+            if study.get('placement_enabled', True):
+                self.assertEqual(selected['key'], key)
+            else:
+                self.assertIsNone(selected)
             context['complete_family'] = 'directory'
             self.assertIsNone(artwork_for(context))
             context['complete_family'] = study['family']
@@ -60,7 +64,8 @@ class PageArtworkBoundaryTests(SimpleTestCase):
                 with self.assertRaises(Http404):
                     serve(self.request(), 'eczema', 640)
 
-    def test_p02_is_complemented_and_all_studies_are_non_anatomical(self):
+    def test_p02_is_retained_while_post_acne_study_is_archived(self):
         self.assertEqual(STUDIES['post-acne']['placement'], 'band')
+        self.assertFalse(STUDIES['post-acne']['placement_enabled'])
         self.assertEqual(len(STUDIES), 4)
         self.assertNotIn('whiteheads', STUDIES)
