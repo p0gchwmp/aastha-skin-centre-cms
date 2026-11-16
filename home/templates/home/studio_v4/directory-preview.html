@@ -3,10 +3,12 @@
       {% v4_topic guide as first_topic %}{% v4_subject_keys as v4_subject_keys %}
       <aside class="v4-catalogue-preview" data-v4-directory-preview aria-label="Guide preview" data-v4-scene="I03">
         {% if cinematic_review %}
+          {% if visual_pilots %}{% include "home/studio_v4/visual-pilots/discovery.html" %}{% else %}
           {% v5_editorial first_topic.key as editorial %}
           <a data-v5-preview-image-link href="{% pageurl guide %}" aria-label="{% if visual_pilots %}A Field of Possibilities. {% endif %}Read {{ guide.title|studio_short }}">
-            {% if visual_pilots %}{% include "home/studio_v4/visual-pilots/discovery.html" %}{% else %}{% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 960px) 90vw, 34vw' %}{% endif %}
+            {% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 960px) 90vw, 34vw' %}
           </a>
+          {% endif %}
         {% else %}
         <div class="v4-catalogue-mark v4-subject--{{ first_topic.key }}" data-v4-directory-plate aria-hidden="true">
           <span>Guide index</span>

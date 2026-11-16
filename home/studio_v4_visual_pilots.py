@@ -3,6 +3,37 @@ from pathlib import Path
 from django.conf import settings
 from django.http import FileResponse,Http404
 from home.studio_v4_cinematic import enabled as cinematic_enabled
+# Published section identifiers, not the first guide's inferred subject.
+# Unknown future sections deliberately keep the complete collage.
+CATEGORY_THEMES = {
+ 'treatments': {
+  'medical-dermatology': ('medical', ''),
+  'acne-scars-and-resurfacing': ('acne', ''),
+  'pigmentation-and-laser-treatments': ('laser', 'pigment'),
+  'hair-and-scalp-treatments': ('hair', ''),
+  'aesthetic-and-anti-ageing': ('aesthetic', ''),
+  'minor-procedures-and-dermato-surgery': ('medical', ''),
+  'all-guides': ('collection', ''),
+ },
+ 'conditions': {
+  'acne-pimples-and-scars': ('acne', ''),
+  'pigmentation-and-colour-changes': ('pigment', ''),
+  'itching-allergy-and-inflammatory-rashes': ('medical', ''),
+  'fungal-and-other-skin-infections': ('medical', ''),
+  'hair-scalp-and-unwanted-hair': ('hair', ''),
+  'moles-growths-nails-and-minor-procedures': ('medical', ''),
+  'scars-texture-and-skin-quality': ('aesthetic', ''),
+  'childrens-dermatology': ('medical', ''),
+ },
+}
+# Existing physician/concern shortcuts create these published synthetic sections.
+CONCERN_LINK_THEMES = {key:(key,'') for key in ('acne','pigment','hair','medical','laser','aesthetic')}
+
+def category_theme(kind, key):
+ from home.studio_v4_cinematic import editorial_image
+ theme, companion = CATEGORY_THEMES.get(kind, {}).get(key, CONCERN_LINK_THEMES.get(key, ('collection', '')))
+ return {'key': theme, 'companion_key': companion, 'study': editorial_image(theme),
+         'companion': editorial_image(companion), 'mapped': key in CATEGORY_THEMES.get(kind, {}) or key in CONCERN_LINK_THEMES}
 ASSETS={
  'exhibition':{'title':'The Loom of Light','alt':'Conceptual ivory silk pleats unfolding into dark threads on forest and rose cloth.','width':1942,'height':809,'widths':(320,480,640,960,1280,1600,1920)},
  'discovery':{'title':'A Field of Possibilities','alt':'Original printed collage of wine contours, pigment veils, black filaments, woven paper, mineral planes and plum paper.','width':1086,'height':1448,'widths':(320,480,640,700,800,960)},

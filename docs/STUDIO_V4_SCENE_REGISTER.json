@@ -1951,6 +1951,15 @@
     "artworkApproval": false,
     "clinicalIllustrationApproval": false,
     "record": "docs/premium-visual-pilots/IMPLEMENTATION.md",
-    "ledger": "docs/premium-visual-pilots/RIGHTS_AND_CLINICAL_LEDGER.md"
+    "ledger": "docs/premium-visual-pilots/RIGHTS_AND_CLINICAL_LEDGER.md",
+    "ownerReview": {
+      "checkpoint": "458c9c65c4e820068ea9c926eda43d607776141a",
+      "decision": "REVISE all three",
+      "correctionRecord": "docs/premium-visual-corrections/IMPLEMENTATION.md",
+      "clinicalLedger": "docs/premium-visual-corrections/RIGHTS_AND_CLINICAL_LEDGER.md",
+      "state": "Targeted private correction; exact verification is bound in the correction evidence report; Creative Director review pending",
+      "originalArtworksPreserved": true,
+      "newGeneratedArtworks": 0
+    }
   }
 }

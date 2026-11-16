@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from django.test import SimpleTestCase,RequestFactory,override_settings
 from django.http import Http404
-from home.studio_v4_visual_pilots import enabled,serve
+from home.studio_v4_visual_pilots import enabled,serve,category_theme
 from home.templatetags.studio_v4_visual_pilots import v8_article
 
 @override_settings(STUDIO_V4_CINEMATIC_REVIEW=True,STUDIO_V4_VISUAL_PILOTS=True,ALLOWED_HOSTS=['localhost','www.aasthaskincentre.in'])
@@ -33,3 +33,15 @@ class VisualPilotBoundaries(SimpleTestCase):
    self.assertTrue(v8_article(context));context['complete_family']='treatment';self.assertFalse(v8_article(context))
   context['complete_family']='article'
   with override_settings(STUDIO_V4_MEDICAL_ART_REVIEW=False):self.assertFalse(v8_article(context))
+ def test_published_category_wins_over_first_guide_subject(self):
+  self.assertEqual(category_theme('treatments','medical-dermatology')['key'],'medical')
+  combined=category_theme('treatments','pigmentation-and-laser-treatments')
+  self.assertEqual(combined['key'],'laser');self.assertEqual(combined['companion_key'],'pigment')
+  self.assertEqual(category_theme('treatments','minor-procedures-and-dermato-surgery')['key'],'medical')
+  self.assertEqual(category_theme('conditions','scars-texture-and-skin-quality')['key'],'aesthetic')
+  for key in ('acne','pigment','hair','medical','laser','aesthetic'):
+   self.assertEqual(category_theme('treatments',key)['key'],key)
+   self.assertTrue(category_theme('treatments',key)['mapped'])
+ def test_future_unmapped_category_keeps_whole_collage(self):
+  theme=category_theme('treatments','unreviewed-future-section')
+  self.assertEqual(theme['key'],'collection');self.assertFalse(theme['mapped']);self.assertIsNone(theme['study'])

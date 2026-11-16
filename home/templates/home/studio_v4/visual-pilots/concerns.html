@@ -1,0 +1,7 @@
+{% load editorial_studio %}{% studio_physician as directory_physician %}
+{% if directory_physician.photo %}
+<figure class="v9-concern-physician">
+  {% include "home/studio_v4/portrait-image.html" with physician=directory_physician portrait_sizes='(max-width: 700px) 86px, 210px' %}
+  <figcaption><span>Dermatologist-led care</span><a href="/dr-cheena-langer/">{{ directory_physician.name }}</a></figcaption>
+</figure>
+{% endif %}

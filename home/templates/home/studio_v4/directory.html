@@ -1,5 +1,5 @@
 {% load wagtailcore_tags editorial_studio editorial_studio_v4 studio_v4_cinematic studio_v4_visual_pilots %}{% v5_cinematic as cinematic_review %}{% v8_visual as visual_pilots %}
-<div class="v4-catalogue v4-catalogue--{{ page.index_kind }}" data-v4-directory{% if cinematic_review %} data-v5-directory{% endif %}{% if visual_pilots %} data-v8-directory{% endif %} data-v4-scene="I01">
+<div class="v4-catalogue v4-catalogue--{{ page.index_kind }}" data-v4-directory{% if cinematic_review %} data-v5-directory{% endif %}{% if visual_pilots %}{% if page.index_kind == 'conditions' %} data-v9-concerns{% else %} data-v8-directory{% endif %}{% endif %} data-v4-scene="I01">
   <header class="v4-catalogue-cover st-wrap">
     <div>
       <nav aria-label="Choose a directory">
@@ -23,6 +23,7 @@
         <p data-v4-directory-count role="status" hidden></p>
       </form>
     {% endif %}
+    {% if visual_pilots and page.index_kind == 'conditions' %}{% include "home/studio_v4/visual-pilots/concerns.html" %}{% endif %}
   </header>
   {% if complete_groups %}
     {% if cinematic_review %}{% v5_directory_lead complete_groups as opening_guide %}{% else %}{% v4_directory_lead complete_groups page.index_kind request.GET.concern as opening_guide %}{% endif %}
@@ -49,15 +50,16 @@
           </label>
         </div>
       </div>
-      {% if cinematic_review %}
-      <details class="v5-directory-disclosure" data-v5-preview-disclosure{% if visual_pilots %} open{% endif %}>
+      {% if cinematic_review and page.index_kind != 'conditions' or cinematic_review and not visual_pilots %}
+      <details class="v5-directory-disclosure" data-v5-preview-disclosure>
         <summary>{% if visual_pilots %}Artwork &amp; selected guide{% else %}Preview the selected guide{% endif %}{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</summary>
         {% include "home/studio_v4/directory-preview.html" %}
       </details>
       {% endif %}
       <div class="v4-catalogue-groups" data-v4-scene="I02">
         {% for group in complete_groups %}
-          <section id="{{ group.key }}" data-v4-directory-group>
+          {% v9_category page.index_kind group.key as category_art %}
+          <section id="{{ group.key }}" data-v4-directory-group{% if visual_pilots %} data-visual-theme="{{ category_art.key }}" data-visual-companion="{{ category_art.companion_key }}" data-visual-mapped="{{ category_art.mapped|yesno:'true,false' }}"{% if category_art.study %} data-study-src="{{ category_art.study.src }}" data-study-srcset="{{ category_art.study.srcset }}" data-study-alt="{{ category_art.study.alt }}" data-study-title="{{ category_art.study.title }}"{% endif %}{% if category_art.companion %} data-companion-src="{{ category_art.companion.src }}" data-companion-srcset="{{ category_art.companion.srcset }}" data-companion-alt="{{ category_art.companion.alt }}" data-companion-title="{{ category_art.companion.title }}"{% endif %}{% endif %}>
             <h2>{{ group.label }}</h2>
             {% if group.introduction %}<p class="v4-catalogue-summary">{{ group.introduction }}</p>{% endif %}
             {% for entry in group.entries %}

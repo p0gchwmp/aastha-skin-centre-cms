@@ -1,0 +1,9 @@
+<div class="v9-exhibition-controls">
+  <div><small>Published guide index</small><p data-v4-exhibit-current>{% if cinematic_review %}{{ exhibition_items.0.label }}{% else %}{{ content.exhibitions.0.title }}{% endif %}</p></div>
+  <progress data-v4-exhibit-progress max="{{ content.exhibitions|length }}" value="1" aria-label="Guide index position"></progress>
+  <div class="st-rail-controls" hidden>
+    <button type="button" data-rail-prev aria-label="Previous treatment">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
+    <p data-rail-status role="status">Treatment collection</p>
+    <button type="button" data-rail-next aria-label="Next treatment">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
+  </div>
+</div>

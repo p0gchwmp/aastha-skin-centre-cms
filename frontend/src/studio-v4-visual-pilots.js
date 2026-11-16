@@ -1,90 +1,114 @@
-// Artwork enhancement only. Published content, directory selection and booking keep their owners.
+// Artwork owns motion only. Wagtail directory selection, guide links and booking keep their owners.
 const mounted = new WeakMap();
-const frames = {acne:[1.85,23,27],pigment:[1.85,-22,27],hair:[1.85,23,0],medical:[1.85,-22,0],laser:[1.85,23,-27],aesthetic:[1.85,-22,-27]};
 export async function mountVisualPilots(root, canMove) {
   if (mounted.has(root)) return mounted.get(root);
   const abort = new AbortController(), signal = abort.signal;
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const hosts = [...root.querySelectorAll('[data-v8-pilot]')];
-  let disposed = false, gsap, engineLoad, raf = 0, top = 0, height = 1, tweens = new Map();
-  const revisions = new WeakMap();
-  const nativeStates = new WeakMap();
-  const exhibition = hosts.find(h => h.dataset.v8Pilot === 'exhibition');
-  const discovery = hosts.find(h => h.dataset.v8Pilot === 'discovery');
-  const medical = hosts.find(h => h.dataset.v8Pilot === 'medical');
-  let selected = null, detail = false;
-  const image = host => host?.querySelector('img');
-  const stop = () => { tweens.forEach(t => t.kill()); tweens.clear(); };
-  const engine = () => engineLoad ||= import('gsap').then(module => {
-    if (!disposed) {
-      gsap = module.gsap;
-      hosts.forEach(host => {
-        const target = image(host), state = nativeStates.get(target);
-        // Preserve percentage framing rather than decomposing it into pixels.
-        if (state) gsap.set(target, {x:0,y:0,...state});
-      });
-    }
+  const exhibition = hosts.find(h=>h.dataset.v8Pilot==='exhibition');
+  const discovery = hosts.find(h=>h.dataset.v8Pilot==='discovery');
+  const medical = hosts.find(h=>h.dataset.v8Pilot==='medical');
+  const dialog = medical?.querySelector('[data-v9-medical-dialog]');
+  const dialogImage = dialog?.querySelector('img');
+  const button = medical?.querySelector('[data-v8-detail]');
+  const study = discovery?.querySelector('[data-v9-study]');
+  const companion = discovery?.querySelector('[data-v9-companion]');
+  const targets = hosts.flatMap(h=>[...h.querySelectorAll('img')]);
+  const revisions = new WeakMap(), nativeStates = new WeakMap(), tweens = new Map();
+  let disposed=false,gsap,engineLoad,observer,raf=0,top=0,height=1,travel=0,selected=null,detail=false;
+  let artToken=0,artReady=true,signature='';
+  const image = host=>host?.matches('img')?host:host?.querySelector('[data-v8-collage],img');
+  const stop = ()=>{tweens.forEach(t=>t.kill());tweens.clear();};
+  const engine = ()=>engineLoad ||= import('gsap').then(module=>{
+    if(!disposed){gsap=module.gsap;targets.forEach(target=>{const state=nativeStates.get(target);if(state)gsap.set(target,{x:0,y:0,...state});});}
     return gsap;
-  }).catch(() => null);
-  const set = (host, values, animate) => {
-    if (disposed || !host) return;
-    const target = image(host);
-    const revision = (revisions.get(target) || 0) + 1;
-    revisions.set(target, revision);
-    if (!gsap) {
-      if (animate && canMove()) {
-        engine().then(() => {
-          // A newer selection, Pause or teardown wins over a pending import.
-          if (!disposed && revisions.get(target) === revision) set(host, values, !!gsap && canMove());
-        });
-      } else {
-        nativeStates.set(target, values);
-        target.style.transform = `translate(${values.xPercent || 0}%, ${values.yPercent || 0}%) scale(${values.scale ?? 1})`;
-        if (values.clipPath) target.style.clipPath = values.clipPath;
+  }).catch(()=>null);
+  const set = (host,values,animate)=>{
+    if(disposed||!host)return;
+    const target=image(host),revision=(revisions.get(target)||0)+1;revisions.set(target,revision);
+    if(!gsap){
+      if(animate&&canMove())engine().then(()=>{if(!disposed&&revisions.get(target)===revision)set(host,values,!!gsap&&canMove());});
+      else{
+        nativeStates.set(target,values);
+        target.style.transform=`translate(calc(${values.xPercent||0}% + ${values.x||0}px),calc(${values.yPercent||0}% + ${values.y||0}px)) scale(${values.scale??1})`;
+        if(values.clipPath)target.style.clipPath=values.clipPath;
+        if(values.opacity!==undefined)target.style.opacity=values.opacity;
       }
       return;
     }
-    tweens.get(target)?.kill();tweens.delete(target);
-    gsap.killTweensOf(target);
-    if (animate && canMove()) {
-      const tween = gsap.to(target, {...values,duration:.8,ease:'power3.inOut',overwrite:true,onComplete:()=>tweens.delete(target)});
-      tweens.set(target,tween);
-    } else gsap.set(target,values);
+    tweens.get(target)?.kill();tweens.delete(target);gsap.killTweensOf(target);
+    if(animate&&canMove()){
+      const tween=gsap.to(target,{...values,duration:.7,ease:'power3.out',overwrite:true,onComplete:()=>tweens.delete(target)});tweens.set(target,tween);
+    }else gsap.set(target,values);
   };
-  const frame = animate => {
-    const [scale,xPercent,yPercent] = selected?.full ? [1,0,0] : frames[selected?.key] || [1,0,0];
-    set(discovery,{scale,xPercent,yPercent},animate);
+  const settle = ()=>{set(study,{opacity:1,xPercent:0,yPercent:0,scale:1},false);set(companion,{opacity:1,xPercent:0,yPercent:0,scale:1},false);};
+  const load = async spec=>{
+    if(!spec)return;
+    const img=new Image();img.sizes='(max-width: 700px) 70vw, 25vw';img.srcset=spec.srcset;img.src=spec.src;
+    await img.decode();
   };
-  const scroll = () => {
-    raf = 0;
-    if (!exhibition || !gsap || disposed) return;
-    const p = Math.max(0,Math.min(1,(scrollY+innerHeight-top)/(height+innerHeight)));
-    // Mobile uses native horizontal exploration; never compete with a touch pan.
-    const active = canMove() && innerWidth > 700;
-    set(exhibition,{scale:active ? 1.075-p*.075 : 1,clipPath:active ? `inset(0 ${(1-p)*3}% 0 ${(1-p)*3}%)`:'inset(0 0% 0 0%)'},false);
+  const frame = animate=>{
+    if(!discovery)return;
+    const state=selected||{key:'collection',full:true,label:'Treatment collection'};
+    const key=state.full?'collection':state.key;
+    const next=JSON.stringify([key,state.label,state.study?.src,state.companion?.src]);
+    if(next===signature){if(artReady)settle();return;}
+    signature=next;const token=++artToken;artReady=false;settle();study.hidden=true;companion.hidden=true;
+    discovery.dataset.artTheme='collection';discovery.dataset.artPending='';
+    discovery.querySelector('[data-v9-art-category]').textContent=state.label;
+    const caption=discovery.querySelector('[data-v9-material-caption]');
+    caption.textContent='Original material collage · private review';
+    if(key==='collection'||!state.study){artReady=true;delete discovery.dataset.artPending;return;}
+    Promise.all([load(state.study),load(state.companion)]).then(()=>{
+      if(disposed||token!==artToken)return;
+      for(const [target,spec]of[[study,state.study],[companion,state.companion]]){
+        if(!spec)continue;
+        target.sizes='(max-width: 700px) 70vw, 25vw';target.srcset=spec.srcset;target.src=spec.src;target.alt=spec.alt;target.hidden=false;
+      }
+      discovery.dataset.artTheme=key;delete discovery.dataset.artPending;artReady=true;
+      caption.textContent=[state.study.title,state.companion?.title].filter(Boolean).join(' / ')+' · conceptual material studies · private review';
+      if(animate&&canMove()&&discovery.closest('details')?.open){
+        set(study,{opacity:.3,xPercent:12,yPercent:0,scale:.98},false);
+        if(state.companion)set(companion,{opacity:.3,xPercent:-8,yPercent:0,scale:.98},false);
+        set(study,{opacity:1,xPercent:0,yPercent:0,scale:1},true);
+        if(state.companion)set(companion,{opacity:1,xPercent:0,yPercent:0,scale:1},true);
+      }else settle();
+    }).catch(()=>{if(!disposed&&token===artToken){artReady=true;delete discovery.dataset.artPending;discovery.dataset.artTheme='collection';caption.textContent='Material study unavailable. The complete collage and published guides remain available.';}});
   };
-  const requestScroll = () => { if (!raf && !disposed) raf = requestAnimationFrame(scroll); };
-  const measure = () => { if (exhibition) {top=exhibition.getBoundingClientRect().top+scrollY;height=exhibition.offsetHeight;}requestScroll(); };
-  const sync = () => {stop();frame(false);set(medical,{scale:detail?1.32:1,xPercent:detail?8:0,yPercent:detail?8:0},false);if(exhibition && canMove() && !gsap)engine().then(requestScroll);requestScroll();};
-  const controller = {
-    snapshot:()=>({disposed,hosts:hosts.length,tweens:[...tweens.values()].filter(t=>t.isActive()).length,frame:raf,selected,detail,gsapReady:!!gsap}),
-    destroy:()=>{if(disposed)return;disposed=true;abort.abort();preference.removeEventListener('change',sync);cancelAnimationFrame(raf);raf=0;stop();hosts.forEach(h=>{if(gsap)gsap.killTweensOf(image(h));image(h).style.removeProperty('transform');image(h).style.removeProperty('clip-path');});if(button){button.hidden=true;button.setAttribute('aria-pressed','false');button.textContent='Inspect illustration detail';}mounted.delete(root);delete root.visualPilotsController;}
+  const scroll = ()=>{
+    raf=0;if(!exhibition||!gsap||disposed)return;
+    const p=Math.max(0,Math.min(1,(scrollY+innerHeight-top)/(height+innerHeight)));
+    const active=canMove()&&innerWidth>700;
+    set(exhibition,{x:active?-travel*p:0,xPercent:0,yPercent:0,scale:1,clipPath:'inset(0)'},false);
+  };
+  const requestScroll=()=>{if(!raf&&!disposed)raf=requestAnimationFrame(scroll);};
+  const measure=()=>{if(exhibition){top=exhibition.getBoundingClientRect().top+scrollY;height=exhibition.offsetHeight;travel=Math.max(0,image(exhibition).offsetWidth-exhibition.querySelector('.v8-panorama-window').clientWidth);}requestScroll();};
+  const sync=()=>{stop();frame(false);if(dialog?.open)set(dialogImage,{opacity:1,scale:1},false);if(exhibition&&canMove()&&!gsap)engine().then(requestScroll);requestScroll();};
+  const controller={
+    snapshot:()=>({disposed,hosts:hosts.length,tweens:[...tweens.values()].filter(t=>t.isActive()).length,frame:raf,selected,detail,artReady,artTheme:discovery?.dataset.artTheme,travel,gsapReady:!!gsap}),
+    destroy:()=>{
+      if(disposed)return;disposed=true;++artToken;abort.abort();preference.removeEventListener('change',sync);observer?.disconnect();cancelAnimationFrame(raf);raf=0;stop();
+      targets.forEach(target=>{if(gsap)gsap.killTweensOf(target);for(const property of['transform','clip-path','opacity'])target.style.removeProperty(property);});
+      if(dialog?.open)dialog.close();if(button){button.hidden=true;button.setAttribute('aria-expanded','false');}
+      mounted.delete(root);delete root.visualPilotsController;
+    }
   };
   mounted.set(root,controller);root.visualPilotsController=controller;
   root.addEventListener('studio:motion',sync,{signal});preference.addEventListener('change',sync);
   window.addEventListener('pagehide',e=>{if(!e.persisted)controller.destroy();},{signal});
-  if (discovery) {
-    const preview=discovery.closest('[data-v4-directory-preview]');
-    selected={key:preview.dataset.theme,full:!location.hash};
-    preview.addEventListener('studio:guide-preview',e=>{selected=e.detail;frame(e.detail.animate);},{signal});
+  if(discovery){const preview=discovery.closest('[data-v4-directory-preview]');selected=preview.guideArtSelection||{key:'collection',full:true,label:'Treatment collection'};preview.addEventListener('studio:guide-preview',e=>{selected=e.detail;frame(e.detail.animate);},{signal});}
+  if(button&&dialog){
+    button.hidden=false;
+    button.addEventListener('click',()=>{
+      dialogImage.srcset=dialogImage.dataset.srcset;dialogImage.src=dialogImage.dataset.src;
+      dialog.showModal();detail=true;button.setAttribute('aria-expanded','true');
+      if(canMove())set(dialogImage,{opacity:.5,scale:.96},false);
+      set(dialogImage,{opacity:1,scale:1},canMove());
+    },{signal});
+    dialog.querySelector('[data-v9-medical-close]').addEventListener('click',()=>dialog.close(),{signal});
+    dialog.addEventListener('close',()=>{detail=false;button.setAttribute('aria-expanded','false');set(dialogImage,{opacity:1,scale:1},false);if(button.isConnected)button.focus({preventScroll:true});},{signal});
   }
-  const button=medical?.querySelector('[data-v8-detail]');
-  if(button){button.hidden=false;button.addEventListener('click',()=>{detail=!detail;button.setAttribute('aria-pressed',String(detail));button.textContent=detail?'Return to full illustration':'Inspect illustration detail';set(medical,{scale:detail?1.32:1,xPercent:detail?8:0,yPercent:detail?8:0},true);},{signal});}
-  if(exhibition){window.addEventListener('scroll',requestScroll,{passive:true,signal});window.addEventListener('resize',measure,{passive:true,signal});}
-  // The panorama has continuous scroll choreography; directory/detail reading
-  // starts with native static transforms and loads GSAP only on an animated action.
-  if (exhibition && canMove()) await engine();
-  if(disposed)return controller;
-  sync();measure();
-  return controller;
+  if(exhibition){window.addEventListener('scroll',requestScroll,{passive:true,signal});window.addEventListener('resize',measure,{passive:true,signal});observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting))measure();},{rootMargin:'100px'});observer.observe(exhibition);}
+  if(exhibition&&canMove())await engine();
+  if(disposed)return controller;sync();measure();return controller;
 }

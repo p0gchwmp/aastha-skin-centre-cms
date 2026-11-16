@@ -70,3 +70,107 @@
  .v8-medical > a { display: inline-block; min-height: 44px; padding: 10px 0; }
 }
 @media (prefers-reduced-motion: reduce) { .v8-panorama-window img,.v8-discovery img,.v8-medical img { will-change: auto; } }
+/* Targeted owner corrections: category authority, distinct page families and full-art inspection. */
+[data-v5-cinematic] .v8-exhibition .st-section-intro { display: block; }
+.v9-exhibition-controls { display: grid; grid-template-columns: 1fr minmax(100px,180px) auto; gap: 28px; align-items: center; margin: 30px 0 24px; padding-top: 24px; border-top: 1px solid var(--st-line); }
+.v9-exhibition-controls small { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; }
+.v9-exhibition-controls [data-v4-exhibit-current] { margin: 8px 0 0; font-size: clamp(1.3rem,2vw,2rem); font-weight: 700; }
+.v9-exhibition-controls progress { width: 100%; }
+.v8-panorama-window { aspect-ratio: 2.1; }
+.v8-panorama-window img { width: 112%; max-width: none; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: left center; }
+[data-v8-directory] .v4-catalogue-preview { background: var(--st-paper); }
+[data-v8-directory] .v4-catalogue-preview .v8-art-source { background: var(--st-paper); }
+[data-v8-directory] .v4-catalogue-select select,[data-v9-concerns] .v4-catalogue-select select { background: var(--st-paper); }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery { --v9-stage: var(--st-paper); --v9-letter: var(--st-ink); background: var(--st-paper); }
+.v8-discovery-window { position: relative; background: var(--v9-stage); }
+.v9-collage-layer { position: absolute; inset: 0; }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery .v9-subject-study,
+[data-v5-cinematic] [data-v8-directory] .v8-discovery .v9-companion-study { position: absolute; object-fit: cover; max-height: none; border: 0; }
+.v9-art-category { position: absolute; left: 6%; bottom: 4%; max-width: 88%; padding: 6px 0; color: var(--v9-letter); background: var(--v9-stage); font: 700 clamp(1.2rem,2.1vw,2.15rem)/1.05 var(--st-display); }
+.v8-discovery[data-art-theme=collection] .v9-art-category { display: none; }
+.v8-discovery:not([data-art-theme=collection]) .v9-collage-layer { inset: auto; left: 57%; top: 4%; width: 43%; height: 82%; transform: rotate(8deg); }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery .v9-subject-study { left: 8%; top: 6%; width: 84%; height: 70%; }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery .v9-companion-study { left: 66%; top: 38%; width: 34%; height: 40%; }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme=acne] { --v9-stage: #5d243a; --v9-letter: #fcf8ef; }
+[data-v5-cinematic] [data-v8-directory] [data-art-theme=acne] .v9-subject-study { clip-path: ellipse(48% 46% at 50% 50%); }
+[data-art-theme=acne] .v9-collage-layer { left: 0 !important; top: 65% !important; width: 100% !important; height: 11% !important; transform: rotate(-8deg) !important; }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme=medical] { --v9-stage: #dce4d6; }
+[data-v5-cinematic] [data-v8-directory] [data-art-theme=medical] .v9-subject-study { left: 0; top: 0; width: 100%; height: 66%; }
+[data-art-theme=medical] .v9-collage-layer { left: 74% !important; top: 4% !important; width: 26% !important; height: 78% !important; transform: rotate(0deg) !important; }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme=hair] { --v9-stage: #132e2a; --v9-letter: #fcf8ef; }
+[data-v5-cinematic] [data-v8-directory] [data-art-theme=hair] .v9-subject-study { left: 30%; top: 0; width: 70%; height: 100%; }
+[data-art-theme=hair] .v9-collage-layer { left: 0 !important; top: 0 !important; width: 16% !important; height: 100% !important; transform: none !important; }
+[data-art-theme=hair] .v9-art-category { writing-mode: vertical-rl; transform: rotate(180deg); left: 19%; bottom: 6%; max-height: 85%; max-width: 24%; }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme=laser] { --v9-stage: #d4e0e2; }
+[data-v5-cinematic] [data-v8-directory] [data-art-theme=laser] .v9-subject-study { left: 6%; top: 9%; width: 68%; height: 66%; clip-path: polygon(0 5%,100% 0,100% 95%,0 100%); }
+[data-art-theme=laser] .v9-collage-layer { left: 2% !important; top: 2% !important; width: 96% !important; height: 10% !important; transform: rotate(3deg) !important; }
+[data-art-theme=laser] .v9-art-category { max-width: 94%; font-size: clamp(1.15rem,1.7vw,1.8rem); }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme=aesthetic] { --v9-stage: #402c38; --v9-letter: #fcf8ef; }
+[data-v5-cinematic] [data-v8-directory] [data-art-theme=aesthetic] .v9-subject-study { left: 6%; top: 3%; width: 88%; height: 73%; clip-path: ellipse(49% 48% at 50% 50%); }
+[data-art-theme=aesthetic] .v9-art-category { font-weight: 450; }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery figcaption { background: var(--st-paper); }
+[data-v9-concerns] .v4-catalogue-cover { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(230px,.8fr) 210px; gap: 35px; align-items: end; }
+[data-v9-concerns] .v4-catalogue-cover h1 { font-size: clamp(2.4rem,4vw,4.3rem); max-width: 15ch; }
+.v9-concern-physician { margin: 0; }
+.v9-concern-physician img { display: block; width: 100%; height: auto; }
+.v9-concern-physician figcaption { font-size: .73rem; line-height: 1.5; padding-top: 10px; }
+.v9-concern-physician figcaption span { display: block; }
+[data-v9-concerns] .v4-catalogue-spread { grid-template-columns: 250px minmax(0,1fr); gap: 48px; }
+[data-v9-concerns] .v4-catalogue-groups { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 25px 42px; }
+[data-v9-concerns] .v4-catalogue-groups section { margin: 0; }
+[data-v9-concerns] .v4-catalogue-groups h2 { font-size: clamp(1.7rem,2.4vw,2.6rem); }
+[data-v9-concerns][data-selected-category]:not([data-selected-category=""]) .v4-catalogue-groups { display: block; }
+.v9-illustration-dialog { width: min(94vw,1120px); max-width: none; max-height: 94svh; padding: 20px; border: 1px solid #b5a083; background: var(--st-paper); color: var(--st-ink); overscroll-behavior: contain; }
+.v9-illustration-dialog::backdrop { background: rgb(19 46 42 / .8); }
+.v9-illustration-dialog header { display: flex; align-items: start; justify-content: space-between; gap: 20px; margin-bottom: 14px; }
+.v9-illustration-dialog h2 { font: 600 clamp(1.25rem,3vw,2rem)/1.1 var(--st-display); margin: 0; }
+.v9-illustration-dialog p { font-size: .75rem; margin: 7px 0 0; }
+.v9-illustration-dialog button { flex: none; margin: 0; min-height: 44px; padding: 10px; font: inherit; font-size: .8rem; }
+.v9-illustration-dialog img { display: block; width: 100%; height: auto; max-height: calc(94svh - 130px); object-fit: contain; aspect-ratio: auto; }
+@media(max-width:1100px) and (min-width:701px) {
+ [data-v9-concerns] .v4-catalogue-cover { grid-template-columns: minmax(0,1fr) 155px; gap: 24px; }
+ [data-v9-concerns] .v4-catalogue-cover > div { grid-column: 1; }
+ [data-v9-concerns] .v4-catalogue-cover form { grid-column: 1; }
+ [data-v9-concerns] .v9-concern-physician { grid-column: 2; grid-row: 1 / 3; }
+ [data-v9-concerns] .v4-catalogue-spread { grid-template-columns: minmax(0,1fr); }
+}
+@media(max-width:960px) {
+ .v8-medical figcaption { grid-template-columns: minmax(0,1fr); }
+ .v8-medical strong { justify-self: start; }
+ .v8-medical cite { font-size: 1.12rem; }
+}
+@media(max-width:700px) {
+ .v8-panorama-window { aspect-ratio: auto; }
+ .v8-panorama-window img { width: 960px; height: 400px; }
+ .v9-exhibition-controls { grid-template-columns: minmax(0,1fr) auto; gap: 15px; }
+ .v9-exhibition-controls progress { grid-column: 1; }
+ .v9-exhibition-controls .st-rail-controls { grid-column: 2; grid-row: 1 / 3; }
+ .v8-discovery-window { aspect-ratio: 1.1; }
+ [data-v9-concerns] .v4-catalogue-cover { grid-template-columns: minmax(0,1fr) 86px; gap: 18px; padding-top: 18px; }
+ [data-v9-concerns] .v4-catalogue-cover > div { grid-column: 1 / -1; }
+ [data-v9-concerns] .v4-catalogue-cover h1 { font-size: clamp(1.8rem,7.6vw,2.1rem); margin-block: 12px; line-height: 1.07; }
+ [data-v9-concerns] .v4-catalogue-cover .st-lede { font-size: .87rem; line-height: 1.6; }
+ [data-v9-concerns] .v4-catalogue-cover form { grid-column: 1; }
+ [data-v9-concerns] .v9-concern-physician { grid-column: 2; align-self: center; }
+ .v9-concern-physician figcaption { font-size: .61rem; }
+ .v9-concern-physician figcaption span { display: none; }
+ [data-v9-concerns] .st-search-input { gap: 5px; }
+ [data-v9-concerns] .v4-catalogue-spread,[data-v9-concerns] .v4-catalogue-groups { grid-template-columns: minmax(0,1fr); gap: 22px; }
+ .v9-illustration-dialog { padding: 14px; }
+ .v9-illustration-dialog header { display: block; }
+ .v9-illustration-dialog header button { margin-top: 10px; width: 100%; }
+ .v9-illustration-dialog img { max-height: calc(94svh - 185px); }
+}
+@media(max-width:700px) {
+ [data-v8-directory] .v4-catalogue-cover,[data-v9-concerns] .v4-catalogue-cover { padding-top: 4px; padding-bottom: 14px; gap: 10px; }
+ [data-v8-directory] .v4-catalogue-spread,[data-v9-concerns] .v4-catalogue-spread { gap: 14px; }
+ [data-v8-directory] [data-v4-directory-count] { margin-top: 6px; }
+ [data-v9-concerns] .v9-concern-physician img { height: 92px; object-fit: cover; object-position: center top; }
+}
+.v9-concern-physician a { display: inline-flex; min-height: 24px; align-items: center; }
+@media(max-width:700px) {
+ [data-v8-directory] .v4-catalogue-groups h2 { font-size: clamp(1.6rem,7vw,1.8rem); line-height: 1.12; }
+}
+[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme=pigment] { --v9-stage: #e6cb9d; }
+[data-v5-cinematic] [data-v8-directory] [data-art-theme=pigment] .v9-subject-study { left: 0; top: 20%; width: 100%; height: 52%; }
+[data-art-theme=pigment] .v9-collage-layer { left: 8% !important; top: 0 !important; width: 17% !important; height: 95% !important; transform: rotate(-5deg) !important; }
