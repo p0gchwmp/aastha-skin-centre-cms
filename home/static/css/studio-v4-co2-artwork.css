@@ -1,0 +1,20 @@
+/* A portrait sculpture in the outer column; no clinical prose or accepted scene is restyled. */
+.v4-reading-cover.v5-reading-cover:has([data-page-artwork=co2]) { grid-template-columns: minmax(0,1fr) minmax(0,1.06fr); align-items: start; column-gap: 48px; }
+.v4-reading-cover:has([data-page-artwork=co2]) .v4-reading-intro { position: static; align-self: start; padding-top: 28px; }
+.v4-reading-cover.v5-reading-cover:has([data-page-artwork=co2]) h1 { max-width: 15ch; font-size: clamp(2.4rem,3.7vw,3.8rem); }
+.v10-art-study--co2 .v10-art-window { aspect-ratio: 1122 / 1402; background: #a99d8d; }
+.v10-art-study--co2 .v10-art-window img { object-fit: contain; }
+.v10-art-study--co2 figcaption { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: 14px 24px; }
+.v10-art-study--co2 .v10-art-actions { grid-column: 1 / -1; }
+.v10-art-study--co2 .v10-art-dialog-image.is-texture img { width: max(100%,1122px); }
+@media(max-width:1100px) {
+ .v4-reading-cover.v5-reading-cover:has([data-page-artwork=co2]) { grid-template-columns: minmax(0,1fr); gap: 26px; }
+ .v4-reading-cover:has([data-page-artwork=co2]) .v4-reading-intro { padding-top: 0; }
+ .v4-reading-cover.v5-reading-cover:has([data-page-artwork=co2]) h1 { max-width: none; }
+ .v10-art-study--co2 { width: 100%; }
+}
+@media(max-width:700px) {
+ .v4-reading-cover.v5-reading-cover:has([data-page-artwork=co2]) h1 { font-size: clamp(1.95rem,8.2vw,2.6rem); }
+ .v10-art-study--co2 figcaption { display: block; }
+ .v10-art-study--co2 figcaption > p { margin-block: 12px; }
+}

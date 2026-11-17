@@ -1,0 +1,107 @@
+{
+  "candidate": "H1",
+  "original": "H1-a-considered-surface.png",
+  "sha256": "31ba918a26679c09278ce94c56d8282699c051b36c7cd250ee8d8bbf84d045a1",
+  "width": 1122,
+  "height": 1402,
+  "renditions": [
+    {
+      "file": "co2-320.webp",
+      "width": 320,
+      "height": 400,
+      "bytes": 6652,
+      "sha256": "20fd171c768c0e2c0775bafcc4283d613a2fa01f3008d905f42a80c2bad844d8"
+    },
+    {
+      "file": "co2-320.avif",
+      "width": 320,
+      "height": 400,
+      "bytes": 6421,
+      "sha256": "789479677c9567958c9bc9f71b8a2e52664ed761823be5c86bd1d9c19021e7fc"
+    },
+    {
+      "file": "co2-480.webp",
+      "width": 480,
+      "height": 600,
+      "bytes": 14072,
+      "sha256": "a1ea6194ce75b13ffc0c816a18f73b29d2f1c0c5623fcee81d336210416b06e3"
+    },
+    {
+      "file": "co2-480.avif",
+      "width": 480,
+      "height": 600,
+      "bytes": 13420,
+      "sha256": "7a76e6bccac902509579107ccbd78f1dd5ad868e9f8efc713c8fdb13c78d6db8"
+    },
+    {
+      "file": "co2-640.webp",
+      "width": 640,
+      "height": 800,
+      "bytes": 24478,
+      "sha256": "4b64347a6181d4ef5b49238007943862f0985d3cd057befdd7ad3ec7a25dff73"
+    },
+    {
+      "file": "co2-640.avif",
+      "width": 640,
+      "height": 800,
+      "bytes": 22952,
+      "sha256": "df7a048ea487b4ad45a4d6274b3feb783b5ec91d787f0d2e56db4e4ed42f6be1"
+    },
+    {
+      "file": "co2-700.webp",
+      "width": 700,
+      "height": 875,
+      "bytes": 29292,
+      "sha256": "a7c2528051d569753a8d2360e8b5263d20389849e76f6636c4dd3ffdefe6f05d"
+    },
+    {
+      "file": "co2-700.avif",
+      "width": 700,
+      "height": 875,
+      "bytes": 27181,
+      "sha256": "2f686a92c3c2eb2e188980bd21b6d3d740c5fde108a9e3953df22affbc7acbd0"
+    },
+    {
+      "file": "co2-800.webp",
+      "width": 800,
+      "height": 1000,
+      "bytes": 37954,
+      "sha256": "8b9d570aaa034833e9126b533b75b90d27aa7516d95a02dcbd2a0f06f00b128f"
+    },
+    {
+      "file": "co2-800.avif",
+      "width": 800,
+      "height": 1000,
+      "bytes": 35510,
+      "sha256": "aa011154f8c3032dc7d470fba3ab840dc6ffd005c004c7cc9d91ce8927a39cba"
+    },
+    {
+      "file": "co2-960.webp",
+      "width": 960,
+      "height": 1200,
+      "bytes": 51706,
+      "sha256": "bf680e85bf3ad1833f7a25e06b464d3c1c15a292c41aad9cc30ebead4dc4ab13"
+    },
+    {
+      "file": "co2-960.avif",
+      "width": 960,
+      "height": 1200,
+      "bytes": 49265,
+      "sha256": "ece7037ab24244c8b1eb9375a14b2226c9184ae8fac91a93392037c0f0825bbe"
+    },
+    {
+      "file": "co2-1122.webp",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 66592,
+      "sha256": "051690f5c148761acd70c69baac5a236f4d6579c3a663f79510f6f2ab9027ab0"
+    },
+    {
+      "file": "co2-1122.avif",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 64911,
+      "sha256": "93d66f637a03db9848c477ede5f196f917fad0a582afd8546298203f020da88d"
+    }
+  ]
+}

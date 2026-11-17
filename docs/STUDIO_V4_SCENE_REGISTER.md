@@ -88,3 +88,10 @@ Owner selects F2 privately; F1 archived intact, both master/rendition/provenance
 ## One original G2 comparison — 17 November 2026
 
 G1 and its accepted engineering remain intact and unselected. G2 The Space Between is exactly one fresh text-only generation; no images/references or editing. Same private Psoriasis route/layout/image contract; candidate selection is settings-only. Independent G1 23/30, G2 23/30: recommend NEITHER at24/30, retain both privately. G2 has better silhouette/framing but possible anatomical or cut-out/tool associations. Clinical/rights/publication holds remain. All source/hash records, comparison and focused evidence: `docs/psoriasis-g1-g2-comparison/`. No G3 or further generation.
+
+
+## Psoriasis closeout / one Fractional CO2 H1 study — 17 November 2026
+
+G1/G2 ARCHIVED UNSELECTED, both23/30; Psoriasis artwork production CLOSED FOR NOW. Medical review not granted, commercial rights not cleared, publication not authorized. Masters/renditions/evidence and accepted engineering preserved; public-host local rendering remains typography-led. No G3 or Psoriasis edits. Closeout: `docs/fractional-co2-artwork-pilot/PSORIASIS_CLOSEOUT.md`.
+
+H1 A Considered Surface is one fresh text-only generation, unchanged1122x1402PNG, on verified published local Wagtail page72 `/treatments/fractional-co2-laser/`. Independent23/30: REVISE, retain privately, unselected. Actual four-width study uses full portrait after phone reading actions to preserve object/base; no new JS/library or medical content. All prior selected components and authentic media/booking/SEO preserved. Clinical/rights/owner/publication holds remain separate. Record: `docs/fractional-co2-artwork-pilot/`. Stop for Creative Director review, no further subject.

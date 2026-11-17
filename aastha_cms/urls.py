@@ -15,10 +15,14 @@ from home.studio_v4_page_artwork import serve as serve_page_artwork
 from home.studio_v4_cystic_artwork import serve as serve_cystic_artwork
 from home.studio_v4_eruptions_artwork import serve as serve_eruptions_artwork
 from home.studio_v4_psoriasis_artwork import serve as serve_psoriasis_artwork
+from home.studio_v4_co2_artwork import serve as serve_co2_artwork
 
 handler404 = home_views.page_not_found
 
 urlpatterns = [
+    path("__co2-artwork/<int:width>.webp", serve_co2_artwork),
+    path("__co2-artwork/<int:width>.avif", serve_co2_artwork, {"extension": "avif"}),
+    path("__co2-artwork/original.png", serve_co2_artwork),
     path("__psoriasis-artwork/<int:width>.webp", serve_psoriasis_artwork),
     path("__psoriasis-artwork/<int:width>.avif", serve_psoriasis_artwork, {"extension": "avif"}),
     path("__psoriasis-artwork/original.png", serve_psoriasis_artwork),

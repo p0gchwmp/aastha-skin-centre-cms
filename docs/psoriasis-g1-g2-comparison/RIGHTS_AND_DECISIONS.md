@@ -23,3 +23,8 @@ The new print is nonbiological conceptual editorial art, not a diagram of psoria
 Owner selected F2 and Cystic E2/B remain privately selected and unchanged; their clinical/rights/publication holds remain. Accepted Atlas, Folio, homepage, directories, booking/WhatsApp, authentic physician media and published clinical information are preserved. Genuine branch photography remains separate and pending.
 
 No further G2 edit, G3, additional subject, push, merge, staging, public activation, deployment or production CMS mutation is authorized. Stop for owner selection. Native toolbar zoom, physical handsets and an actual screen-reader session remain UNVERIFIED.
+
+
+## Final Creative Director decision — 17 November 2026
+
+G1 and G2 are **ARCHIVED, UNSELECTED**, both23/30. Psoriasis artwork production **CLOSED FOR NOW**; no G3 or further edits/generation. Medical-context review **NOT GRANTED**, commercial rights **NOT CLEARED**, public artwork publication **NOT AUTHORIZED**. Both masters/renditions/hashes/generation records and accepted private technical evidence are preserved. Public presentation remains typography-led with existing medical guidance. Full current closeout: `docs/fractional-co2-artwork-pilot/PSORIASIS_CLOSEOUT.md`. Prior pending-selection statements are historical, superseded by this decision.

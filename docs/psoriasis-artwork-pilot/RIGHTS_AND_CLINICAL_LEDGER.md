@@ -26,3 +26,8 @@ G1 scores **23/30**, below24/30. **REVISE; retain privately**, no owner creative
 ## Subsequent single G2 comparison — 17 November 2026
 
 Creative Director accepts G1 engineering and retains G1 as an unselected private candidate; G1 is not edited or regenerated. Exactly one fresh G2 was authorized and generated from text alone. Independent comparison scores G1 23/30 and G2 23/30, recommending NEITHER at24/30. G1 history, native master, encodings and local profile remain unchanged. New comparison record: `docs/psoriasis-g1-g2-comparison/RIGHTS_AND_DECISIONS.md`. No further attempt authorized; all clinical/commercial/publication holds remain.
+
+
+## Final Creative Director decision — 17 November 2026
+
+G1 and G2 are **ARCHIVED, UNSELECTED**, both23/30. Psoriasis artwork production **CLOSED FOR NOW**; no G3 or further edits/generation. Medical-context review **NOT GRANTED**, commercial rights **NOT CLEARED**, public artwork publication **NOT AUTHORIZED**. Both masters/renditions/hashes/generation records and accepted private technical evidence are preserved. Public presentation remains typography-led with existing medical guidance. Full current closeout: `docs/fractional-co2-artwork-pilot/PSORIASIS_CLOSEOUT.md`. Prior pending-selection statements are historical, superseded by this decision.
