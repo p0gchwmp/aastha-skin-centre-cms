@@ -2222,5 +2222,29 @@
       "Existing authentic media/clinical/rights holds",
       "Native zoom/physical devices/actual screen readers unverified"
     ]
+  },
+  "searchReadiness20261118": {
+    "baseline": "01b09c7cd78f2124b40fe856e77e4d0af278ac9c",
+    "scope": "Search readiness, not a frontend redesign",
+    "status": "Five technical corrections implemented; owner/medical decisions held",
+    "corrections": [
+      "Staging robots safety consistency",
+      "Published Terms internal-link recovery",
+      "Human Person/Physician shared author identity",
+      "Utility social titles and404 noindex",
+      "Current specialty enumeration URI"
+    ],
+    "coverage": {
+      "releaseRoutes": 77,
+      "heldAreaRoutes": 19,
+      "concernLabels": 53,
+      "treatmentDestinations": 52,
+      "journalArticles": 10,
+      "indexableSitemapPaths": 76
+    },
+    "evidence": "audit-artifacts/search-readiness-2026-11-17; exact final source-bound reports",
+    "newDependencies": 0,
+    "newArtwork": 0,
+    "holds": "See docs/search-readiness/DECISIONS_HELD.md; no publication/indexing authorization"
   }
 }

@@ -170,6 +170,7 @@ def verified_review_schema(payload):
     result={k:verified_review_schema(v) for k,v in payload.items() if k not in {
         'priceRange','price','offers','aggregateRating','review','award',
         'openingHours','openingHoursSpecification','datePublished','dateModified'}}
-    if result.get('@type')=='Physician' and 'Cheena' in result.get('name',''):
+    kinds=result.get('@type',[])
+    if 'Physician' in ([kinds] if isinstance(kinds,str) else kinds) and 'Cheena' in result.get('name',''):
         result['honorificSuffix']='MD Dermatology, Venereology & Leprology'
     return result

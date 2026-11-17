@@ -296,3 +296,39 @@ class SEOFoundationTests(WagtailPageTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["X-Robots-Tag"], "noindex, follow")
         self.assertContains(response, '<meta name="robots" content="noindex,follow">')
+
+    def test_human_author_has_person_typing_without_duplicate_identity(self):
+        graph = schema_graph(self.get_public(self.article.url))
+        human, = entities_of_type(graph, 'Person')
+        physician, = entities_of_type(graph, 'Physician')
+        self.assertIs(human, physician)
+        self.assertEqual(entities_of_type(graph, 'BlogPosting')[0]['author']['@id'], human['@id'])
+        self.assertEqual(human['honorificSuffix'], self.doctor.qualifications)
+        for entity in entities_of_type(graph, 'MedicalClinic') + [human]:
+            self.assertEqual(entity['medicalSpecialty'], 'https://schema.org/Dermatology')
+        medical, = entities_of_type(schema_graph(self.get_public(self.condition.url)), 'MedicalWebPage')
+        self.assertEqual(medical['specialty'], 'https://schema.org/Dermatology')
+
+    @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF='aastha_cms.urls')
+    def test_v4_terms_link_requires_release_eligible_published_page(self):
+        from home.models import StandardPage
+        from wagtail.models import PageViewRestriction
+        terms = self.home.add_child(instance=StandardPage(title='Terms and conditions',slug='terms-and-conditions'))
+        self.assertContains(self.get_public(self.article.url), f'href="{terms.url}"')
+        terms.live=False;terms.save()
+        self.assertNotContains(self.get_public(self.article.url), f'href="{terms.url}"')
+        terms.live=True;terms.noindex=True;terms.save()
+        self.assertNotContains(self.get_public(self.article.url), f'href="{terms.url}"')
+        terms.noindex=False;terms.save()
+        PageViewRestriction.objects.create(page=terms,restriction_type='password',password='fixture-only')
+        self.assertNotContains(self.get_public(self.article.url), f'href="{terms.url}"')
+
+    @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF='aastha_cms.urls')
+    def test_v4_utility_social_titles_and_genuine_404_noindex(self):
+        from bs4 import BeautifulSoup
+        for route,expected,status in [('/search/','Search',200),('/not-a-published-page/','Page not found',404)]:
+            response=self.get_public(route);self.assertEqual(response.status_code,status)
+            soup=BeautifulSoup(response.content,'html.parser')
+            for selector in ['meta[property="og:title"]','meta[name="twitter:title"]']:
+                self.assertTrue(soup.select_one(selector)['content'].startswith(expected))
+            self.assertIn('noindex',soup.select_one('meta[name="robots"]')['content'])

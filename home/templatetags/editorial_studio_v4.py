@@ -206,3 +206,14 @@ def v4_scope(content):
         pages = list(TreatmentPage.objects.live().public().filter(slug__in=spec[4]).order_by('title'))
         groups.append({'key': key, 'title': spec[1], 'pages': pages})
     return [group for group in groups if group['pages']]
+@register.simple_tag(takes_context=True)
+def v13_terms_page(context):
+    """Only the current site's published, release-eligible legal destination."""
+    from wagtail.models import Site
+    from home.models import StandardPage
+    request=context.get('request')
+    site=Site.find_for_request(request) if request else None
+    if site is None:return None
+    return StandardPage.objects.descendant_of(site.root_page).live().public().filter(
+        slug='terms-and-conditions',noindex=False,hide_from_internal_search=False
+    ).first()

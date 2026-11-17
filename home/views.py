@@ -15,7 +15,12 @@ def page_not_found(request, exception):
 
 def _is_public_request(request):
     host = request.get_host().split(":", 1)[0].lower()
-    return bool(settings.PUBLIC_SITE_HOST and host == settings.PUBLIC_SITE_HOST)
+    return bool(
+        not settings.DEBUG
+        and not host.endswith('.onrender.com')
+        and settings.PUBLIC_SITE_HOST
+        and host == settings.PUBLIC_SITE_HOST
+    )
 
 
 def favicon(request):

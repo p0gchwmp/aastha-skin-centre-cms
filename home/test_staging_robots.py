@@ -6,6 +6,18 @@ class StagingRobotsTests(TestCase):
     def setUp(self):
         self.site = Site.objects.get(is_default_site=True)
 
+    @override_settings(DEBUG=False, PUBLIC_SITE_HOST='aastha-skin-centre-cms.onrender.com', PUBLIC_SITE_URL='https://aastha-skin-centre-cms.onrender.com')
+    def test_render_robots_disallows_even_if_mistakenly_configured_public(self):
+        response=self.client.get('/robots.txt',HTTP_HOST='aastha-skin-centre-cms.onrender.com',secure=True)
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(response.content.decode(),'User-agent: *\nDisallow: /\n')
+        self.assertIn('noindex',response['X-Robots-Tag'])
+
+    @override_settings(DEBUG=True, PUBLIC_SITE_HOST='testserver', PUBLIC_SITE_URL='https://testserver')
+    def test_debug_robots_never_announces_public_indexability(self):
+        response=self.client.get('/robots.txt')
+        self.assertEqual(response.content.decode(),'User-agent: *\nDisallow: /\n')
+
     @override_settings(
         DEBUG=False,
         PUBLIC_SITE_URL="https://aastha-skin-centre-cms.onrender.com",

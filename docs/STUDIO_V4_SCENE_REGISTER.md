@@ -108,3 +108,7 @@ G01/J03: implemented a native editorial menu, original state icons, actual artic
 ## Secondary page experience — 17 November 2026
 
 Implemented three focused corrections: Search/recovery hierarchy and native focus, compact Locations overview wayfinding, and Contact reception hierarchy/branch jumps. The accepted Reading Room, Atlas, Folio and homepage, plus About/physician/individual branch compositions, are preserved. No clinic-hour, content, SEO, media-approval or dependency changes. Owner creative review remains pending. See docs/secondary-pages/HANDOFF.md and exact source-bound review reports.
+
+## Search readiness — 18 November 2026
+
+Five scoped technical corrections: staging robots guard, published Terms policy link, human author typing, utility social/noindex metadata and specialty URI encoding. No frontend redesign, clinical copy, CMS fact or private-media approval changes. Coverage retains77 release/19 held routes,53 concern labels,52 treatment destinations and ten articles. Owner/clinical decisions remain held; see docs/search-readiness.

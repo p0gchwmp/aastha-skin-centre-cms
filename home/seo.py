@@ -216,7 +216,7 @@ def _clinic_entity(
                 f"Dermatology, skin, hair and laser care at the "
                 f"{clinic.name} clinic in Jammu."
             ),
-            "medicalSpecialty": "Dermatology",
+            "medicalSpecialty": "https://schema.org/Dermatology",
             "parentOrganization": {
                 "@id": f"{origin.rstrip('/')}/#organization"
             },
@@ -250,13 +250,16 @@ def _physician_entity(
     image = _image_url(origin, doctor.photo)
     return _compact(
         {
-            "@type": "Physician",
+            # The same identified clinician is a human author/profile subject.
+            # Retain Physician and its existing @id; Person supplies the author
+            # semantics and domains for jobTitle, honorificSuffix and worksFor.
+            "@type": ["Person", "Physician"],
             "@id": _doctor_id(doctor, request, origin),
             "name": doctor.name,
             "url": _doctor_url(doctor, request, origin),
             "jobTitle": doctor.role or "Consultant Dermatologist",
             "description": doctor.short_bio,
-            "medicalSpecialty": "Dermatology",
+            "medicalSpecialty": "https://schema.org/Dermatology",
             "honorificSuffix": doctor.qualifications,
             "identifier": doctor.registration_details,
             "image": image,
@@ -446,7 +449,7 @@ def _page_entity(
                     "name": page.title,
                     "description": description,
                 },
-                "specialty": "Dermatology",
+                "specialty": "https://schema.org/Dermatology",
                 **_review_fields(page, request, origin),
             }
         )
