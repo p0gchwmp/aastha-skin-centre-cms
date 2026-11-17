@@ -1,0 +1,24 @@
+{
+  "baseline": "e468be3bc48b702da1e722170822ec37a0a92b45",
+  "scope": "Documentation and decision-ledger handoff only; no image generation, performance cycle or CMS mutation",
+  "archives": [
+    {
+      "master": "H1-a-considered-surface.png",
+      "sha256": "31ba918a26679c09278ce94c56d8282699c051b36c7cd250ee8d8bbf84d045a1",
+      "unchangedRenditions": 14
+    },
+    {
+      "master": "G1-intervals-in-blue.png",
+      "sha256": "d3e8b693e661fd817c732694413dfe25f37de2a3f93d44cb6b947f3e4e892262",
+      "unchangedRenditions": 16
+    },
+    {
+      "master": "G2-the-space-between.png",
+      "sha256": "0794b51b51754f7c5e90c2a772bfb814c210da83fb112ef9d756a3aefe1cc6d3",
+      "unchangedRenditions": 16
+    }
+  ],
+  "branchPhotographyBriefUnchangedSha256": "4fc9e8dca8cbf0e9ffa5a61a66776717a9d13d68457be8f6b7fa1b2504bf7191",
+  "runtimeAndOriginalRecordsUnchanged": true,
+  "localDocumentLinks": "PASS"
+}

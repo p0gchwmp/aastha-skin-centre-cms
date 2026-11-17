@@ -2,13 +2,22 @@
   "candidate": "H1 — A Considered Surface",
   "score": 23,
   "threshold": 24,
-  "axes": {"originality": 3, "materialCraftsmanship": 4, "silhouetteAndSpatialConstruction": 4, "composition": 4, "subjectContextSuitability": 4, "mobileReadability": 4},
+  "axes": {
+    "originality": 3,
+    "materialCraftsmanship": 4,
+    "silhouetteAndSpatialConstruction": 4,
+    "composition": 4,
+    "subjectContextSuitability": 4,
+    "mobileReadability": 4
+  },
   "recommendation": "REVISE; retain this one candidate privately, unselected, below the 24/30 gate",
   "strengths": "Convincing mineral texture, directional light and coherent integrated terraces with full base",
   "limits": "Familiar carved-stair/seat/architectural-model vocabulary; phone portrait exception and long tablet opening",
   "medicalContext": "PENDING; no clinical approval",
   "commercialRights": "PENDING",
-  "ownerSelection": "PENDING",
+  "ownerSelection": "NOT SELECTED — ARCHIVED, UNSELECTED PRIVATE CANDIDATE",
   "publicPublication": "NOT AUTHORIZED",
-  "furtherGeneration": "NOT AUTHORIZED"
+  "furtherGeneration": "NOT AUTHORIZED; no H2 or H1 refinement",
+  "finalOwnerDecision": "23/30 reviewed; H1 generation/refinement closed; preserve original study/evidence",
+  "historicalRecommendationRetained": true
 }

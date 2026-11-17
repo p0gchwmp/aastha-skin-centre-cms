@@ -5,7 +5,7 @@
 | Permission to produce | Exactly one original private text-to-image pilot |
 | Generation / editing | One generation; no image inputs, no refinement |
 | Native original | Unretouched PNG,1122×1402; SHA-256 `31ba918a26679c09278ce94c56d8282699c051b36c7cd250ee8d8bbf84d045a1` |
-| Owner creative selection | PENDING |
+| Owner creative selection | **NOT SELECTED — ARCHIVED, UNSELECTED PRIVATE CANDIDATE** |
 | Independent artistic gate | **23/30** against24; **REVISE**, retain privately, unselected |
 | Clinical-context review | PENDING |
 | Commercial rights | PENDING; provenance does not establish clearance |
@@ -22,3 +22,8 @@ Full sculpture, base and shadow are preserved. A landscape phone crop would remo
 Psoriasis production is CLOSED FOR NOW: G1/G2 archived, unselected; medical review not granted, commercial rights not cleared, public publication not authorized. See `PSORIASIS_CLOSEOUT.md`. Earlier technical profiles/evidence remain reconstructable. No G3 or resumed Psoriasis production.
 
 F2 and Cystic E2/B remain privately selected with their separate review requirements intact. Accepted Atlas, Folio, homepage, directories, booking/WhatsApp and authentic media remain unchanged. Native toolbar zoom, physical handsets and an actual screen-reader session remain UNVERIFIED.
+
+
+## Final Creative Director disposition — 17 November 2026
+
+H1 **23/30 — NOT SELECTED**. Archive the original candidate and its accepted private engineering without alteration. Its original PNG/SHA-256, responsive encodings, exact generation record, Wagtail study, independent review and all technical evidence remain preserved. No H2, H1 refinement or other generative continuation is authorized. Earlier REVISE wording is the historical independent recommendation, not an instruction to produce another image. Public artwork activation remains NOT AUTHORIZED; clinical-context approval has not been granted and commercial rights are not cleared. Keep the existing Fractional CO2 reading layout and typography-led public opening until suitable approved media exists. Psoriasis G1/G2 remain closed. Next work is the separate authentic-equipment handoff in `docs/fractional-co2-authentic-media/`, not implementation or publication.

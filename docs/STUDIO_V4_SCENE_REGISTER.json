@@ -2167,7 +2167,7 @@
     "independentCreativeScore": 23,
     "creativeThreshold": 24,
     "creativeDisposition": "REVISE; retain privately, unselected",
-    "ownerSelection": "PENDING",
+    "ownerSelection": "H1 NOT SELECTED — ARCHIVED, UNSELECTED",
     "medicalContext": "PENDING",
     "commercialRights": "PENDING",
     "publicPublication": "NOT AUTHORIZED",
@@ -2176,6 +2176,9 @@
     "phoneFramingException": "Full portrait after reading actions; landscape crop would cut object/base",
     "record": "docs/fractional-co2-artwork-pilot/RIGHTS_AND_CLINICAL_LEDGER.md",
     "nativeZoom": "UNVERIFIED",
-    "physicalHandsets": "UNVERIFIED"
+    "physicalHandsets": "UNVERIFIED",
+    "productionStatus": "CLOSED; no H2 or H1 refinement",
+    "nextHandoff": "docs/fractional-co2-authentic-media/WAGTAIL_INTEGRATION.md",
+    "publicPresentation": "Typography-led until suitable approved media; no public H1 activation"
   }
 }
