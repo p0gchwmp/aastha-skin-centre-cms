@@ -7,7 +7,15 @@ if(root){
   if(!key)return;scene.classList.add('is-enhanced');button.hidden=false;const quick=scene.querySelector('[data-v3-quick]');quick.hidden=false;
   const update=()=>{choices.forEach(a=>{if(a.dataset.v3ClinicChoice===key)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});cards.forEach(a=>a.hidden=!compare&&a.dataset.v3ClinicPanel!==key);scene.classList.toggle('is-comparing',compare);const active=cards.find(a=>a.dataset.v3ClinicPanel===key);quick.querySelector('[data-v3-quick-map]').href=active.querySelector('.v3-visit-actions .st-button').href;button.setAttribute('aria-pressed',String(compare));button.firstChild.textContent=compare?'Focus on one branch':'Compare both branches'};update();
   const change=(mutate,event)=>{const state=engine&&canMove()&&event.detail!==0?engine.capture():null;mutate();update();if(state)engine.play(state)};
-  choices.forEach(a=>a.addEventListener('click',event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();change(()=>{key=a.dataset.v3ClinicChoice;compare=false},event);status.textContent='Showing '+a.querySelector('strong').textContent.replace(/\s+/g,' ').trim()+'. Reception confirms availability.'}));
+  const wayfinding=scene.hasAttribute('data-v12-wayfinding');
+  const focusBranch=smooth=>{const card=cards.find(a=>a.dataset.v3ClinicPanel===key);card.focus({preventScroll:true});card.scrollIntoView({block:'start',behavior:smooth&&canMove()?'smooth':'instant'})};
+  if(wayfinding){
+   cards.forEach(card=>card.tabIndex=-1);
+   const restore=()=>{const choice=choices.find(a=>a.hash===location.hash);if(!choice)return;key=choice.dataset.v3ClinicChoice;compare=false;update();focusBranch(false)};
+   window.addEventListener('hashchange',restore);cleanup.push(()=>window.removeEventListener('hashchange',restore));
+   if(choices.some(a=>a.hash===location.hash))document.fonts.ready.then(restore);
+  }
+  choices.forEach(a=>a.addEventListener('click',event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();change(()=>{key=a.dataset.v3ClinicChoice;compare=false},event);status.textContent='Showing '+a.querySelector('strong').textContent.replace(/\s+/g,' ').trim()+'. Reception confirms availability.';if(wayfinding){if(location.hash!==a.hash)history.pushState(history.state,'',a.hash);if(event.detail===0||innerWidth<=700)focusBranch(event.detail!==0)}}));
   button.addEventListener('click',event=>change(()=>{compare=!compare},event));
   const io=new IntersectionObserver(async entries=>{if(!entries.some(e=>e.isIntersecting)||engine||!canMove()||innerWidth<1101)return;io.disconnect();const{visitMotion}=await import('./v3-visit-motion.js');engine=visitMotion(scene);scene.dataset.motionEngine='gsap-flip'},{rootMargin:'100px'});io.observe(scene);cleanup.push(()=>{io.disconnect();engine?.destroy()});
   scene.querySelectorAll('[data-v3-copy]').forEach(copy=>{copy.hidden=false;copy.addEventListener('click',async()=>{copy.removeAttribute('data-copied');try{await navigator.clipboard.writeText(copy.dataset.v3Copy);copy.dataset.copied='';status.textContent='Branch address copied.'}catch{status.textContent='Copy unavailable. Select the address text above.'}})});

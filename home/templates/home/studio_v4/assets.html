@@ -33,3 +33,4 @@
 
 <link rel="stylesheet" href="{% static 'css/studio-v4-navigation.css' %}">
 {% if complete_family == 'article' %}<link rel="stylesheet" href="{% static 'css/studio-v4-reading-room.css' %}">{% endif %}
+{% if complete_family == 'contact' or complete_family == 'locations' or not page %}<link rel="stylesheet" href="{% static 'css/studio-v4-secondary.css' %}">{% endif %}

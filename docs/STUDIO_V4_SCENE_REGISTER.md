@@ -104,3 +104,7 @@ Creative Director final decision: H1 23/30, NOT SELECTED; archived unselected. P
 ## Reading Room — 17 November 2026
 
 G01/J03: implemented a native editorial menu, original state icons, actual article chapter compass and asymmetric source-backed reading continuation. The ten-article index and accepted Atlas, Folio, cinematic collection, directories and private artwork decisions are preserved. Owner creative review is pending. Exact final source-bound evidence and limitations are recorded in docs/reading-room/HANDOFF.md and the portable review package. No new dependency, clinical copy or publication authorization.
+
+## Secondary page experience — 17 November 2026
+
+Implemented three focused corrections: Search/recovery hierarchy and native focus, compact Locations overview wayfinding, and Contact reception hierarchy/branch jumps. The accepted Reading Room, Atlas, Folio and homepage, plus About/physician/individual branch compositions, are preserved. No clinic-hour, content, SEO, media-approval or dependency changes. Owner creative review remains pending. See docs/secondary-pages/HANDOFF.md and exact source-bound review reports.

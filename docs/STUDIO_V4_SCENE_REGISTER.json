@@ -2197,5 +2197,30 @@
       "Actual screen-reader session unverified"
     ],
     "newDependencies": 0
+  },
+  "secondaryPages20261117": {
+    "baseline": "c628259eb9c7b44cfaa11402c87a158fc1ad47fd",
+    "status": "Implemented; private owner creative review pending",
+    "threeCorrections": [
+      "Search/result/empty/recovery hierarchy and native focus",
+      "Locations overview compact mobile wayfinding and branch history",
+      "Contact reception hierarchy and native clinic jumps"
+    ],
+    "preserved": [
+      "Reading Room/all ten articles",
+      "Atlas/Folio/homepage/exhibition/directories",
+      "About/physician/individual branch layouts",
+      "Booking/consent/WhatsApp",
+      "All clinic schedules/content/SEO/artwork decisions"
+    ],
+    "evidence": "audit-artifacts/secondary-pages-2026-11-17; final source-bound reports in portable package",
+    "newDependencies": 0,
+    "newArtwork": 0,
+    "outstanding": [
+      "Owner creative review",
+      "Reception schedule reconciliation",
+      "Existing authentic media/clinical/rights holds",
+      "Native zoom/physical devices/actual screen readers unverified"
+    ]
   }
 }

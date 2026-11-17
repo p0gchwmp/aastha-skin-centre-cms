@@ -2,25 +2,25 @@
 {% block title %}Search | {{ settings.home.SiteSettings.short_name }}{% endblock %}
 {% block robots_meta %}<meta name="robots" content="noindex,follow">{% endblock %}
 {% block studio_content %}
-<div class="v4-finder st-wrap"><a class="v11-search-return" data-v11-search-return href="/blog/">Return to journal{% include "home/studio_v4/icon.html" with icon="journal-fold" %}</a>
+<div class="v4-finder v12-finder st-wrap"><a class="v11-search-return" data-v11-search-return href="/blog/">Return to journal{% include "home/studio_v4/icon.html" with icon="journal-fold" %}</a>
   <header data-v4-scene="S01">
     <p class="v4-editorial-label">Aastha index</p>
     <h1>Search the site</h1>
     <form action="/search/" method="get" role="search" aria-label="Search published pages">
       <label for="studio-search">Concern, treatment or article</label>
       <div class="st-search-input v4-finder-input">
-        {% include "home/studio_v4/icon.html" with icon='search-discovery' %}
+        {% include "home/studio_v4/icon.html" with icon='search' %}
         <input type="search" name="query" id="studio-search" value="{{ search_query|default:'' }}">
         <button type="submit">Search{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
       </div>
     </form>
   </header>
-{% if search_query %}<section class="st-search-results v4-search-results" data-v4-scene="S02" aria-label="Search results">
-  {% if search_query and search_results.paginator %}<p class="v4-search-count">{{ search_results.paginator.count }} published result{{ search_results.paginator.count|pluralize }} for &ldquo;{{ search_query }}&rdquo;</p>{% endif %}
+{% if search_query %}<section class="st-search-results v4-search-results v12-search-results" data-v4-scene="S02" aria-label="Search results">
+  <header class="v12-result-heading">{% if search_results.paginator %}<p class="v4-search-count">{{ search_results.paginator.count }} published result{{ search_results.paginator.count|pluralize }} for &ldquo;{{ search_query }}&rdquo;</p>{% endif %}<a href="/search/#studio-search">Clear search{% include "home/studio_v4/icon.html" with icon='search' %}</a></header>
   {% for result in search_results %}
-    <article><h2><a href="{% pageurl result %}">{{ result.title }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></h2><p>{{ result.search_description|default:result.introduction }}</p></article>
+    <article><div><p class="v12-result-kind">{% if result.content_type.model == 'blogpage' %}Journal article{% elif result.content_type.model == 'treatmentpage' %}Treatment guide{% elif result.content_type.model == 'conditionpage' %}Patient concern{% elif result.content_type.model == 'locationpage' %}Clinic information{% else %}Published page{% endif %}</p><h2><a href="{% pageurl result %}">{{ result.title }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></h2></div><p>{{ result.search_description|default:result.introduction }}</p></article>
   {% empty %}
-    <h2>No matching page.</h2><p>Try a shorter phrase or <a href="/treatments/">browse the treatment collection</a>.</p>
+    <div class="v12-search-empty"><div><h2>No matching page.</h2><p>Try a shorter phrase or <a href="/treatments/">browse the treatment collection</a>.</p></div><a class="st-text-link" href="#studio-search">Edit your search{% include "home/studio_v4/icon.html" with icon='search' %}</a></div>
   {% endfor %}
   {% if search_results.has_other_pages %}
     <nav aria-label="Search result pages">

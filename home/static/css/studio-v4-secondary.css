@@ -1,0 +1,76 @@
+/* Secondary families: recovery index, reception desk and compact branch wayfinding. */
+.v4 .v12-finder{grid-template-rows:auto auto auto;align-items:start;row-gap:28px;padding-block:26px 48px}
+.v12-finder>.v11-search-return{grid-column:1/-1;grid-row:1;margin:0;justify-self:start}
+.v12-finder>header{grid-row:2}
+.v12-finder>nav{grid-row:2;align-self:start}
+.v12-finder>section{grid-row:3;min-width:0}
+.v12-finder .v4-search-count{margin:0;padding:0;border:0;overflow-wrap:anywhere}
+.v12-result-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:18px;border-bottom:1px solid var(--st-line);padding-bottom:12px}
+.v12-result-heading>a{display:flex;align-items:center;gap:12px;min-height:44px;flex:none;font-size:13px}
+.v4 .v12-search-results>article{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 60px;padding:24px 0;background:none;border:0;border-bottom:1px solid var(--st-line);border-radius:0}
+.v12-search-results .v12-result-kind{font-size:12px;margin:0 0 10px;color:var(--st-muted)}
+.v4 .v12-search-results h2{font:550 clamp(22px,2.4vw,32px)/1.2 var(--st-display);letter-spacing:-.025em;margin:0}
+.v12-search-results h2 a{display:flex;align-items:start;justify-content:space-between;gap:18px;min-height:44px}
+.v12-search-results h2 .st-icon{flex:none;margin-top:5px}
+.v12-search-results article>p{max-width:62ch;margin:24px 0 0;line-height:1.75}
+.v12-search-empty{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:24px 0 30px;border-bottom:1px solid var(--st-line)}
+.v12-search-empty p{max-width:52ch;margin-bottom:0}
+.v12-search-empty>a{flex:none}
+.v12-finder :target,.v4-recovery-search :focus-visible{outline:2px solid var(--st-wine);outline-offset:4px}
+.v12-finder input:target{scroll-margin-top:24px}
+.v4-missing .v4-recovery-search button{min-width:96px;min-height:48px}
+.v4-missing .v4-recovery-search input{min-width:0;min-height:48px}
+.v4 .v12-reception{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:36px 70px;align-items:start;padding-block:20px 40px}
+.v12-reception-intro h1{font-size:clamp(40px,5.5vw,78px);line-height:1.02;max-width:10ch}
+.v12-reception-intro>p{max-width:36ch;margin:20px 0 24px;line-height:1.75}
+.v12-reception-index{display:flex;flex-direction:column;border-top:1px solid var(--st-line);max-width:420px}
+.v12-reception-index>a{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:54px;border-bottom:1px solid var(--st-line);text-decoration:none}
+.v4 .v12-reception-channels{display:block;background:none;padding:0;margin:0}
+.v12-reception-channels>div{padding:20px 0;border:0;border-bottom:1px solid var(--st-line)}
+.v12-reception-channels>div:first-child{background:var(--st-wine);color:var(--st-white);padding:24px 30px;border:0}
+.v12-reception-channels>div:first-child dt{font-size:14px;line-height:1.5;font-weight:500;margin-bottom:14px}
+.v12-reception-channels>div:first-child dd{margin:0}
+.v12-reception-channels>div:first-child a{font:500 clamp(30px,3.6vw,46px)/1.35 var(--st-display);letter-spacing:-.02em;text-decoration-thickness:1px;text-underline-offset:6px;min-height:56px}
+.v12-reception-channels>div:first-child :focus-visible{outline:2px solid currentColor;outline-offset:5px}
+.v12-reception-channels dt{font-size:18px;line-height:1.5}
+.v12-reception-channels dd{margin:0;line-height:1.7}
+.v12-reception-channels dd a{overflow-wrap:anywhere}
+.v4-contact-branches article[id]{scroll-margin-top:24px}
+.v4-contact-branches article[id]:focus{outline:2px solid var(--st-wine);outline-offset:8px}
+[data-v12-wayfinding] .v3-visit-card{scroll-margin-top:24px}
+[data-v12-wayfinding] .v3-visit-card:focus{outline:2px solid var(--st-wine);outline-offset:5px}
+[data-v12-wayfinding] [data-v3-compare]{min-height:44px}
+@media(max-width:700px){
+ .v4 .v12-finder{gap:22px;padding-block:20px 34px}
+ .v12-finder>.v11-search-return{margin:0 0 2px}
+ .v12-finder h1{font-size:clamp(32px,8vw,42px)}
+ .v12-finder>nav{align-self:stretch}
+ .v12-result-heading{align-items:start;gap:12px}.v12-result-heading>a{white-space:nowrap}
+ .v4 .v12-search-results>article{display:block;padding-block:22px}.v12-search-results article>p{margin-top:12px}
+ .v12-search-empty{display:block;padding-top:8px}.v12-search-empty>a{margin-top:18px}
+ .v4 .v12-reception{display:block;padding-top:8px}.v12-reception-intro h1{max-width:none;font-size:clamp(36px,9vw,46px)}
+ .v12-reception-intro>p{margin-block:16px}.v12-reception-index{margin-bottom:24px}
+ .v12-reception-channels>div:first-child{padding:20px 24px}.v12-reception-channels>div:first-child a{font-size:34px;min-height:50px}
+ [data-v12-wayfinding].v3-visits{padding-top:24px}
+ [data-v12-wayfinding] .v3-visits-intro{margin-bottom:18px}
+ [data-v12-wayfinding] .v3-visits-intro>div{margin-top:16px}
+ [data-v12-wayfinding] .v3-visit-index nav{gap:10px;margin-bottom:20px}
+ [data-v12-wayfinding] .v3-visit-index nav>a{min-height:70px;padding:12px 8px!important;display:flex;align-items:center}
+ [data-v12-wayfinding] .v3-visit-number,[data-v12-wayfinding] .v3-visit-index small{display:none}
+ [data-v12-wayfinding] .v3-visit-index strong{font-size:19px;line-height:1.2}
+ [data-v12-wayfinding] .v3-visit-index strong span{display:block;font-size:14px;margin-top:4px}
+ [data-v12-wayfinding].v3-visits .v3-visit-quick:not([hidden]){display:flex;gap:12px;margin:0 0 16px}
+ [data-v12-wayfinding] .v3-visit-quick a{min-height:44px}
+ [data-v12-wayfinding] .v3-visit-quick[hidden]{display:none}
+ [data-v12-wayfinding] .v3-visit-card{padding:18px}
+ [data-v12-wayfinding] .v3-visit-card h3{font-size:30px;margin-bottom:14px}
+ [data-v12-wayfinding] .v3-visit-card address{font-size:14px;line-height:1.65}
+ [data-v12-wayfinding] .v3-visit-card dt{font-size:12px;min-height:0}
+ [data-v12-wayfinding] .v3-visit-card dl{grid-template-columns:1fr;gap:14px}
+ [data-v12-wayfinding] .v3-visit-card dd{font-size:14px}
+ [data-v12-wayfinding] .v3-visit-confirm,[data-v12-wayfinding] .v3-visit-detail-link{font-size:12px}
+ [data-v12-wayfinding] .v3-visit-actions{gap:10px 18px}
+ [data-v12-wayfinding] .v3-visit-actions a{min-height:44px;font-size:13px}
+ [data-v12-wayfinding].is-comparing .v3-visit-card dl{grid-template-columns:1fr}
+}
+@media(forced-colors:active){.v12-reception-channels>div:first-child{background:Canvas;color:CanvasText;border:1px solid CanvasText}.v12-finder :target,.v4-contact-branches article[id]:focus,[data-v12-wayfinding] .v3-visit-card:focus{outline-color:Highlight}}

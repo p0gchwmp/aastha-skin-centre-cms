@@ -1,7 +1,10 @@
-<header class="v4-contact-desk st-wrap" data-v4-scene="X01">
+<header class="v4-contact-desk v12-reception st-wrap" data-v4-scene="X01">
+  <div class="v12-reception-intro">
   <h1>Contact Aastha</h1>
   <p>Speak to reception about a consultation, directions or same-day availability.</p>
-  <dl class="v4-reception-channels">
+  {% if clinic_locations %}<nav class="v12-reception-index" aria-label="Find your Jammu clinic">{% for clinic in clinic_locations %}<a href="#reception-{{ clinic.slug }}">{{ clinic.name }}{% include "home/studio_v4/icon.html" with icon='wayfinding' %}</a>{% endfor %}</nav>{% endif %}
+  </div>
+  <dl class="v4-reception-channels v12-reception-channels">
     <div>
       <dt>Call reception</dt>
       <dd><a href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">{{ settings.home.SiteSettings.primary_mobile }}</a></dd>
@@ -24,7 +27,7 @@
   <h2 id="reception-branches-title">Find your Jammu clinic</h2>
   <div>
     {% for clinic in clinic_locations %}
-      <article data-v4-address-card>
+      <article data-v4-address-card id="reception-{{ clinic.slug }}" tabindex="-1">
         <h3><a href="/locations/{{ clinic.slug }}/">{{ clinic.name }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></h3>
         <address>{{ clinic.address }}</address>
         <p>Doctor consultation: {% include "home/studio_v4/doctor-hours.html" %}</p>
