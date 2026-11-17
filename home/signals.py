@@ -162,6 +162,10 @@ def _create_profile_page(*, instance, page_model, relation_name, index_kind):
 
 @receiver(post_save, sender=Doctor, dispatch_uid="aastha_create_doctor_page")
 def create_doctor_page(sender, instance, **kwargs):
+    # Fixture restoration must preserve pages and revisions exactly. Related
+    # rows may not exist yet; normal editor saves still run the automation.
+    if kwargs.get("raw", False):
+        return
     _create_profile_page(
         instance=instance,
         page_model=DoctorPage,
@@ -172,6 +176,8 @@ def create_doctor_page(sender, instance, **kwargs):
 
 @receiver(post_save, sender=ClinicLocation, dispatch_uid="aastha_create_clinic_page")
 def create_clinic_page(sender, instance, **kwargs):
+    if kwargs.get("raw", False):
+        return
     _create_profile_page(
         instance=instance,
         page_model=ClinicPage,
