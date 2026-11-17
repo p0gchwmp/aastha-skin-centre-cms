@@ -27,3 +27,4 @@
 {% if folio_review and not studio_v4_release %}<link rel="stylesheet" href="{% static 'css/studio-v4-clinical-folio.css' %}">{% endif %}
 {% if visual_pilot_page and not studio_v4_release %}<link rel="stylesheet" href="{% static 'css/studio-v4-visual-pilots.css' %}">{% endif %}
 {% if page_art %}<link rel="stylesheet" href="{% static 'css/studio-v4-page-artwork.css' %}">{% endif %}
+{% if page_art.key == 'eruptions' %}<link rel="stylesheet" href="{% static 'css/studio-v4-eruptions-artwork.css' %}">{% endif %}

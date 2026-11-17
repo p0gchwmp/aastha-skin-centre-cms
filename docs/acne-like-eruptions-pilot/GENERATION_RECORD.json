@@ -1,0 +1,23 @@
+{
+  "candidate": "F1",
+  "title": "Similar Form, Different Material",
+  "route": "/blog/acne-like-eruptions/",
+  "provider": "OpenAI",
+  "tool": "image_gen.imagegen (built-in)",
+  "backendModel": "Not exposed by runtime; none inferred.",
+  "recordedAtUtc": "2026-11-17 06:03:32 UTC",
+  "inputImages": [],
+  "generationCalls": 1,
+  "refinementCalls": 0,
+  "prompt": "Use case: photorealistic-natural.\nAsset type: one original premium editorial still-life artwork, wide landscape 3:2 composition, ideally native 1536 by 1024 pixels. Original text instructions only; no image inputs.\n\nTitle/concept: Similar Form, Different Material. Create a single coherent sculptural scene in which two related folded forms interlock along one expressive diagonal. One is matte unglazed warm-chalk porcelain with clearly fired, finely granular surfaces and credible ceramic thickness. The other is substantial ink-blue woven linen, with unmistakable threads, a fine ochre woven selvage and naturally softened fold ridges. They share a broad folded zigzag rhythm, but react differently to light and gravity. The rigid porcelain fold rises, turns and returns in a surprisingly elegant angular gesture; the linen slips around and through one of its folds and settles into a low sweeping fold on the ground. They physically touch and belong to one integrated composition, not two isolated products or comparison samples.\n\nComposition: a memorable, asymmetric silhouette, a clear visual relationship between rigid edge and soft fall, and visible fine material detail on closer inspection. Full integrated group visible, with both complete forms retained and enough breathing room for desktop and phone framing. Set it directly on a quiet warm-grey mineral ground, never a rectangular pedestal. A low, deliberate three-quarter photographic viewpoint. Let the porcelain and linen surfaces occupy substantial areas so the different textures remain identifiable at about320 pixels wide. One continuous scene without divisions, matching panels or labelled sides.\n\nLighting/palette: sophisticated directional daylight with subtle shadow falloff; warm chalk, ink-blue shadows and linen, a restrained ochre edge. Rich but controlled contrast, natural photographic variation, convincing contact shadows. A mature international editorial commission, materially specific and quietly expressive. No forest-green collage, decorative paper blobs, glossy CGI, plastic finish or generic product-ad styling. Do not repeat a black cantilever, arch, dark slab or slab-on-block arrangement.\n\nExclusions: no people, patients, skin, pores, lesions, pimples, anatomy, teeth, bone, medical equipment, procedures, gauze, bandages, surgical drapes, before-and-after imagery, treatment outcomes or healing symbolism. No disease labels or visual diagnosis. No text, logo, watermark, copied reference artwork or named-artist imitation. The folds are nonbiological art materials, not clinical evidence. Produce exactly one initial candidate; no variants or refinement round.",
+  "parameters": {
+    "transparent_background": false
+  },
+  "nativeSource": "C:/Users/GIGABYTE/.codex/generated_images/01a1c57a-b934-7823-930f-7de7221db6b9/exec-4dfa6563-d210-4a89-bc65-715ee881fd69.png",
+  "workspaceMaster": "audit-artifacts/acne-like-eruptions-pilot-2026-11-17/artwork/originals/F1-similar-form-different-material.png",
+  "sha256": "7a6fb44d2bf53af60c42a988bd8eb8ab0d5931c81fdfc65d9dbe884296602f4b",
+  "width": 1536,
+  "height": 1024,
+  "postProcessing": "Native PNG copied unchanged. Full-frame responsive resize/encoding only.",
+  "approval": "Private pilot only. Owner selection, clinical context, commercial rights and publication pending."
+}

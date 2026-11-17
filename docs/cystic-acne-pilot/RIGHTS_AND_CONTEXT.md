@@ -1,5 +1,7 @@
 # Private production register — Weight and Space
 
+**Latest owner decision:** E1 is an archived alternative, not selected. E2 — The Narrow Bearing with desktop Layout B is the selected **private creative candidate**, with the current phone reading order retained. Medical-context review and commercial rights remain PENDING; public publication is NOT AUTHORIZED. Dr. Langer must assess the pale arch's possible bone, teeth, instrument and inappropriate-mechanism associations. No cyst-depth, inflammatory-damage, skin-structure or treatment-response explanation is authorized. See `docs/cystic-final-comparison/CREATIVE_COMPARISON.md` for the current selection ledger. The E1 production entries below are retained historical evidence; their earlier owner-selection status is superseded by this decision.
+
 ## Artwork E
 
 Selected scope: one new original Cystic Acne editorial pilot at `/blog/cystic-acne/`. The approved planning brief permits production, not final creative, medical, commercial-rights or publication approval. Acne-Like Eruptions, Psoriasis and Fractional CO₂ remain queued and have not been produced.

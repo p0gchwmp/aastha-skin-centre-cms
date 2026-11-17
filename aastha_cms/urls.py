@@ -13,10 +13,14 @@ from home.studio_v4_cinematic import serve_candidate
 from home.studio_v4_visual_pilots import serve as serve_visual_pilot
 from home.studio_v4_page_artwork import serve as serve_page_artwork
 from home.studio_v4_cystic_artwork import serve as serve_cystic_artwork
+from home.studio_v4_eruptions_artwork import serve as serve_eruptions_artwork
 
 handler404 = home_views.page_not_found
 
 urlpatterns = [
+    path("__eruptions-artwork/<int:width>.webp", serve_eruptions_artwork),
+    path("__eruptions-artwork/<int:width>.avif", serve_eruptions_artwork, {"extension": "avif"}),
+    path("__eruptions-artwork/original.png", serve_eruptions_artwork),
     path("__cystic-artwork/<int:width>.webp", serve_cystic_artwork),
     path("__cystic-artwork/<int:width>.avif", serve_cystic_artwork, {"extension": "avif"}),
     path("__cystic-artwork/original.png", serve_cystic_artwork),

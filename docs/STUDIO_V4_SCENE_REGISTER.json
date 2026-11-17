@@ -2023,19 +2023,56 @@
       "E1": {
         "preserved": true,
         "selected": false,
-        "creativeScore": 19
+        "creativeScore": 19,
+        "archivedAlternative": true
       },
       "E2": {
         "title": "The Narrow Bearing",
         "sha256": "c4b8e48a25ebf60aa65f9b9b55670b420e725f32f22f9cd3af14e1c218bac16a",
         "creativeScore": 25,
-        "status": "Recommend for private final owner selection; clinical and commercial rights holds"
+        "status": "Selected private creative candidate; medical-context and commercial-rights review pending",
+        "selectedPrivateCreative": true
       }
     },
     "creativeThreshold": 24,
     "scoreMaximum": 30,
-    "recommendation": "E2 with desktop B; original phone reading order",
+    "recommendation": "Superseded by explicit private owner selection of E2/B; no publication clearance",
     "record": "docs/cystic-final-comparison/CREATIVE_COMPARISON.md",
-    "productionActivation": false
+    "productionActivation": false,
+    "ownerPrivateSelection": "E2 / The Narrow Bearing",
+    "desktopSelection": "B / Immediate Editorial Balance",
+    "mobileReadingOrder": [
+      "Title",
+      "Introduction",
+      "Author",
+      "Read article",
+      "Artwork"
+    ],
+    "medicalContextReview": "PENDING: bone, teeth, instrument or inappropriate mechanism associations",
+    "commercialRights": "PENDING",
+    "publicPublication": "NOT AUTHORIZED",
+    "forbiddenInterpretations": [
+      "cyst depth",
+      "inflammatory damage",
+      "skin structure",
+      "treatment response"
+    ],
+    "selectedSettings": "tools.studio_v4_selected_artwork_settings"
+  },
+  "privateEruptionsArtworkPilot": {
+    "baseline": "f9461a809451c6e491626f3921bcd705a4c4f086",
+    "route": "/blog/acne-like-eruptions/",
+    "candidate": "F1",
+    "title": "Similar Form, Different Material",
+    "generationCalls": 1,
+    "nativeSha256": "7a6fb44d2bf53af60c42a988bd8eb8ab0d5931c81fdfc65d9dbe884296602f4b",
+    "independentCreativeScore": 23,
+    "creativeThreshold": 24,
+    "creativeDisposition": "HOLD: incomplete linen boundary; owner exception or authorized revision required",
+    "medicalContext": "PENDING",
+    "commercialRights": "PENDING",
+    "publicPublication": "NOT AUTHORIZED",
+    "record": "docs/acne-like-eruptions-pilot/RIGHTS_AND_CLINICAL_LEDGER.md",
+    "cysticRedesignedOrPerformanceRetested": false
   }
 }

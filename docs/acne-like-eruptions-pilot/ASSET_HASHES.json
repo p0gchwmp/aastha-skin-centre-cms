@@ -1,0 +1,120 @@
+{
+  "original": "F1-similar-form-different-material.png",
+  "sha256": "7a6fb44d2bf53af60c42a988bd8eb8ab0d5931c81fdfc65d9dbe884296602f4b",
+  "width": 1536,
+  "height": 1024,
+  "renditions": [
+    {
+      "file": "eruptions-320.webp",
+      "width": 320,
+      "height": 213,
+      "bytes": 6298,
+      "sha256": "859dedf8d7252035d38651e679e9f51ae28ee250e39d59986f65c56fdb8ba203"
+    },
+    {
+      "file": "eruptions-320.avif",
+      "width": 320,
+      "height": 213,
+      "bytes": 4995,
+      "sha256": "932e39d0ccdd9d41d7cce06f927c72040290c5ceaab47e18d40dd831ebf185dc"
+    },
+    {
+      "file": "eruptions-480.webp",
+      "width": 480,
+      "height": 320,
+      "bytes": 12792,
+      "sha256": "c3a6cb2266c325d28d33acc123516ee3d0d397b26bd230ac30c92c7a11f2ba32"
+    },
+    {
+      "file": "eruptions-480.avif",
+      "width": 480,
+      "height": 320,
+      "bytes": 10126,
+      "sha256": "99a2e9dd742bcb52843bb846e00b7efa00a53558293111a1103ce329b8167dc1"
+    },
+    {
+      "file": "eruptions-640.webp",
+      "width": 640,
+      "height": 427,
+      "bytes": 24222,
+      "sha256": "8a5d17399a7fa24aa4d907293710006bc9b27aec428cee93b3469537e41a7138"
+    },
+    {
+      "file": "eruptions-640.avif",
+      "width": 640,
+      "height": 427,
+      "bytes": 18951,
+      "sha256": "78a6f1536b9792dfafa353fdf9850c11aa7407ab3f6b433e796c9f49352afd08"
+    },
+    {
+      "file": "eruptions-700.webp",
+      "width": 700,
+      "height": 467,
+      "bytes": 29816,
+      "sha256": "670406c2288763dc68ba02933780363881fe2fab1d76daffedfc654df1714ccc"
+    },
+    {
+      "file": "eruptions-700.avif",
+      "width": 700,
+      "height": 467,
+      "bytes": 23134,
+      "sha256": "25752d8fd543daf735e0d86d186db7e7c4d8acbfcd0a866a5a3e918ce1a8f433"
+    },
+    {
+      "file": "eruptions-800.webp",
+      "width": 800,
+      "height": 533,
+      "bytes": 39568,
+      "sha256": "c1986f9338ce97a59e91997de51df340dfcbede2f459858b66c7aa20a739aed5"
+    },
+    {
+      "file": "eruptions-800.avif",
+      "width": 800,
+      "height": 533,
+      "bytes": 30797,
+      "sha256": "3a69487b92a529be538b159e9c435ebfdb266538ba42c816f74b3ae90612d31a"
+    },
+    {
+      "file": "eruptions-960.webp",
+      "width": 960,
+      "height": 640,
+      "bytes": 58824,
+      "sha256": "3d53a6e41b5ebb4d6152402c871308629f604e8d835611b5f4e5fb8783fb0a35"
+    },
+    {
+      "file": "eruptions-960.avif",
+      "width": 960,
+      "height": 640,
+      "bytes": 43983,
+      "sha256": "4e409db93e0ead40d255f3dd9b6d9e89d9d4e01fb13e0f197f702302ecf7b2e7"
+    },
+    {
+      "file": "eruptions-1280.webp",
+      "width": 1280,
+      "height": 853,
+      "bytes": 103148,
+      "sha256": "ff0d350c2994e12719ece5e06b4694da42022868f436305d84bd7220cf218d1a"
+    },
+    {
+      "file": "eruptions-1280.avif",
+      "width": 1280,
+      "height": 853,
+      "bytes": 75771,
+      "sha256": "e206c8ae0055c9058a7fb847ab73e03cdb9efb69f19f3e48d2d58dab13602de9"
+    },
+    {
+      "file": "eruptions-1536.webp",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 141682,
+      "sha256": "f06222efab38c5c7ff521244bfefd92a5165391362a53974b094fd7bf8cfb367"
+    },
+    {
+      "file": "eruptions-1536.avif",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 102663,
+      "sha256": "166b532177065447b7c11af10ca52deff2415ddd3f209e9cdaea642376ccfced"
+    }
+  ]
+}

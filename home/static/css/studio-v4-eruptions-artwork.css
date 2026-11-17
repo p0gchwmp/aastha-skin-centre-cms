@@ -1,0 +1,26 @@
+/* Porcelain and linen: a horizontal publication plate, not a diagnostic comparison. */
+.v4-reading-cover.v5-reading-cover:has([data-page-artwork=eruptions]) { grid-template-columns: minmax(0,1fr); gap: 28px; }
+.v4-reading-cover:has([data-page-artwork=eruptions]) h1 { margin-bottom: 0; }
+.v10-art-study--eruptions { display: grid; grid-template-columns: 200px minmax(0,1fr); gap: 32px; }
+.v10-art-study--eruptions .v10-art-window { grid-column: 2; grid-row: 1; aspect-ratio: 3 / 2; background: #c7bcb0; }
+.v10-art-study--eruptions .v10-art-window img { object-fit: contain; }
+.v10-art-study--eruptions figcaption { grid-column: 1; grid-row: 1; align-self: start; }
+.v10-art-study--eruptions .v10-art-dialog-image.is-texture img { width: max(100%,1536px); }
+@media(min-width:1101px) {
+ .v4-reading-cover:has([data-page-artwork=eruptions]) .v4-reading-intro { display: grid; grid-template-columns: 1.15fr .85fr; gap: 10px 60px; }
+ .v4-reading-cover:has([data-page-artwork=eruptions]) .v4-editorial-label { grid-column: 1 / -1; margin: 0 0 6px; }
+ .v4-reading-cover.v5-reading-cover:has([data-page-artwork=eruptions]) h1 { max-width: none; grid-column: 1; grid-row: 2 / span 3; font-size: clamp(2.3rem,3.5vw,3.5rem); }
+ .v4-reading-cover:has([data-page-artwork=eruptions]) .st-lede { grid-column: 2; grid-row: 2; margin: 0; }
+ .v4-reading-cover:has([data-page-artwork=eruptions]) .v4-reading-byline { grid-column: 2; grid-row: 3; margin: 0; }
+ .v4-reading-cover:has([data-page-artwork=eruptions]) .v4-read-start { grid-column: 2; grid-row: 4; justify-self: start; }
+}
+@media(max-width:1100px) {
+ .v10-art-study--eruptions { display: block; }
+ .v10-art-study--eruptions figcaption { grid-template-columns: 1fr 1fr; gap: 12px 24px; }
+ .v10-art-study--eruptions .v10-art-actions { grid-column: 1 / -1; }
+}
+@media(max-width:700px) {
+ .v4-reading-cover:has([data-page-artwork=eruptions]) h1 { margin-bottom: 18px; }
+ .v10-art-study--eruptions figcaption { display: block; }
+ .v10-art-study--eruptions figcaption > p { margin-block: 12px; }
+}

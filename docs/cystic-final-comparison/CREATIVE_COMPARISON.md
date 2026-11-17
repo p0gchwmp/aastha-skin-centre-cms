@@ -1,5 +1,19 @@
 # E1 / E2 — final creative comparison
 
+## Final private creative selection — owner decision, 17 November 2026
+
+| Item | Current decision |
+| --- | --- |
+| E1 · Weight and Space | Archived alternative, not selected; original, hashes, records and derivatives preserved |
+| E2 · The Narrow Bearing | **Selected private creative candidate** |
+| Desktop | **Layout B · Immediate Editorial Balance**; full primary sculpture retained, text separate |
+| Mobile | Preserve Title → Introduction → Author → Read article → Artwork |
+| Medical-context review | **PENDING Dr. Cheena Langer**: specifically assess resemblance to bone, teeth, an instrument or an inappropriate medical mechanism |
+| Commercial rights | **PENDING** |
+| Public publication | **NOT AUTHORIZED** |
+
+This selects the private creative candidate only. Do not reinterpret the arch, mass or opening as cyst depth, inflammatory damage, skin structure or treatment response. The selected private presentation uses the existing `tools.studio_v4_cystic_comparison_b_settings` profile; the new article-study profile inherits it without changing or re-testing the accepted Cystic runtime. Original E1 settings remain archival. The evaluation below is preserved as the historical comparison preceding this owner decision, not a replacement for it.
+
 ## Recommendation
 
 **Recommend Candidate E2, The Narrow Bearing, with desktop layout B, for final owner creative selection.** E1 remains preserved, not selected. E2 is not automatically activated as the default study or production artwork. A creative recommendation does not clear commercial rights, medical associations or publication.
