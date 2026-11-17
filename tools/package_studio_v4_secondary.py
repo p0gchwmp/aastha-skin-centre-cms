@@ -8,15 +8,15 @@ def write(p,d):p.write_text(json.dumps(d,indent=2),encoding='utf-8')
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  sha=git('rev-parse','HEAD').decode().strip();assert not git('diff','--name-only').strip()
- browser=read(OUT/'final-browser/browser-report.json');source=read(OUT/'source-review.json');captures=read(OUT/'final-captures/capture-run.json')
+ browser=read(OUT/'checkpoint-browser/browser-report.json');source=read(OUT/'source-review.json');captures=read(OUT/'checkpoint-captures/capture-run.json')
  for r in (browser,source,captures):assert r['sourceSha']==sha
  assert not source['trackedDirty'] and source['releaseRoutes']==77 and source['protectedRenderedMain']=='EXACT PARITY'
  assert len(browser['layouts'])==24 and len(browser['enlargedText'])==6 and not browser['errors'] and not browser['failedNetwork']
  assert len(captures['layouts'])==40
  folder=OUT/('review-'+sha[:12]);assert not folder.exists();folder.mkdir();(folder/'evidence').mkdir()
- for name in ('before','final-captures','performance-before','performance-after'):shutil.copytree(OUT/name,folder/'evidence'/name)
- shutil.copytree(ROOT/'docs/secondary-pages',folder/'documents');shutil.copytree(OUT/'final-browser',folder/'evidence/browser',ignore=shutil.ignore_patterns('video-raw','*.webm'))
- for name in ('source-review.json','baseline-source.json','django-final.log','source-final.log','browser-final.log','performance-after.log','initial-git-status.txt'):shutil.copy2(OUT/name,folder/'evidence'/name)
+ for name,target in [('before','before'),('checkpoint-captures','final-captures'),('performance-before','performance-before'),('performance-final','performance-after')]:shutil.copytree(OUT/name,folder/'evidence'/target)
+ shutil.copytree(ROOT/'docs/secondary-pages',folder/'documents');shutil.copytree(OUT/'checkpoint-browser',folder/'evidence/browser',ignore=shutil.ignore_patterns('video-raw','*.webm'))
+ for name in ('source-review.json','baseline-source.json','django-final.log','source-final.log','browser-final.log','performance-final.log','initial-git-status.txt'):shutil.copy2(OUT/name,folder/'evidence'/name)
  failures=[]
  for p in OUT.glob('*working*.log'):
   text=p.read_text(encoding='utf-8-sig',errors='replace')
@@ -24,10 +24,10 @@ def main():
  write(folder/'evidence/working-failures.json',failures)
  perf=[]
  for phase in ('before','after'):
-  meta=read(OUT/f'performance-{phase}/run.json');assert meta['sourceSha']==(BASE if phase=='before' else sha) and not meta['trackedDirty']
+  meta=read(OUT/('performance-before'if phase=='before'else'performance-final')/'run.json');assert meta['sourceSha']==(BASE if phase=='before' else sha) and not meta['trackedDirty']
   for name in ('contact','locations','search','missing'):
    for run in (1,2):
-    r=read(OUT/f'performance-{phase}/{name}-mobile-{run}.json');error=r.get('runtimeError');row={'phase':phase,'page':name,'run':run,'runtimeError':error}
+    r=read(OUT/('performance-before'if phase=='before'else'performance-final')/f'{name}-mobile-{run}.json');error=r.get('runtimeError');row={'phase':phase,'page':name,'run':run,'runtimeError':error}
     if error:
      assert name=='missing' and error['code']=='ERRORED_DOCUMENT_REQUEST';row['status']='UNAVAILABLE: Lighthouse refuses actual HTTP404; raw error retained'
     else:
@@ -36,12 +36,14 @@ def main():
      if phase=='after':assert row['lcpMs']<=2500 and row['cls']<.1 and row['accessibility']==100,row
     perf.append(row)
  write(folder/'performance-comparison.json',perf)
+ intermediate=read(OUT/'performance-after/locations-mobile-1.json')
+ write(folder/'evidence/pre-correction-lighthouse-findings.json',{'sourceSha':read(OUT/'performance-after/run.json')['sourceSha'],'status':'INTERMEDIATE; corrected before final checkpoint','findings':{k:intermediate['audits'][k]for k in ['heading-order','label-content-name-mismatch']}})
  assert len(browser['recoveryPerformance'])==2
  for r in browser['recoveryPerformance']:assert r['phase']=='after' and r['status']==404 and r['lcp']['time']<=2500 and r['cls']<.1
  write(folder/'actual-404-performance.json',browser['recoveryPerformance'])
  (folder/'recordings').mkdir();videos=[]
  for name in ('desktop-secondary-journey','mobile-secondary-journey'):
-  original=OUT/f'final-browser/{name}.webm';assert original.stat().st_size>0;target=folder/f'recordings/{name}.mp4'
+  original=OUT/f'checkpoint-browser/{name}.webm';assert original.stat().st_size>0;target=folder/f'recordings/{name}.mp4'
   subprocess.run(['ffmpeg','-v','error','-i',str(original),'-c:v','libx264','-crf','24','-pix_fmt','yuv420p','-movflags','+faststart','-an',str(target)],check=True)
   probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-show_format','-of','json',str(target)]));assert float(probe['format']['duration'])>5 and int(probe['streams'][0]['nb_read_frames'])>100
   subprocess.run(['ffmpeg','-v','error','-i',str(target),'-f','null','-'],check=True);videos.append({'path':str(target.relative_to(folder)).replace('\\','/'),'sha256':digest(target),'probe':probe})

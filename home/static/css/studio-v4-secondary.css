@@ -39,6 +39,10 @@
 .v4-contact-branches article[id]:focus{outline:2px solid var(--st-wine);outline-offset:8px}
 [data-v12-wayfinding] .v3-visit-card{scroll-margin-top:24px}
 [data-v12-wayfinding] .v3-visit-card:focus{outline:2px solid var(--st-wine);outline-offset:5px}
+[data-v12-wayfinding] .v12-branch-title{font:clamp(38px,3.5vw,54px)/1 var(--st-display);letter-spacing:-.035em;margin:0 0 22px}
+[data-v12-wayfinding] .v12-branch-title span{display:inline-block;font-size:.6em;margin-left:14px;letter-spacing:-.025em}
+[data-v12-wayfinding].is-comparing .v12-branch-title{font-size:38px}
+[data-v12-wayfinding].is-comparing .v12-branch-title span{display:block;margin:8px 0 0}
 [data-v12-wayfinding] [data-v3-compare]{min-height:44px}
 @media(max-width:700px){
  .v4 .v12-finder{gap:22px;padding-block:20px 34px}
@@ -63,7 +67,8 @@
  [data-v12-wayfinding] .v3-visit-quick a{min-height:44px}
  [data-v12-wayfinding] .v3-visit-quick[hidden]{display:none}
  [data-v12-wayfinding] .v3-visit-card{padding:18px}
- [data-v12-wayfinding] .v3-visit-card h3{font-size:30px;margin-bottom:14px}
+ [data-v12-wayfinding] .v12-branch-title{font-size:30px;margin-bottom:14px}
+ [data-v12-wayfinding] .v12-branch-title span{display:block;margin:9px 0 0;font-size:24px}
  [data-v12-wayfinding] .v3-visit-card address{font-size:14px;line-height:1.65}
  [data-v12-wayfinding] .v3-visit-card dt{font-size:12px;min-height:0}
  [data-v12-wayfinding] .v3-visit-card dl{grid-template-columns:1fr;gap:14px}
