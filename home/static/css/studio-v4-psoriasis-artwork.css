@@ -1,0 +1,21 @@
+/* One wide print, intact margins. No changes to accepted chapters or clinical prose. */
+.v4-reading-cover.v5-reading-cover:has([data-page-artwork=psoriasis]) { grid-template-columns: minmax(0,1fr); gap: 26px; }
+.v4-reading-cover:has([data-page-artwork=psoriasis]) h1 { max-width: none; margin-bottom: 18px; }
+.v10-art-study--psoriasis .v10-art-window { aspect-ratio: 3 / 2; background: #eee2cc; }
+.v10-art-study--psoriasis .v10-art-window img { object-fit: contain; }
+.v10-art-study--psoriasis figcaption { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 14px 36px; }
+.v10-art-study--psoriasis .v10-art-actions { grid-column: 1 / -1; }
+.v10-art-study--psoriasis .v10-art-dialog-image.is-texture img { width: max(100%,1536px); }
+@media(min-width:1101px) {
+ .v4-reading-cover:has([data-page-artwork=psoriasis]) .v4-reading-intro { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px 64px; }
+ .v4-reading-cover:has([data-page-artwork=psoriasis]) .v4-editorial-label { grid-column: 1 / -1; }
+ .v4-reading-cover.v5-reading-cover:has([data-page-artwork=psoriasis]) h1 { grid-column: 1; grid-row: 2 / span 3; font-size: clamp(2.5rem,4.1vw,4rem); }
+ .v4-reading-cover:has([data-page-artwork=psoriasis]) .st-lede,
+ .v4-reading-cover:has([data-page-artwork=psoriasis]) .st-note,
+ .v4-reading-cover:has([data-page-artwork=psoriasis]) .st-actions { grid-column: 2; margin: 0; }
+ .v4-reading-cover:has([data-page-artwork=psoriasis]) .st-actions { margin-top: 10px; }
+}
+@media(max-width:700px) {
+ .v10-art-study--psoriasis figcaption { display: block; }
+ .v10-art-study--psoriasis figcaption > p { margin-block: 12px; }
+}

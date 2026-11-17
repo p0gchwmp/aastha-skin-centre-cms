@@ -1,0 +1,121 @@
+{
+  "candidate": "G1",
+  "original": "G1-intervals-in-blue.png",
+  "sha256": "d3e8b693e661fd817c732694413dfe25f37de2a3f93d44cb6b947f3e4e892262",
+  "width": 1536,
+  "height": 1024,
+  "renditions": [
+    {
+      "file": "psoriasis-320.webp",
+      "width": 320,
+      "height": 213,
+      "bytes": 12164,
+      "sha256": "ce4cd63c4d83bba6b2145be685bbc28c7e3848dfbfb6e2e0b34d3078ada4a127"
+    },
+    {
+      "file": "psoriasis-320.avif",
+      "width": 320,
+      "height": 213,
+      "bytes": 8157,
+      "sha256": "3fa7561e94ef0d7ffcfda2d34d7d3e0aea95437bf20847241969868224c2baa5"
+    },
+    {
+      "file": "psoriasis-480.webp",
+      "width": 480,
+      "height": 320,
+      "bytes": 29936,
+      "sha256": "d887fa47cf94cd5ece17b572b36cbe8957ede4f513e4ab8259cbf35d83a6eb63"
+    },
+    {
+      "file": "psoriasis-480.avif",
+      "width": 480,
+      "height": 320,
+      "bytes": 18489,
+      "sha256": "11cd923aea3ad943ade77e5bf51ded2b6064c00c964e8de04a8ded375ebb7577"
+    },
+    {
+      "file": "psoriasis-640.webp",
+      "width": 640,
+      "height": 427,
+      "bytes": 57694,
+      "sha256": "c946d9eefec9be50927aec6081b1b1c4b311e086480197b7c1859ef138b2b47d"
+    },
+    {
+      "file": "psoriasis-640.avif",
+      "width": 640,
+      "height": 427,
+      "bytes": 34708,
+      "sha256": "1ef32bdbc283b743d56c0614805391bbedfc872bd46cb7417ebb8fa22764e5e0"
+    },
+    {
+      "file": "psoriasis-700.webp",
+      "width": 700,
+      "height": 467,
+      "bytes": 69844,
+      "sha256": "749018fc7349472bb3d3bfd2e5d842400870beaca19da968f997d854bcd0184c"
+    },
+    {
+      "file": "psoriasis-700.avif",
+      "width": 700,
+      "height": 467,
+      "bytes": 42419,
+      "sha256": "32e4dac91b0d1b762a5221e4a8cc011006fbf2c2f0baad62b4db53e29b90f0c5"
+    },
+    {
+      "file": "psoriasis-800.webp",
+      "width": 800,
+      "height": 533,
+      "bytes": 94722,
+      "sha256": "f67f5f601faa1a65cd7babab590c9d582ee817d80eee8edc3abfe4dac0072660"
+    },
+    {
+      "file": "psoriasis-800.avif",
+      "width": 800,
+      "height": 533,
+      "bytes": 57578,
+      "sha256": "c88ce5414328f7d0ca195421464211137d79f7888366baecfeb92732bdecc04b"
+    },
+    {
+      "file": "psoriasis-960.webp",
+      "width": 960,
+      "height": 640,
+      "bytes": 144954,
+      "sha256": "de7346a2f82bf2d2ce16f560ead238d5706703d6b643907e073dcf352b5e7aef"
+    },
+    {
+      "file": "psoriasis-960.avif",
+      "width": 960,
+      "height": 640,
+      "bytes": 85038,
+      "sha256": "8a9c8f5134c162a343fb4fdf46327dc1f64b558edf91966432235bfdfc40e502"
+    },
+    {
+      "file": "psoriasis-1280.webp",
+      "width": 1280,
+      "height": 853,
+      "bytes": 264294,
+      "sha256": "0c6d1772261186a9aae2c817db7bac4c0c37cce311f70e51ddfd85178365d5f0"
+    },
+    {
+      "file": "psoriasis-1280.avif",
+      "width": 1280,
+      "height": 853,
+      "bytes": 154664,
+      "sha256": "1b693593dc56ad782b48a8738842d0ae68fde2b9b04d1535d5e2fc8d23b1e50a"
+    },
+    {
+      "file": "psoriasis-1536.webp",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 390030,
+      "sha256": "c00fbed1d931262e316e2af02477fa8b3275ccf61837045e76d197df2f317e2c"
+    },
+    {
+      "file": "psoriasis-1536.avif",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 218172,
+      "sha256": "aa655574e8788d8947df91f55b503cb134f53fb09701aba4fdb8ff538f917966"
+    }
+  ]
+}

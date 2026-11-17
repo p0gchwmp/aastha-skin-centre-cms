@@ -1,0 +1,23 @@
+{
+  "candidate": "G1 — Intervals in Blue",
+  "date": "2026-11-17",
+  "provider": "OpenAI",
+  "tool": "image_gen.imagegen",
+  "backendModel": "Not exposed by the built-in tool",
+  "mode": "original text-to-image",
+  "generationCalls": 1,
+  "refinementCalls": 0,
+  "sourceImageInputs": [],
+  "thirdPartyReferencesPassed": false,
+  "promptFile": "GENERATION_PROMPT.txt",
+  "prompt": "Use case: stylized-concept.\nAsset type: one original commissioned editorial fine-art print, titled privately \"G1 — Intervals in Blue\", for a sophisticated medical publication. Generate the artwork alone, no title or typography in the image. Text-to-image only; no reference-image inputs.\n\nCreate a masterful deep-indigo and warm-chalk relief/drypoint print with a memorable, confident abstract silhouette. One integrated asymmetric composition of long irregular rectangular ridges, expressive open intervals and fine engraved cross-grain. Let a strong off-centre ridge anchor the work; build a deliberate rhythm of dense and open printed marks, repetition interrupted by calm expanses of unprinted chalk paper. Irregular but intentional contours, subtle hand-cut registration character, dry ink caught in rich fibrous paper, luminous paper showing through indigo, convincing physical embossing and exquisite fine linework. The dense marks should cohere into an unmistakable artistic statement rather than an all-over texture swatch. Sophisticated original printmaking, tactile and restrained, not polished CGI, flat vector art or a decorative wallpaper pattern.\n\nLandscape 3:2 composition. Show the full printed composition and visible paper margins with generous but controlled breathing room. Keep the major silhouette and intervals compelling at 320 pixels while rewarding native-resolution inspection. Indigo ranges from almost-black ink to dry pale-blue traces; warm chalk paper, no green or burgundy collage. Light is quiet and raking enough to reveal paper and impressed ink, not a photographed framed object in a room. No props or pedestal.\n\nThis is purely nonbiological conceptual editorial art. Do not depict skin, identifiable people, plaques, scales, lesions, flakes, microscopy, cells, anatomy, biological pathways, clinical devices, diagnosis, treatment, healing or results. Avoid cracks, broken crusts, peeling surfaces, skin-barrier or repair metaphors. Do not make a cross-section, medical diagram, timeline, before/after, improvement sequence or separate comparison panels. No labels, lettering, logos, signature or watermark. Do not imitate any particular third-party artwork or artist. Exactly one original image.",
+  "transparent_background": false,
+  "providerOutputPath": "C:\\Users\\GIGABYTE\\.codex\\generated_images\\01a1c57a-b934-7823-930f-7de7221db6b9\\exec-bb9eb076-a028-45ab-b3d5-6d0d59ddfde8.png",
+  "preservedMaster": "audit-artifacts\\psoriasis-artwork-pilot-2026-11-17\\artwork\\originals\\G1-intervals-in-blue.png",
+  "format": "PNG",
+  "width": 1536,
+  "height": 1024,
+  "sha256": "d3e8b693e661fd817c732694413dfe25f37de2a3f93d44cb6b947f3e4e892262",
+  "masterRetouching": false,
+  "rights": "PENDING; provenance is not commercial-rights clearance"
+}

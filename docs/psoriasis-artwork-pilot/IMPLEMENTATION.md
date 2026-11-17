@@ -1,0 +1,19 @@
+# One private Psoriasis study, plus the selected F2 record
+
+Baseline `5148788f41c99a8ef183690886be3c3122760d77`, branch `codex/aastha-v4-completion`. The tracked tree was clean before work; pre-existing untracked art/media/evidence are preserved.
+
+Published local Wagtail page31, TreatmentPage **Psoriasis Treatment in Jammu**, resolves to `/treatments/psoriasis-treatment/`. Verified from the isolated SQLite fixture, not an assumed slug or production mutation. No model, migration, Wagtail record, clinical prose, author/reviewer, metadata or schema is changed.
+
+G1 is one built-in text-to-image call, without image inputs or refinement. Unaltered 1536×1024 PNG and exact prompt/provider/output metadata/hash are preserved. There is no backend model identification exposed by the tool. Existing Pillow AVIF/WebP encoders produce sixteen full-frame renditions; no new dependency. All master/rendition files stay outside public static/media.
+
+The small new private adapter follows the existing page-artwork contract. All three gates (cinematic, page artwork, Psoriasis) and the inherited loopback host allowlist are required; query parameters do not activate anything. New production/default settings do not enable the flag. Allowed originals/renditions use explicit file names, private caching and noindex headers. No Wagtail image associations change.
+
+One dedicated page-scoped stylesheet gives the chapter a broad print plate beneath a balanced title/introduction/reading strip. Phones retain title → introduction → assessment guidance → read/request actions → full-frame artwork → caption. No text overlays, no destructive responsive crop and no new reading controls. Fine-print inspection reuses the accepted native dialog and controller; no new JS or animation library. The original G1 top bleed is documented, not concealed by a crop.
+
+Opening images: mobile max800px (AVIF57,578B, fallback WebP94,722B); desktop AVIF max1280px154,664B, fallback WebP max960px144,954B. The full1536 WebP390,030B is intentionally inspection-only and loads after a request for detail. The native PNG is an explicit optional link. The AVIF desktop cap slightly upscales across the broad desktop plate in exchange for the initial180KB budget; material detail remains available in inspection. Screen captures and native/mobile visual review assess this tradeoff. Dimensions/aspect ratio are reserved. Existing page-contract preloads apply only on the exact private guide.
+
+`tools.studio_v4_selected_articles_settings` records F2 as the selected private presentation while inheriting Cystic E2/B. Historical comparison profiles, source masters and ledgers remain reproducible. G1 before and after profiles inherit those selections. No further F1/F2 edits, performance cycle or Cystic redesign.
+
+Focused evidence consists of: read-only source/content/SEO and hash checks; three boundary tests; before/after captures at1440/768/390/320; twelve DPR selections; page/dialog WCAG AA scans; actual mouse/touch, keyboard, reduced-motion, Pause, no-JS, large-text/short-screen inspection and lifecycle checks; three cold mobile and one desktop Lighthouse runs. Working evidence is retained separately from final-commit evidence. A prior capture harness incorrectly expected new artwork in the before mode; corrected. An early server cached a pre-collection static manifest and returned500 for the new stylesheet; restarted only the new local servers after collection, then verified clean final responses. These were local harness/server initialization failures, not omitted passing results.
+
+Native toolbar zoom and physical handsets remain UNVERIFIED. Automated axe does not certify an actual screen-reader session. No human clinician, rights reviewer or publication approval is claimed. G1's independent23/30 REVISE finding remains binding as the recorded creative recommendation; completing a private integration does not select the art.

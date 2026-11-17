@@ -2,11 +2,11 @@
 
 | Candidate / decision | Current state |
 | --- | --- |
-| F1 | Unchanged original; historical independent score 23/30; preserved as comparison candidate |
+| F1 | Unchanged original; independent score 23/30; archived unselected alternative |
 | F1 intentional crop | Still requires an explicit owner exception to the complete-form brief; none assumed |
-| F2 | Exactly one authorized edit using the original F1 PNG as the sole image input |
+| F2 | SELECTED — PRIVATE CREATIVE CANDIDATE; exactly one authorized edit using original F1 as sole image input |
 | Independent F1/F2 review | F1 **23/30**; F2 **24/30** against the 24/30 gate; recommendation F2 for private owner selection |
-| Owner creative selection | **PENDING**; F1 remains the default private review profile, no automatic F2 selection |
+| Owner creative selection | **F2 SELECTED PRIVATE**, 17 November 2026; current selected private profile uses F2, historical F1 comparison profile preserved |
 | Medical-context review | **PENDING** |
 | Commercial rights | **PENDING** |
 | Public publication | **NOT AUTHORIZED** |
@@ -20,3 +20,8 @@ The recommendation is conditional on owner selection, not an automatic replaceme
 Both versions remain one nonbiological sculptural scene, not disease samples or a clinical before/after. Do not map the materials to diagnoses, symptoms, efficacy, healing or mechanisms. No skin, patient, anatomical sample, device or result is intended or claimed. Clinician review must assess the actual artwork/caption/reading context. Exact generation provenance does not itself establish commercial-rights clearance.
 
 Cystic E2 / Layout B remains privately selected with its bone/teeth/instrument/mechanism questions pending; E1 stays archived. All its originals, layout, loading and accepted performance remain untouched. Atlas, Folio, homepage, directories, booking/WhatsApp consent, clinical content, SEO and existing media/area-route holds are preserved. No clinic photos, placeholders or production Wagtail media associations are added.
+
+
+## Subsequent owner selection — 17 November 2026
+
+F2 is **SELECTED — PRIVATE CREATIVE CANDIDATE**, score24/30. F1 is preserved as the archived unselected alternative. This supersedes earlier pending-selection/default-F1 statements for the current selected private presentation; historic comparison profiles/evidence remain intact. Use `tools.studio_v4_selected_articles_settings` (also inherited by the Psoriasis study). Medical-context and commercial-rights review remain PENDING; owner publication authorization NOT GRANTED; production activation NOT AUTHORIZED. No further F1/F2 generation or refinement. See `docs/psoriasis-artwork-pilot/F2_PRIVATE_SELECTION.md`.

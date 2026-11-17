@@ -2068,7 +2068,7 @@
     "nativeSha256": "7a6fb44d2bf53af60c42a988bd8eb8ab0d5931c81fdfc65d9dbe884296602f4b",
     "independentCreativeScore": 23,
     "creativeThreshold": 24,
-    "creativeDisposition": "HOLD: incomplete linen boundary; owner exception or authorized revision required",
+    "creativeDisposition": "F1 archived unselected original; F2 privately selected separately",
     "medicalContext": "PENDING",
     "commercialRights": "PENDING",
     "publicPublication": "NOT AUTHORIZED",
@@ -2088,12 +2088,36 @@
       "threshold": 24
     },
     "recommendation": "F2 for private owner selection, not automatic selection",
-    "defaultPrivateReviewCandidate": "F1",
-    "ownerSelection": "PENDING",
+    "defaultPrivateReviewCandidate": "F2 in selected_articles/Psoriasis profiles; historic F1 comparison unchanged",
+    "ownerSelection": "F2 SELECTED — PRIVATE CREATIVE CANDIDATE, 17 November 2026",
     "medicalContext": "PENDING",
     "commercialRights": "PENDING",
     "publicPublication": "NOT AUTHORIZED",
     "record": "docs/eruptions-f1-f2-refinement/RIGHTS_AND_DECISIONS.md",
-    "layoutAndCysticUnchanged": true
+    "layoutAndCysticUnchanged": true,
+    "selectedSettings": "tools.studio_v4_selected_articles_settings"
+  },
+  "privatePsoriasisArtworkPilot": {
+    "baseline": "5148788f41c99a8ef183690886be3c3122760d77",
+    "route": "/treatments/psoriasis-treatment/",
+    "pageId": 31,
+    "candidate": "G1",
+    "title": "Intervals in Blue",
+    "generationCalls": 1,
+    "imageInputs": 0,
+    "refinementCalls": 0,
+    "nativeSha256": "d3e8b693e661fd817c732694413dfe25f37de2a3f93d44cb6b947f3e4e892262",
+    "independentCreativeScore": 23,
+    "creativeThreshold": 24,
+    "creativeDisposition": "REVISE; retain privately below creative gate",
+    "ownerSelection": "PENDING",
+    "medicalContext": "PENDING",
+    "commercialRights": "PENDING",
+    "publicPublication": "NOT AUTHORIZED",
+    "defaultOff": true,
+    "settings": "tools.studio_v4_psoriasis_settings",
+    "record": "docs/psoriasis-artwork-pilot/RIGHTS_AND_CLINICAL_LEDGER.md",
+    "nativeZoom": "UNVERIFIED",
+    "physicalHandsets": "UNVERIFIED"
   }
 }
