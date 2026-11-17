@@ -1,0 +1,31 @@
+{
+  "candidate": "F2",
+  "title": "Similar Form, Different Material: Refined Composition",
+  "operation": "One controlled image edit",
+  "provider": "OpenAI",
+  "tool": "image_gen.imagegen (built-in)",
+  "backendModel": "Not exposed by runtime; no model/version inferred.",
+  "recordedAtUtc": "2026-11-17 07:14:59 UTC",
+  "editingCalls": 1,
+  "automaticSecondAttempts": 0,
+  "soleImageInput": {
+    "path": "C:/Projects/aastha-studio-v4-completion/audit-artifacts/acne-like-eruptions-pilot-2026-11-17/artwork/originals/F1-similar-form-different-material.png",
+    "sha256": "7a6fb44d2bf53af60c42a988bd8eb8ab0d5931c81fdfc65d9dbe884296602f4b",
+    "width": 1536,
+    "height": 1024
+  },
+  "prompt": "EDIT THE SOLE SUPPLIED F1 IMAGE. This is a controlled framing correction to that exact artwork, not a new concept, not a replacement sculpture, and not a stylistic reinterpretation.\n\nPreserve the recognisable existing warm-chalk folded porcelain sculpture, its precise angular lower fold and flared rising tip, the ink-blue woven linen passing over its central ridge, the ochre woven edge, the existing weave and ceramic grain, directional light, warm-grey mineral ground/background, and physically coherent contact shadows. Keep their existing physical contact and strong diagonal layered silhouette. Preserve the photographic editorial quality, colours and material identities.\n\nRecompose the same integrated scene into a slightly wider-feeling, generously framed landscape 3:2 image, ideally 1536 by1024. Give the upper porcelain tip about8% comfortable visual headroom (acceptable6–10% of image height), rather than almost touching the frame. Reveal a natural coherent outer boundary/finished fall of the existing linen at the right: extend only the missing continuation needed to show its edge ending within the frame, with the same ink-blue weave and ochre selvage. It must not stop abruptly at the image border. Keep the front linen folds and the ceramic/fabric overlap recognisably the same.\n\nUse only a modest camera pullback/reframing, around10% if needed. Keep the group large and commanding; no substantial miniaturisation, distant product shot or excessive empty background. Allow useful margins around the complete integrated group. Keep viewpoint, light direction and background character consistent. Preserve tactile fine detail; do not smooth or polish the porcelain or change linen into another material.\n\nDo not add any new objects, props, pedestal, text, watermark, skin, lesions, anatomy, medical equipment, processes, diagnosis labels, treatment or result imagery. Do not separate the materials into two samples, panels or before/after views. Do not repeat or introduce a different sculptural concept. The only intended changes are more top breathing room, completion of the right linen boundary and the minimal reframing necessary for them. One edited candidate only.",
+  "parameters": {
+    "transparent_background": false,
+    "referenced_image_paths": [
+      "C:/Projects/aastha-studio-v4-completion/audit-artifacts/acne-like-eruptions-pilot-2026-11-17/artwork/originals/F1-similar-form-different-material.png"
+    ]
+  },
+  "nativeOutput": "C:/Users/GIGABYTE/.codex/generated_images/01a1c57a-b934-7823-930f-7de7221db6b9/exec-331eae42-fb0b-4b46-90c9-6fb5b818b0aa.png",
+  "workspaceMaster": "audit-artifacts/eruptions-f1-f2-refinement-2026-11-17/artwork/originals/F2-refined-composition.png",
+  "sha256": "818e67f98e79a945781a6fbdb4af9149a5c0b0692ce41872e82d551b9b9bab9e",
+  "width": 1536,
+  "height": 1024,
+  "postProcessing": "Native output copied unchanged. Responsive full-frame encoding only; F1 unchanged.",
+  "approval": "No automatic selection. Owner, clinical context, commercial rights and publication pending."
+}

@@ -1,5 +1,7 @@
 # Similar Form, Different Material — private F1 register
 
+**Subsequent authorized refinement:** the owner accepted F1 as a promising direction and authorized exactly one controlled F1-input edit. F1 and this historical 23/30/framing record remain intact. The new `docs/eruptions-f1-f2-refinement/RIGHTS_AND_DECISIONS.md` records F2 at24/30 and a recommendation for private owner selection only. No automatic selection, crop exception, medical/rights clearance or second edit is inferred.
+
 | Decision | State | Evidence / remaining requirement |
 | --- | --- | --- |
 | Production scope | One initial F1 authorized and produced | Current owner assignment; exact text-only generation record |

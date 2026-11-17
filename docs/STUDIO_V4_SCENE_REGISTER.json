@@ -2074,5 +2074,26 @@
     "publicPublication": "NOT AUTHORIZED",
     "record": "docs/acne-like-eruptions-pilot/RIGHTS_AND_CLINICAL_LEDGER.md",
     "cysticRedesignedOrPerformanceRetested": false
+  },
+  "privateEruptionsF1F2Refinement": {
+    "baseline": "f590e41f0c921ef3a5ab76ea3dfb66fcc2c91115",
+    "authorizedEditCalls": 1,
+    "secondAttempts": 0,
+    "soleInputF1Sha256": "7a6fb44d2bf53af60c42a988bd8eb8ab0d5931c81fdfc65d9dbe884296602f4b",
+    "F1Preserved": true,
+    "F2Sha256": "818e67f98e79a945781a6fbdb4af9149a5c0b0692ce41872e82d551b9b9bab9e",
+    "independentScores": {
+      "F1": 23,
+      "F2": 24,
+      "threshold": 24
+    },
+    "recommendation": "F2 for private owner selection, not automatic selection",
+    "defaultPrivateReviewCandidate": "F1",
+    "ownerSelection": "PENDING",
+    "medicalContext": "PENDING",
+    "commercialRights": "PENDING",
+    "publicPublication": "NOT AUTHORIZED",
+    "record": "docs/eruptions-f1-f2-refinement/RIGHTS_AND_DECISIONS.md",
+    "layoutAndCysticUnchanged": true
   }
 }

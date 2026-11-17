@@ -4,13 +4,25 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from django.test import SimpleTestCase,RequestFactory,override_settings
 from django.http import Http404
-from home.studio_v4_eruptions_artwork import artwork_for,enabled,serve,ROUTE,ORIGINAL
+from home.studio_v4_eruptions_artwork import artwork_for,enabled,serve,ROUTE,ORIGINAL,REFINED_ORIGINAL
 
 
 @override_settings(STUDIO_V4_CINEMATIC_REVIEW=True,STUDIO_V4_PAGE_ARTWORK_REVIEW=True,
                    STUDIO_V4_ERUPTIONS_ARTWORK_REVIEW=True,ALLOWED_HOSTS=['localhost','www.aasthaskincentre.in'])
 class EruptionsArtworkBoundaryTests(SimpleTestCase):
     def request(self,path=ROUTE,host='localhost'):return RequestFactory().get(path,HTTP_HOST=host)
+
+    def test_refinement_is_settings_only_and_default_master_is_still_f1(self):
+        context={'request':self.request(ROUTE+'?candidate=F2'),'page':SimpleNamespace(slug='acne-like-eruptions'),'complete_family':'article'}
+        self.assertEqual(artwork_for(context)['candidate'],'F1')
+        with TemporaryDirectory()as root,override_settings(STUDIO_V4_ERUPTIONS_ARTWORK_ROOT=root):
+            Path(root,'originals').mkdir();Path(root,'originals',ORIGINAL).write_bytes(b'original F1');Path(root,'originals',REFINED_ORIGINAL).write_bytes(b'edited F2')
+            with override_settings(STUDIO_V4_ERUPTIONS_CANDIDATE='F2'):
+                self.assertEqual(artwork_for(context)['candidate'],'F2')
+                response=serve(self.request());self.assertEqual(b''.join(response.streaming_content),b'edited F2');response.close()
+        with override_settings(STUDIO_V4_ERUPTIONS_CANDIDATE='unknown'):
+            self.assertIsNone(artwork_for(context))
+            with self.assertRaises(Http404):serve(self.request())
 
     def test_exact_article_and_private_default_off_contract(self):
         context={'request':self.request(),'page':SimpleNamespace(slug='acne-like-eruptions'),'complete_family':'article'}
