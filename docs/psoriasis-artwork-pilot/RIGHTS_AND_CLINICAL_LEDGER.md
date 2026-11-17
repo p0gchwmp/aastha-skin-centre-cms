@@ -21,3 +21,8 @@ F2's private selection is recorded separately in `F2_PRIVATE_SELECTION.md`. Cyst
 ## Independent decision
 
 G1 scores **23/30**, below24/30. **REVISE; retain privately**, no owner creative selection or replacement generation authorized. The crossed-band vocabulary remains familiar and the upper band breaches the requested print margin. Preserve the independent review unedited. Engineering completion does not override this artistic hold.
+
+
+## Subsequent single G2 comparison — 17 November 2026
+
+Creative Director accepts G1 engineering and retains G1 as an unselected private candidate; G1 is not edited or regenerated. Exactly one fresh G2 was authorized and generated from text alone. Independent comparison scores G1 23/30 and G2 23/30, recommending NEITHER at24/30. G1 history, native master, encodings and local profile remain unchanged. New comparison record: `docs/psoriasis-g1-g2-comparison/RIGHTS_AND_DECISIONS.md`. No further attempt authorized; all clinical/commercial/publication holds remain.

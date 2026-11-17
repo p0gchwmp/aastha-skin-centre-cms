@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from django.test import SimpleTestCase,RequestFactory,override_settings
 from django.http import Http404
-from home.studio_v4_psoriasis_artwork import artwork_for,serve,ROUTE,ORIGINAL
+from home.studio_v4_psoriasis_artwork import artwork_for,serve,ROUTE,ORIGINAL,ALTERNATIVE_ORIGINAL
 
 
 @override_settings(STUDIO_V4_CINEMATIC_REVIEW=True,STUDIO_V4_PAGE_ARTWORK_REVIEW=True,
@@ -12,6 +12,20 @@ from home.studio_v4_psoriasis_artwork import artwork_for,serve,ROUTE,ORIGINAL
 class PsoriasisArtworkBoundaryTests(SimpleTestCase):
     def request(self,path=ROUTE,host='localhost'):
         return RequestFactory().get(path,HTTP_HOST=host)
+
+    def test_g2_is_settings_only_and_g1_original_remains_default(self):
+        context={'request':self.request(ROUTE+'?candidate=G2'),'page':SimpleNamespace(slug='psoriasis-treatment'),'complete_family':'treatment'}
+        self.assertEqual(artwork_for(context)['title'],'Intervals in Blue')
+        with TemporaryDirectory() as root,override_settings(STUDIO_V4_PSORIASIS_ARTWORK_ROOT=root):
+            Path(root,'originals').mkdir()
+            Path(root,'originals',ORIGINAL).write_bytes(b'preserved G1')
+            Path(root,'originals',ALTERNATIVE_ORIGINAL).write_bytes(b'fresh G2')
+            with override_settings(STUDIO_V4_PSORIASIS_CANDIDATE='G2'):
+                self.assertEqual(artwork_for(context)['title'],'The Space Between')
+                response=serve(self.request());self.assertEqual(b''.join(response.streaming_content),b'fresh G2');response.close()
+            with override_settings(STUDIO_V4_PSORIASIS_CANDIDATE='unknown'):
+                self.assertIsNone(artwork_for(context))
+                with self.assertRaises(Http404):serve(self.request())
 
     def test_exact_destination_family_and_default_off_gate(self):
         context={'request':self.request(),'page':SimpleNamespace(slug='psoriasis-treatment'),'complete_family':'treatment'}

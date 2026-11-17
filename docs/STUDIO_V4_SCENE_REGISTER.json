@@ -2119,5 +2119,31 @@
     "record": "docs/psoriasis-artwork-pilot/RIGHTS_AND_CLINICAL_LEDGER.md",
     "nativeZoom": "UNVERIFIED",
     "physicalHandsets": "UNVERIFIED"
+  },
+  "privatePsoriasisG1G2Comparison": {
+    "baseline": "ee1a941a3f08091d1d29d09647f8289346ac6384",
+    "route": "/treatments/psoriasis-treatment/",
+    "G1": "Unselected private original; preserved unchanged",
+    "G2": "The Space Between",
+    "freshGenerationCalls": 1,
+    "imageInputs": 0,
+    "editingCalls": 0,
+    "G1Sha256": "d3e8b693e661fd817c732694413dfe25f37de2a3f93d44cb6b947f3e4e892262",
+    "G2Sha256": "0794b51b51754f7c5e90c2a772bfb814c210da83fb112ef9d756a3aefe1cc6d3",
+    "independentScores": {
+      "G1": 23,
+      "G2": 23,
+      "threshold": 24
+    },
+    "recommendation": "NEITHER; retain both privately unselected",
+    "medicalAssociationQuestion": "Possible bone/pelvic-fragment or cut-out/tool silhouette; visual concern, not clinical finding",
+    "ownerSelection": "PENDING",
+    "medicalContext": "PENDING",
+    "commercialRights": "PENDING",
+    "publicPublication": "NOT AUTHORIZED",
+    "layoutChanged": false,
+    "defaultOff": true,
+    "comparisonSettings": "tools.studio_v4_psoriasis_g2_settings",
+    "record": "docs/psoriasis-g1-g2-comparison/RIGHTS_AND_DECISIONS.md"
   }
 }

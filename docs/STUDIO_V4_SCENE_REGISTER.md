@@ -83,3 +83,8 @@ The owner accepted F1's promising artistic direction and authorized exactly one 
 ## F2 selection and G1 private Psoriasis study — 17 November 2026
 
 Owner selects F2 privately; F1 archived intact, both master/rendition/provenance sets preserved. Selected private presentation inherits Cystic E2/B. G1 Intervals in Blue is one text-only generation, source route verified on published local Wagtail page31 `/treatments/psoriasis-treatment/`. Independent score23/30 below24: REVISE, retain privately, no further generation. Full-frame print with optional existing inspection; clinical prose/SEO unchanged. New flag default OFF and all media loopback-gated. Rights/clinical/publication holds remain. Details: `docs/psoriasis-artwork-pilot/`; no broad/sitewide re-audit.
+
+
+## One original G2 comparison — 17 November 2026
+
+G1 and its accepted engineering remain intact and unselected. G2 The Space Between is exactly one fresh text-only generation; no images/references or editing. Same private Psoriasis route/layout/image contract; candidate selection is settings-only. Independent G1 23/30, G2 23/30: recommend NEITHER at24/30, retain both privately. G2 has better silhouette/framing but possible anatomical or cut-out/tool associations. Clinical/rights/publication holds remain. All source/hash records, comparison and focused evidence: `docs/psoriasis-g1-g2-comparison/`. No G3 or further generation.
