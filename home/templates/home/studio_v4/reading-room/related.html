@@ -1,0 +1,8 @@
+{% load wagtailcore_tags %}
+<section class="v4-reading-close v11-related st-wrap" aria-labelledby="reading-next-title">
+  <header><div><p>The reading room</p><h2 id="reading-next-title">Read alongside.</h2></div><a href="/blog/">All journal articles{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</a></header>
+  {% if reading_room.related %}<div class="v11-related-spread">
+    {% for item in reading_room.related %}<article{% if forloop.first %} class="v11-related-feature"{% endif %}><p>{{ item.kind }}</p><h3><a href="{{ item.url }}">{{ item.title }}{% include "home/studio_v4/icon.html" with icon='related' %}</a></h3></article>{% endfor %}
+  </div><p class="v11-related-source">Linked in this article{% if page.categories.exists %} or connected through its published categories{% endif %}.</p>{% endif %}
+  <div class="v11-reading-return"><a href="#reading-contents">Return to contents{% include "home/studio_v4/icon.html" with icon='chapters' %}</a><a href="/book-appointment/">Request an assessment{% include "home/studio_v4/icon.html" with icon='calendar' %}</a><a href="/locations/">Plan a clinic visit{% include "home/studio_v4/icon.html" with icon='wayfinding' %}</a></div>
+</section>

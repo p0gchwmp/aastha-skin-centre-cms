@@ -2,11 +2,11 @@
 {% block title %}Search | {{ settings.home.SiteSettings.short_name }}{% endblock %}
 {% block robots_meta %}<meta name="robots" content="noindex,follow">{% endblock %}
 {% block studio_content %}
-<div class="v4-finder st-wrap">
+<div class="v4-finder st-wrap"><a class="v11-search-return" data-v11-search-return href="/blog/">Return to journal{% include "home/studio_v4/icon.html" with icon="journal-fold" %}</a>
   <header data-v4-scene="S01">
     <p class="v4-editorial-label">Aastha index</p>
     <h1>Search the site</h1>
-    <form action="/search/" method="get" role="search">
+    <form action="/search/" method="get" role="search" aria-label="Search published pages">
       <label for="studio-search">Concern, treatment or article</label>
       <div class="st-search-input v4-finder-input">
         {% include "home/studio_v4/icon.html" with icon='search-discovery' %}

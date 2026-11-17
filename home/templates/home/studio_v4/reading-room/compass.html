@@ -1,0 +1,12 @@
+<div class="v11-compass" data-reading-compass>
+  <details class="v11-chapters" data-reading-chapters>
+    <summary><span>In this article</span><strong data-reading-current>{{ reading_room.sections.0.title }}</strong>{% include "home/studio_v4/icon.html" with icon='chapters' %}</summary>
+    <nav aria-label="Article sections"><ol>{% for section in reading_room.sections %}<li><a href="#{{ section.anchor }}" data-reading-link><span aria-hidden="true">{{ forloop.counter|stringformat:'02d' }}</span>{{ section.title }}</a></li>{% endfor %}</ol></nav>
+  </details>
+  <div class="v11-reading-controls" data-reading-controls hidden>
+    <span data-reading-count>Section 1 of {{ reading_room.sections|length }}</span>
+    <button type="button" data-reading-prev aria-label="Previous section">{% include "home/studio_v4/icon.html" with icon='chapter-prev' %}</button>
+    <button type="button" data-reading-next aria-label="Next section">{% include "home/studio_v4/icon.html" with icon='chapter-next' %}</button>
+  </div>
+  <progress data-article-progress max="100" value="0" aria-label="Progress through this article" hidden></progress>
+</div>

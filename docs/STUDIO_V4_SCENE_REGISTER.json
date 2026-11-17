@@ -2180,5 +2180,22 @@
     "productionStatus": "CLOSED; no H2 or H1 refinement",
     "nextHandoff": "docs/fractional-co2-authentic-media/WAGTAIL_INTEGRATION.md",
     "publicPresentation": "Typography-led until suitable approved media; no public H1 activation"
+  },
+  "readingRoom20261117": {
+    "baseline": "81ad24b4db95d160a0bfc5d7425149b375e62c6e",
+    "status": "Implemented; private owner creative review pending",
+    "scope": [
+      "G01 existing menu and original icon states",
+      "J03 individual article compass and source-backed continuation",
+      "Breadcrumb/search return and clinic entry"
+    ],
+    "protected": "Atlas/Folio/cinematic/directories/clinical content/booking/artwork decisions unchanged",
+    "evidence": "audit-artifacts/reading-room-2026-11-17; exact final source SHA in packaged reports",
+    "limitations": [
+      "Native browser zoom unverified",
+      "Physical handset unverified",
+      "Actual screen-reader session unverified"
+    ],
+    "newDependencies": 0
   }
 }

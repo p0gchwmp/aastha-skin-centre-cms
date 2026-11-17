@@ -100,3 +100,7 @@ H1 A Considered Surface is one fresh text-only generation, unchanged1122x1402PNG
 ## Final H1 closeout / authentic equipment handoff — 17 November 2026
 
 Creative Director final decision: H1 23/30, NOT SELECTED; archived unselected. Preserve master, hashes, encodings, generation record, private Wagtail study, critique and technical evidence. No H2/refinement; Psoriasis G1/G2 remain closed. Public Fractional CO2 opening stays typography-led; no runtime or CMS mutation. Authentic device/model/branch verification and photos are outstanding. New practical photography brief, C1–C10 clinician-review specification (all approvals outstanding, no illustration generation), and exact existing Wagtail media-contract limitations: `docs/fractional-co2-authentic-media/`. Both accepted branch photography briefs remain unchanged. Stop after this handoff.
+
+## Reading Room — 17 November 2026
+
+G01/J03: implemented a native editorial menu, original state icons, actual article chapter compass and asymmetric source-backed reading continuation. The ten-article index and accepted Atlas, Folio, cinematic collection, directories and private artwork decisions are preserved. Owner creative review is pending. Exact final source-bound evidence and limitations are recorded in docs/reading-room/HANDOFF.md and the portable review package. No new dependency, clinical copy or publication authorization.

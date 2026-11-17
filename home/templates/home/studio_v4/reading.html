@@ -1,5 +1,5 @@
 {% load wagtailcore_tags editorial_studio editorial_studio_v4 clinical_results studio_v4_creative studio_v4_artwork studio_v4_cinematic studio_v4_visual_pilots studio_v4_page_artwork %}{% v10_page_artwork as page_art %}{% v8_article as medical_pilot %}{% v5_cinematic as cinematic_review %}{% v7_folio as folio_review %}{% v4_creative_review as creative_review %}{% v4_pih_typography as pih_typography %}{% v4_artwork_active as artwork_review %}
-{% v4_topic page as topic %}{% v5_editorial topic.key as editorial %}{% v4_reading_opening complete_article.toc topic as opening_sections %}{% v4_artwork page.slug as artwork %}
+{% v11_reading_room as reading_room %}{% v4_topic page as topic %}{% v5_editorial topic.key as editorial %}{% v4_reading_opening complete_article.toc topic as opening_sections %}{% v4_artwork page.slug as artwork %}
 <header class="v4-reading-cover {% if cinematic_review %}v5-reading-cover {% endif %}v4-reading-{{ topic.key }}{% if topic.is_article %} v4-article-cover{% elif topic.is_condition %} v4-condition-cover{% endif %}{% if opening_sections or artwork or pih_typography %} has-jacket{% endif %}{% if opening_sections and not artwork and not pih_typography %} v4-indexed-opening{% endif %}{% if artwork %} v4-art-opening v4-art-opening--{{ artwork.id }}{% elif pih_typography %} v4-art-opening v4-art-opening--p02{% endif %} st-wrap"{% if artwork %} data-artwork-placement="{{ artwork.id }}"{% elif artwork_review and pih_typography %} data-artwork-placement="p02"{% endif %} data-v4-scene="{% if topic.is_article %}A01{% elif topic.is_condition %}C01{% else %}T01{% endif %}">
   <div class="v4-reading-intro">
     <p class="v4-editorial-label">{% if topic.is_article %}<a href="/blog/">The skin journal</a>{% elif topic.is_condition %}<a href="/conditions/">Skin &amp; hair concerns</a>{% else %}<a href="/treatments/">Treatment collection</a>{% endif %}</p>
@@ -46,8 +46,8 @@
 </nav>
 {% endif %}
 
-<div class="st-reading-layout v4-reading-body st-wrap{% if not complete_article.toc %} has-no-index{% endif %}" id="published-guide" data-st-reading data-v4-scene="{% if topic.is_article %}A02{% elif topic.is_condition %}C02{% else %}T02{% endif %}">
-  {% if complete_article.toc %}
+<div class="st-reading-layout v4-reading-body st-wrap{% if reading_room %} v11-reading{% endif %}{% if not complete_article.toc %} has-no-index{% endif %}" id="published-guide" data-st-reading{% if reading_room %} data-reading-room{% endif %} data-v4-scene="{% if topic.is_article %}A02{% elif topic.is_condition %}C02{% else %}T02{% endif %}">
+  {% if reading_room %}<div id="reading-contents" tabindex="-1">{% include "home/studio_v4/reading-room/compass.html" %}</div>{% elif complete_article.toc %}
     <aside class="st-reading-contents" id="reading-contents" tabindex="-1">
       <details{% if not folio_review %} open{% endif %}>
         <summary>{% if opening_sections and not artwork and not pih_typography %}All sections{% else %}In this guide{% endif %}{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
@@ -83,7 +83,7 @@
     </aside>
   {% endif %}
   {% if folio_review %}<div class="v7-reading-column">{% include "home/studio_v4/clinical-folio.html" %}{% endif %}
-  <article class="st-prose">
+  <article class="st-prose{% if reading_room %} v11-article{% endif %}">
     {% if page.reviewed_by and page.reviewed_by.live %}<p class="st-reviewer">Medical reviewer: <a href="/dr-cheena-langer/">{{ page.reviewed_by.name }}</a>{% if page.medical_review_date %}<span>Reviewed {{ page.medical_review_date|date:'j F Y' }}</span>{% endif %}</p>{% endif %}
     {% if complete_article.html %}{{ complete_article.html }}{% elif page.body %}{% include_block page.body %}{% endif %}
     {% if complete_family == 'treatment' %}

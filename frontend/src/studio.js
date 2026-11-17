@@ -15,6 +15,7 @@ if(root){
 
  // Native disclosure remains usable without enhancement. Escape returns focus.
  root.querySelectorAll('[data-st-menu]').forEach(menu=>{
+  if(menu.hasAttribute('data-v11-navigation'))return;
   const summary=menu.querySelector('summary'),panel=menu.querySelector('.st-menu-panel');let keyboardOpen=false;summary.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')keyboardOpen=true});summary.addEventListener('pointerdown',()=>keyboardOpen=false);
   menu.addEventListener('toggle',()=>{summary.setAttribute('aria-expanded',String(menu.open));if(menu.open&&!keyboardOpen)swap(panel)});
   menu.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.open=false;summary.focus()}});
@@ -83,6 +84,7 @@ if(root){
  if(care){const stages=[...care.querySelectorAll('[data-st-care-stage]')],links=[...care.querySelectorAll('.st-care-companion a')],words=['Understand','Examine','Explain','Plan','Review'];const observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){const i=+e.target.dataset.stCareStage;care.querySelector('[data-care-current]').textContent=words[i];care.querySelector('[data-care-context]').textContent=['History and priorities','Clinical examination','Options and limitations','Individual planning','Response and tolerability'][i];care.querySelectorAll('[data-care-node]').forEach((n,j)=>n.classList.toggle('is-current',i===j));links.forEach((a,j)=>{if(i===j)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current')})}},{rootMargin:'-22% 0px -48% 0px',threshold:0});stages.forEach(s=>observer.observe(s));cleanups.push(()=>observer.disconnect())}
 
  root.querySelectorAll('[data-st-reading]').forEach(reading=>{
+  if(reading.hasAttribute('data-reading-room'))return;
   const article=reading.querySelector('.st-prose'),links=[...reading.querySelectorAll('nav a[href^="#"]')],meter=reading.querySelector('[data-reading-meter]'),label=reading.querySelector('[data-reading-label]');if(!article)return;
   const headings=[...article.querySelectorAll('h2[id]')];const update=()=>{const active=[...headings].reverse().find(h=>h.getBoundingClientRect().top<180)||headings[0];links.forEach(a=>{if(a.hash===`#${active?.id}`)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});const r=article.getBoundingClientRect(),p=Math.max(0,Math.min(1,-r.top/Math.max(1,r.height-innerHeight)));if(meter)meter.style.transform=`scaleX(${p})`;if(label)label.textContent=p>=.99?'End of guide':'Reading the published guide'};
   let pending=false;const onScroll=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{update();pending=false})};window.addEventListener('scroll',onScroll,{passive:true});cleanups.push(()=>window.removeEventListener('scroll',onScroll));if(innerWidth<=700)reading.querySelector('details')?.removeAttribute('open');update();

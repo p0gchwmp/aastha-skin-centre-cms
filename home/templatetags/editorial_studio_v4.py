@@ -8,6 +8,13 @@ from home.models import TreatmentPage, BlogPage
 from home.studio_v4_photo_specs import SCREEN_RENDITIONS, STUDIO_PHOTOS
 
 register = template.Library()
+
+
+@register.simple_tag(takes_context=True)
+def v11_reading_room(context):
+    from home.studio_v4_reading_room import reading_room
+    return reading_room(context)
+
 JOURNAL = {
     'oily-skin-and-acne': ('Oily skin', 'skin-daylight', 'photo', 'pigment'),
     'post-acne-dark-marks': ('Dark marks', 'skin-texture', 'cut', 'medical'),

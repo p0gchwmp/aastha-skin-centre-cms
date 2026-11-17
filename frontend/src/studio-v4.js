@@ -2,6 +2,7 @@ import './studio-v3.js';
 import {scroll} from 'motion';
 import { mountCollection } from './studio-v4-collection.js';
 import { mountJournal } from './studio-v4-journal.js';
+import { mountNavigation } from './studio-v4-navigation.js';
 import { mountDirectory } from './studio-v4-directory.js';
 const root=document.querySelector('[data-v4]');
 if(root){
@@ -27,6 +28,10 @@ if(root){
  }
 
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),moving=()=>!reduced.matches&&!root.classList.contains('is-paused');
+ const readingRoom=root.querySelector('[data-reading-room]');
+ if(readingRoom)import('./studio-v4-reading-room.js').then(({mountReadingRoom})=>mountReadingRoom(readingRoom,root,moving)).catch(()=>{});
+ const navigation=root.querySelector('[data-v11-navigation]');
+ if(navigation)mountNavigation(navigation,root,moving);
  const careAtlas = root.querySelector('[data-v6-atlas]');
  if (careAtlas) import('./studio-v4-atlas.js').then(({ mountCareAtlas }) => {
   mountCareAtlas(careAtlas, root, moving);
@@ -63,7 +68,7 @@ if(root){
  }
  if(root.querySelector('.v4-question-cover'))root.querySelectorAll('[data-v4-concern-jump]').forEach(link=>link.addEventListener('click',event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const choice=root.querySelector(`[data-atlas-choice="${link.dataset.v4ConcernJump}"]`);if(!choice)return;event.preventDefault();choice.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:event.detail}));history.pushState({},'',link.hash);root.querySelector('#skin-atlas').scrollIntoView({behavior:moving()&&event.detail!==0?'smooth':'instant',block:'start'});if(event.detail===0)choice.focus({preventScroll:true})}));
  root.querySelectorAll('.st-desktop-nav a,.v4-menu-panel nav a').forEach(a=>{if(new URL(a.href).pathname===location.pathname)a.setAttribute('aria-current','page')});
- const menu=root.querySelector('[data-st-menu]');if(menu)menu.addEventListener('toggle',()=>menu.querySelector('summary').setAttribute('aria-label',menu.open?'Close navigation':'Explore Aastha'));
+ const menu=root.querySelector('[data-st-menu]');if(menu&&!menu.hasAttribute('data-v11-navigation'))menu.addEventListener('toggle',()=>menu.querySelector('summary').setAttribute('aria-label',menu.open?'Close navigation':'Explore Aastha'));
  const band=root.querySelector('.v4-band'),toggle=band?.querySelector('[data-v4-band-toggle]'),box=band?.querySelector('[data-v4-band-pause]');if(toggle&&box){band.querySelector('[data-v4-band-fallback]').hidden=true;const sync=()=>{toggle.hidden=reduced.matches;toggle.disabled=root.classList.contains('is-paused');toggle.firstChild.textContent=toggle.disabled?'Motion paused':box.checked?'Resume band':'Pause band';toggle.setAttribute('aria-pressed',String(box.checked||toggle.disabled))};toggle.addEventListener('click',()=>{box.checked=!box.checked;sync()});root.addEventListener('studio:motion',sync);reduced.addEventListener('change',sync);sync()}
  const atlas=root.querySelector('#skin-atlas');if(atlas&&!atlas.hasAttribute('data-v6-atlas')){const stop=scroll(p=>atlas.style.setProperty('--leaf-turn',moving()&&innerWidth>700?String(Math.max(0,1-p*2)):'0'),{target:atlas,offset:['start end','start 35%']});window.addEventListener('pagehide',event=>{if(!event.persisted)stop()},{once:true})}
  const cover=root.querySelector('[data-v4-cover]'),material=cover?.querySelector('.v4-cover-material');
