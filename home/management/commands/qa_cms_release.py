@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 from pathlib import Path
 
+from django.conf import settings as django_settings
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
@@ -14,7 +15,7 @@ from django.test import Client
 from wagtail.models import Page, Site
 
 from home.blocks import PageBodyStreamBlock
-from home.local_search import LOCAL_SEARCH_AREAS
+from home.local_search import LOCAL_SEARCH_AREAS, is_held_public_area_path
 from home.models import (
     BlogPage,
     ClinicLocation,
@@ -190,6 +191,10 @@ class Command(BaseCommand):
         for page in pages:
             path = page.get_url() or "/"
             response = get(path)
+            if getattr(django_settings, "HOLD_PUBLIC_AREA_ROUTES", False) and is_held_public_area_path(path):
+                if response.status_code != 404 or "noindex" not in response.get("X-Robots-Tag", ""):
+                    errors.append(f"{path}: expected a held HTTP 404 with noindex")
+                continue
             if response.status_code != 200:
                 errors.append(f"{path} returned HTTP {response.status_code}.")
                 continue

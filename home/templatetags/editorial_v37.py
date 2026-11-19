@@ -7,6 +7,9 @@ reversible.
 """
 
 from django import template
+from django.conf import settings
+
+from home.local_search import HELD_PUBLIC_AREA_SLUGS, is_held_public_area_page
 
 register = template.Library()
 
@@ -570,10 +573,7 @@ def verified_local_area_pages(limit=8):
     areas = ContentIndexPage.objects.live().public().filter(slug="areas").first()
     if areas is None:
         return []
-    return list(
-        StandardPage.objects.live()
-        .public()
-        .child_of(areas)
-        .filter(noindex=False)
-        .order_by("title")[:limit]
-    )
+    links = StandardPage.objects.live().public().child_of(areas).filter(noindex=False)
+    if getattr(settings, "HOLD_PUBLIC_AREA_ROUTES", False) and is_held_public_area_page(areas):
+        links = links.exclude(slug__in=HELD_PUBLIC_AREA_SLUGS)
+    return list(links.order_by("title")[:limit])

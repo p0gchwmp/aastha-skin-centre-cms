@@ -1,12 +1,13 @@
 from datetime import date
 
 from django.core.management import call_command
-from django.test import RequestFactory, SimpleTestCase, TestCase
+from django.test import RequestFactory, SimpleTestCase, TestCase, modify_settings, override_settings
 from wagtail.models import Site
 
 from home.local_search import (
     LOCAL_SEARCH_AREAS,
     LOCAL_SEARCH_AREA_SLUGS,
+    HELD_PUBLIC_AREA_PATHS,
     PRIORITY_TREATMENT_SLUGS,
     area_title,
 )
@@ -19,6 +20,7 @@ from home.models import (
     ContentIndexPage,
     HomePage,
     SiteSettings,
+    StandardPage,
     TreatmentPage,
 )
 from home.seo import build_structured_data
@@ -131,6 +133,50 @@ class LocalSearchActivationTests(TestCase):
         self.assertFalse(areas.noindex)
         self.assertFalse(first_page.noindex)
         self.assertTrue(second_page.noindex)
+
+
+@modify_settings(MIDDLEWARE={"prepend": "home.middleware.HeldPublicAreaMiddleware"})
+@override_settings(
+    HOLD_PUBLIC_AREA_ROUTES=True,
+    STUDIO_V4_CINEMATIC_REVIEW=False,
+    ALLOWED_HOSTS=["testserver", "localhost", "www.aasthaskincentre.in"],
+)
+class HeldPublicAreaTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        sync_local_search_pages()
+        cls.areas = ContentIndexPage.objects.get(slug="areas")
+        cls.held = StandardPage.objects.get(slug="janipur")
+        cls.held.noindex = False
+        cls.held.hide_from_internal_search = False
+        cls.held.save(update_fields=["noindex", "hide_from_internal_search"])
+        cls.other = cls.areas.add_child(instance=StandardPage(
+            title="Future Locality", slug="future-locality",
+        ))
+
+    def test_exact_paths_and_public_review_queries(self):
+        for release in (False, True):
+            with override_settings(STUDIO_V4_RELEASE=release, STUDIO_V4_CINEMATIC_REVIEW=True):
+                for path in sorted(HELD_PUBLIC_AREA_PATHS):
+                    response = self.client.get(path + "?prototype=studio&artwork-study=1",
+                                               HTTP_HOST="www.aasthaskincentre.in")
+                    self.assertEqual(response.status_code, 404, path)
+                    self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
+                    self.assertNotIn("Location", response)
+                self.assertEqual(self.client.get("/areas/janipur/", HTTP_HOST="localhost").status_code, 200)
+                self.assertEqual(self.client.get("/areas/future-locality/").status_code, 200)
+
+    def test_editor_values_do_not_override_the_release_hold(self):
+        self.assertEqual(self.client.get("/areas//janipur/").status_code, 404)
+        self.assertEqual(self.client.get("/areas/janipur").status_code, 404)
+        self.assertEqual(self.held.get_sitemap_urls(), [])
+        self.assertTrue(self.other.get_sitemap_urls())
+        self.assertNotIn(self.held, verified_local_area_pages())
+        self.assertIn(self.other, verified_local_area_pages())
+        response = self.client.get("/search/", {"query": "Janipur"})
+        self.assertNotContains(response, 'href="/areas/janipur/"')
+        response = self.client.get("/search/", {"query": "Future Locality"})
+        self.assertContains(response, 'href="/areas/future-locality/"')
 
 
 class LocalSearchSchemaTests(TestCase):

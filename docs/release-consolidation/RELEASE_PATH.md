@@ -10,7 +10,7 @@
 | V4 ON, separately approved Derma Dew ON | V4 booking with Derma Dew | Requires an explicitly built character artifact and runtime `AASTHA_STUDIO_V4_DERMA_DEW=1`. Both flags are required to serve the character. |
 | V4 changed back to 0 | Legacy renderer restored on the same artifact and database | Release holds persist. Revert the runtime flag and restart the process. |
 
-Production does not read review switches from query parameters. Keep private settings modules, artwork originals and the lab outside the deployed artifact and media root. The artifact metadata sidecar belongs outside the served static directory. Two archived public crawls report HTTP 404 for the 19 held area routes. The fixture serves them as 200 with noindex and excludes them from the sitemap and internal search. Preserve the observed public 404 behavior in a future cutover unless the owner explicitly approves a different status. The publication disposition remains an owner decision and the current route behavior is unchanged.
+Production does not read review switches from query parameters. Keep private settings modules, artwork originals and the lab outside the deployed artifact and media root. The artifact metadata sidecar belongs outside the served static directory. The 19 confirmed held paths return HTTP 404 with noindex in both production renderers and stay out of the sitemap and internal search. Existing explicitly enabled loopback review can still render the underlying pages. See the [hosted preflight and route contract](HOSTED_PREFLIGHT.md).
 
 ## Build and record
 

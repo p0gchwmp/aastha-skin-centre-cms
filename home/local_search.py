@@ -32,6 +32,33 @@ LOCAL_SEARCH_AREAS = (
 AREA_BY_SLUG = {item["slug"]: item for item in LOCAL_SEARCH_AREAS}
 LOCAL_SEARCH_AREA_SLUGS = frozenset(AREA_BY_SLUG)
 
+# Public 404s confirmed on 2026-11-20. Keep this separate from the seed taxonomy
+# so a new area in the CMS does not inherit the hold.
+HELD_PUBLIC_AREA_SLUGS = frozenset({
+    "bakshi-nagar", "bantalab", "gandhi-nagar", "janipur", "kathua", "katra",
+    "nagrota", "pathankot", "poonch", "rajouri", "reasi", "rehari",
+    "roop-nagar", "satwari", "sidhra", "talab-tillo", "trikuta-nagar", "udhampur",
+})
+HELD_PUBLIC_AREA_PATHS = frozenset({"/areas/", *(
+    f"/areas/{slug}/" for slug in HELD_PUBLIC_AREA_SLUGS
+)})
+
+
+def is_held_public_area_path(path):
+    path = path.strip("/")
+    if path != "areas" and not path.startswith("areas/"):
+        return False
+    # Wagtail ignores empty segments when routing nested pages.
+    return "/" + "/".join(filter(None, path.split("/"))) + "/" in HELD_PUBLIC_AREA_PATHS
+
+
+def is_held_public_area_page(page, request=None):
+    if page.slug != "areas" and page.slug not in HELD_PUBLIC_AREA_SLUGS:
+        return False
+    parts = page.get_url_parts(request=request)
+    return bool(parts and parts[2] and is_held_public_area_path(parts[2]))
+
+
 PRIORITY_TREATMENT_SLUGS = (
     "acne-treatment",
     "acne-scar-treatment",

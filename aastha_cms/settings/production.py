@@ -3,6 +3,7 @@ from .base import *
 DEBUG = False
 SECRET_KEY = os.environ["SECRET_KEY"]
 MIDDLEWARE[1:1] = [
+    "home.middleware.HeldPublicAreaMiddleware",
     "home.middleware.StudioV4ClinicalAssetHoldMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.gzip.GZipMiddleware",
@@ -58,6 +59,7 @@ STUDIO_V4_CINEMATIC_REVIEW = False
 STUDIO_V4_ATLAS_REVIEW = False
 STUDIO_V4_FOLIO_REVIEW = False
 STUDIO_V4_HOLD_CLINICAL_RESULTS = True
+HOLD_PUBLIC_AREA_ROUTES = True
 AASTHA_REQUIRE_GUARDED_CMS_INITIALIZATION = True
 
 if STUDIO_V4_DERMA_DEW:

@@ -12,7 +12,7 @@ from django.test import Client
 from wagtail.models import Page, Site
 
 from home.context_processors import _env_flag
-from home.local_search import LOCAL_SEARCH_AREA_SLUGS
+from home.local_search import LOCAL_SEARCH_AREA_SLUGS, is_held_public_area_path
 from home.templatetags.editorial_v37 import (
     EDITORIAL_V37_GUIDES,
     EDITORIAL_V37_TEMPLATES,
@@ -204,6 +204,10 @@ class Command(BaseCommand):
 
         for route in audit_routes:
             response = client.get(route, secure=secure, follow=False)
+            if getattr(settings, "HOLD_PUBLIC_AREA_ROUTES", False) and is_held_public_area_path(route):
+                if response.status_code != 404 or "noindex" not in response.get("X-Robots-Tag", ""):
+                    failures.append(f"{route}: expected a held HTTP 404 with noindex")
+                continue
             if response.status_code != 200:
                 failures.append(f"{route}: expected 200, got {response.status_code}")
                 continue

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.paginator import Paginator
 from django.db import models
 from django.utils import timezone
@@ -23,6 +24,7 @@ from wagtail.search import index
 from wagtail.snippets.models import register_snippet
 
 from .blocks import LinkBlock, PageAdditionStreamBlock, PageBodyStreamBlock
+from .local_search import is_held_public_area_page
 
 
 REVIEW_CHOICES = [
@@ -798,7 +800,10 @@ class BaseFlexiblePage(Page):
         return context
 
     def get_sitemap_urls(self, request=None):
-        if self.noindex:
+        if self.noindex or (
+            getattr(settings, "HOLD_PUBLIC_AREA_ROUTES", False)
+            and is_held_public_area_page(self, request)
+        ):
             return []
         return super().get_sitemap_urls(request=request)
 

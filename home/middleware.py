@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from django.conf import settings as django_settings
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 
+from .local_search import is_held_public_area_path
 from .models import SiteSettings
 
 
@@ -49,6 +50,25 @@ class StudioV4ClinicalAssetHoldMiddleware:
             and getattr(django_settings, "STUDIO_V4_DERMA_DEW", False)
         ):
             return HttpResponse(status=404, headers={"Cache-Control": "no-store"})
+        return self.get_response(request)
+
+
+class HeldPublicAreaMiddleware:
+    """Return a real 404 before canonical or Wagtail redirects can intervene."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if getattr(django_settings, "HOLD_PUBLIC_AREA_ROUTES", False) and is_held_public_area_path(request.path_info):
+            from .studio_v4_cinematic import enabled as private_review
+            from .views import page_not_found
+
+            if not private_review(request):
+                response = page_not_found(request, Http404("Page not found"))
+                response["X-Robots-Tag"] = "noindex, nofollow"
+                response["Cache-Control"] = "no-store"
+                return response
         return self.get_response(request)
 
 

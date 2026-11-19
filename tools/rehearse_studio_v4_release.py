@@ -170,13 +170,11 @@ else:
             held_checks=[]
             for p in held:
                 response=client.get(p.url)
-                markup=BeautifulSoup(response.content,'html.parser')
-                robots=' '.join(n.get('content','') for n in markup.select('meta[name="robots"]'))
-                assert response.status_code==200 and 'noindex' in robots
+                assert response.status_code==404 and 'noindex' in response['X-Robots-Tag']
                 assert p.url.encode() not in sitemap.content
                 search=client.get('/search/',{'query':p.title})
                 assert f'href="{p.url}"'.encode() not in search.content
-                held_checks.append({'path':p.url,'status':200,'noindex':True,'sitemap':False,'search':False})
+                held_checks.append({'path':p.url,'status':404,'noindex':True,'sitemap':False,'search':False})
             results['heldAreas']=held_checks
             search=client.get('/search/?query=acne')
             searchsoup=BeautifulSoup(search.content,'html.parser')

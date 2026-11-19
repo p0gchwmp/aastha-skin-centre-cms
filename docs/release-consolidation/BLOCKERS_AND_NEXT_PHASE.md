@@ -20,25 +20,16 @@ These are unresolved requirements, not implied approvals. Existing development a
 
 | ID | Gap | Required evidence / owner dependency |
 |---|---|---|
-| E01 | Release-path integration implemented with separate loopback artwork permissions. | Verify the exact private release candidate with the [activation contract and operator instructions](RELEASE_PATH.md). Owner approval of the typography-led release presentation remains separate. |
-| E02 | Effective hosted service/branch/environment/origin/storage/runtime/applied migrations unknown. | Explicitly authorized read-only hosted preflight, with secret values omitted. Repository intent is insufficient. No hosted access performed here. |
-| E03 | Artifact build, migration and fresh CMS initialization separated in source. | Verify the clean artifact and guarded local PostgreSQL workflow. Preserve editor-owned data and require C01–C05 decisions before any fact mutation. |
-| E04 | Production DB + media backup/restore proof unavailable. Local embedded runtime lacks pg_dump/pg_restore. | Provision suitable backup tooling only when authorized/necessary; verify paired backup and isolated restore with operator-accessible recovery procedures. Synthetic local content restore is not production recovery. |
-| E05 | Hosted nonpublic staging and recovery rehearsal not performed. | Separate explicit authorization for a bounded, noindex, rights-safe hosted test only after configuration and backups are reviewed. No paid resource creation authorized. |
-| E06 | Final preferred public-safe artifact / staging performance not certified. | Test exact selected artifact, routing, manifest, full private-media gate and source SHA after E01/E03. Reuse unchanged source-bound checks; no redundant SEO/artwork campaign. |
+| E01 | Resolved locally at `10dcebad57bcbd0e00e0cdb3430f2963af6e3652`. | Independent review-only media permissions are in place. Temporary typographic plates are accepted for engineering review. Final creative and media approval remains under C07–C09. [Release path](RELEASE_PATH.md) |
+| E02 | Blocked by Render reauthentication. | Reconnect the existing integration for read-only inspection of effective services, configuration, health and usage. [Hosted preflight](HOSTED_PREFLIGHT.md) |
+| E03 | Resolved locally at `10dcebad57bcbd0e00e0cdb3430f2963af6e3652`. | Clean source-attested build and guarded local PostgreSQL workflow verified. Hosted build and startup commands need confirmation under E02. |
+| E04 | Production paired DB and media recovery not demonstrated. | Confirm account features and clinic operator controls. Obtain the separately scoped capture and isolated restore authorization. [Recovery prerequisites](RECOVERY_AND_STAGING.md) |
+| E05 | Hosted nonpublic staging has not been authorized or performed for this candidate. | Inventory and prefer the existing stage if adequate. Require separate approval for a named SHA, access-controlled target, isolated fixture, build count and any incremental spend. [Staging prerequisites](RECOVERY_AND_STAGING.md) |
+| E06 | Exact local artifact and performance verified at `10dcebad57bcbd0e00e0cdb3430f2963af6e3652`. | The route follow-up reuses that static artifact and verifies the changed server source. Hosted certification remains open. |
+| Held areas | Fresh public checks returned HTTP 404 for all 19 URLs. The release guard reproduces 404 and noindex in both renderer modes. | Named paths only. Sitemap and search stay clear, and local review and Wagtail records remain available. [Route contract](HOSTED_PREFLIGHT.md) |
 
-## Work that can proceed without new clinic facts
+## Next owner decision
 
-The next private engineering batch can isolate accepted nonmedia Atlas/Folio/cinematic interactions from review-only image gates, prepare a migration-only operator path, test build reproducibility with sanitized fixtures, and clarify artifact/rollback contracts. It must preserve all approved behavior and must not silently make private images public. No clinic wording, hours, dates, credentials or image associations need to be invented for that work.
+Restore read-only Render access to finish E02. Once the actual services and operator permissions are known, complete the exact E04 authorization in the recovery prerequisites. Keep protected staging as a separate subsequent decision. Public activation requires closing the hosted, recovery, owner, medical and rights gates.
 
-The owner can review the consolidated index now and provide C01–C09 inputs independently. Do not block private source preparation on unavailable photographs; do not use that absence to approve substitutes.
-
-## Recommendation and exact next authorization
-
-**GO for a bounded private release-path integration phase** once the owner authorizes E01/E03: separate the accepted nonmedia experience from private artwork review gates and make the migration/build boundary reviewable in a fresh fixture. Preserve the accepted design; this is not a redesign.
-
-**NO-GO for hosted cutover or public launch.** A plain V4 flag flip does not deliver the full preferred private experience, and hosted configuration, content sign-offs, media rights and production recovery remain unresolved.
-
-Recommended next owner instruction: “Authorize private integration of the accepted nonmedia cinematic, Atlas and Folio experience into a production-safe default-off V4 release contract, plus separation of build/migration steps from content initialization. Keep every uncleared image blocked. Use isolated fixtures only; no push, merge, hosting, account access or CMS publication.”
-
-Read-only hosted verification, paid staging, DNS, production database access, public indexing and deployment require separate explicit authorization later. No such action is requested or performed by this package.
+The earlier integration recommendation is preserved in the Git history at `1394f14327c9973c616ff1276a93abaf0b7822a1` alongside the historical local rehearsal evidence.
