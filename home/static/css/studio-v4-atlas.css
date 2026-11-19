@@ -1,4 +1,4 @@
-/* Private Care Atlas: six published specialties, one image-led editorial spread. */
+/* Care Atlas: six published specialties in a shared editorial spread. */
 .v4 .v6-atlas .v4-atlas-layout { grid-template-columns: minmax(190px,.55fr) minmax(0,2.1fr); gap: 4%; }
 .v4 .v6-atlas .v4-atlas-index > a { min-height: 73px; font-size: clamp(20px,1.9vw,28px); }
 .v4 .v6-atlas .v4-atlas-index > a[aria-expanded=true] { border-bottom: 3px solid var(--st-wine); }
@@ -34,6 +34,7 @@
 .v4 .v6-atlas .v4-subject--medical h3 { max-width: 8ch; }
 .v4 .v6-atlas .v4-subject--laser { --atlas-ground: #173f36; --atlas-ink: #f7f5ee; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); }
 .v4 .v6-atlas .v4-subject--laser .v5-editorial { background: #0b1220; }
+.v4 .v6-atlas .v4-subject--laser .v5-subject-plate { color: #f4f0e7; }
 .v4 .v6-atlas .v4-atlas-leaf.v4-subject--laser .v5-editorial img { object-fit: contain; }
 .v4 .v6-atlas .v4-subject--laser .v4-atlas-reading { justify-content: start; padding-top: 48px; }
 .v4 .v6-atlas .v4-subject--aesthetic { --atlas-ground: #f3d7bc; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }

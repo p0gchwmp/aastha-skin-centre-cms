@@ -13,7 +13,9 @@
         <article class="st-folio-sheet v4-sheet v4-subject--{{ sheet.key }}" data-folio-sheet data-v4-sheet-key="{{ sheet.key }}">
           <div class="v4-sheet-index"><span>{{ forloop.counter|stringformat:"02d" }}</span><span>{{ sheet.label }}</span></div>
           {% if cinematic_review %}
-            {% v5_editorial sheet.key as editorial %}{% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 700px) 86vw, 31vw' %}
+            {% v5_editorial sheet.key as editorial %}
+            {% if editorial %}{% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 700px) 86vw, 31vw' %}
+            {% else %}{% include "home/studio_v4/scenes/subject-plate.html" with key=sheet.key label=sheet.label number=forloop.counter %}{% endif %}
           {% else %}<span class="v4-sheet-device" aria-hidden="true">{% include "home/studio_v4/icon.html" with icon=sheet.key %}</span>{% endif %}
           <h3><a href="{% pageurl sheet.page %}">{{ sheet.title }}{% include "home/studio_v4/icon.html" with icon='arrow-northeast' %}</a></h3>
         </article>
@@ -25,7 +27,8 @@
         <p role="status" data-v5-sheet-status>Six published treatment guides</p>
         <button type="button" data-v5-sheet-next aria-label="Next treatment sheet">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
       </nav>
-      <p class="v5-art-note">Original conceptual artwork for creative review. Read the guide for clinical information.</p>
+      {% v5_editorial content.folios.0.key as review_art %}
+      {% if review_art %}<p class="v5-art-note">Original conceptual artwork for creative review. Read the guide for clinical information.</p>{% endif %}
     {% endif %}
   </div>
 </section>

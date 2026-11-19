@@ -5,7 +5,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.management import call_command
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from wagtail.models import Site
 
 from home.approved_media import sync_approved_doctor_media
@@ -325,6 +325,7 @@ def sync_approved_site_settings(site):
 
 class Command(BaseCommand):
     help = "Import the v28 starter site only when the CMS is genuinely empty."
+    stealth_options = ("guarded_release",)
 
     def sync_editor_state(self):
         exact_layouts = sync_all_exact_layout_editor_fields()
@@ -359,6 +360,8 @@ class Command(BaseCommand):
             )
 
     def handle(self, *args, **options):
+        if getattr(settings, "AASTHA_REQUIRE_GUARDED_CMS_INITIALIZATION", False) and not options.get("guarded_release"):
+            raise CommandError("Use the guarded release_database initialize workflow.")
         configured_host = (
             os.environ.get("SITE_HOSTNAME")
             or os.environ.get("RENDER_EXTERNAL_HOSTNAME")

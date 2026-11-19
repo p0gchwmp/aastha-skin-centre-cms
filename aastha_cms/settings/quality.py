@@ -36,6 +36,10 @@ SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 SECURE_HSTS_SECONDS = 0
 
+# Ephemeral CI fixtures use the older fixture setup commands on SQLite.
+AASTHA_REQUIRE_GUARDED_CMS_INITIALIZATION = False
+STUDIO_V4_HOLD_CLINICAL_RESULTS = False
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

@@ -32,16 +32,23 @@ class StagingRobotsMiddleware:
 
 
 class StudioV4ClinicalAssetHoldMiddleware:
-    """Protect direct legacy result-image URLs while V4 is selected."""
+    """Protect direct result-image URLs across release and renderer rollback."""
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        if getattr(django_settings, "STUDIO_V4_RELEASE", False):
-            prefix = django_settings.STATIC_URL.rstrip("/") + "/images/clinical-results/"
-            if request.path_info.startswith(prefix):
-                return HttpResponse(status=404, headers={"Cache-Control": "no-store"})
+        static_prefix = django_settings.STATIC_URL.rstrip("/") + "/"
+        path = request.path_info
+        hold_clinical = getattr(django_settings, "STUDIO_V4_HOLD_CLINICAL_RESULTS", False)
+        hold_clinical = hold_clinical or getattr(django_settings, "STUDIO_V4_RELEASE", False)
+        if hold_clinical and path.startswith(static_prefix + "images/clinical-results/"):
+            return HttpResponse(status=404, headers={"Cache-Control": "no-store"})
+        if path.startswith(static_prefix + "images/studio-v4-avatar/") and not (
+            getattr(django_settings, "STUDIO_V4_RELEASE", False)
+            and getattr(django_settings, "STUDIO_V4_DERMA_DEW", False)
+        ):
+            return HttpResponse(status=404, headers={"Cache-Control": "no-store"})
         return self.get_response(request)
 
 

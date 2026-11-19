@@ -20,7 +20,7 @@ services:
       --max-requests 500
       --max-requests-jitter 50
     healthCheckPath: /healthz/
-    autoDeployTrigger: commit
+    autoDeployTrigger: "off"
     disk:
       name: aastha-cms-media
       mountPath: /var/data/media
@@ -36,9 +36,3 @@ services:
         generateValue: true
       - key: MEDIA_ROOT
         value: /var/data/media
-      - key: DJANGO_SUPERUSER_USERNAME
-        sync: false
-      - key: DJANGO_SUPERUSER_EMAIL
-        sync: false
-      - key: DJANGO_SUPERUSER_PASSWORD
-        sync: false

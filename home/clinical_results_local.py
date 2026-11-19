@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from html import escape
 
+from django.conf import settings
 from django.templatetags.static import static
 
 from home.clinical_results import (
@@ -401,6 +402,8 @@ def _error_markup() -> str:
 
 def gallery_markup(path: str, *, sizes: str | None = None) -> str:
     """Render the full in-content gallery used by Wagtail fallback pages."""
+    if getattr(settings, "STUDIO_V4_HOLD_CLINICAL_RESULTS", False):
+        return ""
     normalised = normalise_path(path)
     gallery = CLINICAL_RESULT_GALLERIES.get(normalised)
     if not gallery:
@@ -441,6 +444,8 @@ def gallery_markup(path: str, *, sizes: str | None = None) -> str:
 
 def hero_gallery_markup(path: str) -> str:
     """Render clinical photographs inside the existing page-hero art card."""
+    if getattr(settings, "STUDIO_V4_HOLD_CLINICAL_RESULTS", False):
+        return ""
     normalised = normalise_path(path)
     gallery = CLINICAL_RESULT_GALLERIES.get(normalised)
     if not gallery:

@@ -44,7 +44,8 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
         procedure = self.client.get("/treatments/fractional-co2-laser/")
         self.assertContains(procedure, 'data-v4-scene="T01"')
         self.assertContains(procedure, 'Before your visit')
-        self.assertContains(procedure, 'data-v4-visit-leaf')
+        self.assertContains(procedure, 'data-v7-folio')
+        self.assertNotContains(procedure, 'data-v4-visit-leaf')
         self.assertContains(procedure, 'id="visit-reading-points"')
         booking = self.client.get("/book-appointment/")
         self.assertContains(booking, "Common appointment questions")
@@ -148,7 +149,7 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
             self.assertEqual(BeautifulSoup(home.content, "html.parser").select_one("[data-v4]")["data-cover"], "publication")
             self.assertContains(home, "data-v4-guide")
             self.assertContains(home, "data-guide-choice")
-            self.assertContains(home, "studio-v4-release-bundle.css")
+            self.assertContains(home, "studio-v4-atlas-bundle.css")
             self.assertContains(home, "bricolage-grotesque-latin-variable.woff2")
             self.assertNotContains(home, "data-release-atlas-photo")
             self.assertNotContains(home, "cotton-detail")
@@ -164,14 +165,15 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
                 "laser": ("Laser Hair Reduction", "Laser Tattoo Removal"),
                 "aesthetic": ("Botulinum Toxin", "Chemical Peel", "MNRF"),
             }.items():
-                plate = home_document.select_one(f"#atlas-{key} .v4-specialty-plate")
+                plate = home_document.select_one(f"#atlas-{key} .v5-subject-plate")
                 self.assertIsNotNone(plate)
                 self.assertIsNone(plate.select_one("img, picture"))
                 linked_titles = [
                     link.get_text(strip=True)
                     for link in home_document.select(f"#atlas-{key} .v4-atlas-reading nav a")
                 ]
-                self.assertEqual(int(plate.strong.get_text(strip=True)), len(linked_titles))
+                count = plate.select_one(".v5-subject-plate-count").get_text(strip=True)
+                self.assertEqual(int(count.split()[0]), len(linked_titles))
                 for label in labels:
                     self.assertTrue(any(label.casefold() in title.casefold() for title in linked_titles))
 
@@ -191,7 +193,7 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
         from bs4 import BeautifulSoup
 
         path = '/treatments/fractional-co2-laser/'
-        with override_settings(STUDIO_V4_CINEMATIC_REVIEW=True, STUDIO_V4_FOLIO_REVIEW=False):
+        with override_settings(STUDIO_V4_CINEMATIC_REVIEW=False, STUDIO_V4_FOLIO_REVIEW=False):
             before = BeautifulSoup(self.client.get(path).content, 'html.parser')
         with override_settings(STUDIO_V4_CINEMATIC_REVIEW=True, STUDIO_V4_FOLIO_REVIEW=True):
             after = BeautifulSoup(self.client.get(path).content, 'html.parser')
@@ -215,16 +217,16 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
         legacy_hero.assert_not_called()
 
     @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF="aastha_cms.urls")
-    def test_folio_requires_private_flag_and_procedure_context(self):
+    def test_release_folio_requires_procedure_context_but_no_private_flag(self):
         with override_settings(STUDIO_V4_CINEMATIC_REVIEW=True, STUDIO_V4_FOLIO_REVIEW=True,
                                ALLOWED_HOSTS=['testserver', 'www.aasthaskincentre.in']):
             self.assertContains(self.client.get('/treatments/fractional-co2-laser/'), 'data-v7-folio')
             for path in ['/', '/book-appointment/', '/blog/', '/treatments/eczema-atopic-dermatitis-treatment/']:
                 self.assertNotContains(self.client.get(path), 'data-v7-folio')
                 self.assertNotContains(self.client.get(path), 'studio-v4-clinical-folio-bundle')
-            self.assertNotContains(self.client.get('/treatments/fractional-co2-laser/', HTTP_HOST='www.aasthaskincentre.in'), 'data-v7-folio')
+            self.assertContains(self.client.get('/treatments/fractional-co2-laser/', HTTP_HOST='www.aasthaskincentre.in'), 'data-v7-folio')
             with override_settings(STUDIO_V4_FOLIO_REVIEW=False):
-                self.assertNotContains(self.client.get('/treatments/fractional-co2-laser/?folio=1'), 'data-v7-folio')
+                self.assertContains(self.client.get('/treatments/fractional-co2-laser/'), 'data-v7-folio')
 
     @override_settings(STUDIO_V4_RELEASE=True, STUDIO_V4_CINEMATIC_REVIEW=True,
                        STUDIO_V4_FOLIO_REVIEW=True, ROOT_URLCONF="aastha_cms.urls")
@@ -267,7 +269,7 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
         self.assertEqual(len(ids), len(set(ids)))
 
     @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF="aastha_cms.urls")
-    def test_atlas_review_has_one_private_homepage_boundary(self):
+    def test_atlas_has_one_homepage_boundary_in_release(self):
         from bs4 import BeautifulSoup
 
         with override_settings(STUDIO_V4_CINEMATIC_REVIEW=True, STUDIO_V4_ATLAS_REVIEW=True,
@@ -281,12 +283,15 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
             for link in atlas.select('.v4-atlas-reading nav a'):
                 self.assertEqual(self.client.get(link['href']).status_code, 200)
             self.assertNotContains(self.client.get('/book-appointment/'), 'studio-v4-atlas-bundle')
-            self.assertNotContains(self.client.get('/', HTTP_HOST='www.aasthaskincentre.in'), 'data-v6-atlas')
-            self.assertNotContains(self.client.get('/', HTTP_HOST='www.aasthaskincentre.in'), 'studio-v4-atlas-bundle')
-            with override_settings(STUDIO_V4_ATLAS_REVIEW=False):
-                self.assertNotContains(self.client.get('/?atlas=1'), 'data-v6-atlas')
-            with override_settings(STUDIO_V4_CINEMATIC_REVIEW=False):
-                self.assertNotContains(self.client.get('/'), 'data-v6-atlas')
+            public = self.client.get('/', HTTP_HOST='www.aasthaskincentre.in')
+            self.assertContains(public, 'data-v6-atlas')
+            self.assertContains(public, 'studio-v4-atlas-bundle')
+            self.assertContains(public, 'data-cinematic-collection')
+            self.assertNotContains(public, '/__cinematic-review/')
+            public_atlas = BeautifulSoup(public.content, "html.parser").select_one('[data-v6-atlas]')
+            self.assertEqual(len(public_atlas.select('.v5-subject-plate')), 6)
+            with override_settings(STUDIO_V4_ATLAS_REVIEW=False, STUDIO_V4_CINEMATIC_REVIEW=False):
+                self.assertContains(self.client.get('/'), 'data-v6-atlas')
 
     @override_settings(STUDIO_V4_RELEASE=True, ROOT_URLCONF="aastha_cms.urls")
     def test_cinematic_candidates_require_flag_and_local_host(self):
@@ -319,7 +324,8 @@ class StudioV4ContractTests(v3_tests.StudioV3ContractTests):
                 self.assertEqual(self.client.get("/__cinematic-review/unknown-640.webp").status_code, 404)
                 self.assertEqual(self.client.get("/__cinematic-review/hair-999.webp").status_code, 404)
             with override_settings(STUDIO_V4_CINEMATIC_REVIEW=False):
-                self.assertNotContains(self.client.get("/?cinematic=1"), "data-v5-cinematic")
+                self.assertContains(self.client.get("/?cinematic=1"), "data-v5-cinematic")
+                self.assertNotContains(self.client.get("/?cinematic=1"), "/__cinematic-review/")
                 self.assertEqual(self.client.get(path + "?cinematic=1").status_code, 404)
 
     def test_result_assets_require_private_review(self):

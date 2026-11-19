@@ -1,6 +1,7 @@
 import re
 
 from django import template
+from home.complete_preview import studio_v4_release_enabled
 from home.studio_v4_cinematic import enabled, editorial_image
 from django.conf import settings
 
@@ -26,7 +27,8 @@ def v7_folio_material(key, title=''):
 
 @register.simple_tag(takes_context=True)
 def v7_folio(context):
-    if not enabled(context.get('request')) or not getattr(settings, 'STUDIO_V4_FOLIO_REVIEW', False):
+    private_folio = enabled(context.get('request')) and getattr(settings, 'STUDIO_V4_FOLIO_REVIEW', False)
+    if not (studio_v4_release_enabled() or private_folio):
         return False
     if context.get('complete_family') != 'treatment' or not context.get('complete_article', {}).get('toc'):
         return False
@@ -37,13 +39,19 @@ def v7_folio(context):
 @register.simple_tag(takes_context=True)
 def v6_atlas(context):
     request = context.get('request')
-    return bool(enabled(request) and request.path == '/'
-                and getattr(settings, 'STUDIO_V4_ATLAS_REVIEW', False))
+    return bool(request and request.path == '/' and (
+        studio_v4_release_enabled() or (
+            enabled(request) and getattr(settings, 'STUDIO_V4_ATLAS_REVIEW', False)
+        )
+    ))
 
 
 @register.simple_tag(takes_context=True)
 def v5_cinematic(context):
-    return enabled(context.get("request"))
+    request = context.get("request")
+    return bool(request and (
+        (request.path == "/" and studio_v4_release_enabled()) or enabled(request)
+    ))
 
 
 @register.simple_tag(takes_context=True)

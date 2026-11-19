@@ -17,6 +17,7 @@ db.sqlite3
 *.sqlite3
 media/
 staticfiles/
+/staticfiles.release.json
 home/static/images/visual-cues/*.webp
 __pycache__/
 *.py[cod]

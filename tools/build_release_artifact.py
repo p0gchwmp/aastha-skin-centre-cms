@@ -1,0 +1,124 @@
+"""Build and attest a new static artifact from committed source only."""
+
+import argparse
+from hashlib import sha256
+from importlib.metadata import version
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+HELD_NAMES = {"clinical-results", "creative-lab", "creative-lab-glass"}
+DERMA_DIR = "studio-v4-avatar"
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        from hashlib import file_digest
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--static-root", type=Path, default=ROOT / "staticfiles")
+    parser.add_argument("--include-derma-dew", action="store_true",
+                        help="Build a distinct artifact after character rights approval.")
+    args = parser.parse_args()
+    output = args.static_root.absolute()
+    identity = output.with_name(output.name + ".release.json")
+    if output.exists() or output.is_symlink() or identity.exists() or identity.is_symlink():
+        parser.error("Choose a new static output path and preserve the existing artifact.")
+
+    def git(*command):
+        return subprocess.check_output(["git", *command], cwd=ROOT, text=True).strip()
+
+    source = git("rev-parse", "HEAD")
+    if git("status", "--porcelain", "--untracked-files=no"):
+        parser.error("Commit tracked changes before building a source-attested artifact.")
+
+    python = sys.executable
+    npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
+    if npm is None:
+        parser.error("npm is required to build the locked frontend dependencies.")
+    # Only the artifact setup and asset commands inherit this environment.
+    env = {
+        key: value for key, value in os.environ.items()
+        if key.upper() not in {
+            "DATABASE_URL", "SECRET_KEY", "DJANGO_SETTINGS_MODULE", "MEDIA_ROOT",
+            "PYTHONPATH", "AASTHA_STUDIO_V4", "AASTHA_STUDIO_V4_DERMA_DEW",
+        } and not key.upper().startswith(("DJANGO_SUPERUSER_", "PG"))
+    }
+    commands = []
+    with TemporaryDirectory(prefix="aastha-artifact-") as workspace:
+        directory = Path(workspace)
+        archive = directory / "source.zip"
+        git("archive", "--format=zip", f"--output={archive}", source)
+        checkout = directory / "source"
+        with ZipFile(archive) as bundle:
+            bundle.extractall(checkout)
+        collected = directory / "staticfiles"
+        env.update(
+            DJANGO_SETTINGS_MODULE="aastha_cms.settings.artifact",
+            AASTHA_ARTIFACT_STATIC_ROOT=str(collected),
+            AASTHA_ARTIFACT_INCLUDE_DERMA_DEW="1" if args.include_derma_dew else "0",
+        )
+
+        def run(executable, *parameters):
+            display = [Path(executable).stem, *parameters]
+            commands.append(display)
+            print(">", " ".join(display), flush=True)
+            subprocess.run([executable, *parameters], cwd=checkout, env=env, check=True)
+
+        run(python, "-m", "pip", "install", "-r", "requirements.txt")
+        run(python, "tools/build_visual_cue_assets.py")
+        run(python, "tools/build_studio_v4_renditions.py", "--release")
+        run(python, "tools/verify_exact_page_snapshots.py")
+        run(npm, "--prefix", "frontend", "ci", "--no-audit", "--no-fund")
+        run(npm, "--prefix", "frontend", "run", "build")
+        for script in sorted((checkout / "home/static/js").glob("editorial-v37*.js")):
+            run("node", "--check", script.relative_to(checkout).as_posix())
+        run("node", "--check", "home/static/js/appointment-form-controller.js")
+        excluded = sorted(HELD_NAMES | (set() if args.include_derma_dew else {DERMA_DIR}))
+        run(python, "manage.py", "collectstatic", "--no-input", "--verbosity", "0",
+            *(f"--ignore={name}" for name in excluded))
+
+        files = {}
+        for path in sorted(collected.rglob("*")):
+            if path.is_file():
+                relative = path.relative_to(collected)
+                if set(relative.parts) & set(excluded):
+                    raise RuntimeError(f"Excluded file was collected: {relative}")
+                files[relative.as_posix()] = digest(path)
+        manifest = files["staticfiles.json"]
+        record = {
+            "sourceSha": source,
+            "manifestSha256": manifest,
+            "artifactSha256": sha256(json.dumps(files, sort_keys=True).encode()).hexdigest(),
+            "files": files,
+            "dermaDewIncluded": args.include_derma_dew,
+            "excludedStaticDirectories": excluded,
+            "commands": commands,
+            "python": sys.version.split()[0],
+            "node": subprocess.check_output(["node", "--version"], text=True, env=env).strip(),
+            "npm": subprocess.check_output([npm, "--version"], text=True, env=env).strip(),
+            "runtimeDependencies": {
+                package: version(package) for package in ("Django", "Wagtail", "Pillow", "whitenoise", "psycopg")
+            },
+            "frontendLockSha256": digest(checkout / "frontend/package-lock.json"),
+        }
+        # Reserve new destinations. Neither an old deployment nor caller files are overwritten.
+        output.mkdir(parents=True, exist_ok=False)
+        shutil.copytree(collected, output, dirs_exist_ok=True)
+        with identity.open("x", encoding="utf-8") as stream:
+            json.dump(record, stream, indent=2)
+    print(f"Source {source}\nManifest {manifest}\nIntegrity record {identity}")
+
+
+if __name__ == "__main__":
+    main()

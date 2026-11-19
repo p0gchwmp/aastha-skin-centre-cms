@@ -20,7 +20,11 @@
         {% if cinematic_review %}
           <header><span>{{ exhibit.label }}</span>{% include "home/studio_v4/icon.html" with icon=topic.key %}</header>
           <h3>{{ exhibit.pages.0.title|studio_short }}</h3>
-          {% if not visual_pilots %}{% v5_editorial topic.key as editorial %}{% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 700px) 86vw, 45vw' %}{% endif %}
+          {% if not visual_pilots %}
+            {% v5_editorial topic.key as editorial %}
+            {% if editorial %}{% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 700px) 86vw, 45vw' %}
+            {% else %}{% include "home/studio_v4/scenes/subject-plate.html" with key=topic.key label=exhibit.label number=forloop.counter count=exhibit.pages|length %}{% endif %}
+          {% endif %}
         {% else %}
           <header><span aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>{% include "home/studio_v4/icon.html" with icon=topic.key %}</header>
           <h3>{{ exhibit.title }}</h3><p class="v4-exhibit-context">{{ exhibit.label }}</p>
