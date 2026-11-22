@@ -5,6 +5,7 @@ export async function mountCinematicCollection(scene, root, canMove) {
   const region = scene.querySelector('.st-folio-scroll');
   const stage = scene.querySelector('.st-folio-stage');
   const sheets = [...scene.querySelectorAll('[data-folio-sheet]')];
+  const premium = Boolean(scene.closest('[data-premium-work="home"]'));
   const control = scene.querySelector('[data-folio-spread]');
   const label = control.querySelector('span');
   const controls = scene.querySelector('.v5-collection-controls');
@@ -21,6 +22,7 @@ export async function mountCinematicCollection(scene, root, canMove) {
 
   function flat() {
     if (gsap) gsap.set(sheets, { clearProps: 'transform' });
+    if (premium) scene.style.removeProperty('--folio-depth');
   }
 
   function pose(progress) {
@@ -28,6 +30,7 @@ export async function mountCinematicCollection(scene, root, canMove) {
       flat();
       return;
     }
+    if (premium) scene.style.setProperty('--folio-depth', String(Math.sin(progress * Math.PI)));
     for (const [index, sheet] of sheets.entries()) {
       const stack = geometry[index];
       // The first three readable sheets descend, gather, then reopen as a complete set.
@@ -39,6 +42,7 @@ export async function mountCinematicCollection(scene, root, canMove) {
         x: stack.x * gathered,
         y: stack.y * gathered + arrival * (1 - settle),
         rotation: (index - 2.5) * 3.2 * gathered,
+        ...(premium ? { rotationX: (index % 2 ? -1 : 1) * gathered * 10, z: gathered * index * 8 } : {}),
         scale: 1 + .035 * gathered,
         zIndex: index + 1,
       });
@@ -129,6 +133,7 @@ export async function mountCinematicCollection(scene, root, canMove) {
     disposed = true;
     trigger?.kill();
     cancelAnimationFrame(frame);
+    flat();
     root.removeEventListener('studio:motion', reconcile);
     desktop.removeEventListener('change', reconcile);
     reduced.removeEventListener('change', reconcile);

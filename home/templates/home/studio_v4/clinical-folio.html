@@ -29,6 +29,7 @@
         </div>
       </div>
       <div class="v7-jacket-footer"><p class="v7-static-caption">Clinic consultation policy</p><div class="v7-jacket-controls" hidden data-folio-controls><button type="button" data-folio-toggle aria-controls="folio-context" aria-pressed="false">Open jacket</button><span data-folio-pose-status role="status">Jacket closed</span></div></div>
+      {% if studio_v4_premium %}{% include "home/studio_v4/material-study.html" %}{% endif %}
     </div>
     <div class="v7-folio-reading">
       <p class="v7-reading-reference">{{ material.label }} / {{ complete_article.toc|slice:':6'|length }} reading points</p>

@@ -1,0 +1,94 @@
+"""Run the real Wagtail preview from a sanitized local fixture on loopback."""
+import argparse
+import gzip
+import os
+from pathlib import Path
+import secrets
+import shutil
+import sys
+from tempfile import TemporaryDirectory
+
+
+def run():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--accepted", required=True, type=Path, help="Accepted V4 worktree and review evidence")
+    parser.add_argument("--port", type=int, default=9041)
+    parser.add_argument("--baseline", action="store_true", help="Run from the accepted checkout")
+    parser.add_argument("--legacy", action="store_true", help="Verify rollback with the legacy renderer")
+    parser.add_argument("--artwork", action="store_true", help="Enable current private editorial placements")
+    parser.add_argument("--derma-dew", action="store_true", help="Use Derma Dew in this local review only")
+    args = parser.parse_args()
+    checkout = Path.cwd()
+    sys.path.insert(0, str(checkout))
+    accepted = args.accepted.resolve()
+    initial = accepted / "audit-artifacts/release-consolidation-2026-11-18"
+    artifact = accepted / "audit-artifacts/release-path-2026-11-19/final"
+    os.environ.update(
+        DJANGO_SETTINGS_MODULE="tools.studio_v4_consolidated_review_settings",
+        DATABASE_URL="sqlite:///:memory:",
+        SECRET_KEY=secrets.token_hex(32),
+        PUBLIC_SITE_URL="",
+    )
+    from django.conf import settings
+    from django.core.files.storage import storages
+    from django.core.management import execute_from_command_line
+
+    with TemporaryDirectory(prefix="aastha-v4-premium-") as directory:
+        scratch = Path(directory)
+        shutil.copyfile(initial / "private-preview.sqlite3", scratch / "review.sqlite3")
+        shutil.copytree(artifact / "media", scratch / "media")
+        shutil.copytree(artifact / "staticfiles", scratch / "staticfiles")
+        settings.DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": scratch / "review.sqlite3"}}
+        settings.MEDIA_ROOT = scratch / "media"
+        settings.STATIC_ROOT = scratch / "staticfiles"
+        settings.ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+        settings.PUBLIC_SITE_URL = settings.PUBLIC_SITE_HOST = ""
+        settings.CANONICAL_REDIRECT_HOSTS = []
+        settings.STUDIO_V4_PREMIUM_REVIEW = not args.baseline and not args.legacy
+        settings.STUDIO_V4_RELEASE = not args.legacy
+        settings.STUDIO_V4_CINEMATIC_REVIEW = args.artwork and not args.legacy
+        settings.STUDIO_V4_HOLD_CLINICAL_RESULTS = True
+        settings.STUDIO_V4_MEDICAL_ART_REVIEW = False
+        settings.STUDIO_V4_DERMA_DEW = args.derma_dew
+        settings.EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
+        for key in ("CINEMATIC_ASSET", "VISUAL_PILOT", "PAGE_ARTWORK", "CYSTIC_ARTWORK", "ERUPTIONS_ARTWORK"):
+            name = f"STUDIO_V4_{key}_ROOT"
+            current = getattr(settings, name)
+            setattr(settings, name, accepted / current.relative_to(checkout))
+
+        storage = storages["staticfiles"]
+
+        def install(source, name):
+            target = settings.STATIC_ROOT / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            content = source.read_bytes()
+            target.write_bytes(content)
+            hashed = storage.hashed_name(name)
+            hashed_target = settings.STATIC_ROOT / hashed
+            hashed_target.write_bytes(content)
+            if source.suffix in {".css", ".js"}:
+                compressed = gzip.compress(content, mtime=0)
+                for file in (target, hashed_target):
+                    file.with_name(file.name + ".gz").write_bytes(compressed)
+            storage.hashed_files[storage.hash_key(name)] = hashed
+
+        if not args.baseline:
+            static = checkout / "home/static"
+            if not (static / "ui/studio-v4-premium.js").is_file():
+                parser.error("Build frontend assets with npm --prefix frontend run build first.")
+            for item in sorted((static / "ui").rglob("*")):
+                if item.is_file():
+                    install(item, item.relative_to(static).as_posix())
+            install(static / "css/studio-v4-premium.css", "css/studio-v4-premium.css")
+        if args.derma_dew:
+            for image in ("dew.webp", "guide.webp"):
+                name = f"images/studio-v4-avatar/{image}"
+                install(checkout / "tools/studio_v4_character_static" / name, name)
+        storage.save_manifest()
+        execute_from_command_line([
+            "manage.py", "runserver", f"127.0.0.1:{args.port}", "--noreload", "--nostatic",
+        ])
+
+
+if __name__ == "__main__":
+    run()

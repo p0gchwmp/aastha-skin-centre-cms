@@ -1,5 +1,5 @@
 {% load wagtailcore_tags editorial_studio editorial_studio_v4 studio_v4_cinematic studio_v4_visual_pilots %}{% v5_cinematic as cinematic_review %}{% v8_visual as visual_pilots %}
-<div class="v4-catalogue v4-catalogue--{{ page.index_kind }}" data-v4-directory{% if cinematic_review %} data-v5-directory{% endif %}{% if visual_pilots %}{% if page.index_kind == 'conditions' %} data-v9-concerns{% else %} data-v8-directory{% endif %}{% endif %} data-v4-scene="I01">
+<div class="v4-catalogue v4-catalogue--{{ page.index_kind }}" data-v4-directory{% if studio_v4_premium %} data-premium-work="{{ page.index_kind }}"{% endif %}{% if cinematic_review %} data-v5-directory{% endif %}{% if visual_pilots %}{% if page.index_kind == 'conditions' %} data-v9-concerns{% else %} data-v8-directory{% endif %}{% endif %} data-v4-scene="I01">
   <header class="v4-catalogue-cover st-wrap">
     <div>
       <nav aria-label="Choose a directory">
@@ -37,9 +37,9 @@
         <div data-v4-directory-filters hidden>
           <fieldset class="v4-catalogue-filters">
             <legend>{% include "home/studio_v4/icon.html" with icon='filter' %} Filter by category</legend>
-            <button type="button" data-category="" aria-pressed="true">All categories</button>
+            <button type="button" data-category="" aria-pressed="true">{% if studio_v4_premium %}{% include "home/studio_v4/icon.html" with icon='atlas-index' %}{% endif %}All categories</button>
             {% for group in complete_groups %}
-              <button type="button" data-category="{{ group.key }}" aria-pressed="false">{{ group.label }}<span aria-hidden="true">{{ group.entries|length }}</span></button>
+              <button type="button" data-category="{{ group.key }}" aria-pressed="false">{% if studio_v4_premium %}{% v9_category page.index_kind group.key as category_icon %}{% include "home/studio_v4/icon.html" with icon=category_icon.key %}{% endif %}{{ group.label }}<span aria-hidden="true">{{ group.entries|length }}</span></button>
             {% endfor %}
           </fieldset>
           <label class="v4-catalogue-select">Filter by category

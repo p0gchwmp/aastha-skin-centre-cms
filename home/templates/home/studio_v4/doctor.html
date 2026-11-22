@@ -1,6 +1,6 @@
 {% load wagtailcore_tags wagtailimages_tags editorial_studio_v4 %}
 {% if page %}{% v4_doctor_work page as professional_work %}{% endif %}
-<header class="v4-physician-cover st-wrap{% if complete_doctor.photo %} has-portrait{% endif %}" data-v4-scene="D01">
+<header class="v4-physician-cover st-wrap{% if complete_doctor.photo %} has-portrait{% endif %}" data-v4-scene="D01"{% if studio_v4_premium %} data-premium-work="doctor"{% endif %}>
   <div class="v4-physician-intro">
     <h1>{% firstof complete_doctor.name page.title %}</h1>
     <p class="v4-physician-degree">MD Dermatology, Venereology &amp; Leprology</p>

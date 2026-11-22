@@ -1,0 +1,230 @@
+/* Private V4 review. Brand ink, wine and ivory carry across the real page families. */
+.v4 :is(.st-text-link,.v11-breadcrumbs a,.v4-physician-contents a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.v4 :is(.st-text-link,.st-button) > svg { transition: translate 170ms ease; }
+.v4 :is(.st-text-link,.st-button):is(:hover,:focus-visible) > svg { translate: 3px 0; }
+.v4 .v11-breadcrumbs a:hover { text-decoration-thickness: 2px; }
+.v4 .st-footer nav a:focus-visible { text-decoration: underline; text-underline-offset: .25em; }
+
+/* Art sits in a shallow window. Existing scroll choreography moves the same sheets. */
+.v4 [data-premium-work="home"] .st-folio-stage { perspective: 1350px; }
+.v4 [data-premium-work="home"] .v5-collection {
+  background-color: var(--st-sage);
+  background-image: repeating-linear-gradient(0deg, transparent 0 39px, rgb(30 55 43 / .065) 39px 40px);
+}
+.v4 [data-premium-work="home"] .v5-collection .v4-sheet {
+  box-shadow: 1px 3px 0 var(--st-paper), 2px 4px 0 var(--st-line),
+    0 calc(16px + var(--folio-depth, 0) * 14px) 30px rgb(22 49 37 / .20);
+}
+.v4 [data-premium-work="home"] .v5-collection .v4-sheet-index {
+  background: var(--st-paper);
+  border-block-end: 1px solid var(--st-line);
+}
+.v4 [data-premium-work="home"] .v5-collection .v5-editorial img { object-position: 50% 43%; }
+.v4 [data-premium-work="home"] .v5-collection.is-cinematic-active .st-folio-scroll {
+  height: calc(min(78svh, 760px) + 430px);
+}
+.v4 .v12-scroll-control { min-height: 44px; }
+.v4 .v12-scroll-control[aria-pressed="true"] { color: var(--st-wine); font-weight: 750; }
+.v4 [data-premium-work="home"] .v8-panorama {
+  background: #eae1ce;
+  padding: clamp(7px, 1.2vw, 18px);
+  color: #253a30;
+}
+.v4 [data-premium-work="home"] .v8-panorama-window {
+  border: 1px solid #64786b;
+  box-shadow: 0 calc(4px + var(--exhibit-depth, 0) * 12px) 20px rgb(22 49 37 / .18);
+}
+.v4 [data-premium-work="home"] .v8-panorama figcaption {
+  border-bottom: 0;
+  border-top: 2px solid #6b423d;
+  margin-top: 12px;
+  background-image: linear-gradient(#6b423d,#6b423d);
+  background-position: left top;
+  background-repeat: no-repeat;
+  background-size: calc(var(--exhibit-progress, 0) * 100%) 2px;
+}
+
+/* Treatments · a specimen cabinet that changes the relationship of sheet to register. */
+.v4 [data-premium-work]:is(.v4-catalogue--treatments,.v4-catalogue--conditions) .v4-catalogue-cover {
+  border-block-end: 1px solid var(--st-line);
+}
+.v4 [data-premium-work="treatments"] .v4-catalogue-filters button,
+.v4 [data-premium-work="conditions"] .v4-catalogue-filters button {
+  display: grid;
+  grid-template-columns: 1.35rem minmax(0,1fr) auto;
+  align-items: center;
+  gap: .65rem;
+}
+.v4 [data-premium-work] .v4-catalogue-filters button > svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  transition: rotate 180ms ease, scale 180ms ease;
+}
+.v4 [data-premium-work] .v4-catalogue-filters button[aria-pressed="true"] > svg { rotate: -8deg; scale: 1.12; }
+.v4 [data-premium-work="treatments"] :is(.v5-directory-disclosure,.v4-catalogue-preview) { min-width: 0; }
+.v4 [data-premium-work="treatments"] [data-v4-directory-group] h2 {
+  font-size: clamp(1.6rem, 3vw, 3.4rem);
+  max-inline-size: 24ch;
+}
+.v4 [data-premium-work="treatments"] .v4-catalogue-preview:not([hidden]) {
+  border-block-start: 4px double var(--st-wine);
+}
+.v4 [data-premium-work="treatments"] [data-premium-category="pigmentation-and-laser-treatments"] .v8-discovery-window { aspect-ratio: 1.5; }
+.v4 [data-premium-work="treatments"] [data-premium-category="hair-and-scalp-treatments"] .v8-discovery-window { aspect-ratio: 3 / 4; }
+.v4 [data-premium-work="treatments"] [data-premium-category="aesthetic-and-anti-ageing"] .v8-discovery-window { aspect-ratio: 4 / 3; }
+.v4 [data-premium-work="treatments"] [data-premium-category="minor-procedures-and-dermato-surgery"] .v8-discovery-window { aspect-ratio: 2 / 1; }
+@media (min-width: 961px) {
+  .v4 [data-premium-work="treatments"] .v4-catalogue-spread {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas: "cabinet cabinet cabinet" "register register specimen";
+    align-items: start;
+    gap: clamp(24px,3vw,56px);
+  }
+  .v4 [data-premium-work="treatments"] .v4-catalogue-index { grid-area: cabinet; position: static; }
+  .v4 [data-premium-work="treatments"] .v4-catalogue-filters {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    margin: 0;
+  }
+  .v4 [data-premium-work="treatments"] .v4-catalogue-groups { grid-area: register; min-width: 0; }
+  .v4 [data-premium-work="treatments"] .v4-catalogue-spread > :is(.v5-directory-disclosure,.v4-catalogue-preview) {
+    grid-area: specimen;
+    position: static;
+  }
+  .v4 [data-premium-work="treatments"] [data-premium-category="medical-dermatology"] {
+    grid-template-areas: "cabinet cabinet cabinet" "specimen register register";
+  }
+  .v4 [data-premium-work="treatments"] [data-premium-category="acne-scars-and-resurfacing"] {
+    grid-template-areas: "cabinet cabinet cabinet" "specimen specimen register";
+  }
+  .v4 [data-premium-work="treatments"] [data-premium-category="pigmentation-and-laser-treatments"] {
+    grid-template-areas: "cabinet cabinet cabinet" "specimen specimen specimen" "register register register";
+  }
+  .v4 [data-premium-work="treatments"] [data-premium-category="pigmentation-and-laser-treatments"] .v4-catalogue-preview {
+    display: grid;
+    grid-template-columns: minmax(0,1.4fr) minmax(0,1fr);
+  }
+  .v4 [data-premium-work="treatments"] [data-premium-category="pigmentation-and-laser-treatments"] [data-v4-preview-copy] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: clamp(24px,4vw,68px);
+  }
+  .v4 [data-premium-work="treatments"] [data-premium-category="hair-and-scalp-treatments"] {
+    grid-template-areas: "cabinet cabinet cabinet" "register specimen specimen";
+  }
+  .v4 [data-premium-work="treatments"] [data-premium-category="hair-and-scalp-treatments"] .v4-catalogue-groups {
+    padding-inline-start: clamp(10px,5vw,70px);
+    border-inline-start: 1px solid var(--st-line);
+  }
+  .v4 [data-premium-work="treatments"] [data-premium-category="aesthetic-and-anti-ageing"] {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas: "cabinet cabinet" "register specimen";
+  }
+  .v4 [data-premium-work="treatments"] [data-premium-category="minor-procedures-and-dermato-surgery"] {
+    grid-template-areas: "cabinet cabinet cabinet" "specimen specimen specimen" "register register register";
+  }
+  .v4 [data-premium-work="treatments"] [data-premium-category="minor-procedures-and-dermato-surgery"] .v4-catalogue-preview {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,2fr);
+  }
+}
+
+/* Concerns · a vertical spine with each patient's term on a separate ruled line. */
+.v4 [data-premium-work="conditions"] .v4-catalogue-filters { gap: 0; }
+.v4 [data-premium-work="conditions"] .v4-catalogue-filters button {
+  border: 0;
+  border-block-start: 1px solid var(--st-line);
+  border-inline-start: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--st-ink);
+}
+.v4 [data-premium-work="conditions"] .v4-catalogue-filters button[aria-pressed="true"] {
+  border-inline-start-color: var(--st-wine);
+  background: var(--st-rose);
+  color: var(--st-wine);
+}
+.v4 [data-premium-work="conditions"] [data-v4-directory-group] > h2 {
+  padding-inline-start: .55em;
+  border-inline-start: .12em solid var(--st-wine);
+}
+@media (max-width: 960px) {
+  .v4 [data-premium-work="treatments"] .v4-catalogue-spread,
+  .v4 [data-premium-work="conditions"] .v4-catalogue-spread { grid-template-columns: minmax(0,1fr); }
+  .v4 [data-premium-work] .v4-catalogue-index { position: static; }
+  .v4 [data-premium-work] .v4-catalogue-filters { display: none; }
+  .v4 [data-premium-work] .v4-catalogue-select { display: grid; }
+}
+
+/* Folio · keep the original paper mechanics and add a separate optional proof. */
+.v4 .v7-folio:has(.v12-material) .v7-jacket-front {
+  background-image: linear-gradient(90deg, transparent 65%, rgb(250 240 222 / calc(var(--paper-bend, 0) * .22))),
+    repeating-linear-gradient(91deg, rgb(250 240 222 / .065) 0 1px, transparent 1px 4px);
+}
+.v4 .v12-material { border-top: 1px solid var(--st-line); margin-top: 12px; }
+.v4 .v12-material p { margin: .55rem 0 0; font-size: .8rem; }
+.v4 .v12-material summary, .v4 .v12-journal-sampler summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  gap: 12px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.v4 :is(.v12-material,.v12-journal-sampler) summary > svg { inline-size: 1.2rem; block-size: 1.2rem; }
+.v4 .v12-swatch {
+  display: grid;
+  position: relative;
+  align-items: end;
+  overflow: clip;
+  min-height: 130px;
+  background: repeating-linear-gradient(96deg, transparent 0 2px, rgb(255 255 255 / .055) 2px 3px),
+    radial-gradient(ellipse at var(--light,42%) 30%, #526e5c, #18392d 70%);
+  color: #fff6e3;
+}
+.v4 .v12-swatch span { z-index: 1; padding: 12px; font: 650 .8rem var(--st-body); }
+.v4 .v12-swatch canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v4 .v12-material-controls:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; padding-top: 8px; }
+.v4 .v12-material-controls input { width: min(100%, 9rem); min-height: 44px; accent-color: var(--st-wine); }
+.v4 .v12-light-pull { touch-action: none; cursor: grab; min-height: 44px; }
+
+/* Physician & Journal · mounted portrait, living contents and a real article sampler. */
+.v4 [data-premium-work="doctor"] .v4-physician-portrait { align-self: center; }
+.v4 [data-premium-work="doctor"] .v4-physician-portrait > img {
+  border: clamp(8px,1.4vw,20px) solid #e6d5be;
+  outline: 1px solid #877764;
+  background: #e6d5be;
+}
+.v4 [data-premium-work="doctor"] .v4-physician-portrait figcaption {
+  color: var(--st-wine);
+  border-block-end: 1px solid var(--st-line);
+  padding-block: 12px;
+}
+.v4 .v4-physician-contents a[aria-current="location"] {
+  box-shadow: inset 0 -3px var(--st-wine);
+  color: var(--st-wine);
+}
+.v4 [data-premium-work="journal"] { box-shadow: 0 5px 0 var(--st-paper), 0 7px 0 var(--st-line); }
+.v4 .v12-journal-sampler { border-block: 1px solid var(--st-line); margin-block: 16px 26px; }
+.v4 .v12-sampler-panel { display: grid; grid-template-columns: auto minmax(0,1fr); gap: clamp(16px,3vw,48px); padding: 18px 0 24px; overflow: clip; }
+.v4 .v12-sampler-panel nav { display: flex; align-items: center; gap: .4rem; align-self: start; }
+.v4 .v12-sampler-panel button { min-height: 44px; min-width: 44px; }
+.v4 .v12-sampler-panel h3 { font: 540 clamp(1.35rem,3vw,2.2rem)/1.14 var(--st-display); }
+.v4 .v12-sampler-panel p { margin-bottom: 0; max-width: 64ch; }
+.v4 .v11-compass [data-reading-current] { color: var(--st-wine); }
+.v4 .v11-compass progress { accent-color: var(--st-wine); }
+.v4 :is(.v12-reception-index,.v4-contact-branches) a:hover > svg {
+  translate: 2px -2px;
+}
+@media (max-width: 700px) {
+  .v4 .v12-sampler-panel { grid-template-columns: minmax(0,1fr); }
+  .v4 [data-premium-work="conditions"] .v4-catalogue-spread { gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v4 :is(.st-text-link,.st-button,.v4-catalogue-filters button) > svg { transition: none; translate: none; }
+}

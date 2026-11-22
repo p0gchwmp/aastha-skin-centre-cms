@@ -11,6 +11,7 @@ export function mountClinicalFolio(host, root, canMove) {
   const monograph = host.querySelector('.v7-monograph-mark');
   const curl = host.querySelector('[data-folio-curl]');
   const stage = host.querySelector('.v7-paper-stage');
+  const premium = Boolean(host.querySelector('.v12-material'));
   const turn = host.querySelector('[data-folio-toggle]');
   const tab = host.querySelector('[data-folio-drag]');
   const status = host.querySelector('[data-folio-pose-status]');
@@ -51,6 +52,7 @@ export function mountClinicalFolio(host, root, canMove) {
     const verso = pose * (mobile.matches ? 108 : 154) > 90;
     tab.style.transform = `translateZ(${verso ? -4 : 4}px) rotateY(${verso ? 180 : 0}deg)`;
     curl.style.transform = `translateZ(3px) rotateY(${-bend * 22}deg)`;
+    if (premium) jacket.style.setProperty('--paper-bend', bend.toFixed(3));
   }
   function paintSheet() { dialog.style.transform = `translate3d(0,${sheet.y}px,0)`; }
   async function load() {
@@ -58,12 +60,13 @@ export function mountClinicalFolio(host, root, canMove) {
     loading ||= import('gsap');
     try { const module = await loading; if (!disposed) gsap = module.default; } catch { loading = undefined; }
   }
-  function turnTo(target, animate = true) {
+  function turnTo(target, animate = true, velocity = 0) {
     stopBook(); bookTarget = target;
     turn.setAttribute('aria-pressed', String(target === 1));
     turn.textContent = target ? 'Close jacket' : 'Open jacket';
     const done = () => { bookTween = undefined; status.textContent = target ? 'Jacket open · reading points stay beside it' : 'Jacket closed · reading points stay beside it'; };
-    if (animate && canMove() && gsap) bookTween = gsap.to(book, { p: target, duration: .42, ease: 'power3.out', onUpdate: paintBook, onComplete: done });
+    const duration = premium ? clamp(.24 + Math.abs(target - book.p) * .30 - Math.abs(velocity) * .09, .22, .5) : .42;
+    if (animate && canMove() && gsap) bookTween = gsap.to(book, { p: target, duration, ease: 'power3.out', onUpdate: paintBook, onComplete: done });
     else { book.p = target; paintBook(); done(); }
   }
   function sheetHeight() { return dialog.clientHeight || Math.min(innerHeight * .86, 780); }
@@ -143,8 +146,9 @@ export function mountClinicalFolio(host, root, canMove) {
       releases++;
       if (isBook) {
         suppressBookClick = drag.moved;
-        const projected = book.p - (cancelled ? 0 : drag.velocity * 150 / Math.max(stage.clientWidth * .65, 150));
-        turnTo(projected >= .5 ? 1 : 0);
+        const velocity = cancelled || (premium && performance.now() - drag.time > 90) ? 0 : drag.velocity;
+        const projected = book.p - velocity * 150 / Math.max(stage.clientWidth * .65, 150);
+        turnTo(projected >= .5 ? 1 : 0, true, velocity);
       } else {
         suppressSheetClick = drag.moved;
         const height = sheetHeight(), projected = sheet.y + (cancelled ? 0 : drag.velocity * 150);

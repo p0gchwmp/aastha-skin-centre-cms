@@ -14,7 +14,7 @@
   {% for story in complete_journal %}
     {% pageurl story as story_url %}
     {% if forloop.first %}
-      <article class="v4-journal-lead" data-journal-story id="story-{{ story.slug }}">
+      <article class="v4-journal-lead" data-journal-story id="story-{{ story.slug }}"{% if studio_v4_premium %} data-premium-work="journal"{% endif %}>
         <div class="v4-journal-lead-copy">
           <p class="v4-editorial-label"><span>01</span> Featured article</p>
           <h2><a href="{{ story_url }}">{{ story.title|studio_short }}{% include "home/studio_v4/icon.html" with icon='arrow-northeast' %}</a></h2>
@@ -25,7 +25,7 @@
           {% include "home/studio_v4/pih-plate.html" %}
         {% elif cinematic_review %}
           {% v4_topic story as story_topic %}{% v5_editorial story_topic.key as editorial %}
-          {% include "home/studio_v4/editorial-image.html" with editorial_loading='eager' editorial_sizes='(max-width: 700px) 90vw, 48vw' %}
+          {% include "home/studio_v4/editorial-image.html" with editorial_loading=studio_v4_premium|yesno:'lazy,eager,eager' editorial_sizes='(max-width: 700px) 90vw, 48vw' %}
         {% else %}
           <figure class="v4-journal-window">
             <div>
@@ -47,6 +47,11 @@
           <p role="status" data-v4-journal-count></p>
         </div>
       </div>
+      {% if studio_v4_premium %}<details class="v12-journal-sampler" data-v12-journal-sampler>
+        <summary>Preview articles {% include "home/studio_v4/icon.html" with icon='journal-fold' %}</summary>
+        <div data-v12-journal-island></div>
+        <p data-v12-journal-fallback>The article titles and introductions are listed below.</p>
+      </details>{% endif %}
     {% else %}
       <article class="v4-journal-entry{% if pih_typography and story.slug == 'post-acne-dark-marks' %} v4-journal-entry--plate{% endif %}" data-journal-story id="story-{{ story.slug }}"{% if artwork_review and pih_typography and story.slug == 'post-acne-dark-marks' %} data-artwork-placement="p02-journal"{% endif %}>
         <span class="v4-journal-number" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>

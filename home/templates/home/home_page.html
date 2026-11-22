@@ -115,6 +115,7 @@
 {% block extra_js %}
   {% if studio_v4_enabled %}
     <script src="{% static 'ui/studio-v4.js' %}" type="module"></script>
+    {% if studio_v4_premium %}<script src="{% static 'ui/studio-v4-premium.js' %}" type="module"></script>{% endif %}
   {% elif studio_v3_enabled %}
     <script src="{% static 'ui/studio-v3.js' %}" type="module"></script>
   {% elif studio_enabled %}

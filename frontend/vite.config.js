@@ -17,6 +17,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         "studio-v4": path.resolve(frontendRoot, "src/studio-v4.js"),
+        "studio-v4-premium": path.resolve(frontendRoot, "src/studio-v4-premium.js"),
         "studio-v3": path.resolve(frontendRoot, "src/studio-v3.js"),
         "studio": path.resolve(frontendRoot, "src/studio.js"),
         "flagship": path.resolve(frontendRoot, "src/flagship.js"),

@@ -7,6 +7,7 @@ export function mountDirectory(directory, canMove) {
   const buttons = [...filters.querySelectorAll('button')];
   const categorySelect = filters.querySelector('[data-v4-category-select]');
   const spread = directory.querySelector('[data-v4-directory-spread]');
+  const premium = directory.hasAttribute('data-premium-work');
   const groups = [...directory.querySelectorAll('[data-v4-directory-group]')];
   const entries = groups.flatMap(group => [...group.querySelectorAll('[data-v4-directory-entry]')]);
   const preview = directory.querySelector('[data-v4-directory-preview]');
@@ -75,6 +76,8 @@ export function mountDirectory(directory, canMove) {
     }
   };
   const update = (animate = false) => {
+    const layoutChanged = premium && spread.dataset.premiumCategory !== category;
+    if (layoutChanged) directory.dispatchEvent(new Event('studio:directory-before'));
     const terms = search.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean), visible = [];
     for (const group of groups) {
       const inCategory = !category || group.id === category;
@@ -91,6 +94,10 @@ export function mountDirectory(directory, canMove) {
     selectedEntry = (!category && !terms.length ? visible.find(entry => entry.hasAttribute('data-v4-directory-lead')) : null) || visible[0];
     publishCategoryArt(animate);
     show(selectedEntry, animate);
+    if (layoutChanged) {
+      spread.dataset.premiumCategory = category;
+      directory.dispatchEvent(new CustomEvent('studio:directory-after', {detail: {animate}}));
+    }
   };
   const select = key => {
     category = key; categorySelect.value = key;
@@ -100,7 +107,9 @@ export function mountDirectory(directory, canMove) {
   const syncHash = () => {const key=location.hash.slice(1);select(groups.some(group=>group.id===key)?key:'');update();};
   const choose = (key, animate = false) => {
     select(key);
-    history.replaceState(history.state,'',category?'#'+category:location.pathname+location.search);
+    const target = category?'#'+category:location.pathname+location.search;
+    if (premium && location.hash !== (category ? target : '')) history.pushState(history.state, '', target);
+    else if (!premium) history.replaceState(history.state, '', target);
     update(animate);
   };
   buttons.forEach(button => button.addEventListener('click',event=>choose(button.dataset.category,event.detail>0),{signal}));
@@ -124,6 +133,7 @@ export function mountDirectory(directory, canMove) {
   root.addEventListener('studio:motion',stopReveal,{signal});preference.addEventListener('change',stopReveal);
   desktop.addEventListener('change',()=>{if(disclosure)disclosure.open=desktop.matches;update();},{signal});
   window.addEventListener('hashchange',syncHash,{signal});
+  if (premium) window.addEventListener('popstate',syncHash,{signal});
   window.addEventListener('pagehide',event=>{if(!event.persisted){abort.abort();preference.removeEventListener('change',stopReveal);reveal?.cancel();}},{signal});
   filters.hidden=false;count.hidden=false;syncHash();
 }

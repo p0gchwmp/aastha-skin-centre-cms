@@ -6,6 +6,7 @@ export async function mountVisualPilots(root, canMove) {
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const hosts = [...root.querySelectorAll('[data-v8-pilot]')];
   const exhibition = hosts.find(h=>h.dataset.v8Pilot==='exhibition');
+  const premiumExhibition = exhibition?.closest('[data-premium-work="home"]');
   const discovery = hosts.find(h=>h.dataset.v8Pilot==='discovery');
   const medical = hosts.find(h=>h.dataset.v8Pilot==='medical');
   const dialog = medical?.querySelector('[data-v9-medical-dialog]');
@@ -79,7 +80,12 @@ export async function mountVisualPilots(root, canMove) {
     raf=0;if(!exhibition||!gsap||disposed)return;
     const p=Math.max(0,Math.min(1,(scrollY+innerHeight-top)/(height+innerHeight)));
     const active=canMove()&&innerWidth>700;
-    set(exhibition,{x:active?-travel*p:0,xPercent:0,yPercent:0,scale:1,clipPath:'inset(0)'},false);
+    set(exhibition,{x:active?-travel*p:0,xPercent:0,yPercent:0,
+      scale:active&&premiumExhibition?1.14-.12*p:1,clipPath:'inset(0)'},false);
+    if(premiumExhibition){
+      exhibition.style.setProperty('--exhibit-progress',active?p:0);
+      exhibition.style.setProperty('--exhibit-depth',active?Math.sin(p*Math.PI):0);
+    }
   };
   const requestScroll=()=>{if(!raf&&!disposed)raf=requestAnimationFrame(scroll);};
   const measure=()=>{if(exhibition){top=exhibition.getBoundingClientRect().top+scrollY;height=exhibition.offsetHeight;travel=Math.max(0,image(exhibition).offsetWidth-exhibition.querySelector('.v8-panorama-window').clientWidth);}requestScroll();};
@@ -89,6 +95,7 @@ export async function mountVisualPilots(root, canMove) {
     destroy:()=>{
       if(disposed)return;disposed=true;++artToken;abort.abort();preference.removeEventListener('change',sync);observer?.disconnect();cancelAnimationFrame(raf);raf=0;stop();
       targets.forEach(target=>{if(gsap)gsap.killTweensOf(target);for(const property of['transform','clip-path','opacity'])target.style.removeProperty(property);});
+      if(premiumExhibition) for(const property of ['--exhibit-progress','--exhibit-depth']) exhibition.style.removeProperty(property);
       if(dialog?.open)dialog.close();if(button){button.hidden=true;button.setAttribute('aria-expanded','false');}
       mounted.delete(root);delete root.visualPilotsController;
     }
