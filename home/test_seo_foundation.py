@@ -238,10 +238,24 @@ class SEOFoundationTests(WagtailPageTestCase):
         self.assertEqual(article["datePublished"], "2026-07-30")
 
     def test_doctor_page_is_a_profile_page(self):
-        graph = schema_graph(self.get_public(self.doctor_page.url))
+        response = self.get_public(self.doctor_page.url)
+        self.assertEqual(len(json_ld_payloads(response)), 1)
+        graph = schema_graph(response)
         profile = entities_of_type(graph, "ProfilePage")[0]
         physician = entities_of_type(graph, "Physician")[0]
         self.assertEqual(profile["mainEntity"]["@id"], physician["@id"])
+
+    def test_clinic_page_emits_one_graph_with_the_matching_branch(self):
+        for page in (self.karan_page, self.paloura_page):
+            with self.subTest(branch=page.slug):
+                response = self.get_public(page.url)
+                self.assertEqual(len(json_ld_payloads(response)), 1)
+                graph = schema_graph(response)
+                webpage = entities_of_type(graph, "WebPage")[0]
+                clinics = entities_of_type(graph, "MedicalClinic")
+                expected_id = f"{PUBLIC_URL}{page.url}#clinic"
+                self.assertEqual(webpage["mainEntity"]["@id"], expected_id)
+                self.assertEqual(sum(clinic["@id"] == expected_id for clinic in clinics), 1)
 
     def test_organization_uses_verified_social_profiles(self):
         graph = schema_graph(self.get_public(self.condition.url))
