@@ -48,8 +48,8 @@
 
 <div class="st-reading-layout v4-reading-body st-wrap{% if reading_room %} v11-reading{% endif %}{% if not complete_article.toc %} has-no-index{% endif %}" id="published-guide" data-st-reading{% if reading_room %} data-reading-room{% endif %} data-v4-scene="{% if topic.is_article %}A02{% elif topic.is_condition %}C02{% else %}T02{% endif %}">
   {% if reading_room %}<div id="reading-contents" tabindex="-1">{% include "home/studio_v4/reading-room/compass.html" %}</div>{% elif complete_article.toc %}
-    <aside class="st-reading-contents" id="reading-contents" tabindex="-1">
-      <details{% if not folio_review %} open{% endif %}>
+    <aside class="st-reading-contents v17-guide-rail" id="reading-contents" tabindex="-1">
+      <details open>
         <summary>{% if opening_sections and not artwork and not pih_typography %}All sections{% else %}In this guide{% endif %}{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
         <nav aria-label="On this page">{% for item in complete_article.toc %}<a href="#{{ item.anchor }}">{{ item.title }}</a>{% endfor %}</nav>
       </details>
@@ -79,7 +79,7 @@
         </details>
       {% endif %}
       {% endif %}
-      <a href="/dr-cheena-langer/" class="st-reading-doctor">About your dermatologist{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+      <nav class="v17-guide-actions" aria-label="Continue from this guide"><a href="/book-appointment/" class="st-text-link">Request an assessment{% include "home/studio_v4/icon.html" with icon="calendar" %}</a><a href="/dr-cheena-langer/" class="st-reading-doctor">About your dermatologist{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></nav>
     </aside>
   {% endif %}
   {% if folio_review %}<div class="v7-reading-column">{% include "home/studio_v4/clinical-folio.html" %}{% endif %}

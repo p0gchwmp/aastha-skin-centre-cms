@@ -1,0 +1,482 @@
+/* Shared editorial development for the existing V4 renderer. */
+.v4 [data-editorial-directory] {
+  --chapter-ink: #153a33;
+  --chapter-paper: #e0e8dc;
+  --chapter-rule: #9daea0;
+}
+.v4 [data-editorial-directory] .v4-catalogue-cover {
+  display: grid;
+  grid-template-columns: minmax(0,1.4fr) minmax(230px,.65fr);
+  align-items: end;
+  margin-block: 12px 18px;
+  padding: clamp(17px,3vw,40px);
+  gap: clamp(16px,3vw,44px);
+}
+.v4 [data-editorial-directory] .v4-catalogue-cover h1 {
+  max-width: 18ch;
+  font-size: clamp(2.15rem,4.3vw,4.6rem);
+  text-wrap: balance;
+}
+.v4 [data-editorial-directory] .v4-catalogue-cover [role=status]:empty { display: none; }
+.v4 [data-editorial-directory] .v4-catalogue-spread {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-items: start;
+  gap: 16px 24px;
+}
+.v4 [data-editorial-directory] .v4-catalogue-index { position: static; margin: 0; padding: 0; }
+.v4 [data-editorial-directory] [data-v4-directory-group] {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  scroll-margin-top: 98px;
+}
+.v4 [data-editorial-directory] [data-v4-directory-group][hidden],
+.v4 [data-editorial-directory] [data-v4-directory-preview][hidden],
+.v4 [data-editorial-directory] [data-v4-directory-entry][hidden] { display: none !important; }
+.v4 [data-editorial-directory] [data-visual-theme="acne"] { --chapter-ink:#542538; --chapter-paper:#efdcdf; --chapter-rule:#c1a0a9; }
+.v4 [data-editorial-directory] [data-visual-theme="pigment"] { --chapter-ink:#52391e; --chapter-paper:#f0e4c9; --chapter-rule:#c5ab79; }
+.v4 [data-editorial-directory] [data-visual-theme="hair"] { --chapter-ink:#183d38; --chapter-paper:#dce9e3; --chapter-rule:#9fbab0; }
+.v4 [data-editorial-directory] [data-visual-theme="laser"] { --chapter-ink:#243e4a; --chapter-paper:#dcebf0; --chapter-rule:#9bbac5; }
+.v4 [data-editorial-directory] [data-visual-theme="aesthetic"] { --chapter-ink:#4e3146; --chapter-paper:#e9dfe9; --chapter-rule:#bda8ba; }
+.v4 [data-editorial-directory] .v17-directory-chapter {
+  background: var(--chapter-paper);
+  color: var(--chapter-ink);
+  border-block-start: 4px solid var(--chapter-ink);
+  padding: clamp(14px,2.6vw,34px);
+}
+.v4 [data-editorial-directory] .v17-directory-chapter h2 {
+  color: inherit;
+  margin: 0;
+  max-width: 24ch;
+  font-size: clamp(1.42rem,3.1vw,3.2rem);
+  line-height: 1.04;
+}
+.v4 [data-editorial-directory] .v17-directory-chapter .v4-catalogue-summary { color: inherit; margin-block: .7em 0; max-width: 62ch; }
+.v4 [data-editorial-directory] .v17-directory-entries {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: start;
+  column-gap: clamp(16px,3vw,38px);
+  padding-inline: clamp(12px,2vw,24px);
+}
+.v4 [data-editorial-directory] .v17-directory-entries article {
+  margin: 0;
+  padding: 8px 0 10px;
+  border: 0;
+  border-block-end: 1px solid var(--chapter-rule);
+  background: transparent;
+  min-width: 0;
+}
+.v4 [data-editorial-directory] .v17-directory-entries article h3 { margin: 0; font-size: clamp(1rem,1.55vw,1.38rem); line-height: 1.17; }
+.v4 [data-editorial-directory] .v17-directory-entries h3 a { min-height: 44px; gap: 9px; }
+.v4 [data-editorial-directory] .v17-directory-entries article > p { margin: 0 0 4px; color: var(--st-ink); }
+.v4 [data-editorial-directory] .v17-directory-entries article details { margin-top: 0; }
+.v4 [data-editorial-directory] .v17-directory-entries article details summary { min-height: 40px; }
+.v4 [data-editorial-directory] .v4-catalogue-groups {
+  display: grid;
+  gap: 22px;
+  align-content: start;
+  min-width: 0;
+}
+.v4 [data-editorial-directory][data-directory-view='all'] .v4-catalogue-groups,
+.v4 [data-editorial-directory][data-directory-view='search'] .v4-catalogue-groups {
+  grid-template-columns: minmax(0,1fr);
+}
+.v4 [data-editorial-directory]:not([data-directory-view='chapter']) .v17-directory-chapter h2 { font-size: clamp(1.3rem,2.3vw,2.35rem); }
+.v4 [data-editorial-directory]:not([data-directory-view='chapter']) .v17-directory-chapter { padding-block: 14px; }
+.v4 [data-editorial-directory] .v4-catalogue-select select { width: 100%; min-height: 46px; color: #153a33; background: #f7f4eb; }
+.v4 [data-editorial-directory] .v4-catalogue-filters { margin: 0; }
+.v4 [data-editorial-directory] .v4-catalogue-filters button:focus-visible { outline: 2px solid #732d47; outline-offset: 2px; }
+
+.v4 [data-editorial-directory].v4-catalogue--conditions .v4-catalogue-cover { background: #f2e5e3; }
+.v4 [data-editorial-directory].v4-catalogue--conditions .v4-catalogue-filters button {
+  border: 0;
+  border-inline-start: 3px solid transparent;
+  border-block-end: 1px solid #c5aeb2;
+  border-radius: 0;
+  text-align: start;
+}
+.v4 [data-editorial-directory].v4-catalogue--conditions .v4-catalogue-filters button[aria-pressed=true] {
+  border-inline-start-color: #732d47;
+  color: #542538;
+  background: #ebd4d9;
+}
+.v4 [data-editorial-directory].v4-catalogue--conditions .v17-directory-entries article:first-child:not([hidden]) {
+  grid-column: 1 / -1;
+  background: var(--chapter-paper);
+  color: var(--chapter-ink);
+  padding-inline: clamp(10px,2vw,22px);
+  margin: 10px 0 0;
+}
+.v4 [data-editorial-directory].v4-catalogue--conditions .v17-directory-entries article:first-child h3 { font-size: clamp(1.15rem,2.3vw,1.7rem); }
+.v4 .v17-concern-print { margin: 0; min-width: 0; }
+.v4 .v17-concern-print img { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
+.v4 .v17-concern-print figcaption { font-size: .75rem; line-height: 1.4; margin-top: 4px; }
+.v4 [data-editorial-directory]:not([data-directory-view='chapter']) .v17-concern-print { display: none; }
+.v4 [data-editorial-directory][data-directory-view='chapter'] .v17-directory-chapter:has(.v17-concern-print) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(88px,23%);
+  gap: 8px 18px;
+  align-content: center;
+}
+.v4 [data-editorial-directory] .v17-directory-chapter:has(.v17-concern-print) .v4-catalogue-summary { grid-column: 1; }
+.v4 [data-editorial-directory] .v17-directory-chapter .v17-concern-print { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+
+.v4 [data-editorial-directory].v4-catalogue--treatments .v4-catalogue-index { border-block: 1px solid #9daea0; padding-block: 9px; }
+.v4 [data-editorial-directory].v4-catalogue--treatments .v4-catalogue-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.v4 [data-editorial-directory].v4-catalogue--treatments .v4-catalogue-filters button { width: auto; min-height: 44px; text-align: start; }
+.v4 [data-editorial-directory] .v17-directory-plate {
+  position: static;
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr);
+  min-width: 0;
+  padding: 0;
+  align-self: start;
+  gap: 0;
+  margin: 0;
+  background: #153a33;
+  color: #f7f4eb;
+  border: 0;
+}
+.v4 [data-editorial-directory] .v17-directory-plate [data-v4-preview-copy] {
+  order: -1;
+  padding: clamp(13px,2vw,24px);
+  color: #f7f4eb;
+  background: #153a33;
+  border: 0;
+}
+.v4 [data-editorial-directory] .v17-directory-plate :is(h2,a,[data-v4-preview-category]) { color: inherit; }
+.v4 [data-editorial-directory] .v17-directory-plate [data-v4-preview-title] { font-size: clamp(1.32rem,2vw,2.08rem); }
+.v4 [data-editorial-directory] .v17-directory-plate .v17-feature-note { color: #f0dadb; font-size: .82rem; margin: 0 0 6px; }
+.v4 [data-editorial-directory] .v17-directory-plate [data-v4-preview-category] { display: none; }
+.v4 [data-editorial-directory] .v17-directory-plate [data-v4-preview-summary] { display: block; font-size: .94rem; line-height: 1.55; }
+.v4 [data-editorial-directory] .v17-directory-plate [data-v4-preview-link] { min-height: 44px; }
+.v4 [data-editorial-directory] .v17-directory-plate a:focus-visible { outline-color: #f4cfd3; }
+.v4 [data-v8-directory][data-editorial-directory] .v17-directory-plate .v8-art-source { padding-inline: 13px; }
+.v4 [data-v8-directory][data-editorial-directory] .v8-discovery-window { aspect-ratio: 4 / 3; min-height: 0; }
+.v4 [data-v8-directory][data-editorial-directory] .v8-discovery > figcaption { padding: 10px 13px 2px; }
+.v4 [data-editorial-directory][data-directory-view='search'] .v17-directory-plate { display: none !important; }
+.v4 [data-editorial-directory] [data-v4-directory-empty] { padding: 16px 0; }
+
+@media (min-width: 961px) {
+  .v4 [data-editorial-directory].v4-catalogue--conditions .v4-catalogue-spread { grid-template-columns: minmax(184px,.27fr) minmax(0,1fr); }
+  .v4 [data-editorial-directory].v4-catalogue--conditions .v4-catalogue-index { position: sticky; top: 88px; }
+  .v4 [data-editorial-directory].v4-catalogue--treatments .v4-catalogue-spread {
+    grid-template-columns: minmax(0,1fr) minmax(270px,.52fr);
+    grid-template-areas: "index index" "guides plate";
+  }
+  .v4 [data-editorial-directory].v4-catalogue--treatments .v4-catalogue-index { grid-area: index; }
+  .v4 [data-editorial-directory] .v17-directory-plate { grid-area: plate; }
+  .v4 [data-editorial-directory].v4-catalogue--treatments .v4-catalogue-groups { grid-area: guides; }
+  .v4 [data-editorial-directory].v4-catalogue--treatments [data-theme='acne'] {
+    grid-template-columns: minmax(270px,.57fr) minmax(0,1fr);
+    grid-template-areas: "index index" "plate guides";
+  }
+  .v4 [data-editorial-directory].v4-catalogue--treatments [data-theme='laser'] {
+    grid-template-columns: minmax(300px,.79fr) minmax(0,1fr);
+    grid-template-areas: "index index" "plate guides";
+  }
+  .v4 [data-editorial-directory].v4-catalogue--treatments [data-theme='aesthetic'] {
+    grid-template-columns: minmax(0,1fr) minmax(280px,.75fr);
+  }
+  .v4 [data-editorial-directory].v4-catalogue--treatments [data-theme='hair'] .v8-discovery-window { aspect-ratio: 4 / 5; }
+  .v4 [data-editorial-directory].v4-catalogue--treatments [data-premium-category='minor-procedures-and-dermato-surgery'] .v8-discovery-window { aspect-ratio: 2 / 1; }
+  .v4 [data-editorial-directory].v4-catalogue--treatments[data-directory-view='search'] .v4-catalogue-spread {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: "index" "guides";
+  }
+}
+@media (max-width: 960px) {
+  .v4 [data-editorial-directory].v4-catalogue--treatments .v4-catalogue-filters { display: none; }
+  .v4 [data-editorial-directory].v4-catalogue--treatments .v4-catalogue-select { display: grid; }
+  .v4 [data-editorial-directory] .v17-directory-plate { grid-template-columns: minmax(0,1fr) minmax(0,.72fr); }
+  .v4 [data-editorial-directory] .v17-directory-plate .v8-art-source { display: none; }
+}
+@media (max-width: 700px) {
+  .v4 [data-editorial-directory] .v4-catalogue-cover { grid-template-columns: 1fr; gap: 9px; margin-block: 6px 10px; padding: 13px; }
+  .v4 [data-editorial-directory] .v4-catalogue-cover h1 { font-size: clamp(1.95rem,8.1vw,2.8rem); margin-block: 6px; }
+  .v4 [data-editorial-directory] .v4-catalogue-cover .st-lede { line-height: 1.45; }
+  .v4 [data-editorial-directory] .v4-catalogue-spread { gap: 10px; }
+  .v4 [data-editorial-directory] .v17-directory-entries { grid-template-columns: minmax(0,1fr); }
+  .v4 [data-editorial-directory] .v17-directory-chapter { padding: 12px; }
+  .v4 [data-editorial-directory] .v17-directory-chapter:has(.v17-concern-print) { gap: 3px 8px; }
+  .v4 [data-editorial-directory] .v17-concern-print img { aspect-ratio: 4 / 3; }
+  .v4 [data-editorial-directory] .v17-directory-plate { grid-template-columns: minmax(0,1fr) minmax(0,.47fr); }
+  .v4 [data-editorial-directory] .v17-directory-plate [data-v4-preview-summary] { display: none; }
+  .v4 [data-editorial-directory] .v17-directory-plate [data-v4-preview-title] { margin: 4px 0; }
+  .v4 [data-v8-directory][data-editorial-directory] .v17-directory-plate .v8-discovery { align-self: stretch; overflow: hidden; }
+  .v4 [data-v8-directory][data-editorial-directory] .v17-directory-plate .v8-discovery-window { aspect-ratio: auto; flex: 1; }
+  .v4 [data-v8-directory][data-editorial-directory] .v17-directory-plate .v8-discovery figcaption { padding: 4px 6px; font-size: .68rem; }
+  .v4 [data-v8-directory][data-editorial-directory] .v17-directory-plate .v9-art-category { display: none; }
+  .v4 [data-editorial-directory] .v17-directory-plate .v4-catalogue-mark { min-height: 0; padding: 9px 6px; }
+  .v4 [data-editorial-directory] .v17-directory-plate .v4-catalogue-mark strong { font-size: .91rem; }
+}
+
+/* The body of the homepage moves through discovery, exhibition, then the visit. */
+.v4 #skin-atlas {
+  margin-block: clamp(22px,4.7vw,68px) clamp(20px,3vw,44px);
+  padding-block: clamp(16px,3vw,42px);
+  border-block-start: 1px solid #91a89d;
+}
+.v4 #skin-atlas .st-section-intro { margin-block-end: clamp(14px,2.4vw,29px); }
+.v4 #skin-atlas .v4-atlas-layout { align-items: start; }
+.v4 #skin-atlas .v4-atlas-index { background: #ebeee3; padding: 6px 10px; }
+.v4 #skin-atlas .v4-atlas-index a:not([aria-current]) { color: #183c33; }
+.v4 #skin-atlas .v4-atlas-reading nav a:hover { text-decoration-thickness: 2px; }
+.v4 #treatment-collection {
+  background: #183b34;
+  color: #f7f4eb;
+  margin-block: 0;
+  padding-block: clamp(24px,4.3vw,58px);
+}
+.v4 #treatment-collection .st-section-intro :is(h2,p,a,button),
+.v4 #treatment-collection .v14-sequence-caption { color: inherit; }
+.v4 #treatment-collection .st-section-intro button { border-color: #a9beb2; }
+.v4 #treatment-collection .st-folio-sheets { isolation: isolate; perspective: 1250px; }
+.v4 #treatment-collection .st-folio-sheet { box-shadow: 0 11px 23px #071b1852; }
+.v4 #treatment-collection .v14-collection-sequence { background: #e4ebe1; color: #153a33; }
+.v4 #treatment-collection .v5-art-note { color: #e0e9de; }
+@media (min-width: 1101px) and (min-height: 720px) {
+  .v4 [data-premium-work=home] #treatment-collection.is-cinematic-active .st-folio-scroll {
+    height: calc(100svh + clamp(225px,32svh,330px));
+  }
+}
+.v4 #treatment-exhibition { margin-block: 0; padding-block: clamp(24px,4.3vw,64px); }
+.v4 #treatment-exhibition .st-section-intro h2 { max-width: 21ch; margin-block: 0 17px; }
+.v4 #treatment-exhibition.v8-exhibition .v8-panorama { margin-block-end: 18px; border-color: #718c7c; }
+.v4 #treatment-exhibition .st-rail { background: #eee9de; padding: clamp(12px,2vw,24px); }
+.v4 #treatment-exhibition .v4-exhibit-index h3 a { display: flex; align-items: start; gap: 7px; }
+.v4 #treatment-exhibition .v4-exhibit-index h3 a svg { flex: 0 0 15px; margin-top: .2em; }
+.v4 #care-experience .v16-consultation-pages { border-inline-start: 4px solid #732d47; }
+.v4 #care-experience .v16-consultation-copy { max-width: 69ch; }
+.v4 .st-doctor-feature .st-doctor-copy { padding-inline-start: clamp(11px,2.3vw,30px); border-inline-start: 2px solid #789185; }
+.v4 .st-doctor-feature .v4-portrait { box-shadow: 10px 11px 0 #b6c7b8; }
+.v4 .v4-scope { padding-block: clamp(23px,3.6vw,54px); background: #e5ebde; }
+.v4 .v4-scope .v4-scope-index { align-items: start; }
+.v4 .v4-scope .v4-scope-index details { background: #f7f4eb; padding-inline: 12px; }
+.v4 .v4-scope .v4-scope-index summary { min-height: 48px; }
+.v4 .v4-home-reading {
+  display: grid;
+  grid-template-columns: minmax(0,.62fr) minmax(0,1fr);
+  gap: clamp(12px,3vw,53px);
+  background: #f1e2e0;
+  border-inline-start: 5px solid #732d47;
+}
+.v4 .v4-home-reading ol { display: grid; gap: 0; }
+.v4 .v4-home-reading ol li { display: block; padding: 12px 8px; }
+.v4 .v4-home-reading ol li:first-child { padding: clamp(13px,2vw,27px); background: #732d47; color: #f7f4eb; }
+.v4 .v4-home-reading ol li:first-child :is(a,p) { color: inherit; }
+.v4 .v4-home-reading ol li:first-child h3 { font-size: clamp(1.3rem,2.7vw,2.55rem); }
+.v4 .v4-home-reading ol li:first-child a:focus-visible { outline-color: #f7f4eb; }
+.v4 .v4-home-reading ol li h3 { margin: 0 0 5px; }
+.v4 .v4-home-reading ol li p { margin: 0; }
+.v4 #before-your-visit { padding: clamp(18px,3.4vw,42px); background: #f0eadf; border-block-start: 1px solid #b2a892; }
+.v4 .v4-consultation-close { border-inline-start: 6px solid #bb8797; }
+.v4 .st-footer .st-footer-columns { row-gap: 17px; }
+.v4 .st-footer .st-footer-bottom { padding-block-start: 14px; }
+@media (max-width: 700px) {
+  .v4 #skin-atlas .v4-atlas-index { padding: 3px; }
+  .v4 #treatment-collection .st-wrap { max-width: 100%; }
+  .v4 #treatment-exhibition .st-rail { padding: 9px; }
+  .v4 .v4-home-reading { grid-template-columns: minmax(0,1fr); }
+  .v4 .st-doctor-feature .v4-portrait { box-shadow: 6px 7px 0 #b6c7b8; }
+}
+@media (forced-colors: active) {
+  .v4 [data-editorial-directory] .v4-catalogue-filters button[aria-pressed=true] { border-inline-start: 4px solid Highlight; }
+}
+
+/* Guides keep the clinical body, chapter anchors, illustrations and Folio. */
+.v4 .v4-reading-cover.v4-indexed-opening { align-items: center; border-block-start-width: 5px; }
+.v4 .v4-reading-cover.v4-indexed-opening .v4-opening-index {
+  color: #f7f4eb;
+  background: #213f36;
+  border-color: #213f36;
+  padding: clamp(15px, 2.8vw, 35px);
+}
+.v4 .v4-reading-cover.v4-indexed-opening .v4-opening-index :is(h2,p,a,li,span,strong) { color: inherit; }
+.v4 .v4-reading-cover.v4-indexed-opening .v4-opening-index li { border-color: #98ada0; }
+.v4 .v4-reading-cover.v4-indexed-opening .v4-opening-index a:focus-visible { outline-color: #f7f4eb; }
+.v4 .v4-reading-cover.v4-condition-cover.v4-indexed-opening .v4-opening-index { color: #422638; background: #eddddd; border-color: #c8a8af; }
+.v4 .v4-reading-cover.v4-condition-cover.v4-indexed-opening .v4-opening-index a:focus-visible { outline-color: #732d47; }
+.v4 .v17-guide-rail {
+  align-self: start;
+  background: #e9eee3;
+  border-inline-start: 3px solid #8ca493;
+  padding: clamp(9px,1.5vw,18px);
+}
+.v4 .v17-guide-rail nav[aria-label="On this page"] { display: grid; }
+.v4 .v17-guide-rail nav[aria-label="On this page"] a { padding: 8px 4px; line-height: 1.29; }
+.v4 .v17-guide-rail nav[aria-label="On this page"] a[aria-current=location] {
+  color: #153a33;
+  background: #d4e2d3;
+  border-inline-start: 3px solid #396650;
+  padding-inline-start: 7px;
+}
+.v4 .v17-guide-actions { display: grid; gap: 7px; margin-block-start: 10px; border-block-start: 1px solid #a2b6a7; }
+.v4 .v17-guide-actions a { min-height: 44px; font-size: .86rem; }
+.v4 .v4-reading-body .st-prose { line-height: 1.72; }
+.v4 .v4-reading-body .st-prose h2[id] { scroll-margin-top: 94px; }
+.v4 .v4-reading-body .st-prose h2 {
+  margin-block-start: clamp(24px,4.4vw,56px);
+  padding: .62em 0 .17em;
+  border-block-start: 2px solid #a4b6a7;
+  text-wrap: balance;
+}
+.v4 .v4-reading-body .st-prose > h2:first-of-type { margin-block-start: .65em; }
+.v4 .v4-reading-body .st-prose h3 { color: #3c594a; line-height: 1.22; margin-block: 1.4em .4em; }
+.v4 .v4-reading-body .st-prose details[open] { background: #e9eee3; }
+.v4 .v4-reading-body .st-prose h2:has(+ details),
+.v4 .v4-reading-body .st-prose h2:has(+ div details) { border-block-start-color: #946679; }
+.v4 .v4-reading-body .st-prose summary { min-height: 44px; padding-block: 9px; }
+.v4 .v4-reading-body .st-prose th { color: #153a33; }
+.v4 .v7-reading-column .v7-folio { border-block-start: 3px solid #a99677; background-color: #f0e8d9; }
+.v4 .v4-reading-close:not(.v11-related) { background: #e2eadf; padding: clamp(17px,4vw,46px); }
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-next { background: #d3e0d5; }
+.v4 .v11-related { border-block-start: 3px solid #732d47; }
+.v4 .v11-article .st-prose:focus-visible,
+.v4 .v11-reading .v11-article:focus-visible { outline-color: #732d47; }
+@media (min-width: 961px) {
+  .v4 .v4-reading-body:not(.v11-reading):not(.has-no-index) { grid-template-columns: minmax(180px,.37fr) minmax(0,1fr); column-gap: clamp(22px,4.5vw,68px); }
+  .v4 .v4-reading-body:not(.v11-reading) .st-prose { max-width: 74ch; }
+  .v4 .v4-reading-body .v17-guide-rail { top: 94px; max-height: calc(100svh - 116px); overflow: auto; scrollbar-width: thin; }
+}
+@media (max-width: 700px) {
+  .v4 .v17-guide-rail { margin-block-end: 12px; }
+  .v4 .v4-reading-body .st-prose h2[id] { scroll-margin-top: 78px; }
+  .v4 .v11-reading .st-prose h2[id] { scroll-margin-top: var(--reading-offset, 155px); }
+}
+
+/* A journal archive with distinct image-led spreads and a compact typeset index. */
+.v4 .v17-journal-archive {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 0 clamp(15px,3.8vw,48px);
+  grid-column: 1 / -1;
+}
+.v4 .v17-journal-archive > .v4-journal-entry {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(13px,2.5vw,27px) 0;
+  border-block-start: 1px solid #b9a5a9;
+  scroll-margin-top: 90px;
+}
+.v4 .v17-journal-archive > .v4-journal-entry[hidden] { display: none; }
+.v4 .v17-journal-archive .v4-journal-entry h3 { font-size: clamp(1.26rem,2.15vw,2.2rem); line-height: 1.06; }
+.v4 .v17-journal-archive .v4-journal-entry h3 a { min-height: 44px; }
+.v4 .v17-journal-archive .v4-journal-entry p { margin-block-end: .35rem; }
+.v4 .v17-journal-archive > .v4-journal-entry--plate,
+.v4 .v17-journal-archive > .v4-journal-entry:has(.v4-journal-private-plate) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0,1fr) minmax(0,.53fr);
+  align-items: center;
+  gap: clamp(13px,3.9vw,52px);
+  background: #efe3df;
+  padding-inline: clamp(12px,3vw,37px);
+}
+.v4 .v17-journal-archive .v4-journal-private-plate { width: 100%; margin: 0; }
+.v4 .v17-journal-archive .v4-journal-private-plate img { display: block; max-height: 250px; width: 100%; object-fit: contain; }
+.v4 .v17-journal-archive .v4-journal-private-plate figcaption { padding: 6px 0 0; }
+.v4 .v17-journal-archive > .v4-journal-entry--plate { background: #eee5d3; }
+.v4 .v4-journal-register { border-block-start: 4px solid #732d47; }
+@media (max-width: 700px) {
+  .v4 .v17-journal-archive { grid-template-columns: minmax(0,1fr); }
+  .v4 .v17-journal-archive > .v4-journal-entry--plate,
+  .v4 .v17-journal-archive > .v4-journal-entry:has(.v4-journal-private-plate) { grid-template-columns: minmax(0,1fr); }
+  .v4 .v17-journal-archive .v4-journal-private-plate img { max-height: 175px; }
+}
+
+/* People, addresses and the reception counter use different spatial roles. */
+.v4 .v4-physician-cover { border-inline-start: 5px solid #668775; }
+.v4 .v4-physician-cover .v4-physician-portrait { background: #f7f4eb; box-shadow: 10px 10px 0 #9db7a5; }
+.v4 .v4-physician-contents { padding-inline: 10px; background: #e7ece1; border-block-end: 1px solid #a6b9ab; }
+.v4 .v4-physician-contents a[aria-current=location] { color: #542538; text-decoration-thickness: 2px; }
+.v4 .v4-physician-focus { border-block-start: 3px solid #93ab9a; padding-block-start: clamp(15px,3vw,31px); }
+.v4 .v4-physician-work .st-wrap { border-inline-start: 5px solid #a7956f; }
+.v4 .v4-physician-visit { background: #e8eee3; padding: clamp(16px,3vw,35px); }
+.v4 .v4-about-prospectus { background: #e8dfcf; color: #163b34; border-block-start: 4px solid #9d7359; }
+.v4 .v4-about-prospectus :is(h1,p,a) { color: #163b34; }
+.v4 .v4-about-prospectus .v4-portrait { box-shadow: 8px 8px 0 #c1a989; }
+.v4 .v4-about-reading { background: #ecf0e8; border-block-start: 2px solid #789687; padding: clamp(17px,4vw,43px); }
+.v4 .v4-about-areas { border-block-start: 2px solid #a6b9ad; padding-block-start: 17px; }
+.v4 .v4-about-index { background: #efebe0; }
+.v4 .v3-visits-stage .v3-visit-card {
+  border-inline-start: 5px solid #557b6a;
+  box-shadow: 6px 6px 0 #bfae91;
+}
+.v4 .v3-visits-stage .v3-visit-card[data-v3-clinic-panel=paloura] { border-inline-start-color: #94576c; }
+.v4 .v3-visits-stage .v3-visit-index a[aria-current=true],
+.v4 .v3-visits-stage .v3-visit-index a[aria-current=location] { border-inline-start: 4px solid #732d47; }
+.v4 .v4-branch-opening { gap: 0; }
+.v4 .v4-branch-opening .v4-branch-address {
+  background: #e3ebe0;
+  padding: clamp(16px,3.7vw,46px);
+  border-inline-start: 5px solid #557b6a;
+}
+.v4 .v4-branch-paloura .v4-branch-address { background: #f0e0e2; border-inline-start-color: #94576c; }
+.v4 .v4-branch-opening .v4-branch-hours { padding: clamp(14px,2.5vw,30px); }
+.v4 .v4-visit-preparation { background: #eeeadd; border-block-start: 2px solid #ad9d7f; padding: clamp(14px,3vw,35px); }
+.v4 .v4-visit-preparation fieldset { background: #f7f4eb; }
+
+/* Utility pages stay direct, with prominent feedback and next actions. */
+.v4 .v4-request-desk .v4-request-readiness { background: #e0ebdf; border-inline-start: 4px solid #6e8f7a; padding: 12px; }
+.v4 .v4-request-desk .v4-request-errors:not([hidden]) { color: #612239; background: #f1dfe2; border-inline-start: 4px solid #732d47; }
+.v4 .v4-request-desk input:focus-visible,
+.v4 .v4-request-desk select:focus-visible,
+.v4 .v4-finder-input input:focus-visible { outline: 2px solid #732d47; outline-offset: 2px; }
+.v4 .v4-request-desk .v4-request-branch { border-block-start: 2px solid #a08f71; padding-block-start: 11px; }
+.v4 .v12-reception-channels { border-inline-start: 4px solid #732d47; background: #f0e3df; padding: clamp(12px,2vw,26px); }
+.v4 .v12-reception-channels dd a { text-decoration-thickness: 1px; }
+.v4 .v12-reception-channels > div:first-child dd a { color: #f7f4eb; }
+.v4 .v4-contact-branches [data-v4-address-card]:target { background: #e5ece2; outline: 2px solid #557b6a; }
+.v4 .v4-finder header[data-v4-scene=S01] { border-inline-start: 5px solid #507964; }
+.v4 .v4-finder .v4-finder-input { background: #f7f4eb; }
+.v4 .v4-finder .v12-search-results article:nth-child(even) { background: #edf0e7; }
+.v4 .v4-finder .v12-search-results article { padding-inline: clamp(9px,2vw,22px); }
+.v4 .v4-finder .v12-search-empty { border-inline-start: 4px solid #732d47; background: #efe1e1; padding: clamp(12px,2vw,24px); }
+.v4 .v4-utility-cover, .v4 .v4-missing { border-inline-start: 5px solid #789586; }
+.v4 .v4-utility-reading { border-block-start: 2px solid #a6b6aa; }
+.v4 .v4-missing .v4-missing-code { color: #31584b; }
+.v4 .v4-missing .v4-recovery-search input { background: #fffdf6; }
+
+@media (max-width: 960px) {
+  .v4 [data-editorial-directory] .v4-catalogue-spread {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: none;
+  }
+  .v4 [data-editorial-directory] .v4-catalogue-spread > :is(.v4-catalogue-index,.v4-catalogue-groups,.v17-directory-plate) {
+    grid-area: auto;
+    width: auto;
+    min-width: 0;
+  }
+}
+@media (max-width: 700px) {
+  .v4 [data-editorial-directory] .v4-catalogue-cover .st-lede { font-size: .88rem; }
+  .v4 [data-editorial-directory] .v4-catalogue-index { padding-block: 3px; }
+  .v4 [data-editorial-directory].v4-catalogue--treatments .v4-catalogue-index { padding-block: 3px; }
+}
+
+
+.v4 [data-editorial-directory] .v4-catalogue-groups > [data-v4-directory-group] {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+@media (min-width: 961px) {
+  .v4 [data-editorial-directory] .v4-catalogue-cover { padding-block: 17px 20px; }
+  .v4 [data-editorial-directory] .v4-catalogue-cover h1 { margin-block: 8px 10px; font-size: clamp(2.6rem,3.8vw,4.3rem); }
+  .v4 [data-editorial-directory] .v4-catalogue-cover .st-lede { margin-block: 8px 0; }
+  .v4 [data-editorial-directory] .v4-catalogue-spread { padding-block-start: 9px; }
+}
+@media (max-width: 700px) {
+  html:has([data-editorial-directory]) { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom,0px)); }
+  .v4 [data-editorial-directory] :is(a, input, button, select) { scroll-margin-bottom: 18px; }
+  .v4 [data-editorial-directory] .v17-directory-chapter .v4-catalogue-summary { font-size: .9rem; line-height: 1.45; }
+  .v4 [data-editorial-directory] .v17-concern-print figcaption { font-size: .7rem; }
+}
+@media (max-width: 350px) {
+  .v4 [data-editorial-directory][data-directory-view='chapter'] .v17-directory-chapter:has(.v17-concern-print) { display: block; }
+  .v4 [data-editorial-directory] .v17-directory-chapter .v17-concern-print { display: none; }
+}

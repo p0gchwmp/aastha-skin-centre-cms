@@ -7,7 +7,6 @@
   <ol>
     {% for story in content.journal|slice:':3' %}
       <li>
-        <span aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
         <div><h3><a href="{% pageurl story %}">{{ story.title|studio_short }}{% include "home/studio_v4/icon.html" with icon='arrow-northeast' %}</a></h3><p>{{ story.introduction|studio_sentence }}</p></div>
       </li>
     {% endfor %}

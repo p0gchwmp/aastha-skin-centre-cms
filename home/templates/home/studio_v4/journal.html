@@ -16,7 +16,7 @@
     {% if forloop.first %}
       <article class="v4-journal-lead" data-journal-story id="story-{{ story.slug }}"{% if studio_v4_premium %} data-premium-work="journal"{% endif %}>
         <div class="v4-journal-lead-copy">
-          <p class="v4-editorial-label"><span>01</span> Featured article</p>
+          <p class="v4-editorial-label">Featured article</p>
           <h2><a href="{{ story_url }}">{{ story.title|studio_short }}{% include "home/studio_v4/icon.html" with icon='arrow-northeast' %}</a></h2>
           <p>{{ story.introduction }}</p>
           {% if story.author and story.author.live %}<p class="v4-journal-author">By {{ story.author.name }}</p>{% endif %}
@@ -53,8 +53,8 @@
         <p data-v12-journal-fallback>The article titles and introductions are listed below.</p>
       </details>{% endif %}
     {% else %}
+      {% if forloop.counter == 2 %}<div class="v17-journal-archive">{% endif %}
       <article class="v4-journal-entry{% if pih_typography and story.slug == 'post-acne-dark-marks' %} v4-journal-entry--plate{% endif %}" data-journal-story id="story-{{ story.slug }}"{% if artwork_review and pih_typography and story.slug == 'post-acne-dark-marks' %} data-artwork-placement="p02-journal"{% endif %}>
-        <span class="v4-journal-number" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
         <div>
           <h3><a href="{{ story_url }}{% if artwork_review and story.slug == 'post-acne-dark-marks' %}?artwork-study=1{% endif %}">{{ story.title|studio_short }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></h3>
           <p>{{ story.introduction }}</p>
@@ -73,6 +73,7 @@
           </figure>
         {% endif %}
       </article>
+      {% if forloop.last %}</div>{% endif %}
     {% endif %}
   {% empty %}
     <p>No published articles are available.</p>

@@ -84,7 +84,7 @@ def run():
             for item in sorted((static / "ui").rglob("*")):
                 if item.is_file():
                     install(item, item.relative_to(static).as_posix())
-            for name in ("css/studio-v4-premium.css", "css/studio-v4-design.css", "css/studio-v4-reading-room.css", "css/studio-v4-experience.css", "images/aastha-brand/clinic-logo-54.webp", "images/aastha-brand/clinic-logo-108.webp"):
+            for name in ("css/studio-v4-premium.css", "css/studio-v4-design.css", "css/studio-v4-reading-room.css", "css/studio-v4-experience.css", "css/studio-v4-editorial.css", "images/aastha-brand/clinic-logo-54.webp", "images/aastha-brand/clinic-logo-108.webp"):
                 install(static / name, name)
             # The copied release artifact has older CSS. Each preview builds
             # into its own scratch space so concurrent starts cannot observe

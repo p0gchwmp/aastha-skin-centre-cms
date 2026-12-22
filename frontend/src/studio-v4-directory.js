@@ -22,9 +22,8 @@ export function mountDirectory(directory, canMove) {
   const read = preview?.querySelector('[data-v4-preview-link]');
   const empty = directory.querySelector('[data-v4-directory-empty]');
   const desktop = matchMedia('(min-width: 961px)');
-  const disclosure = directory.querySelector('[data-v5-preview-disclosure]');
-  if (disclosure) disclosure.open = desktop.matches;
   const abort = new AbortController(), signal = abort.signal;
+  const initialCategory = entries.find(entry => entry.hasAttribute('data-v4-directory-lead'))?.closest('section').id || groups[0]?.id || '';
   let category = '', active, selectedEntry, reveal, hoverArmed = true;
   let pointer = {x: 0, y: 0}, selectionPointer = {...pointer};
 
@@ -61,12 +60,12 @@ export function mountDirectory(directory, canMove) {
     if (!pilot && plate && animate && canMove()) reveal = plate.animate([{opacity:.65},{opacity:1}],{duration:140});
   };
 
-  const publishCategoryArt = animate => {
+  const publishCategoryArt = (animate, visibleCategory) => {
     if (!pilot) return;
-    const group = groups.find(group => group.id === category), data = group?.dataset || {};
+    const group = groups.find(group => group.id === visibleCategory), data = group?.dataset || {};
     const detail = {
-      key: data.visualTheme || 'collection', full: !category || data.visualTheme === 'collection',
-      category, label: group?.querySelector('h2').textContent || 'Treatment collection', animate,
+      key: data.visualTheme || 'collection', full: !visibleCategory || data.visualTheme === 'collection',
+      category: visibleCategory, label: group?.querySelector('h2').textContent || 'Treatment collection', animate,
       study: data.studySrc ? {src:data.studySrc,srcset:data.studySrcset,alt:data.studyAlt,title:data.studyTitle} : null,
       companion: data.companionSrc ? {src:data.companionSrc,srcset:data.companionSrcset,alt:data.companionAlt,title:data.companionTitle} : null
     };
@@ -79,11 +78,14 @@ export function mountDirectory(directory, canMove) {
     }
   };
   const update = (animate = false) => {
-    const layoutChanged = premium && spread.dataset.premiumCategory !== category;
-    if (layoutChanged) directory.dispatchEvent(new Event('studio:directory-before'));
     const terms = search.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean), visible = [];
+    const searching = terms.length > 0;
+    const visibleCategory = searching ? '' : category;
+    const layoutChanged = premium && spread.dataset.premiumCategory !== visibleCategory;
+    if (layoutChanged) directory.dispatchEvent(new Event('studio:directory-before'));
+    directory.dataset.directoryView = searching ? 'search' : category ? 'chapter' : 'all';
     for (const group of groups) {
-      const inCategory = !category || group.id === category;
+      const inCategory = !visibleCategory || group.id === visibleCategory;
       const groupEntries = [...group.querySelectorAll('[data-v4-directory-entry]')];
       for (const entry of groupEntries) {
         const text = terms.length && inCategory ? (entry.textContent+' '+entry.dataset.guideTitle).toLocaleLowerCase() : '';
@@ -92,13 +94,14 @@ export function mountDirectory(directory, canMove) {
       }
       group.hidden = groupEntries.every(entry => entry.hidden);
     }
-    count.textContent = visible.length === 1 ? '1 matching entry' : `${visible.length} matching entries`;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(!searching && button.dataset.category === category)));
+    count.textContent = searching ? (visible.length === 1 ? '1 matching entry' : `${visible.length} matching entries`) : '';
     empty.hidden = visible.length > 0;
     selectedEntry = (!category && !terms.length ? visible.find(entry => entry.hasAttribute('data-v4-directory-lead')) : null) || visible[0];
-    publishCategoryArt(animate);
+    publishCategoryArt(animate, visibleCategory);
     show(selectedEntry, animate);
     if (layoutChanged) {
-      spread.dataset.premiumCategory = category;
+      spread.dataset.premiumCategory = visibleCategory;
       directory.dispatchEvent(new CustomEvent('studio:directory-after', {detail: {animate}}));
     }
   };
@@ -107,12 +110,16 @@ export function mountDirectory(directory, canMove) {
     buttons.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.category === key)));
     hoverArmed = false; selectionPointer = {...pointer};
   };
-  const syncHash = () => {const key=location.hash.slice(1);select(groups.some(group=>group.id===key)?key:'');update();};
+  const syncHash = () => {
+    const key = location.hash.slice(1);
+    select(key === 'all-guides' ? '' : groups.some(group => group.id === key) ? key : initialCategory);
+    update();
+  };
   const choose = (key, animate = false) => {
+    search.value = '';
     select(key);
-    const target = category?'#'+category:location.pathname+location.search;
-    if (premium && location.hash !== (category ? target : '')) history.pushState(history.state, '', target);
-    else if (!premium) history.replaceState(history.state, '', target);
+    const target = '#' + (category || 'all-guides');
+    if (location.hash !== target) history.pushState(history.state, '', target);
     update(animate);
   };
   buttons.forEach(button => button.addEventListener('click',event=>choose(button.dataset.category,event.detail>0),{signal}));
@@ -134,9 +141,9 @@ export function mountDirectory(directory, canMove) {
   const stopReveal=()=>{if(!canMove())reveal?.cancel();};
   const preference=matchMedia('(prefers-reduced-motion: reduce)'),root=directory.closest('[data-v4]');
   root.addEventListener('studio:motion',stopReveal,{signal});preference.addEventListener('change',stopReveal);
-  desktop.addEventListener('change',()=>{if(disclosure)disclosure.open=desktop.matches;update();},{signal});
+  desktop.addEventListener('change',()=>update(),{signal});
   window.addEventListener('hashchange',syncHash,{signal});
-  if (premium) window.addEventListener('popstate',syncHash,{signal});
+  window.addEventListener('popstate',syncHash,{signal});
   window.addEventListener('pagehide',event=>{if(!event.persisted){abort.abort();preference.removeEventListener('change',stopReveal);reveal?.cancel();}},{signal});
   filters.hidden=false;count.hidden=false;syncHash();
 }

@@ -32,7 +32,7 @@ if (root) {
     let flip, loading, state, tween;
     const treatment = directory.dataset.premiumWork === 'treatments';
     const parts = () => [
-      directory.querySelector('.v5-directory-disclosure, [data-v4-directory-preview]'),
+      directory.querySelector('[data-v4-directory-preview]'),
       ...directory.querySelectorAll('[data-v4-directory-group]:not([hidden])'),
     ].filter(node => node?.getClientRects().length);
     const prepare = () => {

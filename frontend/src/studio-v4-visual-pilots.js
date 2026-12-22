@@ -68,7 +68,7 @@ export async function mountVisualPilots(root, canMove) {
       }
       discovery.dataset.artTheme=key;delete discovery.dataset.artPending;artReady=true;
       caption.textContent=[state.study.title,state.companion?.title].filter(Boolean).join(' / ')+' · conceptual material studies · private review';
-      if(animate&&canMove()&&discovery.closest('details')?.open){
+      if(animate&&canMove()&&discovery.getClientRects().length){
         set(study,{opacity:.3,xPercent:12,yPercent:0,scale:.98},false);
         if(state.companion)set(companion,{opacity:.3,xPercent:-8,yPercent:0,scale:.98},false);
         set(study,{opacity:1,xPercent:0,yPercent:0,scale:1},true);

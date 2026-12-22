@@ -59,12 +59,13 @@ export async function mountCinematicCollection(scene, root, canMove) {
       const gather = Math.max(0, Math.min(1, progress / .43));
       const settle = Math.max(0, Math.min(1, (progress - .43) / .57));
       const gathered = Math.sin(gather * Math.PI / 2) * (1 - settle * settle * (3 - 2 * settle));
-      const arrival = (1 - gather) * (index < 3 ? 55 + index * 32 : 150 + index * 12);
+      const descent = index < 3 ? 42 + index * 26 : 104 + index * 16;
+      const arrival = (1 - gather) ** 1.35 * descent;
       gsap.set(sheet, {
         x: stack.x * gathered,
         y: stack.y * gathered + arrival * (1 - settle),
-        rotation: (index - 2.5) * 3.2 * gathered,
-        ...(premium ? { rotationX: (index % 2 ? -1 : 1) * gathered * 10, z: gathered * index * 8 } : {}),
+        rotation: (index - 2.5) * 3.8 * gathered,
+        ...(premium ? { rotationX: (index % 2 ? -1 : 1) * gathered * 8, z: gathered * index * 9 } : {}),
         scale: 1 + .035 * gathered,
         zIndex: index + 1,
       });

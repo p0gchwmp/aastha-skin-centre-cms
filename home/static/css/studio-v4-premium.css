@@ -66,75 +66,6 @@
   transition: rotate 180ms ease, scale 180ms ease;
 }
 .v4 [data-premium-work] .v4-catalogue-filters button[aria-pressed="true"] > svg { rotate: -8deg; scale: 1.12; }
-.v4 [data-premium-work="treatments"] :is(.v5-directory-disclosure,.v4-catalogue-preview) { min-width: 0; }
-.v4 [data-premium-work="treatments"] [data-v4-directory-group] h2 {
-  font-size: clamp(1.6rem, 3vw, 3.4rem);
-  max-inline-size: 24ch;
-}
-.v4 [data-premium-work="treatments"] .v4-catalogue-preview:not([hidden]) {
-  border-block-start: 4px double var(--st-wine);
-}
-.v4 [data-premium-work="treatments"] [data-premium-category="pigmentation-and-laser-treatments"] .v8-discovery-window { aspect-ratio: 1.5; }
-.v4 [data-premium-work="treatments"] [data-premium-category="hair-and-scalp-treatments"] .v8-discovery-window { aspect-ratio: 3 / 4; }
-.v4 [data-premium-work="treatments"] [data-premium-category="aesthetic-and-anti-ageing"] .v8-discovery-window { aspect-ratio: 4 / 3; }
-.v4 [data-premium-work="treatments"] [data-premium-category="minor-procedures-and-dermato-surgery"] .v8-discovery-window { aspect-ratio: 2 / 1; }
-@media (min-width: 961px) {
-  .v4 [data-premium-work="treatments"] .v4-catalogue-spread {
-    grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
-    grid-template-areas: "cabinet cabinet cabinet" "register register specimen";
-    align-items: start;
-    gap: clamp(24px,3vw,56px);
-  }
-  .v4 [data-premium-work="treatments"] .v4-catalogue-index { grid-area: cabinet; position: static; }
-  .v4 [data-premium-work="treatments"] .v4-catalogue-filters {
-    grid-template-columns: repeat(4,minmax(0,1fr));
-    margin: 0;
-  }
-  .v4 [data-premium-work="treatments"] .v4-catalogue-groups { grid-area: register; min-width: 0; }
-  .v4 [data-premium-work="treatments"] .v4-catalogue-spread > :is(.v5-directory-disclosure,.v4-catalogue-preview) {
-    grid-area: specimen;
-    position: static;
-  }
-  .v4 [data-premium-work="treatments"] [data-premium-category="medical-dermatology"] {
-    grid-template-areas: "cabinet cabinet cabinet" "specimen register register";
-  }
-  .v4 [data-premium-work="treatments"] [data-premium-category="acne-scars-and-resurfacing"] {
-    grid-template-areas: "cabinet cabinet cabinet" "specimen specimen register";
-  }
-  .v4 [data-premium-work="treatments"] [data-premium-category="pigmentation-and-laser-treatments"] {
-    grid-template-areas: "cabinet cabinet cabinet" "specimen specimen specimen" "register register register";
-  }
-  .v4 [data-premium-work="treatments"] [data-premium-category="pigmentation-and-laser-treatments"] .v4-catalogue-preview {
-    display: grid;
-    grid-template-columns: minmax(0,1.4fr) minmax(0,1fr);
-  }
-  .v4 [data-premium-work="treatments"] [data-premium-category="pigmentation-and-laser-treatments"] [data-v4-preview-copy] {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    padding: clamp(24px,4vw,68px);
-  }
-  .v4 [data-premium-work="treatments"] [data-premium-category="hair-and-scalp-treatments"] {
-    grid-template-areas: "cabinet cabinet cabinet" "register specimen specimen";
-  }
-  .v4 [data-premium-work="treatments"] [data-premium-category="hair-and-scalp-treatments"] .v4-catalogue-groups {
-    padding-inline-start: clamp(10px,5vw,70px);
-    border-inline-start: 1px solid var(--st-line);
-  }
-  .v4 [data-premium-work="treatments"] [data-premium-category="aesthetic-and-anti-ageing"] {
-    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
-    grid-template-areas: "cabinet cabinet" "register specimen";
-  }
-  .v4 [data-premium-work="treatments"] [data-premium-category="minor-procedures-and-dermato-surgery"] {
-    grid-template-areas: "cabinet cabinet cabinet" "specimen specimen specimen" "register register register";
-  }
-  .v4 [data-premium-work="treatments"] [data-premium-category="minor-procedures-and-dermato-surgery"] .v4-catalogue-preview {
-    display: grid;
-    grid-template-columns: minmax(0,1fr) minmax(0,2fr);
-  }
-}
-
 /* Concerns · a vertical spine with each patient's term on a separate ruled line. */
 .v4 [data-premium-work="conditions"] .v4-catalogue-filters { gap: 0; }
 .v4 [data-premium-work="conditions"] .v4-catalogue-filters button {
@@ -277,7 +208,6 @@
 .v4 [data-v4-directory-entry] h3 { line-height: 1.2; }
 .v4 .v4-catalogue-summary { line-height: 1.62; }
 .v4 .v4-catalogue-preview [data-v4-preview-copy] { line-height: 1.65; }
-.v4 .v9-concern-physician figcaption { font-size: .8rem; line-height: 1.45; }
 .v4 .v4-physician-intro > p { line-height: 1.65; margin-block-end: .55rem; }
 .v4 .v4-physician-intro .v4-physician-degree { line-height: 1.35; }
 .v4 .v4-physician-intro .v4-physician-approach { max-width: 61ch; }
@@ -309,8 +239,6 @@
   .v4 .v4-opening-actions { flex-flow: row wrap; align-items: center; gap: 12px 22px; }
   .v4 .v4-opening-paths { align-self: start; }
   .v4 .v4-opening-paths a { border-color: var(--st-line); }
-  .v4 [data-v9-concerns] .v4-catalogue-cover { grid-template-columns: minmax(0,1.3fr) minmax(230px,.8fr) 180px; gap: 30px; }
-  .v4 [data-v9-concerns] .v9-concern-physician img { height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 15%; }
   .v4 .v4-reading-cover:has([data-page-artwork=eczema]) .v4-reading-intro { align-self: start; padding-block-start: clamp(24px,4vw,56px); }
 }
 @media (hover: hover) and (pointer: fine) {

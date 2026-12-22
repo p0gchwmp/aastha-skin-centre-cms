@@ -19,7 +19,7 @@
       <article class="st-exhibit v4-exhibit-index v4-subject--{{ topic.key }}" data-v4-exhibit-title="{% if cinematic_review %}{{ exhibit.label }}{% else %}{{ exhibit.title }}{% endif %}">
         {% if cinematic_review %}
           <header><span>{{ exhibit.label }}</span>{% include "home/studio_v4/icon.html" with icon=topic.key %}</header>
-          <h3>{{ exhibit.pages.0.title|studio_short }}</h3>
+          <h3><a href="{% pageurl exhibit.pages.0 %}">{{ exhibit.pages.0.title|studio_short }}{% include "home/studio_v4/icon.html" with icon="arrow-northeast" %}</a></h3>
           {% if not visual_pilots %}
             {% v5_editorial topic.key as editorial %}
             {% if editorial %}{% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 700px) 86vw, 45vw' %}
@@ -29,7 +29,7 @@
           <header><span aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>{% include "home/studio_v4/icon.html" with icon=topic.key %}</header>
           <h3>{{ exhibit.title }}</h3><p class="v4-exhibit-context">{{ exhibit.label }}</p>
         {% endif %}
-        <div>{% for guide in exhibit.pages %}<a href="{% pageurl guide %}">{{ guide.title|studio_short }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% endfor %}</div>
+        <div>{% for guide in exhibit.pages %}{% if not cinematic_review or not forloop.first %}<a href="{% pageurl guide %}">{{ guide.title|studio_short }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% endif %}{% endfor %}</div>
       </article>
     {% endfor %}
   </div>
