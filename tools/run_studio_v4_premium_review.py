@@ -1,6 +1,8 @@
 """Run the real Wagtail preview from a sanitized local fixture on loopback."""
 import argparse
 import gzip
+import hashlib
+import json
 import os
 from pathlib import Path
 import secrets
@@ -17,6 +19,7 @@ def run():
     parser.add_argument("--legacy", action="store_true", help="Verify rollback with the legacy renderer")
     parser.add_argument("--artwork", action="store_true", help="Enable current private editorial placements")
     parser.add_argument("--derma-dew", action="store_true", help="Use Derma Dew in this local review only")
+    parser.add_argument("--manifest-evidence", type=Path, help="Record this preview's static manifest and flags")
     args = parser.parse_args()
     checkout = Path.cwd()
     sys.path.insert(0, str(checkout))
@@ -62,6 +65,8 @@ def run():
             target = settings.STATIC_ROOT / name
             target.parent.mkdir(parents=True, exist_ok=True)
             content = source.read_bytes()
+            if not content:
+                parser.error(f"Refusing to serve an empty preview asset: {name}")
             target.write_bytes(content)
             hashed = storage.hashed_name(name)
             hashed_target = settings.STATIC_ROOT / hashed
@@ -79,12 +84,32 @@ def run():
             for item in sorted((static / "ui").rglob("*")):
                 if item.is_file():
                     install(item, item.relative_to(static).as_posix())
-            install(static / "css/studio-v4-premium.css", "css/studio-v4-premium.css")
+            for name in ("css/studio-v4-premium.css", "css/studio-v4-design.css", "css/studio-v4-reading-room.css", "css/studio-v4-experience.css", "images/aastha-brand/clinic-logo-54.webp", "images/aastha-brand/clinic-logo-108.webp"):
+                install(static / name, name)
+            # The copied release artifact has older CSS. Each preview builds
+            # into its own scratch space so concurrent starts cannot observe
+            # a partially rewritten bundle in the worktree.
+            from tools.build_studio_v4_renditions import build_release_styles
+            preview_css = scratch / "generated-css"
+            build_release_styles(preview_css)
+            for item in sorted(preview_css.glob("studio-v4-*-bundle.css")):
+                install(item, f"css/{item.name}")
         if args.derma_dew:
             for image in ("dew.webp", "guide.webp"):
                 name = f"images/studio-v4-avatar/{image}"
                 install(checkout / "tools/studio_v4_character_static" / name, name)
         storage.save_manifest()
+        if args.manifest_evidence:
+            manifest = settings.STATIC_ROOT / storage.manifest_name
+            args.manifest_evidence.write_text(json.dumps({
+                "port": args.port,
+                "release": settings.STUDIO_V4_RELEASE,
+                "premium": settings.STUDIO_V4_PREMIUM_REVIEW,
+                "artwork": settings.STUDIO_V4_CINEMATIC_REVIEW,
+                "dermaDew": settings.STUDIO_V4_DERMA_DEW,
+                "manifestSha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+                "assets": storage.hashed_files,
+            }, indent=2), encoding="utf-8")
         execute_from_command_line([
             "manage.py", "runserver", f"127.0.0.1:{args.port}", "--noreload", "--nostatic",
         ])

@@ -15,6 +15,7 @@ export function mountDirectory(directory, canMove) {
   const plate = preview?.querySelector('[data-v4-directory-plate], .v5-editorial');
   const image = !pilot && directory.hasAttribute('data-v5-directory') ? plate?.querySelector('img') : null;
   const glyphs = [...(plate?.querySelectorAll('[data-v4-preview-glyph]') || [])];
+  const subject = plate?.querySelector('[data-v15-preview-subject]');
   const title = preview?.querySelector('[data-v4-preview-title]');
   const previewCategory = preview?.querySelector('[data-v4-preview-category]');
   const summary = preview?.querySelector('[data-v4-preview-summary]');
@@ -37,7 +38,9 @@ export function mountDirectory(directory, canMove) {
     active = entry;
     const {guideTitle, guideTheme, guideSummary} = entry.dataset;
     if (!pilot) preview.dataset.theme = guideTheme;
-    previewCategory.textContent = entry.closest('section').querySelector('h2').textContent;
+    const categoryTitle = entry.closest('section').querySelector('h2').textContent;
+    previewCategory.textContent = categoryTitle;
+    if (subject) subject.textContent = categoryTitle;
     title.textContent = guideTitle;
     summary.textContent = guideSummary;
     read.href = entry.querySelector('h3 a').href;
@@ -55,7 +58,7 @@ export function mountDirectory(directory, canMove) {
       for (const glyph of glyphs) glyph.hidden = glyph.dataset.v4PreviewGlyph !== guideTheme;
     }
     reveal?.cancel();
-    if (!pilot && animate && canMove()) reveal = plate.animate([{opacity:.65},{opacity:1}],{duration:140});
+    if (!pilot && plate && animate && canMove()) reveal = plate.animate([{opacity:.65},{opacity:1}],{duration:140});
   };
 
   const publishCategoryArt = animate => {

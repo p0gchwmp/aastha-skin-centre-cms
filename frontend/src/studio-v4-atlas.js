@@ -71,23 +71,26 @@ export function mountCareAtlas(atlas, motionRoot, canMove) {
       gsap.registerPlugin(Flip);
     } catch { engine = undefined; }
   }
-  async function select(key, animate = false, hash = false) {
+  function select(key, animate = false, historyMode = null) {
     if (disposed || !choices.some(node => node.dataset.atlasChoice === key)) return;
     const ticket = ++revision;
-    pending = key;
-    const next = panels.find(node => node.dataset.atlasPanel === key);
-    const image = next.querySelector('img');
-    // Keep the current picture visible until an intentionally selected picture is decoded.
-    if (animate && canMove() && image && !image.complete) {
-      atlas.setAttribute('aria-busy', 'true');
-      try { await image.decode(); } catch { /* The guide remains usable on an image error. */ }
-    }
-    if (disposed || ticket !== revision) return;
-    atlas.removeAttribute('aria-busy');
     pending = undefined;
+    atlas.removeAttribute('aria-busy');
+    const next = panels.find(node => node.dataset.atlasPanel === key);
+    // Navigation never waits on a hidden lazy image or the animation library.
+    // The selected clinical destinations and state are committed immediately;
+    // the intentionally chosen plate can start loading while Flip runs.
+    const image = next.querySelector('img');
+    if (image && !image.complete) image.loading = 'eager';
+    const writeLocation = () => {
+      const fragment = '#atlas-' + key;
+      if (!historyMode || location.hash === fragment) return;
+      if (historyMode === 'push') history.pushState(history.state, '', fragment);
+      else history.replaceState(history.state, '', fragment);
+    };
     if (selected === key) {
       if (!animate || !canMove()) stop();
-      if (hash) history.replaceState(history.state, '', '#atlas-' + key);
+      writeLocation();
       return;
     }
     const previous = panels.find(node => node.dataset.atlasPanel === selected);
@@ -99,13 +102,13 @@ export function mountCareAtlas(atlas, motionRoot, canMove) {
     const state = move ? Flip.getState(parts(previous), { simple: true }) : null;
     stop();
     apply(key);
-    if (hash) history.replaceState(history.state, '', '#atlas-' + key);
+    writeLocation();
     if (move) {
       starts++;
       atlas.classList.add('is-atlas-moving');
       animation = Flip.from(state, {
         targets: parts(next), scale: true, simple: true, absolute: false,
-        duration: .28, ease: 'power3.out', prune: true,
+        duration: .34, ease: 'power3.out', prune: true,
         onComplete() {
           if (ticket !== revision || disposed) return;
           completions++;
@@ -132,7 +135,7 @@ export function mountCareAtlas(atlas, motionRoot, canMove) {
     const choice = event.target.closest('[data-atlas-choice]');
     if (!choice || !index.contains(choice) || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    select(choice.dataset.atlasChoice, event.detail > 0, true);
+    select(choice.dataset.atlasChoice, event.detail > 0, 'push');
   });
   listen(index, 'keydown', event => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -148,7 +151,7 @@ export function mountCareAtlas(atlas, motionRoot, canMove) {
     if (!target) return;
     event.preventDefault();
     target.focus({ preventScroll: true });
-    select(target.dataset.atlasChoice, false, true);
+    select(target.dataset.atlasChoice, false, event.key === ' ' ? 'push' : 'replace');
   });
   listen(index, 'pointerover', event => {
     if (event.target.closest('[data-atlas-choice]')) loadEngine();
@@ -166,7 +169,7 @@ export function mountCareAtlas(atlas, motionRoot, canMove) {
   });
   listen(motionRoot, 'studio:motion', () => { settle(); if (nearby && canMove()) loadEngine(); });
   listen(preference, 'change', settle);
-  listen(window, 'hashchange', () => { const key = keyFromHash(); if (key) select(key); });
+  listen(window, 'hashchange', () => { const key = keyFromHash(); if (key) select(key); else if (!location.hash) select(choices[0].dataset.atlasChoice); });
   listen(window, 'pagehide', event => { if (event.persisted) settle(); else destroy(); });
   listen(window, 'pageshow', event => { if (event.persisted) settle(); });
   const visibility = new IntersectionObserver(entries => {

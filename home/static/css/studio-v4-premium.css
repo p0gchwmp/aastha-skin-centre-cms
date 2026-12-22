@@ -3,8 +3,10 @@
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }
-.v4 :is(.st-text-link,.st-button) > svg { transition: translate 170ms ease; }
-.v4 :is(.st-text-link,.st-button):is(:hover,:focus-visible) > svg { translate: 3px 0; }
+.v4 :is(.st-text-link,.st-button) > svg { transition: translate 170ms cubic-bezier(.16,1,.3,1); }
+@media (hover: hover) and (pointer: fine) {
+  .v4 :is(.st-text-link,.st-button):hover > svg { translate: 3px 0; }
+}
 .v4 .v11-breadcrumbs a:hover { text-decoration-thickness: 2px; }
 .v4 .st-footer nav a:focus-visible { text-decoration: underline; text-underline-offset: .25em; }
 
@@ -218,13 +220,133 @@
 .v4 .v12-sampler-panel p { margin-bottom: 0; max-width: 64ch; }
 .v4 .v11-compass [data-reading-current] { color: var(--st-wine); }
 .v4 .v11-compass progress { accent-color: var(--st-wine); }
-.v4 :is(.v12-reception-index,.v4-contact-branches) a:hover > svg {
-  translate: 2px -2px;
+@media (hover: hover) and (pointer: fine) {
+  .v4 :is(.v12-reception-index,.v4-contact-branches) a:hover > svg { translate: 2px -2px; }
 }
 @media (max-width: 700px) {
   .v4 .v12-sampler-panel { grid-template-columns: minmax(0,1fr); }
   .v4 [data-premium-work="conditions"] .v4-catalogue-spread { gap: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .v4 :is(.st-text-link,.st-button,.v4-catalogue-filters button) > svg { transition: none; translate: none; }
+  .v4 :is(.st-text-link,.st-button,.v4-catalogue-filters button,.v12-reception-index a,.v4-contact-branches a) > svg {
+    transition: none; translate: none; rotate: none; scale: none;
+  }
+}
+
+/* Editorial refinement: keep the same opening, routes, materials and interactive layouts. */
+.v4 .st-desktop-nav { font-size: .9rem; }
+.v4 .st-utility-bar > span { font-size: .78rem; }
+.v4 .v11-breadcrumbs { font-size: .8rem; }
+.v4 .v4-opening { padding-block-start: clamp(12px, 1.5vw, 24px); }
+.v4 .v4-opening > h1 {
+  font-size: clamp(76px, 9.6vw, 148px);
+  line-height: .98;
+  margin-block-end: clamp(18px, 2.2vw, 32px);
+}
+.v4 .v4-opening-spread { gap: 16px 24px; }
+.v4 .v4-opening-copy > p:first-child { font-size: .92rem; margin-block-end: 16px; }
+.v4 .v4-opening-copy > p:nth-child(2) { line-height: 1.17; margin-block-end: 8px; }
+.v4 .v4-opening-portrait figcaption > span { line-height: 1.5; margin-block-start: 8px; }
+.v4 .v4-opening-paths a { padding: 9px 12px; min-height: 60px; }
+.v4 .v4-opening-paths strong { font-size: clamp(1.08rem, 1.85vw, 1.45rem); line-height: 1.18; }
+.v4 .v4-opening-paths small { font-size: .84rem; line-height: 1.43; }
+.v4 .v4-opening-paths a:focus-visible { outline-offset: -2px; background: var(--st-paper); }
+.v4 .v4-opening-actions > .st-text-link { font-size: .88rem; }
+.v4 .v4-opening-portrait figcaption a { min-height: 30px; }
+
+/* Selected and available are distinct even when motion is paused. */
+.v4 .v6-atlas .v4-atlas-index > a { padding-inline: 10px; line-height: 1.16; }
+.v4 .v6-atlas .v4-atlas-index > a[aria-expanded=true] { background: var(--st-rose); color: var(--st-wine); }
+.v4 .v6-atlas .v4-atlas-reading > p { font-size: 1rem; line-height: 1.65; }
+.v4 .v6-atlas .v4-atlas-reading nav a { font-size: .94rem; }
+.v4 .v6-atlas .v4-atlas-reading > .st-text-link { font-size: .87rem; }
+.v4 .v6-atlas .v6-atlas-status { font-size: .87rem; }
+.v4 .st-care-companion nav a[aria-current=step] {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+  font-weight: 700;
+}
+.v4 .st-care-companion nav a:focus-visible { outline: 2px solid var(--st-wine); outline-offset: 3px; }
+.v4 .v5-editorial figcaption { font-size: .8rem; gap: 10px; line-height: 1.5; flex-wrap: wrap; }
+.v4 .v4-catalogue-cover .st-lede { line-height: 1.65; }
+.v4 .v4-catalogue-cover [data-v4-directory-count] { font-size: .8rem; }
+.v4 .v4-catalogue-filters button { min-height: 48px; line-height: 1.35; }
+.v4 .v4-catalogue-filters button > span { font-variant-numeric: tabular-nums; }
+.v4 .v4-catalogue-select select { min-height: 48px; }
+.v4 [data-v4-directory-group] > h2 { margin-block-end: 8px; }
+.v4 [data-v4-directory-entry] h3 { line-height: 1.2; }
+.v4 .v4-catalogue-summary { line-height: 1.62; }
+.v4 .v4-catalogue-preview [data-v4-preview-copy] { line-height: 1.65; }
+.v4 .v9-concern-physician figcaption { font-size: .8rem; line-height: 1.45; }
+.v4 .v4-physician-intro > p { line-height: 1.65; margin-block-end: .55rem; }
+.v4 .v4-physician-intro .v4-physician-degree { line-height: 1.35; }
+.v4 .v4-physician-intro .v4-physician-approach { max-width: 61ch; }
+.v4 .v4-physician-contents a { min-height: 44px; display: inline-flex; align-items: center; }
+.v4 .v4-physician-contents a[aria-current=location] { background: var(--st-paper); }
+.v4 .v4-reading-cover .st-lede { line-height: 1.65; }
+.v4 .v4-reading-cover .st-actions { row-gap: 8px; }
+.v4 .v4-reading-intro .st-note { font-size: .85rem; line-height: 1.6; }
+.v4 .v12-material { padding-inline: 12px; }
+.v4 .v12-material p { font-size: .85rem; line-height: 1.55; padding-block-end: 8px; }
+.v4 .v11-compass { border-color: var(--st-line); border-inline-start-color: var(--st-wine); }
+.v4 .v11-reading-controls button:not(:disabled) { border-color: var(--st-ink); }
+.v4 .v11-reading-controls button:not(:disabled):focus-visible { background: var(--st-sage); outline-color: var(--st-wine); }
+.v4 .v11-chapters > summary > strong { line-height: 1.35; }
+.v4 .v4-journal-lead h2 { line-height: 1.08; margin-block-end: .5rem; }
+.v4 .v4-journal-author { margin-block-start: .75rem; }
+.v4 .v4-journal-entry h3 { line-height: 1.16; }
+.v4 .v4-journal-entry p { line-height: 1.65; }
+.v4 .v4-journal-entry:has(.v4-journal-private-plate) { grid-template-columns: 3rem minmax(0,1fr) minmax(0,.45fr); align-items: center; }
+.v4 .v4-journal-private-plate { margin: 0; padding: 8px; border: 1px solid var(--st-line); background: var(--st-paper); }
+.v4 .v4-journal-private-plate img { display: block; width: 100%; height: auto; object-fit: contain; background: var(--st-paper); }
+.v4 .v4-journal-private-plate figcaption { padding-block-start: 6px; font-size: .75rem; line-height: 1.45; color: var(--st-muted); }
+.v4 .v4-guide-choices button[aria-pressed=true] { box-shadow: inset 0 -3px var(--st-wine); }
+.v4.is-paused :is(.st-text-link,.st-button,.v4-catalogue-filters button) > svg { transition: none; translate: none; rotate: none; scale: none; }
+
+@media (min-width: 961px) {
+  .v4 .v4-opening-spread { padding-block: 20px 18px; }
+  .v4 .v4-opening-copy { padding-block-start: 3px; }
+  .v4 .v4-opening-actions { flex-flow: row wrap; align-items: center; gap: 12px 22px; }
+  .v4 .v4-opening-paths { align-self: start; }
+  .v4 .v4-opening-paths a { border-color: var(--st-line); }
+  .v4 [data-v9-concerns] .v4-catalogue-cover { grid-template-columns: minmax(0,1.3fr) minmax(230px,.8fr) 180px; gap: 30px; }
+  .v4 [data-v9-concerns] .v9-concern-physician img { height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 15%; }
+  .v4 .v4-reading-cover:has([data-page-artwork=eczema]) .v4-reading-intro { align-self: start; padding-block-start: clamp(24px,4vw,56px); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .v4 .v4-opening-paths a:hover { background: var(--st-paper); }
+  .v4 .v6-atlas .v4-atlas-index > a:not([aria-expanded=true]):hover { background: var(--st-paper); }
+  .v4 [data-premium-work="conditions"] .v4-catalogue-filters button:not([aria-pressed=true]):hover { background: var(--st-paper); }
+  .v4 .v11-reading-controls button:not(:disabled):hover { background: var(--st-sage); }
+}
+@media (max-width: 700px) {
+  .v4 .v11-breadcrumbs ol { gap: 2px 10px; font-size: .75rem; }
+  .v4 .v11-breadcrumbs li:nth-child(2):last-child { flex-basis: auto; }
+  .v4 .v11-breadcrumbs li:nth-child(2):last-child::before { display: inline; }
+  .v4 .v4-opening > h1 { font-size: clamp(46px, 13.85vw, 72px); line-height: .99; margin-block-end: 18px; }
+  .v4 .v4-opening-spread { grid-template-columns: minmax(0,1fr) minmax(0,1.07fr); gap: 13px 14px; padding-block: 10px 14px; padding-inline-end: 10px; }
+  .v4 .v4-opening-portrait { align-self: start; }
+  .v4 .v4-opening-portrait figcaption { padding: 8px; }
+  .v4 .v4-opening-portrait figcaption a { font-size: .88rem; gap: 5px; line-height: 1.3; }
+  .v4 .v4-opening-portrait figcaption span { font-size: .77rem; line-height: 1.48; }
+  .v4 .v4-opening-copy { padding-block-start: 7px; }
+  .v4 .v4-opening-copy > p:first-child { font-size: .87rem; line-height: 1.5; margin-block-end: 12px; }
+  .v4 .v4-opening-copy > p:nth-child(2) { font-size: clamp(1.2rem,5.35vw,1.55rem); line-height: 1.21; }
+  .v4 .v4-opening-actions { margin-block-start: 0; gap: 8px; }
+  .v4 .v4-opening-paths a { padding-inline: 8px; min-height: 56px; }
+  .v4 .v4-opening-paths small { font-size: .8rem; }
+  .v4 .v6-atlas .v4-atlas-index > a { padding-inline: 5px; min-height: 56px; font-size: 15.5px; gap: 4px; }
+  .v4 .v6-atlas .v4-atlas-index > a > span { gap: 5px; }
+  .v4 .v6-atlas .v4-atlas-index > a svg { width: 14px; height: 14px; flex-basis: 14px; }
+  .v4 .v6-atlas .v4-atlas-reading > p { font-size: .96rem; }
+  .v4 .v11-chapters > summary > strong { font-size: .87rem; }
+  .v4 .v4-journal-entry:has(.v4-journal-private-plate) { grid-template-columns: 1.65rem minmax(0,1fr); }
+  .v4 .v4-journal-private-plate { grid-column: 2; max-width: 230px; }
+}
+@media (max-width: 360px) {
+  .v4 .v4-opening-spread { grid-template-columns: minmax(0,1fr) minmax(0,.95fr); column-gap: 10px; padding-inline-end: 6px; }
+  .v4 .v4-opening-portrait figcaption { padding-inline: 6px; }
+  .v4 .v4-opening-portrait figcaption a { font-size: .82rem; gap: 3px; }
+  .v4 .v4-opening-portrait figcaption span { font-size: .75rem; }
+  .v4 .v4-opening-copy > p:first-child { font-size: .82rem; }
 }

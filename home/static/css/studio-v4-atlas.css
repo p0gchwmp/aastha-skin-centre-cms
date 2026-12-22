@@ -1,11 +1,20 @@
 /* Care Atlas: six published specialties in a shared editorial spread. */
+.v4 .v6-atlas > .st-section-intro { margin-block-end: clamp(22px, 3vw, 42px); }
+.v4 .v6-atlas > .st-section-intro h2 { font-size: clamp(2.3rem, 4.25vw, 4.3rem); }
 .v4 .v6-atlas .v4-atlas-layout { grid-template-columns: minmax(190px,.55fr) minmax(0,2.1fr); gap: 4%; }
 .v4 .v6-atlas .v4-atlas-index > a { min-height: 73px; font-size: clamp(20px,1.9vw,28px); }
 .v4 .v6-atlas .v4-atlas-index > a[aria-expanded=true] { border-bottom: 3px solid var(--st-wine); }
 .v4 .v6-atlas .v4-atlas-pages { min-width: 0; position: relative; isolation: isolate; }
 .v4 .v6-atlas .v6-atlas-mobile-guide { display: none; grid-column: 1 / -1; grid-row: 1; }
 .v4 .v6-atlas :is(a,button) { -webkit-tap-highlight-color: transparent; }
-.v4 .v6-atlas .v6-atlas-mobile-guide > a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; min-height: 52px; color: var(--atlas-ink); background: var(--atlas-ground); text-decoration: none; font-weight: 650; }
+.v4 .v6-atlas .v6-atlas-mobile-guide > a {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 9px 15px; min-height: 52px; color: var(--atlas-ink); background: var(--atlas-ground);
+  text-decoration: none; font-weight: 750; line-height: 1.35;
+  border-block-start: 2px solid currentColor;
+}
+.v4 .v6-atlas .v6-atlas-mobile-guide small { display: block; font-size: .75em; font-weight: 550; }
+.v4 .v6-atlas .v6-atlas-mobile-guide svg { flex-shrink: 0; }
 .v4 .v6-atlas:not(.is-ready) .v4-atlas-leaf > :is(.v5-editorial,.v4-atlas-reading) { grid-row: 2; }
 .v4 .v6-atlas .v4-atlas-leaf {
   --atlas-ground: #edd1d6; --atlas-ink: #173f36;
@@ -22,6 +31,11 @@
 .v4 .v6-atlas .v4-atlas-reading h3 { font-size: clamp(36px,3.8vw,58px); line-height: 1.01; max-width: 11ch; }
 .v4 .v6-atlas .v4-atlas-reading > p { font-size: .92rem; line-height: 1.65; margin-bottom: 25px; }
 .v4 .v6-atlas .v4-atlas-reading nav a { color: inherit; border-color: currentColor; font-size: .85rem; min-height: 48px; }
+@media(min-width:701px) {
+  .v4 .v6-atlas .v4-atlas-reading nav a:first-child {
+    border-block-start-width: 2px; font-weight: 750;
+  }
+}
 .v4 .v6-atlas .v4-atlas-reading > .st-text-link { color: inherit; font-size: .8rem; margin-top: 28px; align-self: start; }
 .v4 .v6-atlas .v4-subject--pigment { --atlas-ground: #f3d7bc; grid-template-columns: minmax(0,.95fr) minmax(0,1.2fr); }
 .v4 .v6-atlas :is(.v4-subject--pigment,.v4-subject--medical,.v4-subject--laser) > .v5-editorial { grid-column: 2; }
@@ -54,11 +68,18 @@
 }
 @media(max-width:700px) {
   .v4 .v6-atlas .v6-atlas-mobile-guide { display: block; }
+  .v4 .v6-atlas .v4-atlas-leaf:has(> .v6-atlas-mobile-guide) .v4-atlas-reading nav a:first-child { display: none; }
+  .v4 .v6-atlas .v4-atlas-leaf:has(> .v6-atlas-mobile-guide) .v4-atlas-reading nav:has(a:only-child) { display: none; }
   html:has(.v6-atlas) { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
-  .v4 .v6-atlas { padding-top: 36px; padding-bottom: calc(65px + env(safe-area-inset-bottom)); }
+  .v4 .v6-atlas { padding-top: 25px; padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
+  .v4 .v6-atlas > .st-section-intro { gap: 10px; margin-block-end: 15px; }
+  .v4 .v6-atlas > .st-section-intro h2 { font-size: clamp(1.9rem, 8.25vw, 2.6rem); }
+  .v4 .v6-atlas > .st-section-intro p { margin: 0; }
+  .v4 .v6-atlas .v4-atlas-layout { gap: 14px; }
   .v4 .v6-atlas a { scroll-margin-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .v4 .v6-atlas .v4-atlas-index { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 16px; }
   .v4 .v6-atlas .v4-atlas-index > a { display: flex; align-items: center; justify-content: space-between; font-size: 17px; min-height: 58px; }
+  .v4 .v6-atlas .v4-atlas-layout .v4-atlas-index > a { min-height: 46px; }
   .v4 .v6-atlas .v4-atlas-index > a > span { display: flex; align-items: center; flex: 1; min-width: 0; gap: 7px; }
   .v4 .v6-atlas .v4-atlas-index > a svg { width: 16px; height: 16px; flex: 0 0 16px; }
   .v4 .v6-atlas .v4-atlas-leaf { grid-template-columns: minmax(0,1fr); min-height: 0; }

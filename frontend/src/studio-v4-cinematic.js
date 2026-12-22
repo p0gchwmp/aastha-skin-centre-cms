@@ -5,6 +5,14 @@ export async function mountCinematicCollection(scene, root, canMove) {
   const region = scene.querySelector('.st-folio-scroll');
   const stage = scene.querySelector('.st-folio-stage');
   const sheets = [...scene.querySelectorAll('[data-folio-sheet]')];
+  const grid = stage.querySelector('.st-folio-sheets');
+  const sheetIndex = scene.querySelector('[data-sheet-index]');
+  const sheetButtons = [...(sheetIndex?.querySelectorAll('[data-sheet-target]') || [])];
+  const sequence = scene.querySelector('[data-collection-sequence]');
+  const phases = [...(sequence?.querySelectorAll('[data-collection-phase]') || [])];
+  const events = new AbortController();
+  const { signal } = events;
+  const listen = (target, event, fn, options={}) => target?.addEventListener(event, fn, {...options,signal});
   const premium = Boolean(scene.closest('[data-premium-work="home"]'));
   const control = scene.querySelector('[data-folio-spread]');
   const label = control.querySelector('span');
@@ -12,13 +20,26 @@ export async function mountCinematicCollection(scene, root, canMove) {
   const status = controls.querySelector('[data-v5-sheet-status]');
   const previous = controls.querySelector('[data-v5-sheet-prev]');
   const next = controls.querySelector('[data-v5-sheet-next]');
-  const desktop = matchMedia('(min-width: 1101px)');
+  const desktop = matchMedia('(min-width: 1101px) and (min-height: 720px)');
+  const mobile = matchMedia('(max-width: 700px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let trigger;
   let paused = false;
   let geometry = [];
   let frame;
   let disposed = false;
+  let railTarget, railTimer, phaseIndex = -1;
+  let railIndex = 0;
+  const focusInSheet = () => sheets.some(sheet => sheet.contains(document.activeElement));
+
+  function indicatePhase(progress) {
+    const index = progress < .22 ? 0 : progress < .72 ? 1 : 2;
+    if (phaseIndex !== index) {
+      phases.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+      phaseIndex = index;
+    }
+    sequence?.style.setProperty('--sequence-progress', String(progress));
+  }
 
   function flat() {
     if (gsap) gsap.set(sheets, { clearProps: 'transform' });
@@ -26,7 +47,8 @@ export async function mountCinematicCollection(scene, root, canMove) {
   }
 
   function pose(progress) {
-    if (paused || !canMove() || region.contains(document.activeElement)) {
+    indicatePhase(progress);
+    if (paused || !canMove() || focusInSheet()) {
       flat();
       return;
     }
@@ -54,15 +76,21 @@ export async function mountCinematicCollection(scene, root, canMove) {
     trigger = undefined;
     flat();
     scene.classList.remove('is-cinematic-active');
-    const active = desktop.matches && canMove() && !!gsap;
-    control.hidden = !active;
-    controls.hidden = desktop.matches;
+    // A locally paused collection is a normal, readable grid: do not leave a
+    // long, empty sticky scroll stage, and keep the resume control available.
+    const available = desktop.matches && canMove() && !!gsap;
+    const active = available && !paused;
+    control.hidden = !available;
+    controls.hidden = !mobile.matches;
+    if (sheetIndex) sheetIndex.hidden = !mobile.matches;
+    if (sequence) sequence.hidden = !active;
+    phaseIndex = -1;
     control.setAttribute('aria-pressed', String(paused));
     label.textContent = paused ? 'Resume collection motion' : 'Pause collection motion';
     if (!active || disposed) return;
 
     scene.classList.add('is-cinematic-active');
-    const bounds = stage.getBoundingClientRect();
+    const bounds = grid.getBoundingClientRect();
     geometry = sheets.map((sheet, index) => {
       const rect = sheet.getBoundingClientRect();
       return {
@@ -80,30 +108,79 @@ export async function mountCinematicCollection(scene, root, canMove) {
     pose(trigger.progress);
   }
 
-  function updateRail() {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      const closest = sheets.reduce((best, sheet, index) =>
-        Math.abs(sheet.offsetLeft - region.scrollLeft) < Math.abs(sheets[best].offsetLeft - region.scrollLeft)
-          ? index : best, 0);
-      status.textContent = (closest + 1) + ' of ' + sheets.length + ' guides';
-      previous.disabled = region.scrollLeft < 2;
-      next.disabled = region.scrollLeft + region.clientWidth >= region.scrollWidth - 3;
+  function renderRail(index) {
+    railIndex = index;
+    const title = sheets[index]?.querySelector('.v4-sheet-index span:last-child')?.textContent.trim();
+    status.textContent = (index + 1) + ' of ' + sheets.length + ' guides' + (title ? ' · ' + title : '');
+    previous.disabled = index === 0;
+    next.disabled = index === sheets.length - 1;
+    sheetButtons.forEach((button,i) => {
+      if (i === index) button.setAttribute('aria-current','true');
+      else button.removeAttribute('aria-current');
     });
   }
 
-  function move(direction) {
-    const width = sheets[1] ? sheets[1].offsetLeft - sheets[0].offsetLeft : region.clientWidth;
-    region.scrollBy({ left: direction * width, behavior: canMove() ? 'smooth' : 'instant' });
+  function measureIndex() {
+    if (region.scrollLeft <= 2) return 0;
+    if (region.scrollLeft + region.clientWidth >= region.scrollWidth - 3) return sheets.length - 1;
+    const center = region.getBoundingClientRect().left + region.clientWidth / 2;
+    return sheets.reduce((best, sheet, index) => {
+      const rect = sheet.getBoundingClientRect(), other = sheets[best].getBoundingClientRect();
+      return Math.abs(rect.left + rect.width / 2 - center) < Math.abs(other.left + other.width / 2 - center) ? index : best;
+    },0);
   }
 
-  control.addEventListener('click', () => { paused = !paused; sync(); });
-  previous.addEventListener('click', () => move(-1));
-  next.addEventListener('click', () => move(1));
-  region.addEventListener('scroll', updateRail, { passive: true });
-  region.addEventListener('focusin', flat);
-  region.addEventListener('focusout', event => {
-    if (!region.contains(event.relatedTarget) && trigger) pose(trigger.progress);
+  function finishRail() {
+    clearTimeout(railTimer);
+    railTarget = undefined;
+    if (mobile.matches) renderRail(measureIndex());
+  }
+
+  function updateRail() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      if (!mobile.matches) return;
+      if (railTarget === undefined) renderRail(measureIndex());
+    });
+  }
+
+  function selectSheet(index) {
+    if (!mobile.matches || index < 0 || index >= sheets.length) return;
+    clearTimeout(railTimer);
+    railTarget = index;
+    renderRail(index);
+    const rect = sheets[index].getBoundingClientRect(), regionRect = region.getBoundingClientRect();
+    const left = Math.max(0, Math.min(region.scrollWidth - region.clientWidth,
+      region.scrollLeft + rect.left + rect.width / 2 - regionRect.left - region.clientWidth / 2));
+    region.scrollTo({left, behavior: canMove() ? 'smooth' : 'instant'});
+    railTimer = setTimeout(finishRail, 650);
+  }
+
+  listen(control, 'click', () => { paused = !paused; sync(); });
+  listen(previous, 'click', () => selectSheet((railTarget ?? railIndex) - 1));
+  listen(next, 'click', () => selectSheet((railTarget ?? railIndex) + 1));
+  sheetButtons.forEach((button, index) => listen(button, 'click', () => selectSheet(index)));
+  listen(sheetIndex,'keydown',event=>{
+    const index=sheetButtons.indexOf(event.target);
+    if(index<0)return;
+    const target=event.key==='Home'?0:event.key==='End'?sheetButtons.length-1:
+      event.key==='ArrowRight'?Math.min(sheetButtons.length-1,index+1):event.key==='ArrowLeft'?Math.max(0,index-1):-1;
+    if(target<0)return;
+    event.preventDefault();sheetButtons[target].focus({preventScroll:true});selectSheet(target);
+  });
+  phases.forEach(button => listen(button,'click',event=>{
+    if (!trigger || !canMove() || paused) return;
+    const value=Number(button.dataset.collectionPhase);
+    // A real ScrollTrigger position, not an imitation or a second animation.
+    window.scrollTo({top:Math.round(trigger.start+(trigger.end-trigger.start)*value),behavior:event.detail===0?'instant':'smooth'});
+  }));
+  listen(region, 'scroll', updateRail, { passive: true });
+  listen(region, 'scrollend', finishRail, {passive:true});
+  listen(region, 'pointerdown', finishRail, {passive:true});
+  listen(region, 'wheel', finishRail, {passive:true});
+  listen(region, 'focusin', () => { if (focusInSheet()) flat(); });
+  listen(region, 'focusout', event => {
+    if (!sheets.some(sheet=>sheet.contains(event.relatedTarget)) && trigger) requestAnimationFrame(()=>trigger && pose(trigger.progress));
   });
   const reconcile = async () => {
     if (desktop.matches && canMove() && !gsap && !disposed) {
@@ -124,20 +201,19 @@ export async function mountCinematicCollection(scene, root, canMove) {
     sync();
     updateRail();
   };
-  root.addEventListener('studio:motion', reconcile);
-  desktop.addEventListener('change', reconcile);
-  reduced.addEventListener('change', reconcile);
-  window.addEventListener('resize', reconcile);
-  window.addEventListener('pagehide', event => {
+  listen(root, 'studio:motion', () => { if (!canMove()) { finishRail(); region.scrollTo({left:region.scrollLeft,behavior:'instant'}); } reconcile(); });
+  listen(desktop, 'change', reconcile);
+  listen(mobile, 'change', reconcile);
+  listen(reduced, 'change', reconcile);
+  listen(window, 'resize', reconcile);
+  listen(window, 'pagehide', event => {
     if (event.persisted) return;
     disposed = true;
     trigger?.kill();
     cancelAnimationFrame(frame);
     flat();
-    root.removeEventListener('studio:motion', reconcile);
-    desktop.removeEventListener('change', reconcile);
-    reduced.removeEventListener('change', reconcile);
-    window.removeEventListener('resize', reconcile);
+    clearTimeout(railTimer);
+    events.abort();
   });
   await document.fonts.ready;
   if (!scene.isConnected || disposed) return;

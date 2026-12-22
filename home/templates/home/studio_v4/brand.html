@@ -1,0 +1,10 @@
+{% load static brand_assets %}
+{% global_brand_assets settings.home.SiteSettings as brand %}
+<a class="st-brand v13-brand" href="/" aria-label="Aastha Skin &amp; Dermato-Cosmetic Centre">
+  {% if brand.logo.url %}
+    <img class="v13-brand-mark" src="{{ brand.logo.url }}"{% if brand.logo_large.url and brand.logo_large.width > brand.logo.width %} srcset="{{ brand.logo.url }} {{ brand.logo.width }}w, {{ brand.logo_large.url }} {{ brand.logo_large.width }}w" sizes="(max-width: 700px) 36px, 48px"{% endif %} width="{{ brand.logo.width }}" height="{{ brand.logo.height }}" alt="" decoding="async">
+  {% else %}
+    <img class="v13-brand-mark" src="{% static 'images/aastha-brand/clinic-logo-54.webp' %}" srcset="{% static 'images/aastha-brand/clinic-logo-54.webp' %} 54w, {% static 'images/aastha-brand/clinic-logo-108.webp' %} 108w" sizes="(max-width: 700px) 36px, 48px" width="54" height="54" alt="" decoding="async">
+  {% endif %}
+  <span class="v13-brand-type">Aastha<small>Skin &amp; Dermato-Cosmetic Centre</small></span>
+</a>

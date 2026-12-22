@@ -1,4 +1,4 @@
-{% load wagtailcore_tags editorial_studio studio_v4_artwork studio_v4_cinematic editorial_studio_v4 %}{% v5_cinematic as cinematic_review %}
+{% load wagtailcore_tags editorial_studio studio_v4_artwork studio_v4_cinematic editorial_studio_v4 studio_v4_page_artwork %}{% v5_cinematic as cinematic_review %}
 {% v4_pih_typography as pih_typography %}{% v4_artwork_active as artwork_review %}
 <header class="v4-journal-edition st-wrap" data-v4-scene="J01">
   <div class="v4-journal-ruler"><p class="v4-editorial-label">Aastha publications</p><span>Patient education in Jammu</span></div>
@@ -61,6 +61,17 @@
           {% if story.author and story.author.live %}<p class="v4-journal-author">By {{ story.author.name }}</p>{% endif %}
         </div>
         {% if pih_typography and story.slug == 'post-acne-dark-marks' %}{% include "home/studio_v4/pih-plate.html" %}{% endif %}
+        {% v13_journal_plate story as journal_plate %}
+        {% if journal_plate %}
+          <figure class="v4-journal-private-plate">
+            <img src="{{ journal_plate.prefix }}320.webp"
+                 srcset="{{ journal_plate.prefix }}320.webp 320w, {{ journal_plate.prefix }}480.webp 480w"
+                 sizes="(max-width: 700px) min(230px, 70vw), 25vw"
+                 width="{{ journal_plate.width }}" height="{{ journal_plate.height }}"
+                 alt="{{ journal_plate.alt }}" loading="lazy" decoding="async">
+            <figcaption>{{ journal_plate.title }}<br>Conceptual artwork · private review</figcaption>
+          </figure>
+        {% endif %}
       </article>
     {% endif %}
   {% empty %}

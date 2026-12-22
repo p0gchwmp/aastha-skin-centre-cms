@@ -11,7 +11,8 @@
           {% endif %}
         {% else %}
         <div class="v4-catalogue-mark v4-subject--{{ first_topic.key }}" data-v4-directory-plate aria-hidden="true">
-          <span>Guide index</span>
+          <span>Published guide</span>
+          <strong data-v15-preview-subject>{{ opening_guide.group }}</strong>
           {% for key in v4_subject_keys %}<span data-v4-preview-glyph="{{ key }}"{% if key != first_topic.key %} hidden{% endif %}>{% include "home/studio_v4/icon.html" with icon=key %}</span>{% endfor %}
         </div>
         {% endif %}

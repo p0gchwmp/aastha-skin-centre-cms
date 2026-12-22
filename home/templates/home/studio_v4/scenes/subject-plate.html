@@ -1,5 +1,9 @@
+{% load editorial_studio %}
 <figure class="v5-editorial v5-subject-plate v5-subject-plate--{{ key }}" aria-hidden="true">
-  <span class="v5-subject-plate-index">Aastha <span>{{ number|stringformat:"02d" }}</span></span>
+  <span class="v5-subject-plate-index"><span>Aastha</span><span>{{ number|stringformat:"02d" }}</span></span>
+  <div class="v16-plate-art">{% include "home/studio_v4/icon.html" with icon=key %}</div>
   <span class="v5-subject-plate-title">{{ label }}</span>
-  {% if count %}<span class="v5-subject-plate-count">{{ count }} published guide{{ count|pluralize }}</span>{% endif %}
+  {% if count and guide %}
+    <figcaption class="v16-plate-colophon"><span>{{ count }} published guide{{ count|pluralize }}</span><strong>{{ guide.title|studio_short }}</strong></figcaption>
+  {% endif %}
 </figure>

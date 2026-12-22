@@ -9,9 +9,14 @@
         {% if studio_v4_premium %}<button type="button" class="st-text-link v12-scroll-control" data-v12-scroll hidden aria-pressed="false">Smooth wheel scrolling</button>{% endif %}
       </div>
     </header>
+    {% if cinematic_review %}
+      <nav class="v14-sheet-index" aria-label="Choose a treatment sheet" data-sheet-index hidden>
+        {% for sheet in content.folios %}<button type="button" data-sheet-target="{{ forloop.counter0 }}" aria-label="{{ sheet.label }}: {{ sheet.title }}" aria-controls="treatment-sheet-{{ sheet.key }}">{{ forloop.counter|stringformat:"02d" }}</button>{% endfor %}
+      </nav>
+    {% endif %}
     <div class="st-folio-scroll"><div class="st-folio-stage"><div class="st-folio-sheets">
       {% for sheet in content.folios %}
-        <article class="st-folio-sheet v4-sheet v4-subject--{{ sheet.key }}" data-folio-sheet data-v4-sheet-key="{{ sheet.key }}">
+        <article class="st-folio-sheet v4-sheet v4-subject--{{ sheet.key }}" id="treatment-sheet-{{ sheet.key }}" data-folio-sheet data-v4-sheet-key="{{ sheet.key }}">
           <div class="v4-sheet-index"><span>{{ forloop.counter|stringformat:"02d" }}</span><span>{{ sheet.label }}</span></div>
           {% if cinematic_review %}
             {% v5_editorial sheet.key as editorial %}
@@ -21,7 +26,18 @@
           <h3><a href="{% pageurl sheet.page %}">{{ sheet.title }}{% include "home/studio_v4/icon.html" with icon='arrow-northeast' %}</a></h3>
         </article>
       {% endfor %}
-    </div></div></div>
+    </div>
+      {% if cinematic_review %}
+        <nav class="v14-collection-sequence" data-collection-sequence aria-label="Collection choreography" hidden>
+          <span class="v14-sequence-caption">Collection motion</span>
+          <div class="v14-sequence-steps">
+            <button type="button" data-collection-phase="0" aria-pressed="false">01 <span>Arrive</span></button>
+            <button type="button" data-collection-phase="0.43" aria-pressed="false">02 <span>Gather</span></button>
+            <button type="button" data-collection-phase="1" aria-pressed="false">03 <span>Open guides</span></button>
+          </div>
+        </nav>
+      {% endif %}
+    </div></div>
     {% if cinematic_review %}
       <nav class="v5-collection-controls" aria-label="Browse treatment sheets" hidden>
         <button type="button" data-v5-sheet-prev aria-label="Previous treatment sheet">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
