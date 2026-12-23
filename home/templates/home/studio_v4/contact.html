@@ -2,7 +2,6 @@
   <div class="v12-reception-intro">
   <h1>Contact Aastha</h1>
   <p>Speak to reception about a consultation, directions or same-day availability.</p>
-  {% if clinic_locations %}<nav class="v12-reception-index" aria-label="Find your Jammu clinic">{% for clinic in clinic_locations %}<a href="#reception-{{ clinic.slug }}">{{ clinic.name }}{% include "home/studio_v4/icon.html" with icon='wayfinding' %}</a>{% endfor %}</nav>{% endif %}
   </div>
   <dl class="v4-reception-channels v12-reception-channels">
     <div>
@@ -21,6 +20,7 @@
       <dd>Reception confirms the branch, date and time.</dd>
     </div>
   </dl>
+  {% if clinic_locations %}<nav class="v12-reception-index" aria-label="Find your Jammu clinic">{% for clinic in clinic_locations %}<a href="#reception-{{ clinic.slug }}">{{ clinic.name }}{% include "home/studio_v4/icon.html" with icon='wayfinding' %}</a>{% endfor %}</nav>{% endif %}
 </header>
 {% if clinic_locations %}
 <section class="v4-contact-branches st-wrap" aria-labelledby="reception-branches-title">

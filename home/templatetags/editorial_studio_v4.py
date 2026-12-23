@@ -132,6 +132,20 @@ def v4_topic(page):
 
 
 @register.simple_tag
+def v18_guide_edition(topic):
+    """Choose a reading composition from the existing subject metadata."""
+    if topic['is_article']:
+        return 'journal'
+    if topic['is_condition']:
+        return 'condition'
+    if topic['key'] in {'laser', 'aesthetic'}:
+        return 'procedure'
+    if topic['key'] in {'acne', 'hair', 'pigment'}:
+        return 'study'
+    return 'reference'
+
+
+@register.simple_tag
 def v4_reading_opening(toc, topic):
     """Surface real guide sections without synthesizing clinical copy."""
     if not toc:

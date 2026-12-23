@@ -2,9 +2,9 @@
 {% if cinematic_review %}{% v5_exhibitions content.exhibitions as exhibition_items %}{% endif %}
 {% if content.exhibitions %}
 <section class="st-exhibition st-wrap v4-exhibition-index{% if cinematic_review %} v5-exhibition{% endif %}{% if visual_pilots %} v8-exhibition{% endif %}" id="treatment-exhibition" data-st-rail data-v4-exhibition data-st-scene data-v4-scene="H06">
-  <header class="st-section-intro">
+  <div class="v18-exhibit-opening"><header class="st-section-intro">
     <h2>{% if cinematic_review %}A closer look at care{% else %}Compare related guides{% endif %}</h2>
-    {% if not visual_pilots %}<div><p data-v4-exhibit-current>{% if cinematic_review %}{{ exhibition_items.0.label }}{% else %}{{ content.exhibitions.0.title }}{% endif %}</p><progress data-v4-exhibit-progress max="{{ content.exhibitions|length }}" value="1" aria-label="Exhibition position"></progress>
+    {% if visual_pilots %}<p>Compare published guides by concern or treatment. Each set opens with a guide you can read in full.</p><a class="st-text-link" href="#exhibit-guides">Browse the guide sets{% include "home/studio_v4/icon.html" with icon="chapter-next" %}</a>{% else %}<div><p data-v4-exhibit-current>{% if cinematic_review %}{{ exhibition_items.0.label }}{% else %}{{ content.exhibitions.0.title }}{% endif %}</p><progress data-v4-exhibit-progress max="{{ content.exhibitions|length }}" value="1" aria-label="Exhibition position"></progress>
       <div class="st-rail-controls" hidden>
         <button type="button" data-rail-prev aria-label="Previous treatment">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
         <p data-rail-status role="status">Treatment collection</p>
@@ -12,8 +12,9 @@
       </div>
     </div>{% endif %}
   </header>
-  {% if visual_pilots %}{% include "home/studio_v4/visual-pilots/exhibition.html" %}{% include "home/studio_v4/visual-pilots/exhibition-controls.html" %}{% endif %}
-  <div class="st-rail" tabindex="0" aria-label="Treatment guide groups">
+  {% if visual_pilots %}{% include "home/studio_v4/visual-pilots/exhibition.html" %}{% endif %}</div>
+  {% if visual_pilots %}{% include "home/studio_v4/visual-pilots/exhibition-controls.html" %}{% endif %}
+  <div class="st-rail" id="exhibit-guides" tabindex="0" aria-label="Treatment guide groups">
     {% for exhibit in exhibition_items|default:content.exhibitions %}
       {% v4_topic exhibit.pages.0 as topic %}
       <article class="st-exhibit v4-exhibit-index v4-subject--{{ topic.key }}" data-v4-exhibit-title="{% if cinematic_review %}{{ exhibit.label }}{% else %}{{ exhibit.title }}{% endif %}">

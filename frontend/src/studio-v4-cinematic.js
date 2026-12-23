@@ -53,11 +53,12 @@ export async function mountCinematicCollection(scene, root, canMove) {
       return;
     }
     if (premium) scene.style.setProperty('--folio-depth', String(Math.sin(progress * Math.PI)));
+    const gather = Math.min(1, progress / .43);
     for (const [index, sheet] of sheets.entries()) {
       const stack = geometry[index];
-      // The first three readable sheets descend, gather, then reopen as a complete set.
-      const gather = Math.max(0, Math.min(1, progress / .43));
-      const settle = Math.max(0, Math.min(1, (progress - .43) / .57));
+      // The upper row clears first, so the lower row can fan back into place.
+      const release = premium ? .43 + (index < 3 ? index : index + 2) * .014 : .43;
+      const settle = Math.max(0, Math.min(1, (progress - release) / (1 - release)));
       const gathered = Math.sin(gather * Math.PI / 2) * (1 - settle * settle * (3 - 2 * settle));
       const descent = index < 3 ? 42 + index * 26 : 104 + index * 16;
       const arrival = (1 - gather) ** 1.35 * descent;

@@ -54,7 +54,7 @@
       </details>{% endif %}
     {% else %}
       {% if forloop.counter == 2 %}<div class="v17-journal-archive">{% endif %}
-      <article class="v4-journal-entry{% if pih_typography and story.slug == 'post-acne-dark-marks' %} v4-journal-entry--plate{% endif %}" data-journal-story id="story-{{ story.slug }}"{% if artwork_review and pih_typography and story.slug == 'post-acne-dark-marks' %} data-artwork-placement="p02-journal"{% endif %}>
+      <article class="v4-journal-entry{% if pih_typography and story.slug == 'post-acne-dark-marks' %} v4-journal-entry--plate{% endif %}" data-journal-story id="story-{{ story.slug }}" data-article-cover="{% if pih_typography and story.slug == 'post-acne-dark-marks' %}type{% else %}text{% endif %}"{% if artwork_review and pih_typography and story.slug == 'post-acne-dark-marks' %} data-artwork-placement="p02-journal"{% endif %}>
         <div>
           <h3><a href="{{ story_url }}{% if artwork_review and story.slug == 'post-acne-dark-marks' %}?artwork-study=1{% endif %}">{{ story.title|studio_short }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></h3>
           <p>{{ story.introduction }}</p>

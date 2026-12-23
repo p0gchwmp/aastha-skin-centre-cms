@@ -5,7 +5,7 @@
   <h1>Request a consultation.</h1>
   <div>
     <p>Tell reception your preferred branch, date and concern. Prepare a WhatsApp message to review and send.</p>
-    <ol aria-label="Request process"><li>Prepare</li><li>Review &amp; send</li><li>Reception confirms</li></ol>
+    <a class="st-text-link" href="#request-title">Start the request{% include "home/studio_v4/icon.html" with icon="chapter-next" %}</a>
     {% if character_enabled and avatar_variant == 'bloom' %}{% include "home/studio_v4/avatar.html" with avatar_key="hero" %}{% endif %}
   </div>
 </header>
@@ -26,7 +26,8 @@
   </section>
   <aside data-v4-scene="B03">
     {% if character_enabled and avatar_variant != 'bloom' %}{% include "home/studio_v4/avatar.html" with avatar_key="rail" %}{% endif %}
-    <h2>Request first.<br>Reception confirms.</h2>
+    <h2>What happens next</h2>
+    <ol class="v18-booking-steps" aria-label="Request process"><li>Prepare your request</li><li>Review and send in WhatsApp</li><li>Reception confirms</li></ol>
     <p>The form opens WhatsApp with a prepared message. Review it there and send it to complete your request.</p>
     {% if clinic_locations %}
       <nav class="v4-request-branch" aria-label="Doctor consultation hours">

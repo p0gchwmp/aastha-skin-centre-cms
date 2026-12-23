@@ -1,6 +1,6 @@
 {% load wagtailcore_tags editorial_studio editorial_studio_v4 clinical_results studio_v4_creative studio_v4_artwork studio_v4_cinematic studio_v4_visual_pilots studio_v4_page_artwork %}{% v10_page_artwork as page_art %}{% v8_article as medical_pilot %}{% v5_cinematic as cinematic_review %}{% v7_folio as folio_review %}{% v4_creative_review as creative_review %}{% v4_pih_typography as pih_typography %}{% v4_artwork_active as artwork_review %}
-{% v11_reading_room as reading_room %}{% v4_topic page as topic %}{% v5_editorial topic.key as editorial %}{% v4_reading_opening complete_article.toc topic as opening_sections %}{% v4_artwork page.slug as artwork %}
-<header class="v4-reading-cover {% if cinematic_review %}v5-reading-cover {% endif %}v4-reading-{{ topic.key }}{% if topic.is_article %} v4-article-cover{% elif topic.is_condition %} v4-condition-cover{% endif %}{% if opening_sections or artwork or pih_typography %} has-jacket{% endif %}{% if opening_sections and not artwork and not pih_typography %} v4-indexed-opening{% endif %}{% if artwork %} v4-art-opening v4-art-opening--{{ artwork.id }}{% elif pih_typography %} v4-art-opening v4-art-opening--p02{% endif %} st-wrap"{% if artwork %} data-artwork-placement="{{ artwork.id }}"{% elif artwork_review and pih_typography %} data-artwork-placement="p02"{% endif %} data-v4-scene="{% if topic.is_article %}A01{% elif topic.is_condition %}C01{% else %}T01{% endif %}">
+{% v11_reading_room as reading_room %}{% v4_topic page as topic %}{% v5_editorial topic.key as editorial %}{% v4_reading_opening complete_article.toc topic as opening_sections %}{% v4_artwork page.slug as artwork %}{% v18_guide_edition topic as guide_edition %}
+<header class="v4-reading-cover {% if cinematic_review %}v5-reading-cover {% endif %}v4-reading-{{ topic.key }}{% if topic.is_article %} v4-article-cover{% elif topic.is_condition %} v4-condition-cover{% endif %}{% if opening_sections or artwork or pih_typography %} has-jacket{% endif %}{% if opening_sections and not artwork and not pih_typography %} v4-indexed-opening{% endif %}{% if artwork %} v4-art-opening v4-art-opening--{{ artwork.id }}{% elif pih_typography %} v4-art-opening v4-art-opening--p02{% endif %} st-wrap" data-guide-edition="{{ guide_edition }}"{% if artwork %} data-artwork-placement="{{ artwork.id }}"{% elif artwork_review and pih_typography %} data-artwork-placement="p02"{% endif %} data-v4-scene="{% if topic.is_article %}A01{% elif topic.is_condition %}C01{% else %}T01{% endif %}">
   <div class="v4-reading-intro">
     <p class="v4-editorial-label">{% if topic.is_article %}<a href="/blog/">The skin journal</a>{% elif topic.is_condition %}<a href="/conditions/">Skin &amp; hair concerns</a>{% else %}<a href="/treatments/">Treatment collection</a>{% endif %}</p>
     <h1>{{ page.title }}</h1>
@@ -11,7 +11,8 @@
     {% else %}
       <p class="st-note">Diagnosis and treatment suitability require individual assessment.</p>
       <div class="st-actions">
-        <a class="st-text-link v4-read-start" href="#published-guide">Read the guide{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</a>
+        <a class="st-text-link v4-read-start" href="#{% firstof complete_article.toc.0.anchor "published-guide" %}">Read the guide{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</a>
+        {% if folio_review %}<a class="st-text-link" href="#guide-preparation">Before your consultation{% include "home/studio_v4/icon.html" with icon='book' %}</a>{% endif %}
         <a class="st-text-link" href="/book-appointment/">Request an assessment{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
       </div>
     {% endif %}
@@ -25,7 +26,7 @@
       {% include "home/studio_v4/artwork.html" with artwork_priority=True artwork_sizes='(max-width: 700px) calc(100vw - 66px), (max-width: 950px) 38vw, min(42vw, 540px)' %}
       <figcaption class="v4-artwork-caption"><cite>{{ artwork.title }}</cite><span>Symbolic illustration</span></figcaption>
     </figure>
-  {% elif editorial %}
+  {% elif editorial and guide_edition != 'reference' %}
     {% include "home/studio_v4/editorial-image.html" with editorial_loading='eager' editorial_sizes='(max-width: 700px) 90vw, 42vw' %}
   {% elif opening_sections %}
     <nav class="v4-opening-index" aria-labelledby="opening-index-title">
@@ -40,49 +41,23 @@
   {% endif %}
 </header>
 {% if page_art and page_art.placement == 'band' %}<section class="v10-art-band st-wrap" aria-label="Private editorial artwork">{% include "home/studio_v4/page-artwork/study.html" %}</section>{% endif %}
-{% if editorial and not pih_typography and not artwork and opening_sections and not folio_review %}
-<nav class="v5-chapter-strip st-wrap" aria-label="Start reading">
-  {% for item in opening_sections %}<a href="#{{ item.anchor }}">{{ item.title }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% endfor %}
+{% if opening_sections and not topic.is_article and guide_edition != 'reference' and editorial or opening_sections and not topic.is_article and page_art %}
+<nav class="v18-opening-chapters st-wrap" aria-label="Guide highlights">
+  {% for item in opening_sections %}<a href="#{{ item.anchor }}">{{ item.title }}{% include "home/studio_v4/icon.html" with icon='chapter-next' %}</a>{% endfor %}
 </nav>
 {% endif %}
 
-<div class="st-reading-layout v4-reading-body st-wrap{% if reading_room %} v11-reading{% endif %}{% if not complete_article.toc %} has-no-index{% endif %}" id="published-guide" data-st-reading{% if reading_room %} data-reading-room{% endif %} data-v4-scene="{% if topic.is_article %}A02{% elif topic.is_condition %}C02{% else %}T02{% endif %}">
-  {% if reading_room %}<div id="reading-contents" tabindex="-1">{% include "home/studio_v4/reading-room/compass.html" %}</div>{% elif complete_article.toc %}
-    <aside class="st-reading-contents v17-guide-rail" id="reading-contents" tabindex="-1">
-      <details open>
-        <summary>{% if opening_sections and not artwork and not pih_typography %}All sections{% else %}In this guide{% endif %}{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
-        <nav aria-label="On this page">{% for item in complete_article.toc %}<a href="#{{ item.anchor }}">{{ item.title }}</a>{% endfor %}</nav>
-      </details>
-      <div class="st-reading-meter" aria-hidden="true"><span data-reading-meter></span></div>
-      <p data-reading-label>Published guide</p>
-      {% if not folio_review %}<div class="v4-chapter-progress" data-v4-chapter hidden aria-hidden="true"><span></span><progress value="0"></progress></div>{% endif %}
-      {% if not folio_review and studio_v4_release and complete_family == 'treatment' and not topic.is_condition %}
-        <div class="v4-visit-leaf" data-v4-visit-leaf hidden>
-          <canvas width="480" height="252" aria-hidden="true"></canvas>
-          <button type="button" aria-expanded="false" aria-controls="visit-reading-points">Turn the page for visit notes</button>
-        </div>
-      {% endif %}
-      {% if not folio_review %}
-      <details id="visit-reading-points" data-v4-interface="visit-notes-v1" class="v3-reading-points{% if creative_review and complete_family == 'treatment' and not topic.is_condition %} v4-paper-folio{% endif %}" data-v3-reading-points>
-        <summary><span>{% if creative_review and complete_family == 'treatment' and not topic.is_condition %}<small>Consultation notes</small>{% endif %}Prepare a question</span>{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</summary>
-        <p>Choose headings from the published guide to discuss during consultation. Use them to prepare your questions.</p>
-        {% for item in complete_article.toc|slice:':6' %}<label><input type="checkbox" value="{{ item.title }}"><span>{{ item.title }}</span></label>{% endfor %}
-        <p role="status" data-v3-points-status>No reading points selected.</p>
-        <button type="button" data-v3-copy-points hidden>Copy selected reading points</button>
-      </details>
-      {% endif %}
-      {% if not folio_review %}{% v4_considerations complete_article as source_considerations %}
-      {% if source_considerations %}
-        <details class="v4-reading-lens">
-          <summary>From this published guide{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
-          {% for point in source_considerations %}<div><a href="#{{ point.anchor }}">{{ point.title }}</a><p>{{ point.text }}</p></div>{% endfor %}
-        </details>
-      {% endif %}
-      {% endif %}
-      <nav class="v17-guide-actions" aria-label="Continue from this guide"><a href="/book-appointment/" class="st-text-link">Request an assessment{% include "home/studio_v4/icon.html" with icon="calendar" %}</a><a href="/dr-cheena-langer/" class="st-reading-doctor">About your dermatologist{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></nav>
-    </aside>
+<div class="st-reading-layout v4-reading-body st-wrap{% if reading_room or complete_article.toc %} v11-reading{% endif %}{% if not complete_article.toc %} has-no-index{% endif %}"
+     id="published-guide" data-st-reading{% if reading_room or complete_article.toc %} data-reading-room{% endif %}
+     data-reading-edition="{{ guide_edition }}" data-v4-scene="{% if topic.is_article %}A02{% elif topic.is_condition %}C02{% else %}T02{% endif %}">
+  {% if reading_room %}
+    <div id="reading-contents" tabindex="-1">{% include "home/studio_v4/reading-room/compass.html" with sections=reading_room.sections %}</div>
+  {% elif complete_article.toc %}
+    <div id="reading-contents" tabindex="-1">
+      {% if topic.is_article %}{% include "home/studio_v4/reading-room/compass.html" with sections=complete_article.toc %}
+      {% else %}{% include "home/studio_v4/reading-room/compass.html" with sections=complete_article.toc chapter_label="In this guide" %}{% endif %}
+    </div>
   {% endif %}
-  {% if folio_review %}<div class="v7-reading-column">{% include "home/studio_v4/clinical-folio.html" %}{% endif %}
   <article class="st-prose{% if reading_room %} v11-article{% endif %}">
     {% if page.reviewed_by and page.reviewed_by.live %}<p class="st-reviewer">Medical reviewer: <a href="/dr-cheena-langer/">{{ page.reviewed_by.name }}</a>{% if page.medical_review_date %}<span>Reviewed {{ page.medical_review_date|date:'j F Y' }}</span>{% endif %}</p>{% endif %}
     {% if complete_article.html %}{{ complete_article.html }}{% elif page.body %}{% include_block page.body %}{% endif %}
@@ -95,6 +70,33 @@
     {% endif %}
     {% if complete_article.toc %}<a class="st-text-link st-back-contents" href="#reading-contents">Back to contents{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% endif %}
   </article>
-  {% if folio_review %}</div>{% endif %}
+  {% if not topic.is_article and complete_article.toc and not folio_review %}
+    <aside class="v18-guide-tools" aria-label="Prepare for consultation">
+      {% if studio_v4_release and complete_family == 'treatment' and not topic.is_condition %}
+        <div class="v4-visit-leaf" data-v4-visit-leaf hidden>
+          <canvas width="480" height="252" aria-hidden="true"></canvas>
+          <button type="button" aria-expanded="false" aria-controls="visit-reading-points">Turn the page for visit notes</button>
+        </div>
+      {% endif %}
+      <details id="visit-reading-points" data-v4-interface="visit-notes-v1" class="v3-reading-points{% if creative_review and complete_family == 'treatment' and not topic.is_condition %} v4-paper-folio{% endif %}" data-v3-reading-points>
+        <summary><span>{% if creative_review and complete_family == 'treatment' and not topic.is_condition %}<small>Consultation notes</small>{% endif %}Prepare a question</span>{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</summary>
+        <p>Choose headings from the published guide to discuss during consultation. Use them to prepare your questions.</p>
+        {% for item in complete_article.toc|slice:':6' %}<label><input type="checkbox" value="{{ item.title }}"><span>{{ item.title }}</span></label>{% endfor %}
+        <p role="status" data-v3-points-status>No reading points selected.</p>
+        <button type="button" data-v3-copy-points hidden>Copy selected reading points</button>
+      </details>
+      {% v4_considerations complete_article as source_considerations %}
+      {% if source_considerations %}
+        <details class="v4-reading-lens">
+          <summary>From this published guide{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
+          {% for point in source_considerations %}<div><a href="#{{ point.anchor }}">{{ point.title }}</a><p>{{ point.text }}</p></div>{% endfor %}
+        </details>
+      {% endif %}
+      <nav class="v17-guide-actions" aria-label="Continue from this guide"><a href="/book-appointment/" class="st-text-link">Request an assessment{% include "home/studio_v4/icon.html" with icon="calendar" %}</a><a href="/dr-cheena-langer/" class="st-reading-doctor">About your dermatologist{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></nav>
+    </aside>
+  {% endif %}
 </div>
+{% if folio_review %}
+  <div class="v7-reading-column v18-guide-folio st-wrap">{% include "home/studio_v4/clinical-folio.html" %}</div>
+{% endif %}
 {% include "home/studio_v4/scenes/reading-close.html" %}

@@ -12,7 +12,7 @@ export function mountNavigation(menu,root,canMove){
   panel.style.top=`${top}px`;panel.style.maxHeight=`${Math.max(96,bottom-top)}px`;
  };
  const close=focus=>{if(!menu.open)return;menu.open=false;animation?.cancel();animation=null;if(focus)summary.focus({preventScroll:true})};
- const sync=()=>{summary.setAttribute('aria-expanded',String(menu.open));summary.setAttribute('aria-label',menu.open?'Close navigation':'Explore Aastha');animation?.cancel();animation=null;if(menu.open){place();if(canMove())animation=panel.animate([{opacity:.65,transform:'translateY(-5px)'},{opacity:1,transform:'translateY(0)'}],{duration:210,easing:'cubic-bezier(.22,1,.36,1)'})}};
+ const sync=()=>{summary.setAttribute('aria-expanded',String(menu.open));summary.setAttribute('aria-label',menu.open?'Close navigation':'Explore Aastha');animation?.cancel();animation=null;if(menu.open){place();if(canMove())animation=panel.animate([{clipPath:'inset(0 0 22% 0)',transform:'translateY(-4px)'},{clipPath:'inset(0)',transform:'translateY(0)'}],{duration:245,easing:'cubic-bezier(.22,1,.36,1)'})}};
  menu.addEventListener('toggle',sync,{signal});
  menu.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){e.preventDefault();close(true)}},{signal});
  menu.addEventListener('focusout',e=>{if(e.relatedTarget&&!menu.contains(e.relatedTarget))close(false)},{signal});
@@ -23,7 +23,9 @@ export function mountNavigation(menu,root,canMove){
  // Focusing a menu search field may cause the phone's viewport to scroll.
  // Keep the disclosure available rather than closing it during text entry.
  window.addEventListener('scroll',()=>{if(!menu.open)return;if(panel.contains(document.activeElement))place();else close(false)},{passive:true,signal});
- root.addEventListener('studio:motion',()=>{if(!canMove()){animation?.cancel();animation=null}},{signal});
+ const stopMotion=()=>{if(!canMove()){animation?.cancel();animation=null}};
+ root.addEventListener('studio:motion',stopMotion,{signal});
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',stopMotion,{signal});
  menu.querySelectorAll('[data-nav-note]').forEach(a=>{const show=()=>{const note=menu.querySelector('[data-nav-preview]');if(note)note.textContent=a.dataset.navNote};a.addEventListener('pointerenter',show,{signal});a.addEventListener('focus',show,{signal})});
  menu.querySelectorAll('nav a').forEach(a=>{const u=new URL(a.href);if(u.pathname===location.pathname)a.setAttribute('aria-current','page');else if(u.pathname!=='/'&&location.pathname.startsWith(u.pathname))a.dataset.activeSection=''});
  const back=root.querySelector('[data-v11-search-return]');

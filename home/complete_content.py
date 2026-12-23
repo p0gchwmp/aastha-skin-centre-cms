@@ -12,7 +12,7 @@ from .templatetags.exact_pages import apply_global_facts,normalise_path
 from django.utils.text import slugify
 
 
-def published_article(page,request):
+def published_article(page,request, *, editorial_chapters=False):
     if page.layout_mode=='builder':return {}
     layout=ExactPageLayout.objects.filter(path=normalise_path(page.url or request.path),enabled=True).first()
     if not layout:return {}
@@ -42,7 +42,19 @@ def published_article(page,request):
     for i,heading in enumerate(article.select('h2'),1):
         anchor=heading.get('id') or f'guide-{i}'
         heading['id']=anchor
-        toc.append({'anchor':anchor,'title':heading.get_text(' ',strip=True)})
+        title=heading.get_text(' ',strip=True)
+        toc.append({'anchor':anchor,'title':title})
+        if editorial_chapters:
+            words = title.casefold()
+            kind = (
+                'questions' if 'frequently asked' in words or words == 'faq' else
+                'aftercare' if any(term in words for term in ('aftercare', 'recovery')) else
+                'assessment' if any(term in words for term in ('assess', 'suitab', 'diagnos', 'eligible')) else
+                'care' if 'how care is planned' in words else ''
+            )
+            section = heading.find_parent('section', class_='article-section')
+            if kind and section and len(section.find_all('h2')) == 1:
+                section['data-guide-part'] = kind
     for image in article.select('img'):
         image['loading']='lazy';image['decoding']='async'
         image.attrs.pop('style',None);image.attrs.pop('fetchpriority',None)
@@ -63,7 +75,9 @@ def page_context(page,request):
         kind in {'booking', 'doctor', 'location', 'about'} and studio_v4_renderer_enabled(request)
     ) else {}
     photo='hair-texture' if any(t in slug for t in ('hair','alopecia','scalp','dandruff')) else 'skin-daylight' if any(t in slug for t in ('pigment','melasma','vitiligo')) else 'skin-hand' if any(t in slug for t in ('acne','scar')) else 'skin-texture'
-    return {'complete_family':kind,'complete_article':published_article(page,request) if kind in {'treatment','article','about','utility'} else {},
+    return {'complete_family':kind,'complete_article':published_article(
+                page,request,editorial_chapters=kind=='treatment' and studio_v4_renderer_enabled(request)
+            ) if kind in {'treatment','article','about','utility'} else {},
             'complete_groups':directory_groups(page,request) if kind=='directory' else [],
             'studio_support': studio_support,
             'studio_booking_faq': studio_support.get('faq', []) if kind == 'booking' else [],

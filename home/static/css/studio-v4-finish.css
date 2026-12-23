@@ -1,0 +1,428 @@
+/* Aastha V4 editorial finish. Artwork and publication gates stay in the templates. */
+.v4 {
+  --finish-forest: #163a32;
+  --finish-wine: #6b2a43;
+  --finish-ink: #213a32;
+  --finish-ivory: #faf6eb;
+  --finish-mineral: #e2eae1;
+  --finish-sand: #eee2ce;
+  --finish-rule: #a9b8aa;
+  --finish-space: clamp(20px, 4.2vw, 68px);
+}
+.v4 ::selection { color: #fffaf0; background: var(--finish-wine); }
+.v4 :is(.st-text-link, .st-button) > .st-icon { flex-shrink: 0; }
+.v4 :is(.st-text-link, summary):focus-visible { outline-offset: 4px; }
+.v4 .v11-menu-panel > nav a:focus-visible { position: relative; z-index: 1; }
+.v4 .v11-menu-panel > nav a :is(span,small) { line-height: 1.4; }
+.v4 .v11-menu-panel .st-menu-visual { background-color: var(--finish-mineral); }
+
+/* Condition, study, procedure and reference guides give different material to the same clinical source. */
+.v4 [data-guide-edition] .v4-reading-intro { min-width: 0; }
+.v4 [data-guide-edition] .v4-reading-intro h1 {
+  line-height: 1.02;
+  letter-spacing: -.035em;
+  margin-block: .22em .4em;
+  text-wrap: pretty;
+}
+.v4 [data-guide-edition] .v4-reading-intro .st-lede { max-width: 51ch; line-height: 1.62; }
+.v4 [data-guide-edition] .v4-reading-intro .st-actions { gap: 7px 20px; }
+.v4 [data-guide-edition] .v4-reading-intro .st-actions a { min-height: 44px; }
+.v4 [data-guide-edition="condition"] {
+  background: var(--finish-mineral);
+  border: 0;
+  border-block: 1px solid var(--finish-rule);
+}
+.v4 [data-guide-edition="condition"] .v4-reading-intro { align-self: center; }
+.v4 [data-guide-edition="condition"] > :is(.v5-editorial, .v10-page-artwork) { margin-block: 0; }
+.v4 [data-guide-edition="study"] {
+  --cover-surface: #e4eae2;
+  padding: var(--finish-space);
+  background: var(--cover-surface);
+  border: 0;
+  border-block-end: 1px solid var(--finish-rule);
+}
+.v4 [data-guide-edition="study"].v4-reading-acne { --cover-surface: #efe0e1; }
+.v4 [data-guide-edition="study"].v4-reading-pigment { --cover-surface: #eee1cb; }
+.v4 [data-guide-edition="study"] > .v5-editorial { background: transparent; border: 0; padding: 0; }
+.v4 [data-guide-edition="study"] > .v5-editorial img {
+  background: var(--finish-ivory);
+  aspect-ratio: 5 / 4;
+  width: 100%;
+  max-height: 530px;
+  object-fit: contain;
+}
+.v4 [data-guide-edition="procedure"] {
+  padding: var(--finish-space);
+  background: var(--finish-forest);
+  color: var(--finish-ivory);
+  border: 0;
+}
+.v4 [data-guide-edition="procedure"].v4-reading-aesthetic { background: #542d43; }
+.v4 [data-guide-edition="procedure"] .v4-reading-intro :is(h1, p, a) { color: inherit; }
+.v4 [data-guide-edition="procedure"] .v4-reading-intro p.st-note { color: #e0e8dc; }
+.v4 [data-guide-edition="procedure"] .v4-reading-intro .v4-read-start {
+  color: var(--finish-forest);
+  background: #f4e9d7;
+}
+.v4 [data-guide-edition="procedure"] .v4-reading-intro a:focus-visible { outline-color: #f4e9d7; }
+.v4 [data-guide-edition="procedure"] > .v5-editorial {
+  margin: 0;
+  background: #eee3cb;
+  padding: clamp(8px,1.6vw,20px);
+  border: 0;
+}
+.v4 [data-guide-edition="procedure"] > .v5-editorial img {
+  max-height: 380px;
+  object-fit: contain;
+  aspect-ratio: 4 / 3;
+  background: #e0d1b7;
+}
+.v4 [data-guide-edition="procedure"] .v4-opening-index { border: 1px solid #8da79a; }
+.v4 [data-guide-edition="reference"] { background: #f1e9db; border-block-start: 1px solid #aa9879; }
+.v4 [data-guide-edition="reference"] .v4-opening-index { background: #e7eadf; color: var(--finish-forest); border-color: #a5b4a6; }
+.v4 [data-guide-edition="journal"] .v4-reading-intro { align-self: center; }
+.v4 .v18-opening-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px min(4vw,40px);
+  border-block: 1px solid var(--finish-rule);
+  padding-block: 5px;
+}
+.v4 .v18-opening-chapters a { display: flex; align-items: center; min-height: 44px; gap: 10px; flex: 1 1 13ch; font-size: .94rem; }
+.v4 .v18-opening-chapters .st-icon { flex: 0 0 15px; }
+.v4 [data-reading-edition]:not([data-reading-edition="journal"]) { max-width: 1190px; }
+.v4 [data-reading-edition]:not([data-reading-edition="journal"]) > article.st-prose {
+  margin-inline: auto;
+  padding-inline: 0;
+  max-width: 70ch;
+  line-height: 1.74;
+}
+.v4 [data-reading-edition] article.st-prose h2[id] { scroll-margin-top: var(--reading-offset, 104px); }
+.v4 [data-reading-edition] article.st-prose h2[id]:target { color: var(--finish-wine); }
+.v4 [data-reading-edition] article.st-prose h2[id]:focus-visible { outline-offset: 5px; }
+.v4 .v18-guide-tools {
+  background: #e9ede4;
+  border-block-start: 1px solid #96ab9d;
+  padding: clamp(12px,1.8vw,22px);
+}
+.v4 .v18-guide-tools .v17-guide-actions { margin-top: 8px; }
+.v4 [data-reading-edition] .st-prose [data-guide-part] {
+  margin-block: clamp(20px,4vw,52px);
+  padding: clamp(14px,3.3vw,40px);
+  background: #e9ede4;
+  border-block-start: 1px solid #8ba397;
+}
+.v4 [data-reading-edition] .st-prose [data-guide-part] > h2 { border: 0; margin: 0 0 .7em; padding: 0; }
+.v4 [data-reading-edition] .st-prose [data-guide-part="questions"] { background: #efe3e2; border-color: #b993a0; }
+.v4 [data-reading-edition] .st-prose [data-guide-part="aftercare"] { background: #f1e7d7; border-color: #a8906e; }
+.v4 [data-reading-edition] .st-prose [data-guide-part="questions"] details { padding-inline: 11px; }
+.v4 .v18-guide-folio { margin-block: 0 var(--finish-space); }
+.v4 .v18-guide-folio .v7-folio { scroll-margin-top: 96px; }
+.v4 .v18-guide-folio .v7-folio-heading { padding-block-end: 14px; }
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-next { background: var(--finish-forest); color: var(--finish-ivory); }
+.v4 .v4-reading-close .v4-reading-next :is(h3,p,.st-text-link) { color: inherit; }
+.v4 .v4-reading-close .v4-reading-next .st-button { background: var(--finish-ivory); color: var(--finish-forest) !important; }
+.v4 .v11-compass { border-inline-start-width: 1px; border-block-start: 2px solid #8b4356; background: #fcf8ed; }
+.v4 .v11-compass :is(.v11-reading-controls button, summary):focus-visible { outline-offset: 2px; }
+.v4 .v11-reading-controls button:not(:disabled):hover { background: #e4ebe0; color: #183c32; }
+.v4 .v11-reading-controls button:not(:disabled):active { background: #d0e0d2; }
+@media (min-width: 961px) {
+  .v4 [data-guide-edition="study"]:has(> .v5-editorial) {
+    grid-template-columns: minmax(0,.92fr) minmax(0,1fr);
+    column-gap: clamp(35px,6vw,100px);
+  }
+  .v4 [data-guide-edition="procedure"]:has(> .v5-editorial, > .v4-opening-index) {
+    grid-template-columns: minmax(0,1.1fr) minmax(0,.7fr);
+    align-items: center;
+  }
+  .v4 [data-reading-edition]:has(> .v18-guide-tools) {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(220px,.34fr);
+    gap: 10px clamp(28px,5vw,78px);
+    align-items: start;
+  }
+  .v4 [data-reading-edition]:has(> .v18-guide-tools) > #reading-contents { grid-column: 1 / -1; }
+  .v4 [data-reading-edition]:has(> .v18-guide-tools) > article.st-prose { width: 100%; }
+  .v4 [data-reading-edition]:has(> .v18-guide-tools) > .v18-guide-tools {
+    position: sticky;
+    top: calc(var(--reading-offset, 185px) + 12px);
+    max-height: calc(100svh - var(--reading-offset, 185px) - 25px);
+    overflow: auto;
+    scrollbar-width: thin;
+    margin-block-start: 20px;
+  }
+}
+
+/* The homepage opening is inherited intact. These are the chapter transitions below it. */
+.v4 .v18-home-discovery { padding-block-end: clamp(20px,4vw,48px); }
+.v4 .v18-home-discovery #skin-atlas { margin-block-end: 0; }
+.v4 .v18-home-scope { border-block: 1px solid var(--finish-rule); }
+.v4 .v18-home-scope > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  cursor: pointer;
+  font: 650 clamp(1rem,1.65vw,1.35rem)/1.25 var(--st-display);
+}
+.v4 .v18-home-scope-content { padding: 6px 0 18px; }
+.v4 .v18-home-scope-content .v4-scope-index { align-items: start; }
+.v4 .v18-home-scope-content .v4-scope-index summary { min-height: 48px; }
+.v4 #treatment-collection .st-folio-grid { overflow: visible; }
+.v4 #treatment-exhibition.v8-exhibition { padding-block: var(--finish-space); }
+.v4 #treatment-exhibition .v18-exhibit-opening {
+  display: grid;
+  grid-template-columns: minmax(0,.5fr) minmax(0,1fr);
+  align-items: center;
+  gap: clamp(16px,4vw,64px);
+}
+.v4 #treatment-exhibition .v18-exhibit-opening:has(> :only-child) { grid-template-columns: 1fr; }
+.v4 #treatment-exhibition .v18-exhibit-opening h2 { font-size: clamp(2.1rem,4.15vw,4.8rem); }
+.v4 #treatment-exhibition .v18-exhibit-opening .st-section-intro p { max-width: 35ch; }
+.v4 #treatment-exhibition .v18-exhibit-opening > figure { margin: 0; }
+.v4 #treatment-exhibition .v8-panorama-window { aspect-ratio: 1.95; }
+.v4 #treatment-exhibition .v9-exhibition-controls { margin-block: 20px 10px; }
+.v4 #treatment-exhibition #exhibit-guides { scroll-margin-block-start: 100px; }
+.v4 #treatment-exhibition .st-rail { border-block: 1px solid #b4a68b; background: #f0ebde; }
+.v4 .v18-home-journal { margin-block: var(--finish-space); }
+.v4 .v18-home-journal > header { display: flex; justify-content: space-between; align-items: end; gap: 10px 22px; margin-bottom: 16px; }
+.v4 .v18-home-journal > header h2 { margin: 0; font-size: clamp(2.1rem,4.15vw,4.8rem); line-height: 1; }
+.v4 .v18-home-journal-spread { display: grid; grid-template-columns: minmax(0,1.8fr) minmax(0,.8fr); border-block: 1px solid #ad8d94; }
+.v4 .v18-home-journal-lead {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,.87fr);
+  align-items: center;
+  background: #eee0df;
+}
+.v4 .v18-home-journal-lead:has(> :only-child) { grid-template-columns: 1fr; }
+@media (min-width: 961px) {
+  .v4 [data-guide-edition="reference"] .v4-reading-intro h1 { max-width: 23ch; }
+  .v4 [data-guide-edition="reference"] .v4-opening-index { margin-block-start: 14px; }
+}
+.v4 .v18-home-journal-lead > div { padding: clamp(13px,3.3vw,40px); }
+.v4 .v18-home-journal-lead h3 { font-size: clamp(1.7rem,3vw,3.3rem); line-height: 1; }
+.v4 .v18-home-journal-spread h3 a { display: flex; align-items: start; gap: 10px; color: var(--finish-wine); text-decoration: none; }
+.v4 .v18-home-journal-spread h3 a:hover { text-decoration: underline; }
+.v4 .v18-home-journal-spread h3 a .st-icon { flex: 0 0 16px; margin-top: .2em; }
+.v4 .v18-home-journal-lead figure { margin: 0; align-self: stretch; display: grid; align-content: center; }
+.v4 .v18-home-journal-lead figure img { aspect-ratio: 1; width: 100%; object-fit: contain; background: #e8dbca; }
+.v4 .v18-home-journal-lead figcaption { font-size: .79rem; padding: 8px 12px; background: #f3e8dc; }
+.v4 .v18-home-journal-more { margin: 0; padding: 0; list-style: none; display: grid; align-content: stretch; }
+.v4 .v18-home-journal-more li { padding: clamp(13px,2.4vw,28px); border-inline-start: 1px solid #ad8d94; }
+.v4 .v18-home-journal-more li + li { border-block-start: 1px solid #c1a9aa; }
+.v4 .v18-home-journal-more h3 { margin: 0 0 7px; }
+.v4 .v18-home-visit { background: #e8eee5; padding-block: var(--finish-space); }
+.v4 .v18-home-physician {
+  display: grid;
+  grid-template-columns: minmax(0,.75fr) minmax(0,1fr);
+  align-items: center;
+  gap: clamp(15px,5vw,76px);
+  margin-block-end: var(--finish-space);
+}
+.v4 .v18-home-physician h2 { font-size: clamp(2.05rem,4.6vw,4.9rem); line-height: 1; margin: 0 0 14px; }
+.v4 .v18-home-credentials { border-block-start: 1px solid #809f8d; padding-top: 14px; }
+.v4 .v18-home-credentials h3 { margin: 0 0 7px; font-size: clamp(1.35rem,2.45vw,2.55rem); }
+.v4 .v18-home-credentials p { margin-block: .45em; max-width: 65ch; }
+.v4 .v18-home-credentials .v18-doctor-qualifications { font-weight: 750; }
+.v4 .v18-home-visit .v16-consultation { margin-block: 0; }
+.v4 .v18-home-visit #care-experience .v16-consultation-pages { border-inline-start-width: 1px; }
+.v4 .v4-consultation-close { border-inline-start: 0; padding: var(--finish-space); }
+.v4 .v4-consultation-close h2 { max-width: 11ch; font-size: clamp(2rem,5vw,5.2rem); }
+.v4 .v4-consultation-close .st-button { min-height: 52px; }
+
+@media (max-width: 820px) {
+  .v4 #treatment-exhibition .v18-exhibit-opening,
+  .v4 .v18-home-journal-spread { grid-template-columns: minmax(0,1fr); }
+  .v4 .v18-home-journal-more li { border-inline-start: 0; }
+  .v4 .v18-home-journal-more li:first-child { border-block-start: 1px solid #ad8d94; }
+  .v4 .v18-home-journal-more { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .v4 .v18-home-journal-more li + li { border-inline-start: 1px solid #ad8d94; }
+}
+@media (max-width: 700px) {
+  .v4 [data-guide-edition] > .v5-editorial img { max-height: 285px; }
+  .v4 [data-guide-edition="procedure"] > .v5-editorial { margin-block-start: 12px; }
+  .v4 [data-guide-edition="procedure"] > .v5-editorial img { max-height: 205px; }
+  .v4 [data-guide-edition] .v4-reading-intro h1 { font-size: clamp(1.85rem,8.8vw,3.1rem); }
+  .v4 .v18-opening-chapters { gap: 0; }
+  .v4 .v18-opening-chapters a { border-block-end: 1px solid var(--finish-rule); flex-basis: 100%; }
+  .v4 .v18-opening-chapters a:last-child { border: 0; }
+  .v4 .v18-guide-tools { margin-block: 12px 0; }
+  .v4 #treatment-exhibition .v18-exhibit-opening .st-section-intro { margin: 0; }
+  .v4 #treatment-exhibition .v8-panorama-window { aspect-ratio: 1.48; }
+  .v4 .v18-home-journal > header { align-items: start; flex-direction: column; }
+  .v4 .v18-home-journal-lead,
+  .v4 .v18-home-journal-more,
+  .v4 .v18-home-physician { grid-template-columns: minmax(0,1fr); }
+  .v4 .v18-home-journal-lead figure img { max-height: 250px; }
+  .v4 .v18-home-journal-more li + li { border-inline-start: 0; }
+}
+
+
+/* The journal uses the whole measure at phone widths. */
+.v4 .v4-journal-edition { background: var(--finish-wine); border: 0; }
+.v4 .v4-journal-lead {
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  background: #eee7d7;
+  border: 0;
+}
+.v4 .v4-journal-lead .v4-journal-lead-copy { align-self: center; }
+.v4 .v4-journal-lead > .v5-editorial { align-self: stretch; margin: 0; }
+.v4 .v4-journal-lead > .v5-editorial img { aspect-ratio: 5 / 4; object-fit: contain; background: #e3d6be; }
+.v4 .v17-journal-archive > [data-article-cover="type"] { background: #ede2ce; }
+.v4 .v17-journal-archive > .v4-journal-entry > div p { max-width: 65ch; }
+.v4 .v17-journal-archive > .v4-journal-entry .v4-journal-private-plate {
+  width: 100%;
+  max-width: none;
+  grid-column: auto;
+}
+.v4 .v17-journal-archive .v4-journal-entry .v4-pih-plate { grid-column: auto; width: 100%; max-width: none; margin: 0; }
+.v4 .v4-journal-register .v4-journal-find input { min-height: 45px; }
+.v4 .v12-journal-sampler summary { min-height: 48px; }
+@media (max-width: 760px) {
+  .v4 .v4-journal-lead,
+  .v4 .v17-journal-archive { grid-template-columns: minmax(0,1fr); }
+  .v4 .v17-journal-archive > .v4-journal-entry,
+  .v4 .v17-journal-archive > .v4-journal-entry.v4-journal-entry--plate,
+  .v4 .v17-journal-archive > .v4-journal-entry:has(.v4-journal-private-plate) {
+    display: block;
+    padding: 15px 14px;
+    width: 100%;
+    min-width: 0;
+  }
+  .v4 .v17-journal-archive > .v4-journal-entry > div { width: 100%; }
+  .v4 .v17-journal-archive > .v4-journal-entry .v4-pih-plate,
+  .v4 .v17-journal-archive > .v4-journal-entry .v4-journal-private-plate { margin: 14px 0 0; }
+  .v4 .v17-journal-archive > .v4-journal-entry[hidden] { display: none; }
+}
+
+/* The practice, physician and addresses have distinct compositions. */
+.v4 .v4-physician-cover {
+  border: 0;
+  border-block: 1px solid #789b88;
+  background: #dbe7dd;
+}
+.v4 .v4-physician-cover .v4-physician-portrait {
+  border: 0;
+  padding: clamp(9px,2vw,21px);
+  background: #f7f0df;
+  box-shadow: 0 15px 30px #183d3620;
+}
+.v4 .v4-physician-cover .v4-physician-intro h1 { font-size: clamp(2.7rem,6vw,6rem); line-height: .99; letter-spacing: -.036em; }
+.v4 .v4-physician-cover .v18-physician-role { font: 580 clamp(1.08rem,1.45vw,1.4rem)/1.45 var(--st-display); }
+.v4 .v4-physician-cover .v4-physician-approach { max-width: 56ch; }
+.v4 .v4-physician-work { background: #ede4d2; }
+.v4 .v4-physician-work .st-wrap { border-inline-start: 0; }
+.v4 .v4-physician-work li a {
+  display: grid;
+  grid-template-columns: minmax(3.4ch,.17fr) minmax(0,1fr) 20px;
+  gap: clamp(9px,2vw,25px);
+  align-items: start;
+  padding-block: 15px;
+}
+.v4 .v4-physician-work .v18-work-year { color: #634b35; font-variant-numeric: tabular-nums; font-size: .92rem; }
+.v4 .v4-physician-work .v18-work-title strong { font-weight: 700; }
+.v4 .v4-physician-work .v18-work-title small { display: block; margin: 4px 0 0; color: #564735; text-transform: none; }
+.v4 .v4-physician-visit dl div { padding-block: 10px; }
+.v4 .v4-about-prospectus { background: #e7deca; border-block-start-width: 1px; }
+.v4 .v4-about-prospectus .v4-portrait { box-shadow: 0 12px 26px #63452a30; }
+.v4 .v4-about-reading {
+  grid-template-columns: minmax(0,.32fr) minmax(0,1fr);
+  background: transparent;
+  border-block-start: 1px solid #92a89a;
+  padding-block: var(--finish-space);
+}
+.v4 .v4-about-reading .st-prose { max-width: 69ch; }
+.v4 .v4-about-sequence { background: #e7ede4; padding: clamp(15px,3.4vw,46px); }
+.v4 .v4-about-sequence ol { margin-bottom: 18px; }
+.v4 .v4-about-areas .v4-physician-topics a { min-height: 56px; }
+.v4 .v3-visits { background: #e9e1d0; }
+.v4 .v3-visits .v3-visits-intro h1,
+.v4 .v3-visits .v3-visits-intro h2 { font-size: clamp(2.2rem,5.5vw,5.8rem); max-width: 16ch; text-wrap: pretty; }
+.v4 .v3-visits .v3-visits-intro p { max-width: 40ch; }
+.v4 .v18-branch-help { border-block-start: 1px solid #a2977d; padding-block: 10px; margin-top: 10px; }
+.v4 .v18-branch-help p { max-width: 33ch; margin: 0; }
+.v4 .v3-visits-stage .v3-visit-card {
+  background: #faf4e5;
+  border: 1px solid #aa9d85;
+  box-shadow: 0 13px 28px #624e3221;
+}
+.v4 .v3-visits-stage .v3-visit-card[data-v3-clinic-panel=paloura] { background: #f1e3e3; border-color: #be9ea5; }
+.v4 .v3-visits-stage .v3-visit-index a[aria-current="location"],
+.v4 .v3-visits-stage .v3-visit-index a[aria-current="true"] { border-inline-start-width: 1px; border-block-start: 2px solid #732d47; }
+.v4 .v3-visit-card .v3-visit-tab { display: none; }
+.v4 .v4-branch-opening {
+  --branch-paper: #ddeade;
+  background: var(--branch-paper);
+  border-block: 1px solid #8fa797;
+  padding: 0;
+}
+.v4 .v4-branch-opening.v4-branch-paloura { --branch-paper: #eee1e2; border-color: #b998a0; }
+.v4 .v4-branch-opening .v4-branch-address { background: transparent; border: 0; }
+.v4 .v4-branch-opening .v4-branch-address h1 { font-size: clamp(2.65rem,6.2vw,6rem); line-height: 1; }
+.v4 .v4-branch-opening .v4-branch-address address { font-size: clamp(1.02rem,1.5vw,1.3rem); line-height: 1.58; max-width: 41ch; }
+.v4 .v4-branch-opening .v4-branch-hours { background: #faf4e7; padding: clamp(16px,3vw,42px); }
+.v4 .v4-branch-opening .v4-branch-hours nav { gap: 5px 15px; flex-wrap: wrap; }
+.v4 .v4-branch-opening + .st-location-photo { margin-block: clamp(15px,4vw,48px); }
+.v4 .st-location-photo img { width: 100%; max-height: 520px; object-fit: cover; }
+.v4 #visit-checklist { scroll-margin-top: 106px; }
+.v4 :is(.v4-branch-care,.v4-contact-branches) h2 { text-wrap: pretty; }
+
+/* Practical destinations prioritize the next action. */
+.v4 .v4-contact-desk.v12-reception { gap: 12px clamp(22px,5vw,74px); }
+.v4 .v4-contact-desk .v12-reception-intro { padding: clamp(10px,2.3vw,34px) 0; }
+.v4 .v4-contact-desk .v12-reception-channels {
+  padding: 0;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  border: 0;
+  background: transparent;
+}
+.v4 .v4-contact-desk .v12-reception-index { grid-column: 1; align-self: start; }
+.v4 .v4-contact-desk .v12-reception-channels > div:first-child { background: var(--finish-forest); color: var(--finish-ivory); }
+.v4 .v4-contact-desk .v12-reception-channels > div:not(:first-child) { padding-inline: clamp(12px,2vw,25px); }
+.v4 .v4-contact-desk .v12-reception-channels > div:nth-child(2) { background: #e8ebe0; }
+.v4 .v4-contact-desk .v12-reception-channels > div:nth-child(3) { background: #ede1dc; }
+.v4 .v4-contact-desk .v12-reception-channels > div:first-child dd a { font-variant-numeric: tabular-nums; color: var(--finish-ivory); }
+.v4 .v4-contact-branches article:nth-child(2) { background: #eee4df; }
+.v4 .v4-request-opening { background: #dce8de; }
+.v4 .v4-request-desk > section { padding-block-start: clamp(14px,2vw,20px); }
+.v4 .v4-request-desk > aside { background: #eae2cf; border-inline-start: 0; }
+.v4 .v18-booking-steps { margin: 12px 0; padding-inline-start: 24px; }
+.v4 .v18-booking-steps li { padding: 7px 0; border-block-end: 1px solid #b9aa90; }
+.v4 .v18-booking-steps li::marker { color: var(--finish-wine); font-weight: 750; }
+.v4 .v4-request-desk .v4-request-readiness { border-inline-start-width: 1px; }
+.v4 .v4-request-desk #appointment-consent:focus-visible { outline: 2px solid var(--finish-wine); }
+.v4 .v4-finder .v12-search-results article:nth-child(even) { background: transparent; }
+.v4 .v4-finder .v12-search-results article:hover { background: #edf0e7; }
+.v4 .v4-finder .v12-search-empty { border-inline-start: 0; border-block-start: 1px solid #a97487; }
+.v4 .v18-search-recovery { display: flex; align-items: start; flex-wrap: wrap; gap: 8px 15px; }
+.v4 .v18-search-recovery .st-button { min-height: 44px; }
+.v4 .v4-missing .v4-missing-code { font-size: clamp(3.5rem,10vw,10rem); }
+.v4 .v4-missing .v4-recovery-search button:active { background: var(--finish-wine); color: var(--finish-ivory); }
+
+@media (max-width: 700px) {
+  .v4 .v4-physician-cover .v4-physician-intro h1 { font-size: clamp(2.2rem,10vw,3.5rem); }
+  .v4 .v4-about-reading { display: block; padding-block: 18px; }
+  .v4 .v4-about-prospectus .v4-portrait { margin-block-start: 8px; }
+  .v4 .v4-branch-opening { display: block; }
+  .v4 .v4-contact-desk .v12-reception-index { margin: 15px 0 0; max-width: none; }
+}
+
+/* Native disclosure remains immediate where the animation primitives are unavailable. */
+@supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
+  @media (prefers-reduced-motion: no-preference) {
+    .v4:not(.is-paused) :is(.st-faq, .v4-reading-body, .v18-home-scope-content) details:not(.v11-chapters)::details-content {
+      interpolate-size: allow-keywords;
+      height: 0;
+      overflow: clip;
+      transition: height 210ms cubic-bezier(.22,1,.36,1), content-visibility 210ms allow-discrete;
+    }
+    .v4:not(.is-paused) :is(.st-faq, .v4-reading-body, .v18-home-scope-content) details[open]:not(.v11-chapters)::details-content { height: auto; }
+  }
+}
+@media (forced-colors: active) {
+  .v4 .v11-reading-controls button { border: 1px solid ButtonText; }
+  .v4 .v4-reading-body .st-prose [data-guide-part] { border-block-start-color: CanvasText; }
+  .v4 [data-guide-edition="procedure"] .v4-reading-intro .v4-read-start { color: ButtonText; border: 1px solid ButtonText; }
+}

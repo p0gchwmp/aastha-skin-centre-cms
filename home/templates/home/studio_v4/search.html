@@ -22,7 +22,7 @@
   {% for result in search_results %}
     <article><div><p class="v12-result-kind">{% if result.content_type.model == 'blogpage' %}Journal article{% elif result.content_type.model == 'treatmentpage' %}Treatment guide{% elif result.content_type.model == 'conditionpage' %}Patient concern{% elif result.content_type.model == 'locationpage' %}Clinic information{% else %}Published page{% endif %}</p><h2><a href="{% pageurl result %}">{{ result.title }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></h2></div><p>{{ result.search_description|default:result.introduction }}</p></article>
   {% empty %}
-    <div class="v12-search-empty"><div><h2>No matching page.</h2><p>Try a shorter phrase or <a href="/treatments/">browse the treatment collection</a>.</p></div><a class="st-text-link" href="#studio-search">Edit your search{% include "home/studio_v4/icon.html" with icon='search' %}</a></div>
+    <div class="v12-search-empty"><div><h2>No matching page.</h2><p>Try a shorter phrase, an everyday term or a treatment name.</p></div><div class="v18-search-recovery"><a class="st-button" href="#studio-search">Edit your search{% include "home/studio_v4/icon.html" with icon='search' %}</a><a class="st-text-link" href="/treatments/">Browse treatment guides{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></div></div>
   {% endfor %}
   {% if search_results.has_other_pages %}
     <nav aria-label="Search result pages">

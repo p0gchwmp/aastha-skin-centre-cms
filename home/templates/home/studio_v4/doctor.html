@@ -4,7 +4,7 @@
   <div class="v4-physician-intro">
     <h1>{% firstof complete_doctor.name page.title %}</h1>
     <p class="v4-physician-degree">MD Dermatology, Venereology &amp; Leprology</p>
-    <p>Dermatologist, laser and hair-transplant specialist.</p>
+    <p class="v18-physician-role">Dermatologist, laser and hair-transplant specialist.</p>
     {% if studio_support.approach %}<p class="v4-physician-approach">{{ studio_support.approach }}</p>{% endif %}
     <div class="st-actions">
       <a class="st-button" href="/book-appointment/">Request a consultation{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
@@ -70,7 +70,7 @@
         {% for work in professional_work %}
           <li>
             <a href="{{ work.url }}">
-              <span><small>{{ work.date }} / {{ work.label }}</small>{{ work.title }}</span>
+              <span class="v18-work-year">{{ work.date }}</span><span class="v18-work-title"><strong>{{ work.title }}</strong><small>{{ work.label }}</small></span>
               {% include "home/studio_v4/icon.html" with icon='arrow' %}
             </a>
           </li>

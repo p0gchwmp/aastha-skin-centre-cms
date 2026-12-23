@@ -4,13 +4,17 @@
 <main id="main-content" tabindex="-1"{% if studio_v4_premium %} data-premium-work="home"{% endif %}>
 {% include "home/studio_v4/scenes/cover.html" %}
 {% include "home/studio_v4/scenes/band.html" %}
-{% include "home/studio_v4/scenes/atlas.html" %}
+<div class="v18-home-discovery">
+  {% include "home/studio_v4/scenes/atlas.html" %}
+  {% include "home/studio_v4/scenes/scope.html" %}
+</div>
 {% include "home/studio_v4/scenes/folio.html" %}
 {% include "home/studio_v4/scenes/exhibition.html" %}
-{% include "home/studio_v4/scenes/care.html" %}
-{% include "home/studio_v4/scenes/doctor-feature.html" %}
-{% include "home/studio_v4/scenes/scope.html" %}
 {% include "home/studio_v4/scenes/journal.html" %}
+<div class="v18-home-visit">
+  {% include "home/studio_v4/scenes/doctor-feature.html" %}
+  {% include "home/studio_v4/scenes/care.html" %}
+</div>
 {% include "home/studio_v4/branches.html" with home=True %}
 {% include "home/studio_v4/scenes/visit-close.html" %}
 {% if not studio_v4_release and request.GET.specimen %}{% include "home/studio_v4/specimen.html" %}{% endif %}</main>{% include "home/studio_v4/footer.html" %}<div class="st-page-progress" data-st-progress aria-hidden="true"></div></div>

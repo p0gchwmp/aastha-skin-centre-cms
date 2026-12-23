@@ -18,17 +18,17 @@
     {% endif %}
   </div>
 </header>
+{% if complete_article.html or page.body %}
+  <section class="v4-utility-reading v4-about-reading st-wrap" id="practice-approach" data-v4-scene="X03">
+    <p class="v4-editorial-label">Our approach</p>
+    <article class="st-prose">{% if complete_article.html %}{{ complete_article.html }}{% else %}{% include_block page.body %}{% endif %}</article>
+  </section>
+{% endif %}
 {% if studio_support.steps %}
   <section class="v4-care-sequence v4-about-sequence st-wrap" aria-labelledby="about-sequence-title">
     <h2 id="about-sequence-title">Your first consultation</h2>
     <ol>{% for step in studio_support.steps %}<li><h3>{{ step.title }}</h3><p>{{ step.text }}</p></li>{% endfor %}</ol>
     {% include "home/studio_v4/consultation-policy.html" %}
-  </section>
-{% endif %}
-{% if complete_article.html or page.body %}
-  <section class="v4-utility-reading v4-about-reading st-wrap" data-v4-scene="X03">
-    <p class="v4-editorial-label">Our approach</p>
-    <article class="st-prose">{% if complete_article.html %}{{ complete_article.html }}{% else %}{% include_block page.body %}{% endif %}</article>
   </section>
 {% endif %}
 {% if studio_support.groups %}

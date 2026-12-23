@@ -1,2 +1,16 @@
-{% load static wagtailcore_tags wagtailimages_tags editorial_studio editorial_studio_v4 %}
-<section class="st-doctor-feature" id="your-dermatologist" data-st-scene data-v4-scene="H08"><div class="st-wrap st-doctor-layout"><div class="st-doctor-heading"><h2>Meet your dermatologist.</h2><a class="st-text-link" href="/dr-cheena-langer/">Meet Dr. Cheena Langer{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></div><figure class="v4-portrait">{% if content.doctor.photo %}{% include "home/studio_v4/portrait-image.html" with physician=content.doctor portrait_sizes='(max-width: 700px) 70vw, (max-width: 1000px) 34vw, 31vw' %}{% endif %}<figcaption>Aastha Skin &amp; Dermato-Cosmetic Centre, Jammu</figcaption></figure><div class="st-doctor-copy"><h3>Dr. Cheena Langer</h3><p>MD Dermatology, <br>Venereology &amp; Leprology</p><p>Dermatologist, laser and <br>hair-transplant specialist.</p><p>{{ content.doctor.short_bio }}</p>{% if content.doctor.areas_of_interest %}<details class="v4-doctor-focus"><summary>Clinical focus{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary><div class="st-prose">{{ content.doctor.areas_of_interest|richtext }}</div></details>{% endif %}<a class="st-button" href="/book-appointment/">Request a visit{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></div></div></section>
+{% load wagtailcore_tags %}
+<section class="v18-home-physician st-wrap" id="your-dermatologist" data-v4-scene="H08" aria-labelledby="home-doctor-title">
+  <div>
+    <h2 id="home-doctor-title">Meet your dermatologist.</h2>
+    <a class="st-text-link" href="/dr-cheena-langer/">Read Dr. Langer's profile{% include "home/studio_v4/icon.html" with icon='arrow-northeast' %}</a>
+  </div>
+  <div class="v18-home-credentials">
+    <h3>{{ content.doctor.name|default:"Dr. Cheena Langer" }}</h3>
+    <p class="v18-doctor-qualifications">MD Dermatology, Venereology &amp; Leprology</p>
+    <p>Dermatologist, laser and hair-transplant specialist.</p>
+    {% if content.doctor.short_bio %}<p>{{ content.doctor.short_bio }}</p>{% endif %}
+    {% if content.doctor.areas_of_interest %}
+      <details class="v4-doctor-focus"><summary>Clinical focus{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary><div class="st-prose">{{ content.doctor.areas_of_interest|richtext }}</div></details>
+    {% endif %}
+  </div>
+</section>

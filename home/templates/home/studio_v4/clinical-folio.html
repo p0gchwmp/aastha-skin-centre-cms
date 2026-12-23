@@ -1,5 +1,5 @@
 {% load editorial_studio studio_v4_cinematic %}{% v7_folio_material topic.key page.title|studio_short as material %}
-<section class="v7-folio v7-folio--{{ topic.key }}" data-v7-folio data-folio-theme="{{ topic.key }}" data-v4-interface="clinical-folio-v1" aria-labelledby="folio-title">
+<section class="v7-folio v7-folio--{{ topic.key }}" id="guide-preparation" data-v7-folio data-folio-theme="{{ topic.key }}" data-v4-interface="clinical-folio-v1" aria-labelledby="folio-title">
   <header class="v7-folio-heading">
     <h2 id="folio-title">Before your consultation</h2>
     <p>Published clinic information, with reading points to help you prepare a question.</p>
@@ -43,7 +43,7 @@
           <button type="button" data-v3-copy-points hidden>Copy selected reading points</button>
         </div>
       </section>
-      <a class="st-text-link v7-folio-read-guide" href="#{{ complete_article.toc.0.anchor }}">Continue in the published guide <span aria-hidden="true">↓</span></a>
+      <a class="st-text-link v7-folio-read-guide" href="#{{ complete_article.toc.0.anchor }}">Return to the published guide {% include "home/studio_v4/icon.html" with icon="chapter-prev" %}</a>
     </div>
   </div>
   <dialog class="v7-reading-sheet" data-folio-sheet aria-labelledby="folio-sheet-title" aria-describedby="folio-sheet-intro">
