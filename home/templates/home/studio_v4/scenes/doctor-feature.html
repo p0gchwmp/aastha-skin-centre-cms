@@ -1,24 +1,27 @@
 {% load wagtailcore_tags %}
-<section class="v18-home-physician st-wrap{% if content.doctor.photo %} has-portrait{% endif %}" id="your-dermatologist" data-v4-scene="H08" aria-labelledby="home-doctor-title">
-  {% if content.doctor.photo %}
-    <figure class="v18-home-physician-portrait v4-portrait">
-      {% include "home/studio_v4/portrait-image.html" with physician=content.doctor portrait_sizes='(max-width: 700px) min(78vw, 320px), (max-width: 1024px) 36vw, 360px' %}
-      <figcaption>Aastha Skin &amp; Dermato-Cosmetic Centre, Jammu</figcaption>
-    </figure>
-  {% endif %}
-  <div class="v18-home-physician-body">
-    <h2 id="home-doctor-title">Meet your dermatologist.</h2>
-    <div class="v18-home-credentials">
-      <h3>{{ content.doctor.name|default:"Dr. Cheena Langer" }}</h3>
-      <p class="v18-doctor-qualifications">MD Dermatology, Venereology &amp; Leprology</p>
-      <p class="v18-doctor-specialty">Dermatologist, laser and hair-transplant specialist.</p>
-      {% if content.doctor.short_bio %}<p>{{ content.doctor.short_bio }}</p>{% endif %}
-      {% if content.doctor.areas_of_interest %}
-        <details class="v4-doctor-focus"><summary>Clinical focus{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary><div class="st-prose">{{ content.doctor.areas_of_interest|richtext }}</div></details>
-      {% endif %}
-      <div class="v18-home-physician-actions">
-        <a class="st-text-link" href="/dr-cheena-langer/">Read Dr. Langer's profile{% include "home/studio_v4/icon.html" with icon='arrow-northeast' %}</a>
-        <a class="st-button" href="/book-appointment/">Request a consultation{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+<section class="v18-home-physician v21-full-band{% if content.doctor.photo %} has-portrait{% endif %}" id="your-dermatologist" data-v4-scene="H08" aria-labelledby="home-doctor-title">
+  <div class="st-wrap v21-home-doc-grid">
+    {% if content.doctor.photo %}
+      <figure class="v18-home-physician-portrait v4-portrait">
+        {% include "home/studio_v4/portrait-image.html" with physician=content.doctor portrait_sizes='(max-width: 700px) min(78vw, 320px), (max-width: 1024px) 36vw, 380px' %}
+        <figcaption>Aastha Skin &amp; Dermato-Cosmetic Centre, Jammu</figcaption>
+      </figure>
+    {% endif %}
+    <div class="v18-home-physician-body">
+      <p class="v4-editorial-label">Lead Dermatologist</p>
+      <h2 id="home-doctor-title">Meet your dermatologist.</h2>
+      <div class="v18-home-credentials">
+        <h3>{{ content.doctor.name|default:"Dr. Cheena Langer" }}</h3>
+        <p class="v18-doctor-qualifications">MD Dermatology, Venereology &amp; Leprology</p>
+        <p class="v18-doctor-specialty">Dermatologist, laser and hair-transplant specialist.</p>
+        {% if content.doctor.short_bio %}<p>{{ content.doctor.short_bio }}</p>{% endif %}
+        {% if content.doctor.areas_of_interest %}
+          <details class="v4-doctor-focus"><summary>Clinical focus{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary><div class="st-prose">{{ content.doctor.areas_of_interest|richtext }}</div></details>
+        {% endif %}
+        <div class="v18-home-physician-actions">
+          <a class="st-button" href="/book-appointment/">Request a consultation{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+          <a class="st-text-link" href="/dr-cheena-langer/">Read Dr. Langer's profile{% include "home/studio_v4/icon.html" with icon='arrow-northeast' %}</a>
+        </div>
       </div>
     </div>
   </div>

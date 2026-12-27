@@ -43,7 +43,25 @@ export function mountDirectory(directory, canMove) {
     title.textContent = guideTitle;
     summary.textContent = guideSummary;
     read.href = entry.querySelector('h3 a').href;
-    if (!pilot && image) {
+    if (pilot && entry.dataset.editorialSrc) {
+      const detail = {
+        key: guideTheme || 'collection',
+        full: false,
+        category: entry.closest('section')?.id || category || 'all-guides',
+        label: guideTitle,
+        animate: animate || origin === 'hover',
+        study: {
+          src: entry.dataset.editorialSrc,
+          srcset: entry.dataset.editorialSrcset,
+          alt: entry.dataset.editorialAlt,
+          title: entry.dataset.editorialTitle,
+          pos: entry.dataset.editorialPos || '50% 50%',
+        },
+        companion: null,
+      };
+      preview.guideArtSelection = detail;
+      preview.dispatchEvent(new CustomEvent('studio:guide-preview', { detail }));
+    } else if (!pilot && image) {
       if (image.getAttribute('src') !== entry.dataset.editorialSrc) {
         image.srcset = entry.dataset.editorialSrcset;
         image.src = entry.dataset.editorialSrc;
@@ -65,8 +83,8 @@ export function mountDirectory(directory, canMove) {
     if (!pilot) return;
     const group = groups.find(group => group.id === visibleCategory), data = group?.dataset || {};
     const detail = {
-      key: data.visualTheme || 'collection', full: !visibleCategory || data.visualTheme === 'collection',
-      category: visibleCategory, label: group?.querySelector('h2').textContent || 'Treatment collection', animate,
+      key: data.visualTheme || 'collection', full: false,
+      category: visibleCategory || 'all-guides', label: group?.querySelector('h2').textContent || 'Treatment collection', animate,
       study: data.studySrc ? {src:data.studySrc,srcset:data.studySrcset,alt:data.studyAlt,title:data.studyTitle,pos:data.studyPos||'50% 50%'} : null,
       companion: data.companionSrc ? {src:data.companionSrc,srcset:data.companionSrcset,alt:data.companionAlt,title:data.companionTitle} : null
     };

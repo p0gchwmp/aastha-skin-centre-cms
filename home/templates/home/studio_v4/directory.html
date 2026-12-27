@@ -1,28 +1,30 @@
 {% load wagtailcore_tags editorial_studio editorial_studio_v4 studio_v4_cinematic studio_v4_visual_pilots %}{% v5_cinematic as cinematic_review %}{% v8_visual as visual_pilots %}
 <div class="v4-catalogue v4-catalogue--{{ page.index_kind }}" data-v4-directory data-editorial-directory{% if studio_v4_premium %} data-premium-work="{{ page.index_kind }}"{% endif %}{% if cinematic_review %} data-v5-directory{% endif %}{% if visual_pilots %}{% if page.index_kind == 'conditions' %} data-v9-concerns{% else %} data-v8-directory{% endif %}{% endif %} data-v4-scene="I01">
-  <header class="v4-catalogue-cover st-wrap">
-    <div>
-      <nav aria-label="Choose a directory">
-        {% if page.index_kind == 'conditions' %}
-          <span aria-current="page">Patient concerns</span><a href="/treatments/">Treatments</a>
-        {% else %}
-          <a href="/conditions/">Patient concerns</a><span aria-current="page">Treatments</span>
-        {% endif %}
-      </nav>
-      <h1>{% if page.index_kind == 'conditions' %}Start with what you notice{% else %}Dermatology treatments in Jammu{% endif %}</h1>
-      {% if page.introduction %}<p class="st-lede">{{ page.introduction }}</p>{% endif %}
+  <header class="v4-catalogue-cover v21-full-band">
+    <div class="st-wrap v21-catalogue-cover-grid">
+      <div>
+        <nav aria-label="Choose a directory">
+          {% if page.index_kind == 'conditions' %}
+            <span aria-current="page">Patient concerns</span><a href="/treatments/">Treatments</a>
+          {% else %}
+            <a href="/conditions/">Patient concerns</a><span aria-current="page">Treatments</span>
+          {% endif %}
+        </nav>
+        <h1>{% if page.index_kind == 'conditions' %}Start with what you notice{% else %}Dermatology treatments in Jammu{% endif %}</h1>
+        {% if page.introduction %}<p class="st-lede">{{ page.introduction }}</p>{% endif %}
+      </div>
+      {% if complete_groups %}
+        <form class="st-directory-find" action="/search/" method="get">
+          <label for="studio-guide-search">Find a published guide</label>
+          <div class="st-search-input">
+            {% include "home/studio_v4/icon.html" with icon='search-discovery' %}
+            <input id="studio-guide-search" name="query" type="search" placeholder="Acne, hair, laser…" autocomplete="off">
+            <button type="submit" aria-label="Search published pages">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
+          </div>
+          <p data-v4-directory-count role="status" hidden></p>
+        </form>
+      {% endif %}
     </div>
-    {% if complete_groups %}
-      <form class="st-directory-find" action="/search/" method="get">
-        <label for="studio-guide-search">Find a published guide</label>
-        <div class="st-search-input">
-          {% include "home/studio_v4/icon.html" with icon='search-discovery' %}
-          <input id="studio-guide-search" name="query" type="search" placeholder="Acne, hair, laser…" autocomplete="off">
-          <button type="submit" aria-label="Search published pages">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
-        </div>
-        <p data-v4-directory-count role="status" hidden></p>
-      </form>
-    {% endif %}
   </header>
   {% if complete_groups %}
     {% if cinematic_review %}{% v5_directory_lead complete_groups as opening_guide %}{% else %}{% v4_directory_lead complete_groups page.index_kind request.GET.concern as opening_guide %}{% endif %}
@@ -76,16 +78,26 @@
             <div class="v17-directory-entries">
             {% for entry in group.entries %}
               {% with entry.page as guide %}
-                {% v4_topic guide as topic %}{% if visual_pilots %}{% v8_art 'discovery' as entry_editorial %}{% else %}{% v5_editorial topic.key as entry_editorial %}{% endif %}
+                {% v4_topic guide as topic %}{% v5_guide_photo guide topic.key as entry_editorial %}
                 <article data-v4-directory-entry data-guide-title="{{ guide.title|studio_short }}"
                          {% if guide.pk == opening_guide.page.pk %}data-v4-directory-lead{% endif %}
-                         data-guide-theme="{{ topic.key }}"{% if entry_editorial %} data-editorial-src="{{ entry_editorial.src }}" data-editorial-srcset="{{ entry_editorial.srcset }}" data-editorial-alt="{{ entry_editorial.alt }}" data-editorial-title="{{ entry_editorial.title }}"{% endif %} data-guide-summary="{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}">
+                         data-guide-theme="{{ topic.key }}"{% if entry_editorial %} data-editorial-src="{{ entry_editorial.src }}" data-editorial-srcset="{{ entry_editorial.srcset }}" data-editorial-alt="{{ entry_editorial.alt }}" data-editorial-title="{{ entry_editorial.title }}" data-editorial-pos="{{ entry_editorial.object_position|default:'50% 50%' }}"{% endif %} data-guide-summary="{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}">
                   <h3><a href="{% pageurl guide %}">{{ entry.label|default:topic.title }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a></h3>
                   {% if entry.description %}<p>{{ entry.description }}</p>{% endif %}
                   {% if guide.complete_excerpt or guide.introduction %}
-                    <details>
+                    <details class="v4-directory-preview-leaf">
                       <summary>Guide overview{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
-                      <p>{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}</p>
+                      <div class="v4-directory-preview-inset">
+                        {% if entry_editorial %}
+                          <figure>
+                            <img src="{{ entry_editorial.src }}" srcset="{{ entry_editorial.srcset }}" sizes="(max-width: 700px) 110px, 150px" alt="{{ entry_editorial.alt }}" width="{{ entry_editorial.width }}" height="{{ entry_editorial.height }}" style="object-position: {{ entry_editorial.object_position|default:'50% 50%' }};" loading="lazy" decoding="async">
+                          </figure>
+                        {% endif %}
+                        <div>
+                          <p>{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}</p>
+                          <a class="st-text-link" href="{% pageurl guide %}">Read full guide{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+                        </div>
+                      </div>
                     </details>
                   {% endif %}
                 </article>

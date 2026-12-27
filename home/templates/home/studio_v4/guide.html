@@ -1,6 +1,65 @@
 {% load static studio_v4_creative %}
 {% v4_guide as guide %}{% v4_character_enabled as character_enabled %}
-{% if guide %}
+{% if character_enabled %}
+<div class="v21-dew-utility" data-derma-assistant
+     data-page-family="{{ complete_family|default:'home' }}"
+     data-page-path="{{ request.path }}"
+     data-page-title="{% if page %}{{ page.title }}{% else %}Aastha Skin Centre{% endif %}"
+     data-page-slug="{% if page %}{{ page.slug }}{% endif %}"
+     data-clinic-slug="{% if complete_clinic %}{{ complete_clinic.slug }}{% endif %}"
+     data-index-url="/__derma-dew/index.json">
+  <button type="button" id="aastha-guide" class="v4-guide-trigger v21-dew-bar-trigger" data-dew-open aria-haspopup="dialog" aria-expanded="false" aria-controls="derma-dew-dialog">
+    <span class="v21-dew-mini" aria-hidden="true"><img src="{% static 'images/studio-v4-avatar/guide.webp' %}" alt="" width="24" height="24"></span>
+    <span>Ask Derma Dew</span>
+  </button>
+
+  <button type="button" class="v21-dew-fab" data-dew-open aria-haspopup="dialog" aria-expanded="false" aria-controls="derma-dew-dialog" aria-label="Open Derma Dew site guide">
+    <span class="v21-dew-fab-avatar" aria-hidden="true"><img src="{% static 'images/studio-v4-avatar/guide.webp' %}" alt="" width="38" height="38"></span>
+    <span class="v21-dew-fab-text"><strong>Derma Dew</strong><small>Site guide</small></span>
+  </button>
+
+  <div class="v21-dew-backdrop" data-dew-backdrop hidden></div>
+  <section id="derma-dew-dialog" class="v21-dew-sheet" data-dew-sheet role="dialog" aria-modal="true" aria-labelledby="derma-dew-heading" hidden>
+    <header class="v21-dew-header">
+      <div class="v21-dew-identity">
+        <div class="v21-dew-portrait v4-guide-portrait" data-dew-portrait aria-hidden="true" style="--guide-poster: url('{% static 'images/studio-v4-avatar/guide.webp' %}')">
+          <template data-dew-rig>{% include "home/studio_v4/avatar-rig.html" with avatar_key="guide" body_path="images/studio-v4-avatar/dew.webp" ink="#214c3d" blush="#a8665d" fin="#739b83" face_y="4.5" eye_rx="5.9" eye_ry="7.3" %}</template>
+        </div>
+        <div>
+          <p class="v21-dew-kicker">Aastha Website Guide</p>
+          <h2 id="derma-dew-heading">Derma Dew</h2>
+          <p class="v21-dew-sub" data-dew-context-line>Find published guides, doctor info, clinics &amp; visit preparation.</p>
+        </div>
+      </div>
+      <button type="button" class="v21-dew-close" data-dew-close aria-label="Close Derma Dew">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </header>
+
+    <div class="v21-dew-search-bar">
+      <form data-dew-form role="search" aria-label="Search Aastha guides and clinic info">
+        <label class="v21-sr-only" for="derma-dew-input">Search concerns, treatments, fees, timings or clinics</label>
+        <input id="derma-dew-input" data-dew-input type="search" autocomplete="off" placeholder="Search acne, hair fall, HIFU, fees, timings, clinics…">
+        <button type="button" class="v21-dew-clear" data-dew-clear hidden aria-label="Clear search">&times;</button>
+        <button type="submit" class="v21-dew-submit" aria-label="Search">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
+      </form>
+      <div class="v21-dew-chips" data-dew-chips role="group" aria-label="Suggested actions for this page"></div>
+    </div>
+
+    <div class="v21-dew-body" data-dew-body tabindex="-1">
+      <div class="v21-dew-live" data-dew-results aria-live="polite"></div>
+    </div>
+
+    <footer class="v21-dew-footer">
+      <p class="v21-dew-guardrail">Website guide only — cannot diagnose, prescribe, assess suitability, accept photos, or confirm appointments. Do not share private medical notes here.</p>
+      <div class="v21-dew-footer-actions">
+        <a class="st-button v21-dew-cta" href="/book-appointment/">Request a consultation</a>
+        <a class="st-text-link" href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits|default:'7006613362' }}">Call reception</a>
+      </div>
+    </footer>
+  </section>
+</div>
+{% elif guide %}
 <details class="v4-guide" data-v4-guide>
   <summary id="aastha-guide" class="v4-guide-trigger">
     <span class="v4-guide-mark" aria-hidden="true"></span> Aastha Guide
@@ -8,10 +67,7 @@
   </summary>
   <div class="v4-guide-panel">
     <div class="v4-guide-intro">
-      {% if character_enabled %}<div class="v4-guide-portrait" aria-hidden="true" style="--guide-poster: url('{% static 'images/studio-v4-avatar/guide.webp' %}')">
-        <template data-guide-rig>{% include "home/studio_v4/avatar-rig.html" with avatar_key="guide" body_path="images/studio-v4-avatar/dew.webp" ink="#214c3d" blush="#a8665d" fin="#739b83" face_y="4.5" eye_rx="5.9" eye_ry="7.3" %}</template>
-      </div>
-      {% endif %}<div><strong>{% if character_enabled %}Derma Dew{% else %}Aastha Guide{% endif %}</strong><p>A guide to the clinic and its published information.</p></div>
+      <div><strong>Aastha Guide</strong><p>A guide to the clinic and its published information.</p></div>
     </div>
     <div class="v4-guide-content">
       <h2>{{ guide.title }}</h2>

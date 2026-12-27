@@ -4,6 +4,7 @@ import { mountCollection } from './studio-v4-collection.js';
 import { mountJournal } from './studio-v4-journal.js';
 import { mountNavigation } from './studio-v4-navigation.js';
 import { mountDirectory } from './studio-v4-directory.js';
+import { mountDermaDewAssistant } from './studio-v4-assistant.js';
 const root=document.querySelector('[data-v4]');
 if(root){
  if (root.hasAttribute('data-v4-creative-motion')) {
@@ -50,6 +51,7 @@ if(root){
  if (journalIndex) mountJournal(journalIndex);
  const directory = root.querySelector('[data-v4-directory]');
  if (directory) mountDirectory(directory, moving);
+ mountDermaDewAssistant(root);
  if (root.querySelector('[data-v8-pilot]')) import('./studio-v4-visual-pilots.js').then(({ mountVisualPilots }) => {
   mountVisualPilots(root, moving);
  }).catch(() => {});

@@ -1,30 +1,33 @@
 {% load wagtailcore_tags wagtailimages_tags %}
 {% if complete_clinic %}
-  <header class="v4-branch-opening st-wrap v4-branch-{{ complete_clinic.slug }}" data-v4-scene="L01">
-    <div class="v4-branch-address" data-v4-address-card>
-      <h1>{{ complete_clinic.name }}</h1>
-      <address>{{ complete_clinic.address }}</address>
-      <div class="st-actions">
-        {% if complete_clinic.google_maps_url %}<a class="st-button" href="{{ complete_clinic.google_maps_url }}" target="_blank" rel="noopener">Open directions{% include "home/studio_v4/icon.html" with icon='wayfinding' %}</a>{% endif %}
-        {% include "home/studio_v4/copy-address.html" with clinic=complete_clinic %}
-        {% if complete_clinic.landline %}<a class="st-text-link" href="tel:{{ complete_clinic.landline|cut:' '|cut:'-' }}">{{ complete_clinic.landline }}{% include "home/studio_v4/icon.html" with icon='phone' %}</a>{% endif %}
+  <header class="v4-branch-opening v21-full-band v4-branch-{{ complete_clinic.slug }}" data-v4-scene="L01">
+    <div class="st-wrap v21-branch-grid">
+      <div class="v4-branch-address" data-v4-address-card>
+        <p class="v4-editorial-label">Jammu Clinic Branch</p>
+        <h1>{{ complete_clinic.name }}</h1>
+        <address>{{ complete_clinic.address }}</address>
+        <div class="st-actions">
+          {% if complete_clinic.google_maps_url %}<a class="st-button" href="{{ complete_clinic.google_maps_url }}" target="_blank" rel="noopener">Open directions{% include "home/studio_v4/icon.html" with icon='wayfinding' %}</a>{% endif %}
+          {% include "home/studio_v4/copy-address.html" with clinic=complete_clinic %}
+          {% if complete_clinic.landline %}<a class="st-text-link" href="tel:{{ complete_clinic.landline|cut:' '|cut:'-' }}">{{ complete_clinic.landline }}{% include "home/studio_v4/icon.html" with icon='phone' %}</a>{% endif %}
+        </div>
+        <p role="status" data-v4-address-status class="v4-address-status"></p>
       </div>
-      <p role="status" data-v4-address-status class="v4-address-status"></p>
+      <section class="v4-branch-hours" aria-labelledby="arrival-heading">
+        <h2 id="arrival-heading">Plan your visit</h2>
+        <dl>
+          <div><dt>Clinic hours</dt><dd>{{ complete_clinic.reception_hours|default:"Confirm with reception"|linebreaksbr }}</dd></div>
+          <div><dt>Doctor consultation</dt><dd>{% include "home/studio_v4/doctor-hours.html" with clinic=complete_clinic %}</dd></div>
+        </dl>
+        <p>Confirm today's doctor availability with reception before travelling.</p><a class="st-text-link" href="#visit-checklist">Before you travel{% include "home/studio_v4/icon.html" with icon="chapter-next" %}</a>
+        <nav aria-label="Contact this clinic">
+          <a class="st-text-link" href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">Call{% include "home/studio_v4/icon.html" with icon='phone' %}</a>
+          <a class="st-text-link" href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp{% include "home/studio_v4/icon.html" with icon='chat' %}</a>
+          <a class="st-text-link" href="/book-appointment/">Request a visit{% include "home/studio_v4/icon.html" with icon='calendar' %}</a>
+        </nav>
+        <p class="v4-print-reception">Reception {{ settings.home.SiteSettings.primary_mobile }}</p>
+      </section>
     </div>
-    <section class="v4-branch-hours" aria-labelledby="arrival-heading">
-      <h2 id="arrival-heading">Plan your visit</h2>
-      <dl>
-        <div><dt>Clinic hours</dt><dd>{{ complete_clinic.reception_hours|default:"Confirm with reception"|linebreaksbr }}</dd></div>
-        <div><dt>Doctor consultation</dt><dd>{% include "home/studio_v4/doctor-hours.html" with clinic=complete_clinic %}</dd></div>
-      </dl>
-      <p>Confirm today's doctor availability with reception before travelling.</p><a class="st-text-link" href="#visit-checklist">Before you travel{% include "home/studio_v4/icon.html" with icon="chapter-next" %}</a>
-      <nav aria-label="Contact this clinic">
-        <a class="st-text-link" href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">Call{% include "home/studio_v4/icon.html" with icon='phone' %}</a>
-        <a class="st-text-link" href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp{% include "home/studio_v4/icon.html" with icon='chat' %}</a>
-        <a class="st-text-link" href="/book-appointment/">Request a visit{% include "home/studio_v4/icon.html" with icon='calendar' %}</a>
-      </nav>
-      <p class="v4-print-reception">Reception {{ settings.home.SiteSettings.primary_mobile }}</p>
-    </section>
   </header>
   {% if complete_clinic.hero_image %}
     <figure class="st-location-photo st-wrap">
@@ -39,30 +42,33 @@
   {% include "home/studio_v4/branches.html" with index=True %}
 {% endif %}
 
-<section class="st-visit-preparation v4-visit-preparation st-wrap" data-v4-scene="L03" aria-labelledby="before-travel-title">
-  <div class="v20-travel-guide">
-    <h2 id="before-travel-title">Before you travel</h2>
-    <p>Contact reception to confirm your preferred branch, date and doctor availability.</p>
-    {% if complete_clinic %}<p>Bring previous prescriptions and relevant reports. For a scheduled procedure, ask reception what preparation you need.</p>{% endif %}
-    <div class="v20-travel-actions">
-      <a class="st-button" href="/book-appointment/">Prepare a request{% include "home/studio_v4/icon.html" with icon='calendar' %}</a>
-      {% if settings.home.SiteSettings.primary_phone_digits %}<a class="st-text-link" href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">Call reception{% include "home/studio_v4/icon.html" with icon='phone' %}</a>{% endif %}
-      {% if settings.home.SiteSettings.whatsapp_url %}<a class="st-text-link" href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp{% include "home/studio_v4/icon.html" with icon='chat' %}</a>{% endif %}
-      {% if complete_clinic and complete_clinic.google_maps_url %}
-        <a class="st-text-link" href="{{ complete_clinic.google_maps_url }}" target="_blank" rel="noopener">Open directions{% include "home/studio_v4/icon.html" with icon='wayfinding' %}</a>
-      {% else %}
-        <a class="st-text-link" href="#jammu-clinics">Compare Jammu branches{% include "home/studio_v4/icon.html" with icon='pin' %}</a>
-      {% endif %}
+<section class="st-visit-preparation v4-visit-preparation v21-full-band" data-v4-scene="L03" aria-labelledby="before-travel-title">
+  <div class="st-wrap v21-travel-grid">
+    <div class="v20-travel-guide">
+      <p class="v4-editorial-label">Arrival preparation</p>
+      <h2 id="before-travel-title">Before you travel</h2>
+      <p>Contact reception to confirm your preferred branch, date and doctor availability.</p>
+      {% if complete_clinic %}<p>Bring previous prescriptions and relevant reports. For a scheduled procedure, ask reception what preparation you need.</p>{% endif %}
+      <div class="v20-travel-actions">
+        <a class="st-button" href="/book-appointment/">Prepare a request{% include "home/studio_v4/icon.html" with icon='calendar' %}</a>
+        {% if settings.home.SiteSettings.primary_phone_digits %}<a class="st-text-link" href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">Call reception{% include "home/studio_v4/icon.html" with icon='phone' %}</a>{% endif %}
+        {% if settings.home.SiteSettings.whatsapp_url %}<a class="st-text-link" href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp{% include "home/studio_v4/icon.html" with icon='chat' %}</a>{% endif %}
+        {% if complete_clinic and complete_clinic.google_maps_url %}
+          <a class="st-text-link" href="{{ complete_clinic.google_maps_url }}" target="_blank" rel="noopener">Open directions{% include "home/studio_v4/icon.html" with icon='wayfinding' %}</a>
+        {% else %}
+          <a class="st-text-link" href="#jammu-clinics">Compare Jammu branches{% include "home/studio_v4/icon.html" with icon='pin' %}</a>
+        {% endif %}
+      </div>
     </div>
-  </div>
-  <div class="v20-travel-checklist">
-    <fieldset id="visit-checklist" data-visit-checklist>
-      <legend>Your visit checklist</legend>
-      <label><input type="checkbox"><span>I have chosen a branch.</span></label>
-      <label><input type="checkbox"><span>I have confirmed availability with reception.</span></label>
-      <label><input type="checkbox"><span>I have checked the directions.</span></label>
-      <p data-checklist-status role="status">Your checklist stays on this page.</p>
-    </fieldset>
+    <div class="v20-travel-checklist">
+      <fieldset id="visit-checklist" data-visit-checklist>
+        <legend>Your visit checklist</legend>
+        <label><input type="checkbox"><span>I have chosen a branch.</span></label>
+        <label><input type="checkbox"><span>I have confirmed availability with reception.</span></label>
+        <label><input type="checkbox"><span>I have checked the directions.</span></label>
+        <p data-checklist-status role="status">Your checklist stays on this page.</p>
+      </fieldset>
+    </div>
   </div>
 </section>
 {% if complete_clinic %}

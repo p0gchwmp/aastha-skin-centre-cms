@@ -1,6 +1,7 @@
 {% load wagtailcore_tags editorial_studio editorial_studio_v4 clinical_results studio_v4_creative studio_v4_artwork studio_v4_cinematic studio_v4_visual_pilots studio_v4_page_artwork %}{% v10_page_artwork as page_art %}{% v8_article as medical_pilot %}{% v5_cinematic as cinematic_review %}{% v7_folio as folio_review %}{% v4_creative_review as creative_review %}{% v4_pih_typography as pih_typography %}{% v4_artwork_active as artwork_review %}
-{% v11_reading_room as reading_room %}{% v4_topic page as topic %}{% v5_editorial topic.key as editorial %}{% v4_reading_opening complete_article.toc topic as opening_sections %}{% v4_artwork page.slug as artwork %}{% v18_guide_edition topic as guide_edition %}
-<header class="v4-reading-cover {% if cinematic_review %}v5-reading-cover {% endif %}v4-reading-{{ topic.key }}{% if topic.is_article %} v4-article-cover{% elif topic.is_condition %} v4-condition-cover{% endif %}{% if opening_sections or artwork or pih_typography %} has-jacket{% endif %}{% if opening_sections and not artwork and not pih_typography %} v4-indexed-opening{% endif %}{% if artwork %} v4-art-opening v4-art-opening--{{ artwork.id }}{% elif pih_typography %} v4-art-opening v4-art-opening--p02{% endif %} st-wrap" data-guide-edition="{{ guide_edition }}"{% if artwork %} data-artwork-placement="{{ artwork.id }}"{% elif artwork_review and pih_typography %} data-artwork-placement="p02"{% endif %} data-v4-scene="{% if topic.is_article %}A01{% elif topic.is_condition %}C01{% else %}T01{% endif %}">
+{% v11_reading_room as reading_room %}{% v4_topic page as topic %}{% v5_guide_photo page topic.key as editorial %}{% v4_reading_opening complete_article.toc topic as opening_sections %}{% v4_artwork page.slug as artwork %}{% v18_guide_edition topic as guide_edition %}
+<header class="v4-reading-cover v21-full-band {% if cinematic_review %}v5-reading-cover {% endif %}v4-reading-{{ topic.key }}{% if topic.is_article %} v4-article-cover{% elif topic.is_condition %} v4-condition-cover{% endif %}{% if opening_sections or artwork or pih_typography %} has-jacket{% endif %}{% if opening_sections and not artwork and not pih_typography %} v4-indexed-opening{% endif %}{% if artwork %} v4-art-opening v4-art-opening--{{ artwork.id }}{% elif pih_typography %} v4-art-opening v4-art-opening--p02{% endif %}" data-guide-edition="{{ guide_edition }}"{% if artwork %} data-artwork-placement="{{ artwork.id }}"{% elif artwork_review and pih_typography %} data-artwork-placement="p02"{% endif %} data-v4-scene="{% if topic.is_article %}A01{% elif topic.is_condition %}C01{% else %}T01{% endif %}">
+  <div class="st-wrap v21-reading-grid">
   <div class="v4-reading-intro">
     <p class="v4-editorial-label">{% if topic.is_article %}<a href="/blog/">The skin journal</a>{% elif topic.is_condition %}<a href="/conditions/">Skin &amp; hair concerns</a>{% else %}<a href="/treatments/">Treatment collection</a>{% endif %}</p>
     <h1>{{ page.title }}</h1>
@@ -17,16 +18,17 @@
       </div>
     {% endif %}
   </div>
-  {% if page_art and page_art.placement == 'cover' %}{% include "home/studio_v4/page-artwork/study.html" %}
-  {% elif medical_pilot %}{% include "home/studio_v4/visual-pilots/medical.html" %}
-  {% elif pih_typography %}
+  {% if topic.is_article and page_art and page_art.placement == 'cover' %}{% include "home/studio_v4/page-artwork/study.html" %}
+  {% elif topic.is_article and medical_pilot %}{% include "home/studio_v4/visual-pilots/medical.html" %}
+  {% elif topic.is_article and pih_typography %}
     {% include "home/studio_v4/pih-plate.html" %}
-  {% elif artwork %}
+  {% elif topic.is_article and artwork %}
     <figure class="v4-artwork-figure">
       {% include "home/studio_v4/artwork.html" with artwork_priority=True artwork_sizes='(max-width: 700px) calc(100vw - 66px), (max-width: 950px) 38vw, min(42vw, 540px)' %}
     </figure>
-  {% elif editorial and guide_edition != 'reference' %}
+  {% elif editorial %}
     {% include "home/studio_v4/editorial-image.html" with editorial_loading='eager' editorial_sizes='(max-width: 700px) 90vw, 42vw' %}
+  {% elif page_art and page_art.placement == 'cover' %}{% include "home/studio_v4/page-artwork/study.html" %}
   {% elif opening_sections %}
     <nav class="v4-opening-index" aria-labelledby="opening-index-title">
       <p class="v4-editorial-label">{% if topic.is_article %}Reading list{% elif topic.is_condition %}Concern guide{% else %}Procedure guide{% endif %}</p>
@@ -38,9 +40,10 @@
       </ol>
     </nav>
   {% endif %}
+  </div>
 </header>
 {% if page_art and page_art.placement == 'band' %}<section class="v10-art-band st-wrap" aria-label="Editorial artwork">{% include "home/studio_v4/page-artwork/study.html" %}</section>{% endif %}
-{% if opening_sections and not topic.is_article and guide_edition != 'reference' and editorial or opening_sections and not topic.is_article and page_art %}
+{% if opening_sections and not topic.is_article and editorial or opening_sections and not topic.is_article and page_art %}
 <nav class="v18-opening-chapters st-wrap" aria-label="Guide highlights">
   {% for item in opening_sections %}<a href="#{{ item.anchor }}">{{ item.title }}{% include "home/studio_v4/icon.html" with icon='chapter-next' %}</a>{% endfor %}
 </nav>

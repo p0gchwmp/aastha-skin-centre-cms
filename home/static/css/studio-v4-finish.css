@@ -947,3 +947,1070 @@
   .v4 .v4-reading-body .st-prose [data-guide-part] { border-block-start-color: CanvasText; }
   .v4 [data-guide-edition="procedure"] .v4-reading-intro .v4-read-start { color: ButtonText; border: 1px solid ButtonText; }
 }
+
+
+/* ==========================================================================
+   V21 Editorial Overhaul: Warm Luxury Medical Palette & Full-Width Bands
+   Forest green stays a disciplined brand anchor (masthead, footer, cues);
+   surfaces and typography shift to warm ivory, travertine stone, charcoal,
+   burgundy, and curated mineral tones.
+   ========================================================================== */
+.v4 {
+  --v21-ivory: #faf7f1;
+  --v21-alabaster: #f4efe6;
+  --v21-stone: #ece4d7;
+  --v21-travertine: #e4dac9;
+  --v21-card: #fcf9f4;
+  --v21-charcoal: #1e2322;
+  --v21-ink-muted: #4b4f4d;
+  --v21-rule: #d5cbb9;
+  --v21-rule-strong: #bcae98;
+  --v21-burgundy: #6a253d;
+  --v21-burgundy-hover: #4e192c;
+  --v21-mineral-slate: #222a2c;
+  --v21-mineral-mist: #e9ecea;
+  --v21-clay-blush: #efe2de;
+  --st-paper: var(--v21-ivory);
+  --st-ink: var(--v21-charcoal);
+  --st-muted: var(--v21-ink-muted);
+  --st-line: var(--v21-rule);
+  --finish-ink: var(--v21-charcoal);
+  --finish-wine: var(--v21-burgundy);
+  --finish-rule: var(--v21-rule);
+  background-color: var(--v21-ivory);
+  color: var(--v21-charcoal);
+}
+.v4 main { overflow-x: clip; }
+.v4 :is(h1, h2, h3) { color: var(--v21-charcoal); }
+.v4 .v4-editorial-label { color: var(--v21-burgundy); letter-spacing: .09em; font-weight: 700; }
+
+/* Primary CTA buttons move from all-green to warm editorial burgundy on warm surfaces. */
+.v4 .st-button {
+  background: var(--v21-burgundy);
+  border-color: var(--v21-burgundy);
+  color: #fffaf3;
+}
+.v4 .st-button:hover,
+.v4 .st-button:focus-visible {
+  background: var(--v21-burgundy-hover);
+  border-color: var(--v21-burgundy-hover);
+  color: #fffaf3;
+}
+.v4 .v15-masthead .v15-header-book {
+  background: #f5e6e8;
+  border-color: #f5e6e8;
+  color: #2b151e;
+}
+.v4 .v15-masthead .v15-header-book:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #1e2322;
+}
+
+/* Full-width editorial bands: extend cleanly across viewport without horizontal overflow. */
+.v4 .v21-full-band {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+  border-inline: 0;
+  box-sizing: border-box;
+}
+
+/* --- Physician Profile (/dr-cheena-langer/) — Warm Travertine Full-Width Spread --- */
+.v4 .v4-physician-cover.v21-full-band {
+  display: block;
+  margin-block: 0;
+  padding-block: clamp(32px, 4.6vw, 64px);
+  padding-inline: 0;
+  background: var(--v21-alabaster);
+  border: 0;
+  border-block-end: 1px solid var(--v21-rule);
+}
+.v4 .v4-physician-cover .v21-physician-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(270px, 376px);
+  align-items: center;
+  gap: clamp(28px, 5vw, 72px);
+}
+.v4 .v4-physician-cover .v4-physician-intro {
+  border: 0;
+  padding: 0;
+}
+.v4 .v4-physician-cover .v4-physician-intro h1 {
+  color: var(--v21-charcoal);
+  font-size: clamp(2.45rem, 4.6vw, 4.5rem);
+  line-height: 1.01;
+  letter-spacing: -.035em;
+  margin: 6px 0 12px;
+}
+.v4 .v4-physician-cover .v4-physician-degree {
+  color: var(--v21-charcoal);
+  font-size: 1.06rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+.v4 .v4-physician-cover .v18-physician-role {
+  color: var(--v21-ink-muted);
+  font: 550 clamp(1.04rem, 1.35vw, 1.24rem)/1.45 var(--st-display);
+  margin: 0 0 16px;
+}
+.v4 .v4-physician-cover .v4-physician-approach {
+  color: var(--v21-ink-muted);
+  max-width: 56ch;
+  margin: 0 0 24px;
+  line-height: 1.68;
+}
+.v4 .v4-physician-cover .v4-physician-portrait {
+  width: 100%;
+  max-width: 376px;
+  justify-self: end;
+  margin: 0;
+  padding: 12px 12px 10px;
+  border: 1px solid var(--v21-rule);
+  background: var(--v21-card);
+  box-shadow: 0 16px 34px #1e232214;
+}
+.v4 .v4-physician-cover .v4-physician-portrait > img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 14%;
+  background: #ffffff;
+}
+.v4 .v4-physician-cover .v4-physician-portrait figcaption {
+  color: var(--v21-ink-muted);
+  padding: 10px 2px 2px;
+  font-size: .78rem;
+}
+
+/* Full-width warm-stone in-page navigation connected beneath Physician Hero */
+.v4 .v4-physician-contents.v21-full-band {
+  display: block;
+  margin-block: 0 clamp(24px, 3.4vw, 42px);
+  padding: 0;
+  background: var(--v21-stone);
+  border: 0;
+  border-block-end: 1px solid var(--v21-rule);
+}
+.v4 .v4-physician-contents .v21-contents-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-block: 10px;
+}
+.v4 .v4-physician-contents .v20-contents-label {
+  color: var(--v21-ink-muted);
+  border-inline-end-color: var(--v21-rule-strong);
+}
+.v4 .v4-physician-contents a {
+  color: var(--v21-charcoal);
+}
+.v4 .v4-physician-contents a:hover {
+  background: var(--v21-travertine);
+  border-color: var(--v21-rule-strong);
+  color: var(--v21-charcoal);
+}
+.v4 .v4-physician-contents a[aria-current="location"] {
+  background: var(--v21-burgundy);
+  border-color: var(--v21-burgundy);
+  color: #fffaf3;
+}
+.v4 .v19-focus-header { border-block-end-color: var(--v21-rule); }
+.v4 .v4-physician-focus .v4-physician-topics a {
+  border-block-end-color: var(--v21-rule);
+}
+.v4 .v4-physician-focus .v4-physician-topics a strong { color: var(--v21-charcoal); }
+.v4 .v4-physician-focus .v4-physician-topics a small { color: var(--v21-ink-muted); }
+.v4 .v4-physician-focus .v4-physician-topics a:hover,
+.v4 .v4-physician-focus .v4-physician-topics a:focus-visible { background: var(--v21-alabaster); }
+
+/* Physician Selected Work — Warm Travertine */
+.v4 .v4-physician-work {
+  background: var(--v21-alabaster);
+  border-block: 1px solid var(--v21-rule);
+}
+.v4 .v20-work-header { border-bottom-color: var(--v21-rule-strong); }
+.v4 .v4-physician-work .v20-work-list li { border-bottom-color: var(--v21-rule); }
+.v4 .v4-physician-work li a { color: var(--v21-charcoal); }
+.v4 .v4-physician-work li a:hover,
+.v4 .v4-physician-work li a:focus-visible { background: var(--v21-stone); }
+.v4 .v4-physician-work .v18-work-title strong { color: var(--v21-charcoal); }
+.v4 .v4-physician-work .v18-work-year { color: #5c4936; }
+.v4 .v4-physician-work .v18-work-title small { color: var(--v21-ink-muted); }
+
+/* Physician Plan Your Visit (#jammu-clinics on /dr-cheena-langer/) — Full-Width Warm Stone */
+.v4 .v4-physician-visit.v21-full-band {
+  display: block;
+  background: var(--v21-stone);
+  border-block: 1px solid var(--v21-rule);
+  padding-block: clamp(32px, 4.8vw, 68px);
+  margin-block: clamp(20px, 3.2vw, 44px) 0;
+}
+.v4 .v4-physician-visit .v21-visit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  align-items: start;
+  gap: clamp(24px, 4.5vw, 60px);
+}
+.v4 .v4-physician-visit .v21-visit-lead h2 {
+  margin: 6px 0 12px;
+  font-size: clamp(2rem, 3.8vw, 3.35rem);
+  line-height: 1.04;
+}
+.v4 .v4-physician-visit .v21-visit-lead p {
+  color: var(--v21-ink-muted);
+  max-width: 44ch;
+  margin: 0 0 22px;
+  line-height: 1.62;
+}
+.v4 .v4-physician-visit .v21-visit-clinics dl {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+.v4 .v4-physician-visit .v21-visit-clinics dl > div {
+  background: var(--v21-card);
+  border: 1px solid var(--v21-rule);
+  border-inline-start: 3px solid var(--v21-burgundy);
+  padding: 18px 20px;
+}
+.v4 .v4-physician-visit .v21-visit-clinics dt a {
+  color: var(--v21-charcoal);
+  font: 700 1.15rem/1.25 var(--st-display);
+  text-decoration: none;
+}
+.v4 .v4-physician-visit .v21-visit-clinics dt a:hover { color: var(--v21-burgundy); text-decoration: underline; }
+.v4 .v4-physician-visit .v21-visit-clinics dd {
+  margin: 6px 0 0;
+  color: var(--v21-charcoal);
+  font-size: .92rem;
+}
+.v4 .v4-physician-visit .v21-visit-clinics dd.v4-physician-address {
+  color: var(--v21-ink-muted);
+  font-size: .85rem;
+}
+
+/* --- Plan Your Visit & Jammu Clinics (/locations/, branch pages, homepage clinics) --- */
+.v4 .v3-visits {
+  background: var(--v21-alabaster);
+  border-block: 1px solid var(--v21-rule);
+  padding-block: clamp(32px, 5vw, 72px);
+}
+.v4 .v3-visits-intro h1,
+.v4 .v3-visits-intro h2 { color: var(--v21-charcoal); }
+.v4 .v3-visits-intro p { color: var(--v21-ink-muted); }
+.v4 .v3-visit-card {
+  background: var(--v21-card);
+  border-color: var(--v21-rule);
+  color: var(--v21-charcoal);
+}
+.v4 .v3-visit-index nav a {
+  background: var(--v21-card);
+  border-color: var(--v21-rule);
+  color: var(--v21-charcoal);
+}
+.v4 .v3-visit-index nav a[aria-current="location"] {
+  background: #ffffff;
+  border-color: var(--v21-burgundy);
+  box-shadow: inset 3px 0 0 var(--v21-burgundy);
+}
+.v4 .v3-visit-actions .st-button,
+.v4 .v3-visit-quick .st-button {
+  background: var(--v21-burgundy);
+  border-color: var(--v21-burgundy);
+  color: #fffaf3;
+}
+.v4 .v3-visit-actions .st-button:hover { background: var(--v21-burgundy-hover); }
+
+/* Individual Branch Opening (/locations/karan-nagar/ & /locations/paloura/) — Full-Width */
+.v4 .v4-branch-opening.v21-full-band {
+  display: block;
+  margin-block: 0;
+  padding-block: clamp(28px, 4.5vw, 60px);
+  padding-inline: 0;
+  background: var(--v21-alabaster);
+  border: 0;
+  border-block-end: 1px solid var(--v21-rule);
+}
+.v4 .v4-branch-opening.v4-branch-paloura.v21-full-band {
+  background: var(--v21-mineral-mist);
+}
+.v4 .v4-branch-opening .v21-branch-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  align-items: start;
+  gap: clamp(24px, 4.5vw, 60px);
+}
+.v4 .v4-branch-opening .v4-branch-hours {
+  background: var(--v21-card);
+  border: 1px solid var(--v21-rule);
+  border-top: 3px solid var(--v21-burgundy);
+  padding: clamp(20px, 2.8vw, 32px);
+}
+.v4 .v4-branch-opening .v4-branch-hours h2 { color: var(--v21-charcoal); }
+
+/* Before You Travel — Full-Width Warm Stone Editorial Spread */
+.v4 .v4-visit-preparation.v21-full-band {
+  display: block;
+  padding-block: clamp(32px, 4.8vw, 64px);
+  padding-inline: 0;
+  margin-block: clamp(18px, 3vw, 36px) 0;
+  background: var(--v21-stone);
+  border: 0;
+  border-block: 1px solid var(--v21-rule);
+}
+.v4 .v4-visit-preparation .v21-travel-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  align-items: start;
+  gap: clamp(24px, 4.5vw, 60px);
+}
+.v4 .v20-travel-guide h2 { color: var(--v21-charcoal); margin-top: 6px; }
+.v4 .v20-travel-guide p { color: var(--v21-ink-muted); }
+.v4 .v20-travel-actions .st-button {
+  background: var(--v21-burgundy);
+  border-color: var(--v21-burgundy);
+  color: #fffaf3;
+}
+.v4 .v20-travel-actions .st-button:hover {
+  background: var(--v21-burgundy-hover);
+  border-color: var(--v21-burgundy-hover);
+}
+.v4 .v20-travel-checklist fieldset {
+  background: var(--v21-card);
+  border-color: var(--v21-rule);
+}
+.v4 .v20-travel-checklist legend { color: var(--v21-charcoal); border-bottom-color: var(--v21-rule); }
+.v4 .v20-travel-checklist label { color: var(--v21-charcoal); border-bottom-color: #e6dfd2; }
+.v4 .v20-travel-checklist label:hover { background: var(--v21-alabaster); }
+.v4 .v20-travel-checklist label:has(input:checked) {
+  background: #f5ebee;
+  color: var(--v21-burgundy);
+}
+.v4 .v20-travel-checklist input[type="checkbox"] { accent-color: var(--v21-burgundy); }
+
+/* --- Homepage Full-Width Physician Feature, Consultation Close & Balanced Atlas --- */
+.v4 .v18-home-physician.v21-full-band {
+  display: block;
+  margin-block: clamp(24px, 3.6vw, 48px) 0;
+  padding-block: clamp(32px, 4.8vw, 64px);
+  padding-inline: 0;
+  background: var(--v21-alabaster);
+  border: 0;
+  border-block: 1px solid var(--v21-rule);
+}
+.v4 .v18-home-physician .v21-home-doc-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 360px) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 68px);
+}
+.v4 .v18-home-physician .v18-home-physician-portrait {
+  background: var(--v21-card);
+  border: 1px solid var(--v21-rule);
+  box-shadow: 0 14px 30px #1e232214;
+}
+.v4 .v18-home-credentials { border-block-start-color: var(--v21-rule-strong); }
+.v4 .v18-home-credentials .v18-doctor-qualifications { color: var(--v21-charcoal); }
+.v4 .v18-home-credentials .v18-doctor-specialty { color: var(--v21-ink-muted); }
+.v4 .v18-home-physician-actions .st-button {
+  background: var(--v21-burgundy);
+  border-color: var(--v21-burgundy);
+  color: #fffaf3;
+}
+.v4 .v18-home-physician-actions .st-button:hover {
+  background: var(--v21-burgundy-hover);
+  border-color: var(--v21-burgundy-hover);
+}
+
+.v4 .v4-consultation-close.v21-full-band {
+  display: block;
+  background: var(--v21-stone);
+  color: var(--v21-charcoal);
+  border-block-start: 1px solid var(--v21-rule);
+  padding-block: clamp(32px, 4.8vw, 68px);
+  padding-inline: 0;
+  margin-block: 0;
+}
+.v4 .v4-consultation-close.v21-full-band :is(p, a:not(.st-button), .st-note) {
+  color: var(--v21-charcoal);
+}
+.v4 .v4-consultation-close.v21-full-band nav a:hover {
+  color: var(--v21-burgundy);
+}
+.v4 .v4-consultation-close .v21-close-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 56px);
+}
+.v4 .v4-consultation-close h2 { color: var(--v21-charcoal); margin: 0; }
+
+/* Rebalance Homepage Atlas & Care Experience (reduce excessive green) */
+.v4 .v6-atlas .v4-subject--hair { --atlas-ground: #232d2d; color: #faf7f1; }
+.v4 .v6-atlas .v4-subject--laser { --atlas-ground: #1e2426; color: #faf7f1; }
+.v4 .v6-atlas :is(.v4-subject--hair, .v4-subject--laser) :is(h3, p, a, span) { color: #faf7f1; }
+.v4 .v6-atlas :is(.v4-subject--hair, .v4-subject--laser) nav a { border-color: #faf7f14d; }
+.v4 .v4-journal-edition :is(h1, h2, h3, p, a) { color: #faf7f1; }
+.v4 .v4-reading-cover .v4-reading-intro .v4-read-start {
+  background: var(--v21-burgundy);
+  border-color: var(--v21-burgundy);
+  color: #fffaf3;
+}
+.v4 .v4-reading-cover .v4-reading-intro .v4-read-start:hover {
+  background: var(--v21-burgundy-hover);
+  border-color: var(--v21-burgundy-hover);
+}
+.v4 .v6-atlas .v4-subject--medical { --atlas-ground: #ebe8df; }
+.v4 .v6-atlas .v4-subject--acne { --atlas-ground: #f1e3e0; }
+.v4 .v6-atlas .v4-subject--pigment { --atlas-ground: #f2e4d3; }
+.v4 .v6-atlas .v4-subject--aesthetic { --atlas-ground: #efe5e8; }
+.v4 .v6-atlas .v4-atlas-index a { background: var(--v21-alabaster); color: var(--v21-charcoal); border-color: var(--v21-rule); }
+.v4 .v6-atlas .v4-atlas-index a[aria-selected="true"],
+.v4 .v6-atlas .v4-atlas-index a.is-selected {
+  background: var(--v21-clay-blush);
+  border-bottom-color: var(--v21-burgundy);
+  color: var(--v21-charcoal);
+}
+.v4 .v16-consultation-spread nav a[aria-selected="true"] {
+  background: var(--v21-burgundy);
+  color: #fffaf3;
+}
+
+/* --- Directories (/conditions/, /treatments/), About, Booking & Guide Heroes — Full-Width --- */
+.v4 .v4-catalogue-cover.v21-full-band {
+  display: block;
+  background: var(--v21-alabaster);
+  border-block-end: 1px solid var(--v21-rule);
+  padding-block: clamp(28px, 4vw, 52px);
+  padding-inline: 0;
+  margin-block: 0 clamp(20px, 3vw, 34px);
+}
+.v4 .v4-catalogue-cover .v21-catalogue-cover-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr);
+  align-items: end;
+  gap: clamp(20px, 4vw, 52px);
+}
+.v4 .v4-catalogue-cover h1 { color: var(--v21-charcoal); margin: 8px 0 10px; }
+.v4 .v4-catalogue-filters button[aria-pressed="true"] {
+  background: var(--v21-charcoal);
+  border-color: var(--v21-charcoal);
+  color: #fffaf3;
+}
+.v4 [data-editorial-directory].v4-catalogue--conditions .v4-catalogue-filters button[aria-pressed="true"] {
+  background: var(--v21-clay-blush);
+  border-color: var(--v21-burgundy);
+  color: var(--v21-charcoal);
+}
+.v4 .v17-directory-chapter {
+  border-block-start: 2px solid var(--v21-rule-strong);
+}
+.v4 [data-v4-directory-group][data-visual-theme="medical"] .v17-directory-chapter { background: #efebe2; }
+.v4 [data-v4-directory-group][data-visual-theme="acne"] .v17-directory-chapter { background: #f2e5e2; }
+.v4 [data-v4-directory-group][data-visual-theme="pigment"] .v17-directory-chapter { background: #f3e7d6; }
+.v4 [data-v4-directory-group][data-visual-theme="laser"] .v17-directory-chapter { background: #e8edf0; }
+.v4 [data-v4-directory-group][data-visual-theme="hair"] .v17-directory-chapter { background: #e9eeec; }
+.v4 [data-v4-directory-group][data-visual-theme="aesthetic"] .v17-directory-chapter { background: #f0e7ec; }
+.v4 .v17-directory-plate [data-v4-preview-copy] {
+  background: var(--v21-mineral-slate);
+  color: #f8f4ec;
+}
+.v4 .v17-directory-plate [data-v4-preview-copy] :is(h2, p, a) { color: #f8f4ec; }
+
+/* Directory entry inline Guide overview thumbnail preview */
+.v4 .v4-directory-preview-leaf[open] {
+  border-left: 2px solid var(--v21-burgundy);
+  padding-left: 14px;
+  margin-block: 8px 4px;
+}
+.v4 .v4-directory-preview-inset {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-block: 10px 6px;
+}
+.v4 .v4-directory-preview-inset figure { margin: 0; }
+.v4 .v4-directory-preview-inset figure img {
+  display: block;
+  width: 112px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1px solid var(--v21-rule);
+}
+
+/* Individual Guide Hero (/treatments/<slug>/ & /blog/<slug>/) — Full-Width Editorial Cover */
+.v4 .v4-reading-cover.v21-full-band {
+  display: block;
+  background: var(--v21-alabaster);
+  color: var(--v21-charcoal);
+  border-block-end: 1px solid var(--v21-rule);
+  padding-block: clamp(26px, 4vw, 54px);
+  padding-inline: 0;
+  margin-block: 0 clamp(18px, 2.8vw, 32px);
+}
+.v4 .v4-reading-cover.v21-full-band :is(p, a:not(.v4-read-start), .st-lede, .st-note, .v4-reading-byline) {
+  color: var(--v21-charcoal);
+}
+.v4 .v4-reading-cover.v21-full-band .st-note {
+  color: var(--v21-ink-muted);
+}
+.v4 .v4-reading-cover.v21-full-band .v4-editorial-label,
+.v4 .v4-reading-cover.v21-full-band .v4-editorial-label a {
+  color: var(--v21-burgundy);
+}
+.v4 .v4-reading-cover.v21-full-band .st-text-link {
+  border-color: var(--v21-charcoal);
+}
+.v4 .v4-reading-cover .v21-reading-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(280px, .88fr);
+  align-items: center;
+  gap: clamp(24px, 4.5vw, 56px);
+}
+.v4 .v4-reading-cover .v4-reading-intro h1 {
+  color: var(--v21-charcoal);
+  font-size: clamp(2.1rem, 4vw, 3.65rem);
+  line-height: 1.05;
+  margin: 8px 0 14px;
+}
+.v4 .v4-reading-cover .v21-reading-grid > .v5-editorial,
+.v4 .v4-reading-cover .v21-reading-grid > figure {
+  margin: 0;
+  border: 1px solid var(--v21-rule);
+  background: var(--v21-card);
+  overflow: hidden;
+}
+.v4 .v4-reading-cover .v21-reading-grid > .v5-editorial img,
+.v4 .v4-reading-cover .v21-reading-grid > figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  max-height: 410px;
+  object-fit: cover;
+}
+.v4 .v4-about-cover,
+.v4 .v4-request-opening {
+  background: var(--v21-alabaster);
+  border-block-end: 1px solid var(--v21-rule);
+}
+.v4 .v4-about-cover h1,
+.v4 .v4-request-opening h1 { color: var(--v21-charcoal); }
+
+@media (max-width: 900px) {
+  .v4 .v4-physician-cover .v21-physician-grid,
+  .v4 .v4-physician-visit .v21-visit-grid,
+  .v4 .v4-branch-opening .v21-branch-grid,
+  .v4 .v4-visit-preparation .v21-travel-grid,
+  .v4 .v18-home-physician .v21-home-doc-grid,
+  .v4 .v4-consultation-close .v21-close-grid,
+  .v4 .v4-catalogue-cover .v21-catalogue-cover-grid,
+  .v4 .v4-reading-cover .v21-reading-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .v4 .v4-physician-cover .v4-physician-portrait,
+  .v4 .v18-home-physician .v18-home-physician-portrait {
+    justify-self: start;
+    max-width: 310px;
+  }
+}
+@media (max-width: 560px) {
+  .v4 .v4-directory-preview-inset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .v4 .v4-directory-preview-inset figure img {
+    width: 100%;
+    max-width: 220px;
+    height: 120px;
+  }
+}
+
+
+/* ==========================================================================
+   V21 Sitewide Context-Aware Derma Dew Assistant (Desktop Panel + Mobile Sheet)
+   ========================================================================== */
+.v21-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.v4 .st-utility-bar:has(.v21-dew-utility) {
+  display: grid;
+  grid-template-columns: max-content minmax(64px, 1fr) max-content;
+  align-items: center;
+  gap: 0 14px;
+  min-height: 50px;
+}
+.v4 .st-utility-bar:has(.v21-dew-utility) > span { grid-column: 1; }
+.v4 .st-utility-bar:has(.v21-dew-utility) > button { grid-column: 2; justify-self: start; }
+.v4 .st-utility-bar:has(.v21-dew-utility) > .v21-dew-utility { grid-column: 3; justify-self: end; }
+@media (max-width: 700px) {
+  .v4 .st-utility-bar:has(.v21-dew-utility) { grid-template-columns: minmax(0, 1fr) max-content; }
+  .v4 .st-utility-bar:has(.v21-dew-utility) > span { display: none; }
+  .v4 .st-utility-bar:has(.v21-dew-utility) > button { grid-column: 1; }
+  .v4 .st-utility-bar:has(.v21-dew-utility) > .v21-dew-utility { grid-column: 2; }
+}
+
+.v4 .v21-dew-bar-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 12px 4px 6px;
+  border: 1px solid var(--v21-rule);
+  border-radius: 999px;
+  background: var(--v21-card);
+  color: var(--v21-charcoal);
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.v4 .v21-dew-bar-trigger:hover,
+.v4 .v21-dew-bar-trigger:focus-visible {
+  background: var(--v21-alabaster);
+  border-color: var(--v21-burgundy);
+}
+.v4 .v21-dew-mini {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #e3ece5;
+  overflow: hidden;
+}
+.v4 .v21-dew-mini img { display: block; width: 24px; height: 24px; object-fit: contain; }
+
+/* Floating Sitewide Launcher — cleared cleanly above mobile action dock on small screens. */
+.v4 .v21-dew-fab {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  z-index: 64;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 16px 6px 8px;
+  border: 1px solid #d5cbb9;
+  border-radius: 999px;
+  background: #1e2423;
+  color: #faf7f1;
+  box-shadow: 0 12px 28px #1e232230;
+  cursor: pointer;
+  transition: transform 180ms ease, background-color 160ms ease, box-shadow 180ms ease;
+}
+.v4 .v21-dew-fab:hover,
+.v4 .v21-dew-fab:focus-visible {
+  background: var(--v21-burgundy);
+  border-color: var(--v21-burgundy);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px #1e232242;
+}
+.v4 .v21-dew-fab:focus-visible,
+.v4 .v21-dew-bar-trigger:focus-visible {
+  outline: 2px solid var(--v21-burgundy);
+  outline-offset: 2px;
+}
+.v4 .v21-dew-fab-avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #e3ece5;
+  overflow: hidden;
+  flex: 0 0 38px;
+}
+.v4 .v21-dew-fab-avatar img { display: block; width: 34px; height: 34px; object-fit: contain; }
+.v4 .v21-dew-fab-text {
+  display: grid;
+  text-align: left;
+  line-height: 1.15;
+}
+.v4 .v21-dew-fab-text strong { font-size: .86rem; font-weight: 700; color: #fffaf3; }
+.v4 .v21-dew-fab-text small { font-size: .72rem; color: #dcd4c6; }
+
+@media (max-width: 900px) {
+  .v4 .v21-dew-fab {
+    right: 12px;
+    bottom: 76px;
+    padding: 5px 12px 5px 6px;
+    min-height: 46px;
+  }
+  .v4 .v21-dew-fab-avatar { width: 32px; height: 32px; flex-basis: 32px; }
+  .v4 .v21-dew-fab-avatar img { width: 28px; height: 28px; }
+  .v4 .v21-dew-fab-text small { display: none; }
+}
+
+.v4 .v21-dew-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 88;
+  background: #14191866;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.v4 .v21-dew-backdrop.is-open { opacity: 1; }
+.v4 .v21-dew-backdrop[hidden],
+.v4 .v21-dew-sheet[hidden] { display: none !important; }
+
+/* Desktop Assistant Side Panel */
+.v4 .v21-dew-sheet {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  bottom: 20px;
+  z-index: 90;
+  width: min(450px, calc(100vw - 40px));
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  background: var(--v21-ivory);
+  color: var(--v21-charcoal);
+  border: 1px solid var(--v21-rule-strong);
+  border-radius: 12px;
+  box-shadow: 0 24px 64px #14191844;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(10px) scale(.985);
+  transition: opacity 180ms ease, transform 200ms cubic-bezier(.2,.8,.2,1);
+}
+.v4 .v21-dew-sheet.is-open {
+  opacity: 1;
+  transform: none;
+}
+
+/* Mobile Bottom Sheet with proper clearance and full-width usability */
+@media (max-width: 768px) {
+  .v4 .v21-dew-sheet {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: min(86dvh, 720px);
+    border-radius: 18px 18px 0 0;
+    border-inline: 0;
+    border-bottom: 0;
+    transform: translateY(24px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+.v4 .v21-dew-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 14px;
+  background: var(--v21-alabaster);
+  border-bottom: 1px solid var(--v21-rule);
+}
+.v4 .v21-dew-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.v4 .v21-dew-portrait {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  border-radius: 52% 48% 50% 46%;
+  background: #dce8de var(--guide-poster, none) center / contain no-repeat;
+  border: 1px solid var(--v21-rule);
+  overflow: hidden;
+  position: relative;
+}
+.v4 .v21-dew-portrait .v4-avatar-stage { width: 100%; height: 100%; display: block; visibility: visible; }
+.v4 .v21-dew-kicker {
+  margin: 0;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--v21-burgundy);
+}
+.v4 .v21-dew-header h2 {
+  margin: 2px 0 3px;
+  font: 700 1.25rem/1.1 var(--st-display);
+  color: var(--v21-charcoal);
+}
+.v4 .v21-dew-sub {
+  margin: 0;
+  font-size: .8rem;
+  line-height: 1.38;
+  color: var(--v21-ink-muted);
+}
+.v4 .v21-dew-close {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--v21-rule);
+  border-radius: 50%;
+  background: var(--v21-card);
+  color: var(--v21-charcoal);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.v4 .v21-dew-close:hover,
+.v4 .v21-dew-close:focus-visible {
+  background: var(--v21-burgundy);
+  border-color: var(--v21-burgundy);
+  color: #fffaf3;
+}
+
+.v4 .v21-dew-search-bar {
+  padding: 12px 18px 10px;
+  background: var(--v21-ivory);
+  border-bottom: 1px solid var(--v21-rule);
+}
+.v4 .v21-dew-search-bar form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  border: 1px solid var(--v21-rule-strong);
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 4px 5px 4px 12px;
+  margin: 0;
+}
+.v4 .v21-dew-search-bar form:focus-within {
+  border-color: var(--v21-burgundy);
+  box-shadow: 0 0 0 2px #6a253d24;
+}
+.v4 .v21-dew-search-bar input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 4px;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent;
+  color: var(--v21-charcoal);
+  font-size: .92rem;
+  outline: none;
+}
+.v4 .v21-dew-search-bar input::-webkit-search-cancel-button { display: none; }
+.v4 .v21-dew-clear,
+.v4 .v21-dew-submit {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.v4 .v21-dew-clear { background: transparent; color: var(--v21-ink-muted); font-size: 1.15rem; }
+.v4 .v21-dew-submit { background: var(--v21-burgundy); color: #fffaf3; }
+.v4 .v21-dew-submit:hover { background: var(--v21-burgundy-hover); }
+.v4 .v21-dew-submit svg { width: 16px; height: 16px; }
+
+.v4 .v21-dew-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.v4 .v21-dew-chip {
+  min-height: 36px;
+  padding: 5px 11px;
+  border: 1px solid var(--v21-rule);
+  border-radius: 999px;
+  background: var(--v21-alabaster);
+  color: var(--v21-charcoal);
+  font-size: .78rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.v4 .v21-dew-chip:hover { background: var(--v21-stone); border-color: var(--v21-rule-strong); }
+.v4 .v21-dew-chip[aria-pressed="true"] {
+  background: var(--v21-charcoal);
+  border-color: var(--v21-charcoal);
+  color: #fffaf3;
+}
+
+.v4 .v21-dew-body {
+  overflow-y: auto;
+  padding: 14px 18px 18px;
+  overscroll-behavior: contain;
+}
+.v4 .v21-dew-section { margin-bottom: 18px; }
+.v4 .v21-dew-section:last-child { margin-bottom: 0; }
+.v4 .v21-dew-section h3,
+.v4 .v21-dew-card h3,
+.v4 .v21-dew-guardrail-box h3 {
+  margin: 0 0 10px;
+  font: 700 .96rem/1.25 var(--st-display);
+  color: var(--v21-charcoal);
+}
+.v4 .v21-dew-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.v4 .v21-dew-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--v21-rule);
+  border-radius: 8px;
+  background: var(--v21-card);
+  color: var(--v21-charcoal);
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.v4 .v21-dew-item:hover,
+.v4 .v21-dew-item:focus-visible {
+  background: var(--v21-alabaster);
+  border-color: var(--v21-burgundy);
+}
+.v4 .v21-dew-item-copy { min-width: 0; }
+.v4 .v21-dew-item-copy strong { display: block; font-size: .9rem; line-height: 1.3; color: var(--v21-charcoal); }
+.v4 .v21-dew-item-copy small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 2px;
+  font-size: .78rem;
+  line-height: 1.4;
+  color: var(--v21-ink-muted);
+}
+.v4 .v21-dew-arrow { color: var(--v21-burgundy); font-weight: 700; flex: 0 0 auto; }
+
+.v4 .v21-dew-card {
+  padding: 14px;
+  margin-bottom: 14px;
+  border: 1px solid var(--v21-rule);
+  border-radius: 8px;
+  background: var(--v21-card);
+}
+.v4 .v21-dew-guardrail-box {
+  padding: 14px;
+  margin-bottom: 14px;
+  border: 1px solid #c99aa9;
+  border-inline-start: 4px solid var(--v21-burgundy);
+  border-radius: 8px;
+  background: #fbf2f4;
+}
+.v4 .v21-dew-guardrail-box p,
+.v4 .v21-dew-copy,
+.v4 .v21-dew-lead {
+  margin: 0 0 8px;
+  font-size: .84rem;
+  line-height: 1.5;
+  color: var(--v21-charcoal);
+}
+.v4 .v21-dew-facts {
+  margin: 0 0 12px;
+  padding-inline-start: 18px;
+  font-size: .83rem;
+  line-height: 1.5;
+  color: var(--v21-charcoal);
+}
+.v4 .v21-dew-facts li { margin-bottom: 5px; }
+.v4 .v21-dew-clinics { display: grid; gap: 10px; margin-bottom: 10px; }
+.v4 .v21-dew-clinic {
+  padding: 12px;
+  border: 1px solid var(--v21-rule);
+  border-radius: 8px;
+  background: var(--v21-card);
+}
+.v4 .v21-dew-clinic h4 { margin: 0 0 4px; font-size: .95rem; }
+.v4 .v21-dew-clinic h4 a { color: var(--v21-charcoal); text-decoration: none; }
+.v4 .v21-dew-clinic h4 a:hover { color: var(--v21-burgundy); text-decoration: underline; }
+.v4 .v21-dew-addr,
+.v4 .v21-dew-hours,
+.v4 .v21-dew-note {
+  margin: 0 0 8px;
+  font-size: .8rem;
+  line-height: 1.45;
+  color: var(--v21-ink-muted);
+}
+.v4 .v21-dew-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.v4 .v21-dew-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--v21-burgundy);
+  border: 1px solid var(--v21-burgundy);
+  color: #fffaf3;
+  font-size: .78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.v4 .v21-dew-pill:hover { background: var(--v21-burgundy-hover); color: #fffaf3; }
+.v4 .v21-dew-pill--ghost {
+  background: var(--v21-alabaster);
+  border-color: var(--v21-rule-strong);
+  color: var(--v21-charcoal);
+}
+.v4 .v21-dew-pill--ghost:hover { background: var(--v21-stone); color: var(--v21-charcoal); }
+
+.v4 .v21-dew-footer {
+  padding: 12px 18px 14px;
+  background: var(--v21-alabaster);
+  border-top: 1px solid var(--v21-rule);
+}
+.v4 .v21-dew-guardrail {
+  margin: 0 0 10px;
+  font-size: .73rem;
+  line-height: 1.42;
+  color: var(--v21-ink-muted);
+}
+.v4 .v21-dew-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.v4 .v21-dew-cta { min-height: 40px; padding: 7px 14px; font-size: .82rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .v4 :is(.v21-dew-fab, .v21-dew-backdrop, .v21-dew-sheet, .v21-dew-chip, .v21-dew-item) {
+    transition: none !important;
+  }
+}
+.v4.is-paused :is(.v21-dew-fab, .v21-dew-backdrop, .v21-dew-sheet, .v21-dew-chip, .v21-dew-item) {
+  transition: none !important;
+}
+@media print {
+  .v4 .v21-dew-utility,
+  .v4 .v21-dew-fab,
+  .v4 .v21-dew-sheet,
+  .v4 .v21-dew-backdrop { display: none !important; }
+}

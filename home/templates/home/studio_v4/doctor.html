@@ -1,31 +1,36 @@
 {% load wagtailcore_tags wagtailimages_tags editorial_studio_v4 %}
 {% if page %}{% v4_doctor_work page as professional_work %}{% endif %}
-<header class="v4-physician-cover st-wrap{% if complete_doctor.photo %} has-portrait{% endif %}" data-v4-scene="D01"{% if studio_v4_premium %} data-premium-work="doctor"{% endif %}>
-  <div class="v4-physician-intro">
-    <h1>{% firstof complete_doctor.name page.title %}</h1>
-    <p class="v4-physician-degree">MD Dermatology, Venereology &amp; Leprology</p>
-    <p class="v18-physician-role">Dermatologist, laser and hair-transplant specialist.</p>
-    {% if studio_support.approach %}<p class="v4-physician-approach">{{ studio_support.approach }}</p>{% endif %}
-    <div class="st-actions">
-      <a class="st-button" href="/book-appointment/">Request a consultation{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
-      {% if clinic_locations %}<a class="st-text-link" href="#jammu-clinics">Consultation hours{% include "home/studio_v4/icon.html" with icon='pin' %}</a>{% endif %}
+<header class="v4-physician-cover v21-full-band{% if complete_doctor.photo %} has-portrait{% endif %}" data-v4-scene="D01"{% if studio_v4_premium %} data-premium-work="doctor"{% endif %}>
+  <div class="st-wrap v21-physician-grid">
+    <div class="v4-physician-intro">
+      <p class="v4-editorial-label">Lead Dermatologist · Jammu</p>
+      <h1>{% firstof complete_doctor.name page.title %}</h1>
+      <p class="v4-physician-degree">MD Dermatology, Venereology &amp; Leprology</p>
+      <p class="v18-physician-role">Dermatologist, laser and hair-transplant specialist.</p>
+      {% if studio_support.approach %}<p class="v4-physician-approach">{{ studio_support.approach }}</p>{% endif %}
+      <div class="st-actions">
+        <a class="st-button" href="/book-appointment/">Request a consultation{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+        {% if clinic_locations %}<a class="st-text-link" href="#jammu-clinics">Consultation hours{% include "home/studio_v4/icon.html" with icon='pin' %}</a>{% endif %}
+      </div>
     </div>
+    {% if complete_doctor.photo %}
+      <figure class="v4-physician-portrait v4-portrait">
+        {% include "home/studio_v4/portrait-image.html" with physician=complete_doctor portrait_primary=True portrait_sizes='(max-width: 700px) min(74vw, 320px), (max-width: 1024px) 36vw, 400px' %}
+        <figcaption>Aastha Skin &amp; Dermato-Cosmetic Centre, Jammu</figcaption>
+      </figure>
+    {% endif %}
   </div>
-  {% if complete_doctor.photo %}
-    <figure class="v4-physician-portrait v4-portrait">
-      {% include "home/studio_v4/portrait-image.html" with physician=complete_doctor portrait_primary=True portrait_sizes='(max-width: 700px) min(74vw, 320px), (max-width: 1024px) 36vw, 390px' %}
-      <figcaption>Aastha Skin &amp; Dermato-Cosmetic Centre, Jammu</figcaption>
-    </figure>
-  {% endif %}
 </header>
 
-<nav class="v4-physician-contents st-wrap" aria-label="Profile contents">
-  <span class="v20-contents-label" aria-hidden="true">On this page</span>
-  <a href="#clinical-focus" aria-current="location">Clinical focus</a>
-  {% if complete_doctor.biography %}<a href="#professional-background">Professional background</a>{% endif %}
-  {% if professional_work %}<a href="#selected-work">Selected work</a>{% endif %}
-  {% if clinic_locations %}<a href="#jammu-clinics">Meet in Jammu</a>{% endif %}
-  {% if studio_support.faq %}<a href="#visit-questions">Common questions</a>{% endif %}
+<nav class="v4-physician-contents v21-full-band" aria-label="Profile contents">
+  <div class="st-wrap v21-contents-inner">
+    <span class="v20-contents-label" aria-hidden="true">On this page</span>
+    <a href="#clinical-focus" aria-current="location">Clinical focus</a>
+    {% if complete_doctor.biography %}<a href="#professional-background">Professional background</a>{% endif %}
+    {% if professional_work %}<a href="#selected-work">Selected work</a>{% endif %}
+    {% if clinic_locations %}<a href="#jammu-clinics">Meet in Jammu</a>{% endif %}
+    {% if studio_support.faq %}<a href="#visit-questions">Common questions</a>{% endif %}
+  </div>
 </nav>
 
 <section class="v4-physician-focus st-wrap" id="clinical-focus" aria-labelledby="clinical-focus-title" data-v3-profile-chapter="Clinical focus" data-v4-scene="D02">
@@ -88,29 +93,31 @@
   </section>
 {% endif %}
 
-<section class="v4-physician-visit st-wrap" id="jammu-clinics" aria-labelledby="physician-visit-title" data-v4-scene="D03">
-  <div>
-    <p class="v4-editorial-label">Consultations in Jammu</p>
-    <h2 id="physician-visit-title">Plan your visit</h2>
-    <p>Ask reception to confirm the day’s availability before travelling.</p>
-  </div>
-  <div>
-    {% if clinic_locations %}
-      <dl>
-        {% for clinic in clinic_locations %}
-          <div>
-            <dt><a href="/locations/{{ clinic.slug }}/">{{ clinic.name }}</a></dt>
-            <dd>{% include "home/studio_v4/doctor-hours.html" %}</dd>
-            <dd class="v4-physician-address">{{ clinic.address }}</dd>
-          </div>
-        {% endfor %}
-      </dl>
-    {% endif %}
-    <div class="st-actions">
-      <a class="st-button" href="/book-appointment/">Request a consultation{% include "home/studio_v4/icon.html" with icon='calendar' %}</a>
-      {% if settings.home.SiteSettings.primary_phone_digits %}<a class="st-text-link" href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">Call reception{% include "home/studio_v4/icon.html" with icon='phone' %}</a>{% endif %}
+<section class="v4-physician-visit v21-full-band" id="jammu-clinics" aria-labelledby="physician-visit-title" data-v4-scene="D03">
+  <div class="st-wrap v21-visit-grid">
+    <div class="v21-visit-lead">
+      <p class="v4-editorial-label">Consultations in Jammu</p>
+      <h2 id="physician-visit-title">Plan your visit</h2>
+      <p>Ask reception to confirm the day’s availability before travelling.</p>
+      <div class="st-actions">
+        <a class="st-button" href="/book-appointment/">Request a consultation{% include "home/studio_v4/icon.html" with icon='calendar' %}</a>
+        {% if settings.home.SiteSettings.primary_phone_digits %}<a class="st-text-link" href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">Call reception{% include "home/studio_v4/icon.html" with icon='phone' %}</a>{% endif %}
+      </div>
+      {% if settings.home.SiteSettings.primary_mobile %}<p class="v4-print-reception">Reception {{ settings.home.SiteSettings.primary_mobile }}{% if settings.home.SiteSettings.secondary_mobile %} / {{ settings.home.SiteSettings.secondary_mobile }}{% endif %}</p>{% endif %}
     </div>
-    {% if settings.home.SiteSettings.primary_mobile %}<p class="v4-print-reception">Reception {{ settings.home.SiteSettings.primary_mobile }}{% if settings.home.SiteSettings.secondary_mobile %} / {{ settings.home.SiteSettings.secondary_mobile }}{% endif %}</p>{% endif %}
+    <div class="v21-visit-clinics">
+      {% if clinic_locations %}
+        <dl>
+          {% for clinic in clinic_locations %}
+            <div>
+              <dt><a href="/locations/{{ clinic.slug }}/">{{ clinic.name }}</a></dt>
+              <dd>{% include "home/studio_v4/doctor-hours.html" %}</dd>
+              <dd class="v4-physician-address">{{ clinic.address }}</dd>
+            </div>
+          {% endfor %}
+        </dl>
+      {% endif %}
+    </div>
   </div>
 </section>
 {% include "home/studio_v4/profile-faq.html" %}

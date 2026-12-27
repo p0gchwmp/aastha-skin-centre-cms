@@ -77,7 +77,7 @@ export async function mountVisualPilots(root, canMove) {
     const token = ++artToken;
     artReady = false;
     settle();
-    if (key === 'collection' || !state.study) {
+    if (!state.study) {
       if (collectionPlate) collectionPlate.hidden = false;
       if (studyStage) { studyStage.hidden = true; delete studyStage.dataset.hasCompanion; }
       if (study) study.hidden = true;

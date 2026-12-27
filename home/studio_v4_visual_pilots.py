@@ -5,41 +5,40 @@ from django.http import FileResponse, Http404
 from home.studio_v4_cinematic import enabled as cinematic_enabled
 from home.studio_v4_contextual_media import contextual_photo
 
-# Published section identifiers mapped to (theme/icon key, contextual photo key or None, companion key).
-# Categories without trustworthy contextual photography intentionally map to None so they render
-# a deliberate, dignified text-and-icon editorial composition rather than unrelated abstract artwork.
+# Published section identifiers mapped to (theme/icon key, contextual photo key, companion key).
+# Every primary clinical category now uses recognizable, licensed illustrative photography.
 CATEGORY_THEMES = {
     'treatments': {
         'medical-dermatology': ('medical', 'moisturizer-hands', ''),
         'acne-scars-and-resurfacing': ('acne', 'skin-texture-natural', ''),
-        'pigmentation-and-laser-treatments': ('laser', 'cream-application', ''),
+        'pigmentation-and-laser-treatments': ('laser', 'laser-facial-goggles', ''),
         'hair-and-scalp-treatments': ('hair', 'scalp-exam', ''),
-        'aesthetic-and-anti-ageing': ('aesthetic', 'serum-dropper', ''),
+        'aesthetic-and-anti-ageing': ('aesthetic', 'botulinum-aesthetic', ''),
         'minor-procedures-and-dermato-surgery': ('medical', 'skin-exam', ''),
-        'all-guides': ('collection', None, ''),
+        'all-guides': ('collection', 'editorial-botanical-serum', ''),
     },
     'conditions': {
-        'acne-pimples-and-scars': ('acne', 'topical-tube', ''),
+        'acne-pimples-and-scars': ('acne', 'acne-face', ''),
         'pigmentation-and-colour-changes': ('pigment', 'cream-application', ''),
         'itching-allergy-and-inflammatory-rashes': ('medical', 'moisturizer-hands', ''),
-        'fungal-and-other-skin-infections': ('medical', None, ''),
-        'hair-scalp-and-unwanted-hair': ('hair', 'hair-brush-care', ''),
+        'fungal-and-other-skin-infections': ('medical', 'fungal-microbiology', ''),
+        'hair-scalp-and-unwanted-hair': ('hair', 'hair-fall-comb', ''),
         'moles-growths-nails-and-minor-procedures': ('medical', 'skin-exam', ''),
         'scars-texture-and-skin-quality': ('aesthetic', 'skin-texture-natural', ''),
-        'childrens-dermatology': ('medical', None, ''),
+        'childrens-dermatology': ('medical', 'paediatric-care', ''),
     },
 }
 # Existing physician/concern shortcuts create these published synthetic sections.
 CONCERN_LINK_THEMES = {
-    'acne': ('acne', 'topical-tube', ''),
+    'acne': ('acne', 'acne-face', ''),
     'pigment': ('pigment', 'cream-application', ''),
     'hair': ('hair', 'scalp-exam', ''),
     'medical': ('medical', 'moisturizer-hands', ''),
-    'laser': ('laser', None, ''),
-    'aesthetic': ('aesthetic', 'serum-dropper', ''),
+    'laser': ('laser', 'laser-handpiece', ''),
+    'aesthetic': ('aesthetic', 'chemical-peel-brush', ''),
 }
 
-# Intentional text-and-icon notes for clinical states where no generic stock photo is appropriate.
+# Fallback notes only when private-review contextual media is disabled.
 ICON_PLATE_NOTES = {
     'fungal-and-other-skin-infections': {
         'kicker': 'Diagnosis-led clinical care',
