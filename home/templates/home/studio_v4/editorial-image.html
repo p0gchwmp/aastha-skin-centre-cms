@@ -1,8 +1,9 @@
 {% if editorial %}
-<figure class="v5-editorial v5-editorial--{{ editorial.key }}">
+<figure class="v5-editorial v5-editorial--{{ editorial.subject_key|default:editorial.key }}">
   <img src="{{ editorial.src }}" srcset="{{ editorial.srcset }}"
        sizes="{{ editorial_sizes|default:'(max-width: 700px) 86vw, 34vw' }}"
-       width="1200" height="1500" alt="{{ editorial.alt }}"
+       width="{{ editorial.width|default:1280 }}" height="{{ editorial.height|default:1600 }}" alt="{{ editorial.alt }}"
+       {% if editorial.object_position %}style="object-position: {{ editorial.object_position }};"{% endif %}
        loading="{{ editorial_loading|default:'lazy' }}" decoding="async"{% if editorial_loading == 'eager' %} fetchpriority="high"{% endif %}>
 </figure>
 {% endif %}

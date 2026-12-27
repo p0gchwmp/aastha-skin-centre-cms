@@ -124,7 +124,7 @@ if (root) {
       .filter(([, section]) => section);
     const update = () => {
       const boundary = Math.max(120, innerHeight * .32);
-      const active = chapters.findLast(([, section]) => section.getBoundingClientRect().top <= boundary);
+      const active = chapters.findLast(([, section]) => section.getBoundingClientRect().top <= boundary) || chapters[0];
       for (const [link] of chapters) {
         if (active?.[0] === link) link.setAttribute('aria-current', 'location');
         else link.removeAttribute('aria-current');

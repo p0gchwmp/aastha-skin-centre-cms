@@ -1,7 +1,10 @@
-{% load studio_v4_visual_pilots %}{% v8_art 'discovery' as art %}
 <figure class="v5-editorial v8-discovery" data-v8-pilot="discovery" data-art-theme="collection">
   <div class="v8-discovery-window">
-    <picture class="v9-collage-layer"><source type="image/avif" srcset="{{ art.avif_srcset }}" sizes="(max-width: 700px) calc(100vw - 44px), (max-width: 960px) calc((100vw - 86px) / 2), 34vw"><img data-v8-collage src="{{ art.src }}" srcset="{{ art.srcset }}" sizes="(max-width: 700px) calc(100vw - 44px), (max-width: 960px) calc((100vw - 86px) / 2), 34vw" width="{{ art.width }}" height="{{ art.height }}" alt="{{ art.alt }}" loading="lazy" decoding="async"></picture>
+    <div class="v20-collection-plate" data-v20-collection-plate>
+      <span class="v20-collection-icon" aria-hidden="true">{% include "home/studio_v4/icon.html" with icon='atlas-index' %}</span>
+      <strong class="v20-collection-title">Published treatment guides</strong>
+      <p class="v20-collection-note">Medical, laser, hair, aesthetic and surgical dermatology in Jammu.</p>
+    </div>
     <div class="v9-study-stage" data-v9-study-stage hidden>
       <img class="v9-subject-study" data-v9-study hidden width="640" height="800" alt="" decoding="async">
       <img class="v9-companion-study" data-v9-companion hidden width="640" height="800" alt="" decoding="async">

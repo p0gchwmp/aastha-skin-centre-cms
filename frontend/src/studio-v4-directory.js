@@ -67,7 +67,7 @@ export function mountDirectory(directory, canMove) {
     const detail = {
       key: data.visualTheme || 'collection', full: !visibleCategory || data.visualTheme === 'collection',
       category: visibleCategory, label: group?.querySelector('h2').textContent || 'Treatment collection', animate,
-      study: data.studySrc ? {src:data.studySrc,srcset:data.studySrcset,alt:data.studyAlt,title:data.studyTitle} : null,
+      study: data.studySrc ? {src:data.studySrc,srcset:data.studySrcset,alt:data.studyAlt,title:data.studyTitle,pos:data.studyPos||'50% 50%'} : null,
       companion: data.companionSrc ? {src:data.companionSrc,srcset:data.companionSrcset,alt:data.companionAlt,title:data.companionTitle} : null
     };
     spread.dataset.theme = detail.key;

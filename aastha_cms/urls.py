@@ -10,6 +10,7 @@ from wagtail.documents import urls as wagtaildocs_urls
 from search import views as search_views
 from home import views as home_views
 from home.studio_v4_cinematic import serve_candidate
+from home.studio_v4_contextual_media import serve_contextual_photo
 from home.studio_v4_visual_pilots import serve as serve_visual_pilot
 from home.studio_v4_page_artwork import serve as serve_page_artwork
 from home.studio_v4_cystic_artwork import serve as serve_cystic_artwork
@@ -38,6 +39,7 @@ urlpatterns = [
     path("__visual-pilot/<slug:key>-<int:width>.webp", serve_visual_pilot),
     path("__visual-pilot/<slug:key>-<int:width>.avif", serve_visual_pilot, {"extension": "avif"}),
     path("__cinematic-review/<slug:key>-<int:width>.webp", serve_candidate),
+    path("__contextual-photo/<slug:key>-<int:width>.webp", serve_contextual_photo),
     path("healthz/", home_views.healthz, name="healthz"),
     path("favicon.ico", home_views.favicon, name="favicon"),
     path("admin/", include(wagtailadmin_urls)),

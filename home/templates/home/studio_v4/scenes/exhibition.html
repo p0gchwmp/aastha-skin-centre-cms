@@ -2,17 +2,20 @@
 {% if cinematic_review %}{% v5_exhibitions content.exhibitions as exhibition_items %}{% endif %}
 {% if content.exhibitions %}
 <section class="st-exhibition st-wrap v4-exhibition-index{% if cinematic_review %} v5-exhibition{% endif %}{% if visual_pilots %} v8-exhibition{% endif %}" id="treatment-exhibition" data-st-rail data-v4-exhibition data-st-scene data-v4-scene="H06">
-  <div class="v18-exhibit-opening"><header class="st-section-intro">
+  <header class="st-section-intro v20-exhibit-header">
     <h2>{% if cinematic_review %}A closer look at care{% else %}Compare related guides{% endif %}</h2>
-    {% if visual_pilots %}<p>Compare published guides by concern or treatment. Each set opens with a guide you can read in full.</p><a class="st-text-link" href="#exhibit-guides">Browse the guide sets{% include "home/studio_v4/icon.html" with icon="chapter-next" %}</a>{% else %}<div><p data-v4-exhibit-current>{% if cinematic_review %}{{ exhibition_items.0.label }}{% else %}{{ content.exhibitions.0.title }}{% endif %}</p><progress data-v4-exhibit-progress max="{{ content.exhibitions|length }}" value="1" aria-label="Exhibition position"></progress>
-      <div class="st-rail-controls" hidden>
-        <button type="button" data-rail-prev aria-label="Previous treatment">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
-        <p data-rail-status role="status">Treatment collection</p>
-        <button type="button" data-rail-next aria-label="Next treatment">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
+    {% if visual_pilots %}
+      <p>Compare published guides by concern or treatment. Each set opens with a guide you can read in full.</p>
+    {% else %}
+      <div><p data-v4-exhibit-current>{% if cinematic_review %}{{ exhibition_items.0.label }}{% else %}{{ content.exhibitions.0.title }}{% endif %}</p><progress data-v4-exhibit-progress max="{{ content.exhibitions|length }}" value="1" aria-label="Exhibition position"></progress>
+        <div class="st-rail-controls" hidden>
+          <button type="button" data-rail-prev aria-label="Previous treatment">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
+          <p data-rail-status role="status">Treatment collection</p>
+          <button type="button" data-rail-next aria-label="Next treatment">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
+        </div>
       </div>
-    </div>{% endif %}
+    {% endif %}
   </header>
-  {% if visual_pilots %}{% include "home/studio_v4/visual-pilots/exhibition.html" %}{% endif %}</div>
   {% if visual_pilots %}{% include "home/studio_v4/visual-pilots/exhibition-controls.html" %}{% endif %}
   <div class="st-rail" id="exhibit-guides" tabindex="0" aria-label="Treatment guide groups">
     {% for exhibit in exhibition_items|default:content.exhibitions %}
@@ -20,17 +23,12 @@
       <article class="st-exhibit v4-exhibit-index v4-subject--{{ topic.key }}" data-v4-exhibit-title="{% if cinematic_review %}{{ exhibit.label }}{% else %}{{ exhibit.title }}{% endif %}">
         {% if cinematic_review %}
           <header><span>{{ exhibit.label }}</span>{% include "home/studio_v4/icon.html" with icon=topic.key %}</header>
-          <h3><a href="{% pageurl exhibit.pages.0 %}">{{ exhibit.pages.0.title|studio_short }}{% include "home/studio_v4/icon.html" with icon="arrow-northeast" %}</a></h3>
-          {% if not visual_pilots %}
-            {% v5_editorial topic.key as editorial %}
-            {% if editorial %}{% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 700px) 86vw, 45vw' %}
-            {% else %}{% include "home/studio_v4/scenes/subject-plate.html" with key=topic.key label=exhibit.label number=forloop.counter count=exhibit.pages|length %}{% endif %}
-          {% endif %}
+          <h3><a href="{% pageurl exhibit.pages.0 %}"><span>{{ exhibit.pages.0.title|studio_short }}</span>{% include "home/studio_v4/icon.html" with icon="arrow-northeast" %}</a></h3>
         {% else %}
           <header><span aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>{% include "home/studio_v4/icon.html" with icon=topic.key %}</header>
           <h3>{{ exhibit.title }}</h3><p class="v4-exhibit-context">{{ exhibit.label }}</p>
         {% endif %}
-        <div>{% for guide in exhibit.pages %}{% if not cinematic_review or not forloop.first %}<a href="{% pageurl guide %}">{{ guide.title|studio_short }}{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% endif %}{% endfor %}</div>
+        <div class="v20-exhibit-links">{% for guide in exhibit.pages %}{% if not cinematic_review or not forloop.first %}<a href="{% pageurl guide %}"><span>{{ guide.title|studio_short }}</span>{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% endif %}{% endfor %}</div>
       </article>
     {% endfor %}
   </div>

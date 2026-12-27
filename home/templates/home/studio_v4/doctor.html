@@ -20,7 +20,8 @@
 </header>
 
 <nav class="v4-physician-contents st-wrap" aria-label="Profile contents">
-  <a href="#clinical-focus">Clinical focus</a>
+  <span class="v20-contents-label" aria-hidden="true">On this page</span>
+  <a href="#clinical-focus" aria-current="location">Clinical focus</a>
   {% if complete_doctor.biography %}<a href="#professional-background">Professional background</a>{% endif %}
   {% if professional_work %}<a href="#selected-work">Selected work</a>{% endif %}
   {% if clinic_locations %}<a href="#jammu-clinics">Meet in Jammu</a>{% endif %}
@@ -64,15 +65,20 @@
 {% if professional_work %}
   <section class="v4-physician-work" id="selected-work" aria-labelledby="selected-work-title">
     <div class="st-wrap">
-      <div>
-        <p class="v4-editorial-label">Publications and talks</p>
-        <h2 id="selected-work-title">Selected work</h2>
-      </div>
-      <ul>
+      <header class="v20-work-header">
+        <div>
+          <p class="v4-editorial-label">Publications and talks</p>
+          <h2 id="selected-work-title">Selected work</h2>
+        </div>
+        <p class="v20-work-note">Published clinical reports, conference lectures and patient-education articles.</p>
+      </header>
+      <ul class="v20-work-list">
         {% for work in professional_work %}
           <li>
             <a href="{{ work.url }}">
-              <span class="v18-work-year">{{ work.date }}</span><span class="v18-work-title"><strong>{{ work.title }}</strong><small>{{ work.label }}</small></span>
+              <span class="v20-work-icon" aria-hidden="true">{% include "home/studio_v4/icon.html" with icon=work.kind_icon|default:'book' %}</span>
+              <span class="v18-work-year">{{ work.date }}</span>
+              <span class="v18-work-title"><strong>{{ work.title }}</strong><small>{{ work.label }}</small></span>
               {% include "home/studio_v4/icon.html" with icon='arrow' %}
             </a>
           </li>

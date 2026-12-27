@@ -53,7 +53,7 @@
       <div class="v4-catalogue-groups" id="all-guides" data-v4-scene="I02">
         {% for group in complete_groups %}
           {% v9_category page.index_kind group.key as category_art %}
-          <section id="{{ group.key }}" data-v4-directory-group data-concern-slug="{{ group.key }}" data-visual-theme="{{ category_art.key }}"{% if visual_pilots %} data-visual-study="{{ category_art.study_key }}" data-visual-companion="{{ category_art.companion_key }}" data-visual-mapped="{{ category_art.mapped|yesno:'true,false' }}"{% if category_art.study %} data-study-src="{{ category_art.study.src }}" data-study-srcset="{{ category_art.study.srcset }}" data-study-alt="{{ category_art.study.alt }}" data-study-title="{{ category_art.study.title }}"{% endif %}{% if category_art.companion %} data-companion-src="{{ category_art.companion.src }}" data-companion-srcset="{{ category_art.companion.srcset }}" data-companion-alt="{{ category_art.companion.alt }}" data-companion-title="{{ category_art.companion.title }}"{% endif %}{% endif %}>
+          <section id="{{ group.key }}" data-v4-directory-group data-concern-slug="{{ group.key }}" data-visual-theme="{{ category_art.key }}"{% if visual_pilots %} data-visual-study="{{ category_art.study_key }}" data-visual-companion="{{ category_art.companion_key }}" data-visual-mapped="{{ category_art.mapped|yesno:'true,false' }}"{% if category_art.study %} data-study-src="{{ category_art.study.src }}" data-study-srcset="{{ category_art.study.srcset }}" data-study-alt="{{ category_art.study.alt }}" data-study-title="{{ category_art.study.title }}" data-study-pos="{{ category_art.study.object_position|default:'50% 50%' }}"{% endif %}{% if category_art.companion %} data-companion-src="{{ category_art.companion.src }}" data-companion-srcset="{{ category_art.companion.srcset }}" data-companion-alt="{{ category_art.companion.alt }}" data-companion-title="{{ category_art.companion.title }}"{% endif %}{% endif %}>
             <header class="v17-directory-chapter">
               <div class="v19-chapter-copy">
                 <h2>{{ group.label }}</h2>
@@ -61,8 +61,16 @@
               </div>
               {% if page.index_kind == 'conditions' and visual_pilots and category_art.study %}
                 <figure class="v17-concern-print">
-                  <img src="{{ category_art.study.src }}" srcset="{{ category_art.study.srcset }}" sizes="(max-width: 700px) calc(100vw - 52px), 280px" alt="{{ category_art.study.alt }}" width="{{ category_art.study.width }}" height="{{ category_art.study.height }}" loading="lazy" decoding="async">
+                  <img src="{{ category_art.study.src }}" srcset="{{ category_art.study.srcset }}" sizes="(max-width: 700px) calc(100vw - 52px), 280px" alt="{{ category_art.study.alt }}" width="{{ category_art.study.width }}" height="{{ category_art.study.height }}"{% if category_art.study.object_position %} style="object-position: {{ category_art.study.object_position }};"{% endif %} loading="lazy" decoding="async">
                 </figure>
+              {% elif page.index_kind == 'conditions' and category_art.icon_plate %}
+                <aside class="v20-concern-icon-plate" aria-label="{{ category_art.icon_plate.kicker }}">
+                  <span class="v20-plate-icon" aria-hidden="true">{% include "home/studio_v4/icon.html" with icon=category_art.key %}</span>
+                  <div class="v20-plate-copy">
+                    <strong>{{ category_art.icon_plate.kicker }}</strong>
+                    <span>{{ category_art.icon_plate.note }}</span>
+                  </div>
+                </aside>
               {% endif %}
             </header>
             <div class="v17-directory-entries">

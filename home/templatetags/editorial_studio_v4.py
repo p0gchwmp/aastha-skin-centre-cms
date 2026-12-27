@@ -84,16 +84,17 @@ def v4_doctor_work(page):
         'label': 'DERMACON conference programme',
         'title': 'Melasma: recent advances',
         'url': 'https://dermacon2024hyderabad.com/assets/images/Full_Programme_DERMACON2024.pdf',
+        'kind_icon': 'chapters',
     }]
     for item in doctor_media_records():
         if item['kind'] == 'International lecture' and item.get('secondary_url'):
-            records.append({**item, 'url': item['secondary_url'], 'label': 'Conference talk Â· Speaker'})
+            records.append({**item, 'url': item['secondary_url'], 'label': 'Conference talk · Speaker', 'kind_icon': 'chapters'})
         elif item['kind'] == 'Peer-reviewed publication':
-            records.append({**item, 'label': 'Peer-reviewed case report Â· Co-author'})
+            records.append({**item, 'label': 'Peer-reviewed case report · Co-author', 'kind_icon': 'book'})
         elif item['kind'] == 'Authored article' and not any(
             record.get('kind') == 'Authored article' for record in records
         ):
-            records.append({**item, 'label': 'Patient education article Â· Author'})
+            records.append({**item, 'label': 'Patient education article · Author', 'kind_icon': 'journal-fold'})
     return records
 
 

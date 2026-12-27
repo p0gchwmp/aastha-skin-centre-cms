@@ -1,62 +1,53 @@
-"""Private visual-production candidates and category-to-visual mapping. No clinical/public approval."""
+"""Private visual-production archive and meaningful contextual category-to-media mapping."""
 from pathlib import Path
 from django.conf import settings
 from django.http import FileResponse, Http404
-from home.studio_v4_cinematic import enabled as cinematic_enabled, editorial_image
+from home.studio_v4_cinematic import enabled as cinematic_enabled
+from home.studio_v4_contextual_media import contextual_photo
 
-# Published section identifiers mapped to (theme/icon key, primary study key, companion study key).
-# Unknown future sections deliberately keep the complete collage.
+# Published section identifiers mapped to (theme/icon key, contextual photo key or None, companion key).
+# Categories without trustworthy contextual photography intentionally map to None so they render
+# a deliberate, dignified text-and-icon editorial composition rather than unrelated abstract artwork.
 CATEGORY_THEMES = {
     'treatments': {
-        'medical-dermatology': ('medical', 'medical', ''),
-        'acne-scars-and-resurfacing': ('acne', 'acne', ''),
-        'pigmentation-and-laser-treatments': ('laser', 'laser', 'pigment'),
-        'hair-and-scalp-treatments': ('hair', 'hair', ''),
-        'aesthetic-and-anti-ageing': ('aesthetic', 'aesthetic', ''),
-        'minor-procedures-and-dermato-surgery': ('medical', 'cystic', ''),
-        'all-guides': ('collection', 'collection', ''),
+        'medical-dermatology': ('medical', 'moisturizer-hands', ''),
+        'acne-scars-and-resurfacing': ('acne', 'skin-texture-natural', ''),
+        'pigmentation-and-laser-treatments': ('laser', 'cream-application', ''),
+        'hair-and-scalp-treatments': ('hair', 'scalp-exam', ''),
+        'aesthetic-and-anti-ageing': ('aesthetic', 'serum-dropper', ''),
+        'minor-procedures-and-dermato-surgery': ('medical', 'skin-exam', ''),
+        'all-guides': ('collection', None, ''),
     },
     'conditions': {
-        'acne-pimples-and-scars': ('acne', 'acne', ''),
-        'pigmentation-and-colour-changes': ('pigment', 'pigment', ''),
-        'itching-allergy-and-inflammatory-rashes': ('medical', 'eczema', ''),
-        'fungal-and-other-skin-infections': ('medical', 'eruptions', ''),
-        'hair-scalp-and-unwanted-hair': ('hair', 'hair', ''),
-        'moles-growths-nails-and-minor-procedures': ('medical', 'cystic', ''),
-        'scars-texture-and-skin-quality': ('aesthetic', 'aesthetic', ''),
-        'childrens-dermatology': ('medical', 'medical', ''),
+        'acne-pimples-and-scars': ('acne', 'topical-tube', ''),
+        'pigmentation-and-colour-changes': ('pigment', 'cream-application', ''),
+        'itching-allergy-and-inflammatory-rashes': ('medical', 'moisturizer-hands', ''),
+        'fungal-and-other-skin-infections': ('medical', None, ''),
+        'hair-scalp-and-unwanted-hair': ('hair', 'hair-brush-care', ''),
+        'moles-growths-nails-and-minor-procedures': ('medical', 'skin-exam', ''),
+        'scars-texture-and-skin-quality': ('aesthetic', 'skin-texture-natural', ''),
+        'childrens-dermatology': ('medical', None, ''),
     },
 }
 # Existing physician/concern shortcuts create these published synthetic sections.
-CONCERN_LINK_THEMES = {key: (key, key, '') for key in ('acne', 'pigment', 'hair', 'medical', 'laser', 'aesthetic')}
+CONCERN_LINK_THEMES = {
+    'acne': ('acne', 'topical-tube', ''),
+    'pigment': ('pigment', 'cream-application', ''),
+    'hair': ('hair', 'scalp-exam', ''),
+    'medical': ('medical', 'moisturizer-hands', ''),
+    'laser': ('laser', None, ''),
+    'aesthetic': ('aesthetic', 'serum-dropper', ''),
+}
 
-EXTRA_STUDIES = {
-    'eczema': {
-        'key': 'eczema',
-        'title': 'Shelter in the Weather',
-        'alt': 'Carved green and blue wind strokes around an ochre rock arch and a quiet clearing.',
-        'src': '/__page-artwork/eczema-640.webp',
-        'srcset': ', '.join(f'/__page-artwork/eczema-{w}.webp {w}w' for w in (320, 480, 640, 700, 800, 960, 1280)),
-        'width': 1448,
-        'height': 1086,
+# Intentional text-and-icon notes for clinical states where no generic stock photo is appropriate.
+ICON_PLATE_NOTES = {
+    'fungal-and-other-skin-infections': {
+        'kicker': 'Diagnosis-led clinical care',
+        'note': 'Accurate identification before antifungal or targeted treatment.',
     },
-    'eruptions': {
-        'key': 'eruptions',
-        'title': 'Similar Form, Different Material',
-        'alt': 'Warm-chalk porcelain fold intertwined with ink-blue woven linen and a narrow ochre fabric edge.',
-        'src': '/__eruptions-artwork/640.webp',
-        'srcset': ', '.join(f'/__eruptions-artwork/{w}.webp {w}w' for w in (320, 480, 640, 700, 800, 960, 1280)),
-        'width': 1536,
-        'height': 1024,
-    },
-    'cystic': {
-        'key': 'cystic',
-        'title': 'The Narrow Bearing',
-        'alt': 'A dark faceted ceramic sculpture balanced on a slender ivory pointed arch.',
-        'src': '/__cystic-artwork/640.webp',
-        'srcset': ', '.join(f'/__cystic-artwork/{w}.webp {w}w' for w in (320, 480, 640, 700, 800, 960, 1280)),
-        'width': 1448,
-        'height': 1086,
+    'childrens-dermatology': {
+        'kicker': 'Family consultation',
+        'note': 'Gentle, age-appropriate skin, hair and scalp guidance.',
     },
 }
 
@@ -64,24 +55,20 @@ EXTRA_STUDIES = {
 def study_media(key):
     if not key or key == 'collection':
         return None
-    if key in EXTRA_STUDIES:
-        return dict(EXTRA_STUDIES[key])
-    image = editorial_image(key)
-    if image:
-        return {**image, 'width': 1200, 'height': 1500}
-    return None
+    return contextual_photo(key)
 
 
 def category_theme(kind, key):
     theme, study_key, companion = CATEGORY_THEMES.get(kind, {}).get(
-        key, CONCERN_LINK_THEMES.get(key, ('collection', 'collection', ''))
+        key, CONCERN_LINK_THEMES.get(key, ('collection', None, ''))
     )
     return {
         'key': theme,
-        'study_key': study_key,
+        'study_key': study_key or '',
         'companion_key': companion,
         'study': study_media(study_key),
         'companion': study_media(companion),
+        'icon_plate': ICON_PLATE_NOTES.get(key),
         'mapped': key in CATEGORY_THEMES.get(kind, {}) or key in CONCERN_LINK_THEMES,
     }
 
@@ -89,14 +76,14 @@ def category_theme(kind, key):
 ASSETS = {
     'exhibition': {
         'title': 'The Loom of Light',
-        'alt': 'Ivory silk pleats unfolding into dark threads on forest and rose cloth.',
+        'alt': '',
         'width': 1942,
         'height': 809,
         'widths': (320, 480, 640, 960, 1280, 1600, 1920),
     },
     'discovery': {
         'title': 'A Field of Possibilities',
-        'alt': 'Printed collage of wine contours, pigment veils, black filaments, woven paper, mineral planes and plum paper.',
+        'alt': '',
         'width': 1086,
         'height': 1448,
         'widths': (320, 480, 640, 700, 800, 960),

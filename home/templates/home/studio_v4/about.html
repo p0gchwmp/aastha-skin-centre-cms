@@ -1,4 +1,4 @@
-{% load wagtailcore_tags wagtailimages_tags editorial_studio %}
+{% load wagtailcore_tags wagtailimages_tags editorial_studio studio_v4_visual_pilots %}{% v8_visual as visual_pilots %}
 {% studio_physician as physician %}
 <header class="v4-about-cover v4-about-prospectus" data-v4-scene="X02">
   <div class="st-wrap{% if physician.photo %} has-portrait{% endif %}">
@@ -23,6 +23,12 @@
     <p class="v4-editorial-label">Our approach</p>
     <article class="st-prose">{% if complete_article.html %}{{ complete_article.html }}{% else %}{% include_block page.body %}{% endif %}</article>
   </section>
+{% endif %}
+{% if visual_pilots %}
+  {% v8_art 'exhibition' as art %}
+  <div class="v20-brand-transition st-wrap" aria-hidden="true">
+    <img src="{{ art.src }}" srcset="{{ art.srcset }}" sizes="(max-width: 700px) 92vw, 90vw" width="{{ art.width }}" height="{{ art.height }}" alt="" loading="lazy" decoding="async">
+  </div>
 {% endif %}
 {% if studio_support.steps %}
   <section class="v4-care-sequence v4-about-sequence st-wrap" aria-labelledby="about-sequence-title">

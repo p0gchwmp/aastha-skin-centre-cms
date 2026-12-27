@@ -39,19 +39,30 @@
   {% include "home/studio_v4/branches.html" with index=True %}
 {% endif %}
 
-<section class="st-visit-preparation v4-visit-preparation st-wrap" data-v4-scene="L03">
-  <h2>Before you travel</h2>
-  <div>
+<section class="st-visit-preparation v4-visit-preparation st-wrap" data-v4-scene="L03" aria-labelledby="before-travel-title">
+  <div class="v20-travel-guide">
+    <h2 id="before-travel-title">Before you travel</h2>
     <p>Contact reception to confirm your preferred branch, date and doctor availability.</p>
     {% if complete_clinic %}<p>Bring previous prescriptions and relevant reports. For a scheduled procedure, ask reception what preparation you need.</p>{% endif %}
+    <div class="v20-travel-actions">
+      <a class="st-button" href="/book-appointment/">Prepare a request{% include "home/studio_v4/icon.html" with icon='calendar' %}</a>
+      {% if settings.home.SiteSettings.primary_phone_digits %}<a class="st-text-link" href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">Call reception{% include "home/studio_v4/icon.html" with icon='phone' %}</a>{% endif %}
+      {% if settings.home.SiteSettings.whatsapp_url %}<a class="st-text-link" href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp{% include "home/studio_v4/icon.html" with icon='chat' %}</a>{% endif %}
+      {% if complete_clinic and complete_clinic.google_maps_url %}
+        <a class="st-text-link" href="{{ complete_clinic.google_maps_url }}" target="_blank" rel="noopener">Open directions{% include "home/studio_v4/icon.html" with icon='wayfinding' %}</a>
+      {% else %}
+        <a class="st-text-link" href="#jammu-clinics">Compare Jammu branches{% include "home/studio_v4/icon.html" with icon='pin' %}</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="v20-travel-checklist">
     <fieldset id="visit-checklist" data-visit-checklist>
       <legend>Your visit checklist</legend>
-      <label><input type="checkbox">I have chosen a branch.</label>
-      <label><input type="checkbox">I have confirmed availability with reception.</label>
-      <label><input type="checkbox">I have checked the directions.</label>
+      <label><input type="checkbox"><span>I have chosen a branch.</span></label>
+      <label><input type="checkbox"><span>I have confirmed availability with reception.</span></label>
+      <label><input type="checkbox"><span>I have checked the directions.</span></label>
       <p data-checklist-status role="status">Your checklist stays on this page.</p>
     </fieldset>
-    <a class="st-text-link" href="/book-appointment/">Prepare a request{% include "home/studio_v4/icon.html" with icon='calendar' %}</a>
   </div>
 </section>
 {% if complete_clinic %}

@@ -128,19 +128,9 @@
 
 /* Physician & Journal · mounted portrait, living contents and a real article sampler. */
 .v4 [data-premium-work="doctor"] .v4-physician-portrait { align-self: center; }
-.v4 [data-premium-work="doctor"] .v4-physician-portrait > img {
-  border: clamp(8px,1.4vw,20px) solid #e6d5be;
-  outline: 1px solid #877764;
-  background: #e6d5be;
-}
 .v4 [data-premium-work="doctor"] .v4-physician-portrait figcaption {
-  color: var(--st-wine);
-  border-block-end: 1px solid var(--st-line);
-  padding-block: 12px;
-}
-.v4 .v4-physician-contents a[aria-current="location"] {
-  box-shadow: inset 0 -3px var(--st-wine);
-  color: var(--st-wine);
+  color: #355046;
+  padding-block: 10px 2px;
 }
 .v4 [data-premium-work="journal"] { box-shadow: 0 5px 0 var(--st-paper), 0 7px 0 var(--st-line); }
 .v4 .v12-journal-sampler { border-block: 1px solid var(--st-line); margin-block: 16px 26px; }

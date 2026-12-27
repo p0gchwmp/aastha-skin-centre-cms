@@ -3,6 +3,7 @@ import re
 from django import template
 from home.complete_preview import studio_v4_release_enabled
 from home.studio_v4_cinematic import enabled, editorial_image
+from home.studio_v4_contextual_media import subject_photo
 from django.conf import settings
 
 register = template.Library()
@@ -56,7 +57,7 @@ def v5_cinematic(context):
 
 @register.simple_tag(takes_context=True)
 def v5_editorial(context, key):
-    return editorial_image(key) if enabled(context.get("request")) else None
+    return subject_photo(key) if enabled(context.get("request")) else None
 
 
 @register.simple_tag
@@ -81,7 +82,7 @@ def v5_cover(context):
     if not page or page.slug == 'post-acne-dark-marks':
         return None
     from .editorial_studio_v4 import v4_topic
-    image = editorial_image(v4_topic(page)['key'])
+    image = subject_photo(v4_topic(page)['key'])
     if image:
         image['sizes'] = '(max-width: 700px) 90vw, ' + ('48vw' if family == 'journal' else '42vw')
     return image

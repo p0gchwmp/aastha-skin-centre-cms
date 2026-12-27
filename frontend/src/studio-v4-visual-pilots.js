@@ -13,6 +13,7 @@ export async function mountVisualPilots(root, canMove) {
   const dialogImage = dialog?.querySelector('img');
   const button = medical?.querySelector('[data-v8-detail]');
   const studyStage = discovery?.querySelector('[data-v9-study-stage]');
+  const collectionPlate = discovery?.querySelector('[data-v20-collection-plate]');
   const study = discovery?.querySelector('[data-v9-study]');
   const companion = discovery?.querySelector('[data-v9-companion]');
   const targets = hosts.flatMap(h => [...h.querySelectorAll('img')]);
@@ -77,6 +78,7 @@ export async function mountVisualPilots(root, canMove) {
     artReady = false;
     settle();
     if (key === 'collection' || !state.study) {
+      if (collectionPlate) collectionPlate.hidden = false;
       if (studyStage) { studyStage.hidden = true; delete studyStage.dataset.hasCompanion; }
       if (study) study.hidden = true;
       if (companion) companion.hidden = true;
@@ -88,11 +90,13 @@ export async function mountVisualPilots(root, canMove) {
     discovery.dataset.artPending = '';
     Promise.all([load(state.study), load(state.companion)]).then(() => {
       if (disposed || token !== artToken) return;
+      if (collectionPlate) collectionPlate.hidden = true;
       if (study) {
         study.sizes = '(max-width: 700px) 90vw, 34vw';
         study.srcset = state.study.srcset;
         study.src = state.study.src;
         study.alt = state.study.alt;
+        study.style.objectPosition = state.study.pos || '50% 50%';
         study.hidden = false;
       }
       if (companion) {
@@ -126,6 +130,7 @@ export async function mountVisualPilots(root, canMove) {
       if (!disposed && token === artToken) {
         artReady = true;
         delete discovery.dataset.artPending;
+        if (collectionPlate) collectionPlate.hidden = false;
         if (studyStage) { studyStage.hidden = true; delete studyStage.dataset.hasCompanion; }
         if (study) study.hidden = true;
         if (companion) companion.hidden = true;
