@@ -19,9 +19,9 @@ CATEGORY_THEMES = {
     },
     'conditions': {
         'acne-pimples-and-scars': ('acne', 'acne-face', ''),
-        'pigmentation-and-colour-changes': ('pigment', 'cream-application', ''),
+        'pigmentation-and-colour-changes': ('pigment', 'pigmentation-face', ''),
         'itching-allergy-and-inflammatory-rashes': ('medical', 'moisturizer-hands', ''),
-        'fungal-and-other-skin-infections': ('medical', 'fungal-microbiology', ''),
+        'fungal-and-other-skin-infections': ('medical', 'skin-dermatoscopy-consult', ''),
         'hair-scalp-and-unwanted-hair': ('hair', 'hair-fall-comb', ''),
         'moles-growths-nails-and-minor-procedures': ('medical', 'skin-exam', ''),
         'scars-texture-and-skin-quality': ('aesthetic', 'skin-texture-natural', ''),
@@ -31,11 +31,11 @@ CATEGORY_THEMES = {
 # Existing physician/concern shortcuts create these published synthetic sections.
 CONCERN_LINK_THEMES = {
     'acne': ('acne', 'acne-face', ''),
-    'pigment': ('pigment', 'cream-application', ''),
-    'hair': ('hair', 'scalp-exam', ''),
+    'pigment': ('pigment', 'pigmentation-face', ''),
+    'hair': ('hair', 'hair-fall-comb', ''),
     'medical': ('medical', 'moisturizer-hands', ''),
     'laser': ('laser', 'laser-handpiece', ''),
-    'aesthetic': ('aesthetic', 'chemical-peel-brush', ''),
+    'aesthetic': ('aesthetic', 'botulinum-aesthetic', ''),
 }
 
 # Fallback notes only when private-review contextual media is disabled.

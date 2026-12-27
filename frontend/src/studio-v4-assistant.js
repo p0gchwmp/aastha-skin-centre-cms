@@ -92,6 +92,23 @@ function esc(value) {
     .replace(/"/g, '&quot;');
 }
 
+const GROUP_LABELS = {
+  acne: 'Acne & scar care',
+  pigment: 'Pigmentation & sun care',
+  hair: 'Hair & scalp care',
+  laser: 'Laser & light dermatology',
+  aesthetic: 'Aesthetic dermatology',
+  medical: 'Medical dermatology',
+};
+
+function cleanSummary(summary, group) {
+  const text = String(summary || '').trim();
+  if (!text || /^Dermatologist-led assessment and personalised care for /i.test(text)) {
+    return GROUP_LABELS[group] || 'Published dermatology guide';
+  }
+  return text;
+}
+
 function getPageChapters() {
   const article = document.querySelector('#published-guide article, main article');
   if (!article) return [];
@@ -294,9 +311,10 @@ export function mountDermaDewAssistant(root) {
     const { line, chips } = buildContextConfig();
     if (contextLine) contextLine.textContent = line;
     chipsWrap.innerHTML = chips
+      .slice(0, 6)
       .map(
         c =>
-          `<button type="button" class="v21-dew-chip" data-dew-chip="${esc(c.id)}" aria-pressed="${
+          `<button type="button" role="tab" class="v22-dew-tab" data-dew-chip="${esc(c.id)}" aria-selected="${
             c.id === selectedId ? 'true' : 'false'
           }">${esc(c.label)}</button>`
       )
@@ -469,7 +487,7 @@ export function mountDermaDewAssistant(root) {
     pose('idle');
     const featuredTreatments = data.treatments
       .filter(t => ['acne-treatment', 'hair-fall-treatment', 'melasma-treatment', 'laser-hair-reduction', 'hydrafacial-medifacial', 'paediatric-dermatology'].includes(t.slug))
-      .map(t => ({ title: t.shortTitle, meta: t.summary, url: t.url }));
+      .map(t => ({ title: t.shortTitle, meta: cleanSummary(t.summary, t.group), url: t.url }));
     resultsWrap.innerHTML = `
       <div class="v21-dew-section">
         <h3>Popular starting points</h3>
@@ -511,7 +529,7 @@ export function mountDermaDewAssistant(root) {
       resultsWrap.innerHTML = `
         <div class="v21-dew-section">
           <h3>Key treatment guides (${data.treatments.length} total)</h3>
-          ${cardList(picks.map(t => ({ title: t.shortTitle, meta: t.summary, url: t.url })))}
+          ${cardList(picks.map(t => ({ title: t.shortTitle, meta: cleanSummary(t.summary, t.group), url: t.url })))}
           <p class="v21-dew-note"><a href="/treatments/">Open the full 52-guide treatment directory &rarr;</a></p>
         </div>`;
     } else if (viewId === 'related') {
@@ -523,7 +541,7 @@ export function mountDermaDewAssistant(root) {
       resultsWrap.innerHTML = `
         <div class="v21-dew-section">
           <h3>Related published guides</h3>
-          ${cardList(related.map(t => ({ title: t.shortTitle, meta: t.summary, url: t.url })))}
+          ${cardList(related.map(t => ({ title: t.shortTitle, meta: cleanSummary(t.summary, t.group), url: t.url })))}
         </div>`;
     } else if (viewId === 'clinics') {
       pose('clinics');
@@ -628,7 +646,7 @@ export function mountDermaDewAssistant(root) {
       html += `<div class="v21-dew-section"><h3>Published treatment guides (${matchedTreatments.length})</h3>${cardList(
         matchedTreatments.map(({ item }) => ({
           title: item.shortTitle,
-          meta: item.summary,
+          meta: cleanSummary(item.summary, item.group),
           url: item.url,
         }))
       )}</div>`;

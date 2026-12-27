@@ -2014,3 +2014,734 @@
   .v4 .v21-dew-sheet,
   .v4 .v21-dew-backdrop { display: none !important; }
 }
+
+
+/* ==========================================================================
+   V22 Phase 4 Visual Finishing:
+   1. Homepage Treatment Collection (art-directed crops, clean cards, no dev labels)
+   2. Derma Dew Restrained Editorial Concierge (hairline directory, motif mark)
+   3. Visit -> FAQ -> Consultation visual surface cadence & aligned inner grid
+   4. Consultation CTA vertical layout & icon-to-label alignment sitewide
+   5. Utility bar surgical vertical alignment
+   ========================================================================== */
+
+/* --- Screenshot 5: Utility Bar Vertical Alignment & Masthead Grid Parity --- */
+.v4 .v22-utility-strip {
+  width: 100%;
+  background: var(--v21-ivory);
+  border-bottom: 1px solid var(--v21-rule);
+}
+.v4 .st-utility-bar,
+.v4 .st-utility-bar:has(.v21-dew-utility),
+.v4 .st-utility-bar:has(.v4-guide) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  min-height: 52px;
+  padding-block: 6px;
+  border-bottom: 0;
+}
+.v4 .v22-utility-left {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  min-width: 0;
+}
+.v4 .v22-utility-place {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin: 0;
+  font-size: .82rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--v21-ink-muted);
+}
+.v4 .st-utility-bar [data-st-pause] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--v21-charcoal);
+  font-size: .82rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.v4 .st-utility-bar [data-st-pause]:hover,
+.v4 .st-utility-bar [data-st-pause]:focus-visible {
+  background: var(--v21-alabaster);
+  border-color: var(--v21-rule);
+}
+.v4 .st-utility-bar [data-st-pause] svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  display: block;
+}
+.v4 .v21-dew-utility {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+}
+.v4 .v22-dew-bar-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--v21-rule-strong);
+  border-radius: 999px;
+  background: var(--v21-card);
+  color: var(--v21-charcoal);
+  font-size: .82rem;
+  font-weight: 650;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.v4 .v22-dew-bar-trigger:hover,
+.v4 .v22-dew-bar-trigger:focus-visible {
+  background: var(--v21-burgundy);
+  border-color: var(--v21-burgundy);
+  color: #fffaf3;
+}
+.v4 .v22-dew-motif {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+@media (max-width: 700px) {
+  .v4 .v22-utility-place { display: none; }
+  .v4 .st-utility-bar { min-height: 48px; }
+}
+
+/* --- Screenshot 1: Homepage Treatment Collection (Art-Directed Crops & Clean Cards) --- */
+.v4 #treatment-collection.v22-collection,
+.v4 #treatment-collection.v22-collection.v5-collection {
+  background: var(--v21-stone);
+  color: var(--v21-charcoal);
+  border-block: 1px solid var(--v21-rule);
+  padding-block: clamp(36px, 5vw, 72px);
+}
+.v4 #treatment-collection.v22-collection .st-section-intro :is(h2, a, button) {
+  color: var(--v21-charcoal);
+}
+.v4 #treatment-collection.v22-collection .st-section-intro button {
+  border-color: var(--v21-rule-strong);
+}
+.v4 #treatment-collection.v22-collection .v5-art-note {
+  color: var(--v21-ink-muted);
+}
+.v4 .v22-collection .st-section-intro {
+  align-items: end;
+  margin-block-end: clamp(20px, 3vw, 32px);
+}
+.v4 .v22-collection .st-section-intro h2 {
+  color: var(--v21-charcoal);
+  margin: 6px 0 0;
+}
+.v4 .v22-collection .st-section-intro p { color: var(--v21-ink-muted); }
+.v4 .v22-collection-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  margin-top: 10px;
+}
+.v4 .v22-collection .v14-sheet-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 18px;
+}
+.v4 .v22-collection .v14-sheet-index button {
+  flex: 1 1 130px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--v21-rule);
+  border-radius: 3px;
+  background: var(--v21-card);
+  color: var(--v21-charcoal);
+  font: 600 .8rem/1.2 var(--st-body);
+}
+.v4 .v22-collection .v14-sheet-index button[aria-current="true"] {
+  background: var(--v21-charcoal);
+  border-color: var(--v21-charcoal);
+  color: #fffaf3;
+  box-shadow: inset 0 -3px var(--v21-burgundy);
+}
+.v4 #treatment-collection.v22-collection.is-cinematic-active .st-folio-scroll {
+  height: calc(min(84svh, 820px) + 520px);
+}
+.v4 #treatment-collection.v22-collection.is-cinematic-active .st-folio-stage {
+  height: auto;
+  min-height: 0;
+  top: 86px;
+  padding-block: 10px 14px;
+  align-items: start;
+}
+.v4 #treatment-collection.v22-collection.is-cinematic-active .v4-sheet > .v5-editorial,
+.v4 #treatment-collection.v22-collection.is-cinematic-active .v4-sheet > .v5-editorial img {
+  aspect-ratio: 16 / 10;
+}
+.v4 #treatment-collection.v22-collection.is-cinematic-active .v4-sheet h3 {
+  min-height: 70px;
+}
+.v4 .v22-collection .st-folio-sheets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+  align-items: stretch;
+}
+.v4 .v22-collection .v4-sheet {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  background: var(--v21-card);
+  border: 1px solid var(--v21-rule);
+  border-radius: 2px;
+  box-shadow: 0 10px 24px #1e232210;
+  overflow: hidden;
+}
+.v4 .v22-collection .v4-sheet-index {
+  padding: 10px 16px;
+  min-height: 38px;
+  border-bottom: 1px solid #ebe4d7;
+  background: var(--v21-alabaster);
+}
+.v4 .v22-collection .v4-sheet-index span {
+  font-size: .73rem;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--v21-burgundy);
+}
+.v4 .v22-collection .v4-sheet > .v5-editorial {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--v21-alabaster);
+}
+.v4 .v22-collection .v4-sheet > .v5-editorial img,
+.v4 .v22-collection.is-cinematic-active .v4-sheet > .v5-editorial img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: none;
+  object-fit: cover;
+}
+/* Art-directed focal points for each of the 6 treatment pathway cards */
+.v4 .v22-collection .v4-subject--acne .v5-editorial img { object-position: 50% 18% !important; }
+.v4 .v22-collection .v4-subject--pigment .v5-editorial img { object-position: 50% 20% !important; }
+.v4 .v22-collection .v4-subject--hair .v5-editorial img { object-position: 50% 44% !important; }
+.v4 .v22-collection .v4-subject--medical .v5-editorial img { object-position: 50% 54% !important; }
+.v4 .v22-collection .v4-subject--laser .v5-editorial img { object-position: 50% 42% !important; }
+.v4 .v22-collection .v4-subject--aesthetic .v5-editorial img { object-position: 50% 26% !important; }
+
+.v4 .v22-collection .v4-sheet h3,
+.v4 .v22-collection.is-cinematic-active .v4-sheet h3 {
+  margin: 0;
+  padding: 0;
+  min-height: 82px;
+  border-top: 1px solid #ebe4d7;
+  display: flex;
+  align-items: stretch;
+  font-size: clamp(1.08rem, 1.32vw, 1.32rem);
+  line-height: 1.24;
+}
+.v4 .v22-collection .v4-sheet h3 a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px;
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+  padding: 15px 16px;
+  color: var(--v21-charcoal);
+  text-decoration: none;
+}
+.v4 .v22-collection .v4-sheet h3 a:hover { background: var(--v21-alabaster); color: var(--v21-burgundy); }
+.v4 .v22-collection .v4-sheet h3 a svg { width: 17px; height: 17px; margin-top: 3px; justify-self: end; color: var(--v21-burgundy); }
+
+.v4 .v22-collection .v14-collection-sequence {
+  background: var(--v21-card);
+  border: 1px solid var(--v21-rule);
+  border-radius: 3px;
+  padding: 4px 14px;
+  margin-top: 14px;
+  color: var(--v21-charcoal);
+}
+.v4 .v22-collection .v14-sequence-caption {
+  color: var(--v21-ink-muted);
+  font-size: .76rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.v4 .v22-collection .v14-sequence-steps button {
+  color: var(--v21-charcoal);
+  border-bottom-color: transparent;
+}
+.v4 .v22-collection .v14-sequence-steps button[aria-pressed="true"] {
+  background: var(--v21-alabaster);
+  border-bottom-color: var(--v21-burgundy);
+  color: var(--v21-burgundy);
+}
+@media (max-width: 1100px) {
+  .v4 .v22-collection .st-folio-sheets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .v4 .v22-collection .st-folio-sheets { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* --- Screenshot 3 & 4: Visit -> FAQ -> Consultation Cadence & Vertical CTA Stack --- */
+.v4 .v22-faq-band.v21-full-band {
+  display: block;
+  background: #fcfbf8;
+  border-block: 1px solid var(--v21-rule);
+  padding-block: clamp(32px, 4.6vw, 60px);
+  padding-inline: 0;
+  margin-block: 0;
+}
+.v4 .v22-faq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  align-items: start;
+  gap: clamp(24px, 5vw, 72px);
+}
+.v4 .v22-faq-lead h2 {
+  margin: 6px 0 10px;
+  font-size: clamp(1.9rem, 3.1vw, 2.75rem);
+  line-height: 1.06;
+  color: var(--v21-charcoal);
+}
+.v4 .v22-faq-lead p:not(.v4-editorial-label) {
+  margin: 0;
+  max-width: 36ch;
+  font-size: .94rem;
+  line-height: 1.6;
+  color: var(--v21-ink-muted);
+}
+.v4 .v22-faq-items {
+  border-top: 1px solid var(--v21-rule);
+}
+.v4 .v22-faq-items details {
+  border-bottom: 1px solid var(--v21-rule);
+  padding: 0;
+  margin: 0;
+}
+.v4 .v22-faq-items summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 58px;
+  padding: 14px 4px;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--v21-charcoal);
+  cursor: pointer;
+}
+.v4 .v22-faq-items details p {
+  margin: 0;
+  padding: 0 4px 16px;
+  max-width: 60ch;
+  font-size: .92rem;
+  line-height: 1.62;
+  color: var(--v21-ink-muted);
+}
+
+/* Closing Consultation CTA Band — Deep Editorial Burgundy Contrast & Clean Vertical Stack */
+.v4 .v4-consultation-close.v22-cta-band.v21-full-band {
+  display: block;
+  background: #582035;
+  color: #faf7f1;
+  border-block-start: 1px solid #441628;
+  padding-block: clamp(38px, 5.2vw, 72px);
+  padding-inline: 0;
+  margin-block: 0;
+}
+.v4 .v4-consultation-close.v22-cta-band .v21-close-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  align-items: start;
+  gap: clamp(24px, 5vw, 72px);
+}
+.v4 .v4-consultation-close.v22-cta-band.v21-full-band .v4-editorial-label {
+  color: #ebd4dc;
+}
+.v4 .v4-consultation-close.v22-cta-band.v21-full-band h2 {
+  color: #faf7f1;
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  line-height: 1.04;
+  max-width: 12ch;
+  margin: 8px 0 0;
+}
+.v4 .v22-close-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  min-width: 0;
+}
+.v4 .v4-consultation-close.v22-cta-band.v21-full-band :is(p, .v22-close-copy) {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 1.02rem;
+  line-height: 1.62;
+  color: #f6efeb;
+}
+.v4 .v22-close-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 2px 0 0;
+}
+.v4 .v4-consultation-close.v22-cta-band.v21-full-band .st-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 24px;
+  background: #faf7f1;
+  border-color: #faf7f1;
+  color: #1e2322;
+  font-weight: 700;
+}
+.v4 .v4-consultation-close.v22-cta-band.v21-full-band .st-button:hover,
+.v4 .v4-consultation-close.v22-cta-band.v21-full-band .st-button:focus-visible {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #582035;
+}
+.v4 .v22-close-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin: 0;
+}
+.v4 .v4-consultation-close.v22-cta-band.v21-full-band .v22-close-secondary a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #faf7f1;
+  font-size: .92rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: underline;
+  text-underline-offset: .28em;
+  text-decoration-color: #e6c6d080;
+}
+.v4 .v4-consultation-close.v22-cta-band.v21-full-band .v22-close-secondary a:hover {
+  color: #ffffff;
+  text-decoration-color: #ffffff;
+}
+.v4 .v4-consultation-close.v22-cta-band.v21-full-band .v22-close-secondary svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  display: block;
+}
+.v4 .v4-consultation-close.v22-cta-band.v21-full-band :is(.st-note, .v22-close-note) {
+  margin: 0;
+  font-size: .84rem;
+  color: #ebd8de;
+}
+
+/* Sitewide icon-to-label alignment polish across all CTA & action groups */
+.v4 .st-text-link,
+.v4 .st-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.25;
+}
+.v4 .st-text-link svg,
+.v4 .st-button svg {
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+.v4 .st-actions,
+.v4 .v20-travel-actions,
+.v4 .v18-home-physician-actions,
+.v4 .v3-visit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+
+@media (max-width: 900px) {
+  .v4 .v22-faq-grid,
+  .v4 .v4-consultation-close.v22-cta-band .v21-close-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+/* --- Screenshot 2: Derma Dew Restrained Editorial Concierge --- */
+.v4 .v22-dew-fab {
+  right: 22px;
+  bottom: 24px;
+  min-height: 46px;
+  padding: 6px 16px 6px 10px;
+  border: 1px solid #3c4442;
+  border-radius: 999px;
+  background: #1d2322;
+  color: #faf7f1;
+  box-shadow: 0 10px 26px #1419182b;
+}
+.v4 .v22-dew-fab:hover,
+.v4 .v22-dew-fab:focus-visible {
+  background: var(--v21-burgundy);
+  border-color: var(--v21-burgundy);
+}
+.v4 .v22-dew-fab-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffffff14;
+  color: #f3eae6;
+  flex: 0 0 30px;
+}
+.v4 .v22-dew-drawer {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 94vw);
+  max-width: 100vw;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: 0;
+  border: 0;
+  border-left: 1px solid var(--v21-rule);
+  box-shadow: -12px 0 42px #14191826;
+  background: var(--v21-ivory);
+  transform: translateX(22px);
+}
+.v4 .v22-dew-drawer > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.v4 .v22-dew-title-group { min-width: 0; flex: 1 1 auto; }
+.v4 .v22-dew-drawer.is-open { transform: none; }
+@media (max-width: 768px) {
+  .v4 .v22-dew-fab {
+    right: 12px;
+    bottom: 76px;
+    min-height: 44px;
+    padding: 5px 13px 5px 8px;
+  }
+  .v4 .v22-dew-drawer {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: min(86dvh, 720px);
+    border-left: 0;
+    border-top: 1px solid var(--v21-rule);
+    border-radius: 16px 16px 0 0;
+    transform: translateY(24px);
+  }
+}
+
+.v4 .v22-dew-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 22px 16px;
+  background: var(--v21-alabaster);
+  border-bottom: 1px solid var(--v21-rule);
+}
+.v4 .v22-dew-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.v4 .v22-dew-emblem {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--v21-card);
+  border: 1px solid var(--v21-rule);
+}
+.v4 .v22-dew-title-group h2 {
+  margin: 2px 0 4px;
+  font: 650 1.28rem/1.15 var(--st-display);
+  letter-spacing: -.02em;
+  color: var(--v21-charcoal);
+}
+.v4 .v22-dew-close {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--v21-charcoal);
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.v4 .v22-dew-close:hover,
+.v4 .v22-dew-close:focus-visible {
+  background: var(--v21-stone);
+  border-color: var(--v21-rule);
+}
+
+.v4 .v22-dew-controls {
+  padding: 14px 22px 0;
+  background: var(--v21-ivory);
+  border-bottom: 1px solid var(--v21-rule);
+}
+.v4 .v22-dew-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 1.5px solid var(--v21-rule-strong);
+  background: transparent;
+  padding: 2px 0;
+  margin: 0;
+}
+.v4 .v22-dew-search:focus-within { border-bottom-color: var(--v21-burgundy); }
+.v4 .v22-dew-search-icon {
+  display: grid;
+  place-items: center;
+  color: var(--v21-ink-muted);
+  flex: 0 0 18px;
+}
+.v4 .v22-dew-search-icon svg { width: 16px; height: 16px; }
+.v4 .v22-dew-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  margin: 0;
+  padding: 0 2px;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent;
+  color: var(--v21-charcoal);
+  font-size: .92rem;
+  outline: none;
+}
+.v4 .v22-dew-search input::-webkit-search-cancel-button { display: none; }
+.v4 .v22-dew-go {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--v21-burgundy);
+  cursor: pointer;
+}
+.v4 .v22-dew-go:hover,
+.v4 .v22-dew-go:focus-visible { background: var(--v21-alabaster); }
+.v4 .v22-dew-go svg { width: 16px; height: 16px; }
+
+/* Hairline horizontal text tabs — replaces noisy rounded pill cloud */
+.v4 .v22-dew-tabs {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-top: 8px;
+}
+.v4 .v22-dew-tabs::-webkit-scrollbar { display: none; }
+.v4 .v22-dew-tab {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 8px 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--v21-ink-muted);
+  font-size: .8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+.v4 .v22-dew-tab:hover { color: var(--v21-charcoal); }
+.v4 .v22-dew-tab[aria-selected="true"] {
+  color: var(--v21-burgundy);
+  border-bottom-color: var(--v21-burgundy);
+  font-weight: 700;
+}
+
+/* Editorial Directory List inside Concierge — Hairline rows, zero boxed card noise */
+.v4 .v22-dew-body {
+  padding: 18px 22px 22px;
+}
+.v4 .v22-dew-drawer .v21-dew-section h3 {
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--v21-ink-muted);
+  margin: 0 0 8px;
+}
+.v4 .v22-dew-drawer .v21-dew-list {
+  gap: 0;
+  border-top: 1px solid #e5ddd0;
+}
+.v4 .v22-dew-drawer .v21-dew-item {
+  border: 0;
+  border-bottom: 1px solid #e5ddd0;
+  border-radius: 0;
+  background: transparent;
+  padding: 12px 4px;
+  min-height: 52px;
+}
+.v4 .v22-dew-drawer .v21-dew-item:hover,
+.v4 .v22-dew-drawer .v21-dew-item:focus-visible {
+  background: var(--v21-alabaster);
+  padding-inline: 10px;
+}
+.v4 .v22-dew-drawer .v21-dew-card,
+.v4 .v22-dew-drawer .v21-dew-clinic {
+  border-radius: 4px;
+  background: var(--v21-card);
+  border: 1px solid var(--v21-rule);
+}
+.v4 .v22-dew-footer {
+  padding: 14px 22px 16px;
+  background: var(--v21-alabaster);
+  border-top: 1px solid var(--v21-rule);
+}
+
+/* Ensure bespoke 4:3 educational diagrams never get cropped awkwardly in hero or directory frames */
+.v4 .v4-reading-cover .v21-reading-grid > .v5-editorial img[src*="/edu-"],
+.v4 .v8-discovery-window img[src*="/edu-"] {
+  object-fit: contain;
+  background: #f5efe5;
+}

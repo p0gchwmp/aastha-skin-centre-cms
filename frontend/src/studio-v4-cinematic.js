@@ -88,7 +88,7 @@ export async function mountCinematicCollection(scene, root, canMove) {
     if (sequence) sequence.hidden = !active;
     phaseIndex = -1;
     control.setAttribute('aria-pressed', String(paused));
-    label.textContent = paused ? 'Resume collection motion' : 'Pause collection motion';
+    label.textContent = paused ? 'Use interactive view' : 'Show flat grid';
     if (!active || disposed) return;
 
     scene.classList.add('is-cinematic-active');

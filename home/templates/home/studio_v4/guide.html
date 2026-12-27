@@ -8,50 +8,62 @@
      data-page-slug="{% if page %}{{ page.slug }}{% endif %}"
      data-clinic-slug="{% if complete_clinic %}{{ complete_clinic.slug }}{% endif %}"
      data-index-url="/__derma-dew/index.json">
-  <button type="button" id="aastha-guide" class="v4-guide-trigger v21-dew-bar-trigger" data-dew-open aria-haspopup="dialog" aria-expanded="false" aria-controls="derma-dew-dialog">
-    <span class="v21-dew-mini" aria-hidden="true"><img src="{% static 'images/studio-v4-avatar/guide.webp' %}" alt="" width="24" height="24"></span>
+  <button type="button" id="aastha-guide" class="v4-guide-trigger v22-dew-bar-trigger" data-dew-open aria-haspopup="dialog" aria-expanded="false" aria-controls="derma-dew-dialog">
+    <svg class="v22-dew-motif" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+      <path d="M12 2.8C12 2.8 5.8 10.1 5.8 14.7C5.8 18.2 8.6 21 12 21C15.4 21 18.2 18.2 18.2 14.7C18.2 10.1 12 2.8 12 2.8Z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+      <path d="M9.4 14.6C9.5 16.5 10.7 17.7 12.2 17.9" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+    </svg>
     <span>Ask Derma Dew</span>
   </button>
 
-  <button type="button" class="v21-dew-fab" data-dew-open aria-haspopup="dialog" aria-expanded="false" aria-controls="derma-dew-dialog" aria-label="Open Derma Dew site guide">
-    <span class="v21-dew-fab-avatar" aria-hidden="true"><img src="{% static 'images/studio-v4-avatar/guide.webp' %}" alt="" width="38" height="38"></span>
-    <span class="v21-dew-fab-text"><strong>Derma Dew</strong><small>Site guide</small></span>
+  <button type="button" class="v21-dew-fab v22-dew-fab" data-dew-open aria-haspopup="dialog" aria-expanded="false" aria-controls="derma-dew-dialog" aria-label="Open Derma Dew website concierge">
+    <span class="v22-dew-fab-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" focusable="false">
+        <path d="M12 2.8C12 2.8 5.8 10.1 5.8 14.7C5.8 18.2 8.6 21 12 21C15.4 21 18.2 18.2 18.2 14.7C18.2 10.1 12 2.8 12 2.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M9.4 14.6C9.5 16.5 10.7 17.7 12.2 17.9" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <span class="v21-dew-fab-text"><strong>Derma Dew</strong><small>Concierge</small></span>
   </button>
 
   <div class="v21-dew-backdrop" data-dew-backdrop hidden></div>
-  <section id="derma-dew-dialog" class="v21-dew-sheet" data-dew-sheet role="dialog" aria-modal="true" aria-labelledby="derma-dew-heading" hidden>
-    <header class="v21-dew-header">
-      <div class="v21-dew-identity">
-        <div class="v21-dew-portrait v4-guide-portrait" data-dew-portrait aria-hidden="true" style="--guide-poster: url('{% static 'images/studio-v4-avatar/guide.webp' %}')">
-          <template data-dew-rig>{% include "home/studio_v4/avatar-rig.html" with avatar_key="guide" body_path="images/studio-v4-avatar/dew.webp" ink="#214c3d" blush="#a8665d" fin="#739b83" face_y="4.5" eye_rx="5.9" eye_ry="7.3" %}</template>
-        </div>
-        <div>
-          <p class="v21-dew-kicker">Aastha Website Guide</p>
+  <section id="derma-dew-dialog" class="v21-dew-sheet v22-dew-drawer" data-dew-sheet role="dialog" aria-modal="true" aria-labelledby="derma-dew-heading" hidden>
+    <header class="v22-dew-header">
+      <div class="v22-dew-identity">
+        <span class="v22-dew-emblem" data-dew-portrait aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" focusable="false">
+            <path d="M18 4.5C18 4.5 9.2 14.8 9.2 21.4C9.2 26.4 13.1 30.5 18 30.5C22.9 30.5 26.8 26.4 26.8 21.4C26.8 14.8 18 4.5 18 4.5Z" fill="#ece4d7" stroke="#173b32" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M14.2 21.2C14.4 24 16.1 25.8 18.4 26.1" fill="none" stroke="#6a253d" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div class="v22-dew-title-group">
+          <p class="v21-dew-kicker">Aastha Website Concierge</p>
           <h2 id="derma-dew-heading">Derma Dew</h2>
-          <p class="v21-dew-sub" data-dew-context-line>Find published guides, doctor info, clinics &amp; visit preparation.</p>
+          <p class="v21-dew-sub" data-dew-context-line>Published guides, clinics, doctor info &amp; visit preparation.</p>
         </div>
       </div>
-      <button type="button" class="v21-dew-close" data-dew-close aria-label="Close Derma Dew">
+      <button type="button" class="v22-dew-close" data-dew-close aria-label="Close Derma Dew">
         <span aria-hidden="true">&times;</span>
       </button>
     </header>
 
-    <div class="v21-dew-search-bar">
-      <form data-dew-form role="search" aria-label="Search Aastha guides and clinic info">
+    <div class="v22-dew-controls">
+      <form class="v22-dew-search" data-dew-form role="search" aria-label="Search Aastha guides and clinic info">
+        <span class="v22-dew-search-icon" aria-hidden="true">{% include "home/studio_v4/icon.html" with icon='search' %}</span>
         <label class="v21-sr-only" for="derma-dew-input">Search concerns, treatments, fees, timings or clinics</label>
-        <input id="derma-dew-input" data-dew-input type="search" autocomplete="off" placeholder="Search acne, hair fall, HIFU, fees, timings, clinics…">
+        <input id="derma-dew-input" data-dew-input type="search" autocomplete="off" placeholder="Search concerns, treatments, fees, clinics…">
         <button type="button" class="v21-dew-clear" data-dew-clear hidden aria-label="Clear search">&times;</button>
-        <button type="submit" class="v21-dew-submit" aria-label="Search">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
+        <button type="submit" class="v22-dew-go" aria-label="Search">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
       </form>
-      <div class="v21-dew-chips" data-dew-chips role="group" aria-label="Suggested actions for this page"></div>
+      <div class="v22-dew-tabs" data-dew-chips role="tablist" aria-label="Guide sections"></div>
     </div>
 
-    <div class="v21-dew-body" data-dew-body tabindex="-1">
+    <div class="v21-dew-body v22-dew-body" data-dew-body tabindex="-1">
       <div class="v21-dew-live" data-dew-results aria-live="polite"></div>
     </div>
 
-    <footer class="v21-dew-footer">
-      <p class="v21-dew-guardrail">Website guide only — cannot diagnose, prescribe, assess suitability, accept photos, or confirm appointments. Do not share private medical notes here.</p>
+    <footer class="v22-dew-footer">
+      <p class="v21-dew-guardrail">Website guide only — cannot diagnose, prescribe, assess suitability, accept photos, or confirm appointments. Do not enter private medical details here.</p>
       <div class="v21-dew-footer-actions">
         <a class="st-button v21-dew-cta" href="/book-appointment/">Request a consultation</a>
         <a class="st-text-link" href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits|default:'7006613362' }}">Call reception</a>

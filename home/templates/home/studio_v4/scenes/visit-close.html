@@ -1,2 +1,34 @@
 {% load static wagtailcore_tags wagtailimages_tags editorial_studio editorial_studio_v4 %}
-<section data-v4-scene="H12" class="st-faq st-wrap" id="before-your-visit"><h2>Before <br>you visit.</h2><div><details><summary>Is a request a confirmed appointment?{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary><p>Reception confirms the branch, date and time with you. A prepared WhatsApp message needs to be reviewed and sent in WhatsApp.</p></details><details><summary>Which branch should I choose?{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary><p>Choose the branch that is convenient for you. Please confirm same-day doctor availability before travelling. <a href="/locations/">Compare the Jammu clinics</a>.</p></details><details><summary>How do I start?{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary><p><a href="/book-appointment/">Prepare a consultation request</a>, call reception or message the clinic on WhatsApp.</p></details></div></section><section class="v4-consultation-close v21-full-band" aria-labelledby="v4-next-conversation"><div class="st-wrap v21-close-grid"><h2 id="v4-next-conversation">Arrange your consultation.</h2><div><p>Choose a branch and prepare your request. Reception confirms the branch, date and time with you.</p><a class="st-button" href="/book-appointment/">Request a consultation{% include "home/studio_v4/icon.html" with icon='calendar' %}</a><nav aria-label="Speak to reception"><a href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">Call reception{% include "home/studio_v4/icon.html" with icon='phone' %}</a><a href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp reception{% include "home/studio_v4/icon.html" with icon='chat' %}</a></nav><p class="st-note">A request is not a confirmed appointment.</p></div></div></section>
+<section data-v4-scene="H12" class="st-faq v22-faq-band v21-full-band" id="before-your-visit" aria-labelledby="before-visit-heading">
+  <div class="st-wrap v22-faq-grid">
+    <div class="v22-faq-lead">
+      <p class="v4-editorial-label">Visit Essentials</p>
+      <h2 id="before-visit-heading">Before you visit.</h2>
+      <p>Key practical details about requesting a consultation and choosing a Jammu branch.</p>
+    </div>
+    <div class="v22-faq-items">
+      <details><summary>Is a request a confirmed appointment?{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary><p>Reception confirms the branch, date and time with you. A prepared WhatsApp message needs to be reviewed and sent in WhatsApp.</p></details>
+      <details><summary>Which branch should I choose?{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary><p>Choose the branch that is convenient for you. Please confirm same-day doctor availability before travelling. <a href="/locations/">Compare the Jammu clinics</a>.</p></details>
+      <details><summary>How do I start?{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary><p><a href="/book-appointment/">Prepare a consultation request</a>, call reception or message the clinic on WhatsApp.</p></details>
+    </div>
+  </div>
+</section>
+<section class="v4-consultation-close v22-cta-band v21-full-band" aria-labelledby="v4-next-conversation">
+  <div class="st-wrap v21-close-grid">
+    <div class="v22-close-lead">
+      <p class="v4-editorial-label">Consultations in Jammu</p>
+      <h2 id="v4-next-conversation">Arrange your consultation.</h2>
+    </div>
+    <div class="v22-close-body">
+      <p class="v22-close-copy">Choose a branch and prepare your request. Reception confirms the branch, date and time with you.</p>
+      <div class="v22-close-primary">
+        <a class="st-button" href="/book-appointment/">Request a consultation{% include "home/studio_v4/icon.html" with icon='calendar' %}</a>
+      </div>
+      <nav class="v22-close-secondary" aria-label="Speak to reception">
+        <a href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">{% include "home/studio_v4/icon.html" with icon='phone' %}<span>Call reception</span></a>
+        <a href="{{ settings.home.SiteSettings.whatsapp_url }}" target="_blank" rel="noopener">{% include "home/studio_v4/icon.html" with icon='chat' %}<span>WhatsApp reception</span></a>
+      </nav>
+      <p class="st-note v22-close-note">A request is not a confirmed appointment.</p>
+    </div>
+  </div>
+</section>

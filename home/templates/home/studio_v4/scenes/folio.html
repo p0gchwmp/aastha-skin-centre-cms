@@ -1,51 +1,57 @@
 {% load wagtailcore_tags studio_v4_cinematic %}{% v5_cinematic as cinematic_review %}
-<section id="treatment-collection" class="st-collection v4-collection{% if cinematic_review %} v5-collection{% endif %}" data-st-folio{% if cinematic_review %} data-cinematic-collection{% endif %} data-v4-interface="treatment-folio-v1" data-st-scene data-v4-scene="H05">
+<section id="treatment-collection" class="st-collection v4-collection v22-collection{% if cinematic_review %} v5-collection{% endif %}" data-st-folio{% if cinematic_review %} data-cinematic-collection{% endif %} data-v4-interface="treatment-folio-v1" data-st-scene data-v4-scene="H05">
   <div class="st-wrap">
     <header class="st-section-intro">
-      <h2>Treatment pathways</h2>
-      <div><p>Explore six published guides. Suitability starts with an assessment.</p>
-        <a href="/treatments/" class="st-text-link">Open the full collection{% include "home/studio_v4/icon.html" with icon='atlas-index' %}</a>
-        <button type="button" class="st-text-link" data-folio-spread hidden aria-pressed="false"><span>Keep sheets still</span>{% include "home/studio_v4/icon.html" with icon='pause' %}</button>
-        {% if studio_v4_premium %}<button type="button" class="st-text-link v12-scroll-control" data-v12-scroll hidden aria-pressed="false">Smooth wheel scrolling</button>{% endif %}
+      <div>
+        <p class="v4-editorial-label">Published Guides</p>
+        <h2>Treatment pathways</h2>
+      </div>
+      <div>
+        <p>Explore six core clinical pathways. Suitability is established during an in-person assessment.</p>
+        <div class="v22-collection-links">
+          <a href="/treatments/" class="st-text-link">Open the full collection{% include "home/studio_v4/icon.html" with icon='atlas-index' %}</a>
+          <button type="button" class="st-text-link" data-folio-spread hidden aria-pressed="false"><span>Show flat grid</span>{% include "home/studio_v4/icon.html" with icon='pause' %}</button>
+          {% if studio_v4_premium %}<button type="button" class="st-text-link v12-scroll-control" data-v12-scroll hidden aria-pressed="false">Smooth wheel scrolling</button>{% endif %}
+        </div>
       </div>
     </header>
     {% if cinematic_review %}
-      <nav class="v14-sheet-index" aria-label="Choose a treatment sheet" data-sheet-index hidden>
-        {% for sheet in content.folios %}<button type="button" data-sheet-target="{{ forloop.counter0 }}" aria-label="{{ sheet.label }}: {{ sheet.title }}" aria-controls="treatment-sheet-{{ sheet.key }}">{{ forloop.counter|stringformat:"02d" }}</button>{% endfor %}
+      <nav class="v14-sheet-index" aria-label="Choose a treatment pathway" data-sheet-index hidden>
+        {% for sheet in content.folios %}<button type="button" data-sheet-target="{{ forloop.counter0 }}" aria-label="{{ sheet.label }}: {{ sheet.title }}" aria-controls="treatment-sheet-{{ sheet.key }}">{{ sheet.label }}</button>{% endfor %}
       </nav>
     {% endif %}
     <div class="st-folio-scroll"><div class="st-folio-stage"><div class="st-folio-sheets">
       {% for sheet in content.folios %}
         <article class="st-folio-sheet v4-sheet v4-subject--{{ sheet.key }}" id="treatment-sheet-{{ sheet.key }}" data-folio-sheet data-v4-sheet-key="{{ sheet.key }}">
-          <div class="v4-sheet-index"><span>{{ forloop.counter|stringformat:"02d" }}</span><span>{{ sheet.label }}</span></div>
+          <div class="v4-sheet-index"><span>{{ sheet.label }}</span></div>
           {% if cinematic_review %}
-            {% v5_editorial sheet.key as editorial %}
-            {% if editorial %}{% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 700px) 86vw, 31vw' %}
+            {% v5_guide_photo sheet.page sheet.key as editorial %}
+            {% if editorial %}{% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 700px) 86vw, (max-width: 1100px) 44vw, 30vw' %}
             {% else %}{% include "home/studio_v4/scenes/subject-plate.html" with key=sheet.key label=sheet.label number=forloop.counter %}{% endif %}
           {% else %}<span class="v4-sheet-device" aria-hidden="true">{% include "home/studio_v4/icon.html" with icon=sheet.key %}</span>{% endif %}
-          <h3><a href="{% pageurl sheet.page %}">{{ sheet.title }}{% include "home/studio_v4/icon.html" with icon='arrow-northeast' %}</a></h3>
+          <h3><a href="{% pageurl sheet.page %}"><span>{{ sheet.title }}</span>{% include "home/studio_v4/icon.html" with icon='arrow-northeast' %}</a></h3>
         </article>
       {% endfor %}
     </div>
       {% if cinematic_review %}
-        <nav class="v14-collection-sequence" data-collection-sequence aria-label="Collection choreography" hidden>
-          <span class="v14-sequence-caption">Collection motion</span>
+        <nav class="v14-collection-sequence" data-collection-sequence aria-label="Pathway view layout" hidden>
+          <span class="v14-sequence-caption">Browse layout</span>
           <div class="v14-sequence-steps">
-            <button type="button" data-collection-phase="0" aria-pressed="false">01 <span>Arrive</span></button>
-            <button type="button" data-collection-phase="0.43" aria-pressed="false">02 <span>Gather</span></button>
-            <button type="button" data-collection-phase="1" aria-pressed="false">03 <span>Open guides</span></button>
+            <button type="button" data-collection-phase="0" aria-pressed="false">Stacked</button>
+            <button type="button" data-collection-phase="0.43" aria-pressed="false">Compact</button>
+            <button type="button" data-collection-phase="1" aria-pressed="false">All six guides</button>
           </div>
         </nav>
       {% endif %}
     </div></div>
     {% if cinematic_review %}
-      <nav class="v5-collection-controls" aria-label="Browse treatment sheets" hidden>
-        <button type="button" data-v5-sheet-prev aria-label="Previous treatment sheet">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
-        <p role="status" data-v5-sheet-status>Six published treatment guides</p>
-        <button type="button" data-v5-sheet-next aria-label="Next treatment sheet">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
+      <nav class="v5-collection-controls" aria-label="Browse treatment pathways" hidden>
+        <button type="button" data-v5-sheet-prev aria-label="Previous treatment pathway">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
+        <p role="status" data-v5-sheet-status>Six published treatment pathways</p>
+        <button type="button" data-v5-sheet-next aria-label="Next treatment pathway">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
       </nav>
       {% v5_editorial content.folios.0.key as review_art %}
-      {% if review_art %}<p class="v5-art-note">Contextual editorial imagery accompanies these guides; suitability is established during clinical assessment.</p>{% endif %}
+      {% if review_art %}<p class="v5-art-note">Illustrative editorial imagery accompanies these guides; suitability is established during clinical assessment.</p>{% endif %}
     {% endif %}
   </div>
 </section>
