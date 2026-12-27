@@ -81,34 +81,46 @@
 [data-v8-directory] .v4-catalogue-preview { background: var(--st-paper); }
 [data-v8-directory] .v4-catalogue-preview .v8-art-source { background: var(--st-paper); }
 [data-v8-directory] .v4-catalogue-select select,[data-v9-concerns] .v4-catalogue-select select { background: var(--st-paper); }
-[data-v5-cinematic] [data-v8-directory] .v8-discovery { --v9-stage: var(--st-paper); --v9-letter: var(--st-ink); background: var(--st-paper); }
-.v8-discovery-window { position: relative; background: var(--v9-stage); }
-.v9-collage-layer { position: absolute; inset: 0; }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery { --v9-stage: var(--st-paper); background: var(--st-paper); margin: 0; overflow: hidden; }
+.v8-discovery-window { position: relative; background: var(--v9-stage); overflow: hidden; aspect-ratio: 4 / 3; }
+.v9-collage-layer { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.v9-collage-layer img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.v8-discovery:not([data-art-theme="collection"]) .v9-collage-layer { display: none; }
+.v9-study-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  background: var(--v9-stage);
+}
+.v9-study-stage[hidden] { display: none !important; }
+.v9-study-stage[data-has-companion="true"] {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  gap: 4px;
+  background: var(--st-paper);
+}
 [data-v5-cinematic] [data-v8-directory] .v8-discovery .v9-subject-study,
-[data-v5-cinematic] [data-v8-directory] .v8-discovery .v9-companion-study { position: absolute; object-fit: cover; max-height: none; border: 0; }
-.v9-art-category { position: absolute; left: 6%; bottom: 4%; max-width: 88%; padding: 6px 0; color: var(--v9-letter); background: var(--v9-stage); font: 700 clamp(1.2rem,2.1vw,2.15rem)/1.05 var(--st-display); }
-.v8-discovery[data-art-theme=collection] .v9-art-category { display: none; }
-.v8-discovery:not([data-art-theme=collection]) .v9-collage-layer { inset: auto; left: 57%; top: 4%; width: 43%; height: 82%; transform: rotate(8deg); }
-[data-v5-cinematic] [data-v8-directory] .v8-discovery .v9-subject-study { left: 8%; top: 6%; width: 84%; height: 70%; }
-[data-v5-cinematic] [data-v8-directory] .v8-discovery .v9-companion-study { left: 66%; top: 38%; width: 34%; height: 40%; }
-[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme=acne] { --v9-stage: #5d243a; --v9-letter: #fcf8ef; }
-[data-v5-cinematic] [data-v8-directory] [data-art-theme=acne] .v9-subject-study { clip-path: ellipse(48% 46% at 50% 50%); }
-[data-art-theme=acne] .v9-collage-layer { left: 0 !important; top: 65% !important; width: 100% !important; height: 11% !important; transform: rotate(-8deg) !important; }
-[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme=medical] { --v9-stage: #dce4d6; }
-[data-v5-cinematic] [data-v8-directory] [data-art-theme=medical] .v9-subject-study { left: 0; top: 0; width: 100%; height: 66%; }
-[data-art-theme=medical] .v9-collage-layer { left: 74% !important; top: 4% !important; width: 26% !important; height: 78% !important; transform: rotate(0deg) !important; }
-[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme=hair] { --v9-stage: #132e2a; --v9-letter: #fcf8ef; }
-[data-v5-cinematic] [data-v8-directory] [data-art-theme=hair] .v9-subject-study { left: 30%; top: 0; width: 70%; height: 100%; }
-[data-art-theme=hair] .v9-collage-layer { left: 0 !important; top: 0 !important; width: 16% !important; height: 100% !important; transform: none !important; }
-[data-art-theme=hair] .v9-art-category { writing-mode: vertical-rl; transform: rotate(180deg); left: 19%; bottom: 6%; max-height: 85%; max-width: 24%; }
-[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme=laser] { --v9-stage: #d4e0e2; }
-[data-v5-cinematic] [data-v8-directory] [data-art-theme=laser] .v9-subject-study { left: 6%; top: 9%; width: 68%; height: 66%; clip-path: polygon(0 5%,100% 0,100% 95%,0 100%); }
-[data-art-theme=laser] .v9-collage-layer { left: 2% !important; top: 2% !important; width: 96% !important; height: 10% !important; transform: rotate(3deg) !important; }
-[data-art-theme=laser] .v9-art-category { max-width: 94%; font-size: clamp(1.15rem,1.7vw,1.8rem); }
-[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme=aesthetic] { --v9-stage: #402c38; --v9-letter: #fcf8ef; }
-[data-v5-cinematic] [data-v8-directory] [data-art-theme=aesthetic] .v9-subject-study { left: 6%; top: 3%; width: 88%; height: 73%; clip-path: ellipse(49% 48% at 50% 50%); }
-[data-art-theme=aesthetic] .v9-art-category { font-weight: 450; }
-[data-v5-cinematic] [data-v8-directory] .v8-discovery figcaption { background: var(--st-paper); }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery .v9-companion-study {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: cover;
+  aspect-ratio: auto;
+  max-height: none;
+  border: 0;
+}
+.v9-study-stage img[hidden] { display: none !important; }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme="acne"] { --v9-stage: #5d243a; }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme="medical"] { --v9-stage: #dce4d6; }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme="hair"] { --v9-stage: #132e2a; }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme="laser"] { --v9-stage: #172731; }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme="pigment"] { --v9-stage: #e6cb9d; }
+[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme="aesthetic"] { --v9-stage: #402c38; }
 [data-v9-concerns] .v4-catalogue-cover { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(230px,.8fr) 210px; gap: 35px; align-items: end; }
 [data-v9-concerns] .v4-catalogue-cover h1 { font-size: clamp(2.4rem,4vw,4.3rem); max-width: 15ch; }
 .v9-concern-physician { margin: 0; }
@@ -171,9 +183,6 @@
 @media(max-width:700px) {
  [data-v8-directory] .v4-catalogue-groups h2 { font-size: clamp(1.6rem,7vw,1.8rem); line-height: 1.12; }
 }
-[data-v5-cinematic] [data-v8-directory] .v8-discovery[data-art-theme=pigment] { --v9-stage: #e6cb9d; }
-[data-v5-cinematic] [data-v8-directory] [data-art-theme=pigment] .v9-subject-study { left: 0; top: 20%; width: 100%; height: 52%; }
-[data-art-theme=pigment] .v9-collage-layer { left: 8% !important; top: 0 !important; width: 17% !important; height: 95% !important; transform: rotate(-5deg) !important; }
 /* Dock clearance comes from spacing, never smaller clinical text. Native focus/anchor scrolling respects it. */
 @media(max-width:700px) {
  html:has([data-v9-concerns]) { scroll-padding-bottom: calc(90px + env(safe-area-inset-bottom,0px)); }

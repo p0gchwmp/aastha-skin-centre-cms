@@ -38,7 +38,7 @@
             <legend>{% include "home/studio_v4/icon.html" with icon='filter' %} {% if page.index_kind == "conditions" %}Browse by concern{% else %}Treatment specialties{% endif %}</legend>
             <button type="button" data-category="" aria-pressed="false">{% if studio_v4_premium %}{% include "home/studio_v4/icon.html" with icon='atlas-index' %}{% endif %}{% if page.index_kind == "conditions" %}All concerns{% else %}All treatment guides{% endif %}</button>
             {% for group in complete_groups %}
-              <button type="button" data-category="{{ group.key }}" aria-pressed="false">{% if studio_v4_premium %}{% v9_category page.index_kind group.key as category_icon %}{% include "home/studio_v4/icon.html" with icon=category_icon.key %}{% endif %}{{ group.label }}<span aria-hidden="true">{{ group.entries|length }}</span></button>
+              <button type="button" data-category="{{ group.key }}" aria-pressed="false">{% if studio_v4_premium %}{% v9_category page.index_kind group.key as category_icon %}{% if category_icon.key == 'collection' %}{% include "home/studio_v4/icon.html" with icon='book' %}{% else %}{% include "home/studio_v4/icon.html" with icon=category_icon.key %}{% endif %}{% endif %}{{ group.label }}<span aria-hidden="true">{{ group.entries|length }}</span></button>
             {% endfor %}
           </fieldset>
           <label class="v4-catalogue-select">Filter by category
@@ -53,17 +53,16 @@
       <div class="v4-catalogue-groups" id="all-guides" data-v4-scene="I02">
         {% for group in complete_groups %}
           {% v9_category page.index_kind group.key as category_art %}
-          <section id="{{ group.key }}" data-v4-directory-group data-visual-theme="{{ category_art.key }}"{% if visual_pilots %} data-visual-companion="{{ category_art.companion_key }}" data-visual-mapped="{{ category_art.mapped|yesno:'true,false' }}"{% if category_art.study %} data-study-src="{{ category_art.study.src }}" data-study-srcset="{{ category_art.study.srcset }}" data-study-alt="{{ category_art.study.alt }}" data-study-title="{{ category_art.study.title }}"{% endif %}{% if category_art.companion %} data-companion-src="{{ category_art.companion.src }}" data-companion-srcset="{{ category_art.companion.srcset }}" data-companion-alt="{{ category_art.companion.alt }}" data-companion-title="{{ category_art.companion.title }}"{% endif %}{% endif %}>
+          <section id="{{ group.key }}" data-v4-directory-group data-concern-slug="{{ group.key }}" data-visual-theme="{{ category_art.key }}"{% if visual_pilots %} data-visual-study="{{ category_art.study_key }}" data-visual-companion="{{ category_art.companion_key }}" data-visual-mapped="{{ category_art.mapped|yesno:'true,false' }}"{% if category_art.study %} data-study-src="{{ category_art.study.src }}" data-study-srcset="{{ category_art.study.srcset }}" data-study-alt="{{ category_art.study.alt }}" data-study-title="{{ category_art.study.title }}"{% endif %}{% if category_art.companion %} data-companion-src="{{ category_art.companion.src }}" data-companion-srcset="{{ category_art.companion.srcset }}" data-companion-alt="{{ category_art.companion.alt }}" data-companion-title="{{ category_art.companion.title }}"{% endif %}{% endif %}>
             <header class="v17-directory-chapter">
-              <h2>{{ group.label }}</h2>
-              {% if group.introduction %}<p class="v4-catalogue-summary">{{ group.introduction }}</p>{% endif %}
+              <div class="v19-chapter-copy">
+                <h2>{{ group.label }}</h2>
+                {% if group.introduction %}<p class="v4-catalogue-summary">{{ group.introduction }}</p>{% endif %}
+              </div>
               {% if page.index_kind == 'conditions' and visual_pilots and category_art.study %}
-                {% if category_art.key == 'acne' or category_art.key == 'pigment' or category_art.key == 'hair' %}
-                  <figure class="v17-concern-print">
-                    <img src="{{ category_art.study.src }}" srcset="{{ category_art.study.srcset }}" sizes="(max-width: 700px) 90px, 170px" alt="{{ category_art.study.alt }}" width="640" height="800" loading="lazy" decoding="async">
-                    <figcaption>{{ category_art.study.title }} · Conceptual artwork</figcaption>
-                  </figure>
-                {% endif %}
+                <figure class="v17-concern-print">
+                  <img src="{{ category_art.study.src }}" srcset="{{ category_art.study.srcset }}" sizes="(max-width: 700px) calc(100vw - 52px), 280px" alt="{{ category_art.study.alt }}" width="{{ category_art.study.width }}" height="{{ category_art.study.height }}" loading="lazy" decoding="async">
+                </figure>
               {% endif %}
             </header>
             <div class="v17-directory-entries">

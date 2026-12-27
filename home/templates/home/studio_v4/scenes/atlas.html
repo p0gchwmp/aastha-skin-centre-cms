@@ -6,7 +6,7 @@
   <div class="v4-atlas-layout">
     <nav aria-label="Choose a concern" class="v4-atlas-index">
       {% for concern in atlas_concerns %}
-        <a href="#atlas-{{ concern.key }}" data-atlas-choice="{{ concern.key }}" aria-controls="atlas-{{ concern.key }}"><span>{% include "home/studio_v4/icon.html" with icon=concern.key %}{{ concern.label }}</span>{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+        <a href="#atlas-{{ concern.key }}" data-atlas-choice="{{ concern.key }}" aria-controls="atlas-{{ concern.key }}">{% include "home/studio_v4/icon.html" with icon=concern.key %}<span class="v4-atlas-label">{{ concern.label }}</span>{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
       {% endfor %}
     </nav>
     <div class="v4-atlas-pages">
@@ -26,7 +26,7 @@
             {% if editorial %}{% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 700px) 86vw, 40vw' %}
             {% else %}{% include "home/studio_v4/scenes/subject-plate.html" with key=concern.key label=concern.label number=forloop.counter count=concern.pages|length guide=concern.pages.0 %}{% endif %}
           {% elif artwork %}
-            <figure>{% include "home/studio_v4/artwork.html" with artwork_sizes='(max-width: 700px) calc(100vw - 70px), 34vw' %}<figcaption class="v4-artwork-caption"><cite>{{ artwork.title }}</cite><span>Symbolic illustration</span></figcaption></figure>
+            <figure>{% include "home/studio_v4/artwork.html" with artwork_sizes='(max-width: 700px) calc(100vw - 70px), 34vw' %}</figure>
           {% else %}
             {% include "home/studio_v4/atlas-type-plate.html" %}
           {% endif %}

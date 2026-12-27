@@ -1,13 +1,6 @@
 <figure class="v10-art-study v10-art-study--{{ page_art.key }}" data-page-artwork="{{ page_art.key }}"{% if page_art.layout %} data-cystic-layout="{{ page_art.layout }}" data-cystic-candidate="{{ page_art.candidate }}"{% endif %}>
   <div class="v10-art-window"><picture>{% if page_art.avif_srcset %}<source media="(max-width: 700px)" type="image/avif" srcset="{{ page_art.mobile_avif_srcset }}" sizes="{{ page_art.sizes }}">{% endif %}<source media="(max-width: 700px)" type="image/webp" srcset="{{ page_art.mobile_srcset }}" sizes="{{ page_art.sizes }}">{% if page_art.avif_srcset %}<source media="(min-width: 701px)" type="image/avif" srcset="{{ page_art.avif_srcset }}" sizes="{{ page_art.sizes }}">{% endif %}<img src="{{ page_art.src }}" srcset="{{ page_art.srcset }}" sizes="{{ page_art.sizes }}" width="{{ page_art.width }}" height="{{ page_art.height }}" alt="{{ page_art.alt }}" loading="{% if page_art.placement == 'band' %}lazy{% else %}eager{% endif %}" fetchpriority="{% if page_art.placement == 'band' %}auto{% else %}high{% endif %}" decoding="async"></picture></div>
   <figcaption>
-    <div class="v10-art-imprint"><small>Conceptual artwork · private study</small><cite>{{ page_art.title }}</cite><span>{{ page_art.medium }}</span></div>
-    <p>{{ page_art.context }}</p>
-    <div class="v10-art-actions"><button type="button" data-page-art-open hidden aria-haspopup="dialog" aria-controls="page-art-dialog">Inspect the artwork</button><a href="{{ page_art.original_url }}">Original artwork</a></div>
+    <div class="v10-art-imprint"><small>Illustration, not a clinical photograph</small></div>
   </figcaption>
-  <dialog class="v10-art-dialog" id="page-art-dialog" aria-labelledby="page-art-dialog-title">
-    <header><div><small>Private conceptual study</small><h2 id="page-art-dialog-title">{{ page_art.title }}</h2></div><button type="button" data-page-art-close>Close artwork</button></header>
-    <div class="v10-art-dialog-image" tabindex="0" aria-label="Complete artwork. Use the browser zoom controls for closer inspection."><img data-page-art-full data-src="{{ page_art.full }}" width="{{ page_art.width }}" height="{{ page_art.height }}" alt="{{ page_art.alt }}"></div>
-    <div class="v10-art-dialog-tools"><button type="button" data-page-art-texture aria-pressed="false">Explore material detail</button><a href="{{ page_art.original_url }}">Open original PNG</a></div><p>{{ page_art.context }}</p>
-  </dialog>
 </figure>

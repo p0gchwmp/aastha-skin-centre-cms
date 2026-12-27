@@ -29,34 +29,47 @@ if (root) {
 
   const directory = root.querySelector('[data-v4-directory][data-premium-work]');
   if (directory) {
-    let flip, loading, state, tween;
+    let flip, gsapRef, loading, state, tween;
     const treatment = directory.dataset.premiumWork === 'treatments';
     const parts = () => [
       directory.querySelector('[data-v4-directory-preview]'),
       ...directory.querySelectorAll('[data-v4-directory-group]:not([hidden])'),
     ].filter(node => node?.getClientRects().length);
+    const clearFlipProps = () => {
+      if (!gsapRef) return;
+      const targets = [
+        directory.querySelector('[data-v4-directory-preview]'),
+        ...directory.querySelectorAll('[data-v4-directory-group]'),
+      ].filter(Boolean);
+      gsapRef.set(targets, { clearProps: 'transform,width,height,left,top' });
+    };
     const prepare = () => {
       if (!treatment || loading || !canMove() || !fine.matches) return;
       loading = Promise.all([import('gsap'), import('gsap/Flip')]).then(([{ default: gsap }, { Flip }]) => {
-        if (!signal.aborted) { gsap.registerPlugin(Flip); flip = Flip; }
+        if (!signal.aborted) { gsap.registerPlugin(Flip); gsapRef = gsap; flip = Flip; }
       }).catch(() => {});
     };
     listen(directory, 'pointerover', prepare);
     listen(directory, 'focusin', prepare);
     prepare();
     listen(directory, 'studio:directory-before', () => {
-      tween?.progress(1);
+      tween?.kill();
+      tween = undefined;
+      clearFlipProps();
       state = flip && canMove() && fine.matches ? flip.getState(parts()) : undefined;
     });
     listen(directory, 'studio:directory-after', ({ detail }) => {
       const heading = directory.querySelector('[data-v4-directory-group]:not([hidden]) h2');
       if (state && detail.animate) {
-        tween = flip.from(state, { targets: parts(), duration: .48, scale: true, ease: 'power3.out', prune: true });
+        tween = flip.from(state, {
+          targets: parts(), duration: .42, scale: false, simple: true, ease: 'power3.out', prune: true,
+          onComplete: () => { tween = undefined; clearFlipProps(); },
+        });
       }
-      if (detail.animate) play(heading, { clipPath: ['inset(0 35% 0 0)', 'inset(0)'] }, .38);
+      if (detail.animate) play(heading, { clipPath: ['inset(0 35% 0 0)', 'inset(0)'] }, .36);
       state = undefined;
     });
-    const finishFlip = () => tween?.progress(1);
+    const finishFlip = () => { tween?.kill(); tween = undefined; clearFlipProps(); };
     listen(root, 'studio:motion', finishFlip);
     listen(reduced, 'change', finishFlip);
     listen(fine, 'change', finishFlip);

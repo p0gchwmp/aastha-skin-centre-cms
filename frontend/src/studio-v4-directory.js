@@ -48,7 +48,8 @@ export function mountDirectory(directory, canMove) {
         image.srcset = entry.dataset.editorialSrcset;
         image.src = entry.dataset.editorialSrc;
         image.alt = entry.dataset.editorialAlt;
-        plate.querySelector('cite').textContent = entry.dataset.editorialTitle;
+        const cite = plate.querySelector('cite');
+        if (cite) cite.textContent = entry.dataset.editorialTitle;
       }
       const link = preview.querySelector('[data-v5-preview-image-link]');
       link.href = read.href; link.setAttribute('aria-label', 'Read ' + guideTitle);

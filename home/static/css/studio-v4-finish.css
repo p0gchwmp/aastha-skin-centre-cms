@@ -217,14 +217,52 @@
   display: grid;
   grid-template-columns: minmax(0,.75fr) minmax(0,1fr);
   align-items: center;
-  gap: clamp(15px,5vw,76px);
+  gap: clamp(24px,4.8vw,72px);
   margin-block-end: var(--finish-space);
 }
-.v4 .v18-home-physician h2 { font-size: clamp(2.05rem,4.6vw,4.9rem); line-height: 1; margin: 0 0 14px; }
-.v4 .v18-home-credentials { border-block-start: 1px solid #809f8d; padding-top: 14px; }
-.v4 .v18-home-credentials h3 { margin: 0 0 7px; font-size: clamp(1.35rem,2.45vw,2.55rem); }
-.v4 .v18-home-credentials p { margin-block: .45em; max-width: 65ch; }
-.v4 .v18-home-credentials .v18-doctor-qualifications { font-weight: 750; }
+.v4 .v18-home-physician.has-portrait {
+  grid-template-columns: minmax(250px, 350px) minmax(0, 1fr);
+}
+.v4 .v18-home-physician-portrait {
+  margin: 0;
+  width: 100%;
+  max-width: 350px;
+  padding: clamp(10px, 1.4vw, 18px);
+  background: #f7f0df;
+  border: 1px solid #b5c3b6;
+  box-shadow: 0 14px 30px #183d361c;
+}
+.v4 .v18-home-physician-portrait > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 14%;
+  background: #fff;
+}
+.v4 .v18-home-physician-portrait figcaption {
+  padding: 10px 2px 2px;
+  font-size: .78rem;
+  color: #365248;
+  line-height: 1.45;
+}
+.v4 .v18-home-physician-body { min-width: 0; }
+.v4 .v18-home-physician h2 { font-size: clamp(2.1rem,4.4vw,4.5rem); line-height: 1.01; margin: 0 0 18px; }
+.v4 .v18-home-credentials { border-block-start: 1px solid #809f8d; padding-top: 16px; }
+.v4 .v18-home-credentials h3 { margin: 0 0 6px; font-size: clamp(1.38rem,2.3vw,2.35rem); }
+.v4 .v18-home-credentials p { margin-block: .42em; max-width: 60ch; line-height: 1.62; }
+.v4 .v18-home-credentials .v18-doctor-qualifications { font-weight: 750; color: var(--finish-forest); }
+.v4 .v18-home-credentials .v18-doctor-specialty { color: #2b4940; }
+.v4 .v18-home-physician-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  margin-block-start: 20px;
+}
+.v4 .v18-home-physician-actions .st-button { background: var(--finish-forest); border-color: var(--finish-forest); color: var(--finish-ivory); }
+.v4 .v18-home-physician-actions .st-button:hover { background: var(--finish-wine); border-color: var(--finish-wine); }
 .v4 .v18-home-visit .v16-consultation { margin-block: 0; }
 .v4 .v18-home-visit #care-experience .v16-consultation-pages { border-inline-start-width: 1px; }
 .v4 .v4-consultation-close { border-inline-start: 0; padding: var(--finish-space); }
@@ -253,7 +291,9 @@
   .v4 .v18-home-journal > header { align-items: start; flex-direction: column; }
   .v4 .v18-home-journal-lead,
   .v4 .v18-home-journal-more,
-  .v4 .v18-home-physician { grid-template-columns: minmax(0,1fr); }
+  .v4 .v18-home-physician,
+  .v4 .v18-home-physician.has-portrait { grid-template-columns: minmax(0,1fr); }
+  .v4 .v18-home-physician-portrait { max-width: 300px; }
   .v4 .v18-home-journal-lead figure img { max-height: 250px; }
   .v4 .v18-home-journal-more li + li { border-inline-start: 0; }
 }
@@ -311,6 +351,82 @@
 .v4 .v4-physician-cover .v4-physician-intro h1 { font-size: clamp(2.7rem,6vw,6rem); line-height: .99; letter-spacing: -.036em; }
 .v4 .v4-physician-cover .v18-physician-role { font: 580 clamp(1.08rem,1.45vw,1.4rem)/1.45 var(--st-display); }
 .v4 .v4-physician-cover .v4-physician-approach { max-width: 56ch; }
+.v4 .v4-physician-focus {
+  display: block;
+  border-block-start: 3px solid #93ab9a;
+  padding-block: clamp(24px, 3.6vw, 48px);
+}
+.v4 .v19-focus-header {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  align-items: end;
+  gap: 14px clamp(24px, 4vw, 56px);
+  padding-block-end: clamp(18px, 2.5vw, 28px);
+  border-block-end: 1px solid #93ab9a;
+}
+.v4 .v19-focus-header h2 {
+  margin: 0;
+  font-size: clamp(2.1rem, 4.2vw, 3.8rem);
+  line-height: 1.02;
+}
+.v4 .v19-focus-intro { min-width: 0; }
+.v4 .v19-focus-intro .v4-physician-summary {
+  margin: 0;
+  max-width: 58ch;
+  font-size: clamp(1rem, 1.35vw, 1.16rem);
+  line-height: 1.62;
+}
+.v4 .v4-physician-focus .v4-physician-topics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(24px, 4vw, 56px);
+  margin: 0;
+}
+.v4 .v4-physician-focus .v4-physician-topics a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 14px;
+  min-height: 78px;
+  padding: 18px 14px;
+  margin-inline: -14px;
+  border-top: 0;
+  border-block-end: 1px solid #adbaaf;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+.v4 .v4-physician-focus .v4-physician-topics a:hover,
+.v4 .v4-physician-focus .v4-physician-topics a:focus-visible {
+  background: #e9efe6;
+}
+.v4 .v4-physician-focus .v4-physician-topics a > span { min-width: 0; }
+.v4 .v4-physician-focus .v4-physician-topics a strong {
+  display: block;
+  font: 650 clamp(1.18rem, 1.8vw, 1.55rem)/1.18 var(--st-display);
+  color: var(--finish-forest);
+}
+.v4 .v4-physician-focus .v4-physician-topics a small {
+  display: block;
+  margin-top: 4px;
+  font-size: .86rem;
+  line-height: 1.48;
+  color: #355046;
+}
+.v4 .v4-physician-focus .v4-physician-topics a > svg {
+  width: 18px;
+  height: 18px;
+  justify-self: end;
+}
+@media (max-width: 768px) {
+  .v4 .v19-focus-header,
+  .v4 .v4-physician-focus .v4-physician-topics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .v4 .v4-physician-focus .v4-physician-topics a {
+    margin-inline: 0;
+    padding-inline: 8px;
+  }
+}
 .v4 .v4-physician-work { background: #ede4d2; }
 .v4 .v4-physician-work .st-wrap { border-inline-start: 0; }
 .v4 .v4-physician-work li a {

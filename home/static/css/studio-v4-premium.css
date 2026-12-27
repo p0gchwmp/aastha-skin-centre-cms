@@ -186,7 +186,6 @@
 .v4 .v4-opening-portrait figcaption a { min-height: 30px; }
 
 /* Selected and available are distinct even when motion is paused. */
-.v4 .v6-atlas .v4-atlas-index > a { padding-inline: 10px; line-height: 1.16; }
 .v4 .v6-atlas .v4-atlas-index > a[aria-expanded=true] { background: var(--st-rose); color: var(--st-wine); }
 .v4 .v6-atlas .v4-atlas-reading > p { font-size: 1rem; line-height: 1.65; }
 .v4 .v6-atlas .v4-atlas-reading nav a { font-size: .94rem; }
@@ -263,9 +262,6 @@
   .v4 .v4-opening-actions { margin-block-start: 0; gap: 8px; }
   .v4 .v4-opening-paths a { padding-inline: 8px; min-height: 56px; }
   .v4 .v4-opening-paths small { font-size: .8rem; }
-  .v4 .v6-atlas .v4-atlas-index > a { padding-inline: 5px; min-height: 56px; font-size: 15.5px; gap: 4px; }
-  .v4 .v6-atlas .v4-atlas-index > a > span { gap: 5px; }
-  .v4 .v6-atlas .v4-atlas-index > a svg { width: 14px; height: 14px; flex-basis: 14px; }
   .v4 .v6-atlas .v4-atlas-reading > p { font-size: .96rem; }
   .v4 .v11-chapters > summary > strong { font-size: .87rem; }
   .v4 .v4-journal-entry:has(.v4-journal-private-plate) { grid-template-columns: 1.65rem minmax(0,1fr); }

@@ -24,7 +24,6 @@
   {% elif artwork %}
     <figure class="v4-artwork-figure">
       {% include "home/studio_v4/artwork.html" with artwork_priority=True artwork_sizes='(max-width: 700px) calc(100vw - 66px), (max-width: 950px) 38vw, min(42vw, 540px)' %}
-      <figcaption class="v4-artwork-caption"><cite>{{ artwork.title }}</cite><span>Symbolic illustration</span></figcaption>
     </figure>
   {% elif editorial and guide_edition != 'reference' %}
     {% include "home/studio_v4/editorial-image.html" with editorial_loading='eager' editorial_sizes='(max-width: 700px) 90vw, 42vw' %}
@@ -40,7 +39,7 @@
     </nav>
   {% endif %}
 </header>
-{% if page_art and page_art.placement == 'band' %}<section class="v10-art-band st-wrap" aria-label="Private editorial artwork">{% include "home/studio_v4/page-artwork/study.html" %}</section>{% endif %}
+{% if page_art and page_art.placement == 'band' %}<section class="v10-art-band st-wrap" aria-label="Editorial artwork">{% include "home/studio_v4/page-artwork/study.html" %}</section>{% endif %}
 {% if opening_sections and not topic.is_article and guide_edition != 'reference' and editorial or opening_sections and not topic.is_article and page_art %}
 <nav class="v18-opening-chapters st-wrap" aria-label="Guide highlights">
   {% for item in opening_sections %}<a href="#{{ item.anchor }}">{{ item.title }}{% include "home/studio_v4/icon.html" with icon='chapter-next' %}</a>{% endfor %}

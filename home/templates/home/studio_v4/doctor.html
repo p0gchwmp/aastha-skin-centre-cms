@@ -28,11 +28,13 @@
 </nav>
 
 <section class="v4-physician-focus st-wrap" id="clinical-focus" aria-labelledby="clinical-focus-title" data-v3-profile-chapter="Clinical focus" data-v4-scene="D02">
-  <div>
+  <header class="v19-focus-header">
     <h2 id="clinical-focus-title">Clinical focus</h2>
-    {% if complete_doctor.short_bio %}<p class="v4-physician-summary">{{ complete_doctor.short_bio }}</p>{% endif %}
-    {% if complete_doctor.areas_of_interest %}<div class="st-prose">{{ complete_doctor.areas_of_interest|richtext }}</div>{% endif %}
-  </div>
+    <div class="v19-focus-intro">
+      {% if complete_doctor.short_bio %}<p class="v4-physician-summary">{{ complete_doctor.short_bio }}</p>{% endif %}
+      {% if complete_doctor.areas_of_interest %}<div class="st-prose">{{ complete_doctor.areas_of_interest|richtext }}</div>{% endif %}
+    </div>
+  </header>
   <nav class="v4-physician-topics" aria-label="Read by clinical area">
     {% if studio_support.links %}
       {% include "home/studio_v4/care-links.html" with links=studio_support.links %}

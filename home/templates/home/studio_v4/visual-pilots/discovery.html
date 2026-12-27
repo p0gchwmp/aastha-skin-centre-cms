@@ -1,10 +1,10 @@
 {% load studio_v4_visual_pilots %}{% v8_art 'discovery' as art %}
 <figure class="v5-editorial v8-discovery" data-v8-pilot="discovery" data-art-theme="collection">
   <div class="v8-discovery-window">
-    <picture class="v9-collage-layer"><source type="image/avif" srcset="{{ art.avif_srcset }}" sizes="(max-width: 700px) calc(100vw - 44px), (max-width: 960px) calc((100vw - 86px) / 2), 30vw"><img data-v8-collage src="{{ art.src }}" srcset="{{ art.srcset }}" sizes="(max-width: 700px) calc(100vw - 44px), (max-width: 960px) calc((100vw - 86px) / 2), 30vw" width="{{ art.width }}" height="{{ art.height }}" alt="{{ art.alt }}" loading="lazy" decoding="async"></picture>
-    <img class="v9-subject-study" data-v9-study hidden width="640" height="800" alt="" decoding="async">
-    <img class="v9-companion-study" data-v9-companion hidden width="640" height="800" alt="" decoding="async">
-    <span class="v9-art-category" data-v9-art-category>Treatment collection</span>
+    <picture class="v9-collage-layer"><source type="image/avif" srcset="{{ art.avif_srcset }}" sizes="(max-width: 700px) calc(100vw - 44px), (max-width: 960px) calc((100vw - 86px) / 2), 34vw"><img data-v8-collage src="{{ art.src }}" srcset="{{ art.srcset }}" sizes="(max-width: 700px) calc(100vw - 44px), (max-width: 960px) calc((100vw - 86px) / 2), 34vw" width="{{ art.width }}" height="{{ art.height }}" alt="{{ art.alt }}" loading="lazy" decoding="async"></picture>
+    <div class="v9-study-stage" data-v9-study-stage hidden>
+      <img class="v9-subject-study" data-v9-study hidden width="640" height="800" alt="" decoding="async">
+      <img class="v9-companion-study" data-v9-companion hidden width="640" height="800" alt="" decoding="async">
+    </div>
   </div>
-  <figcaption><cite>{{ art.title }}</cite><span data-v9-material-caption>Original material collage · private review</span></figcaption>
 </figure>

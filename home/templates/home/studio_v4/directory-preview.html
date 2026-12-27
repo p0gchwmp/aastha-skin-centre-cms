@@ -5,7 +5,7 @@
         {% if cinematic_review %}
           {% if visual_pilots %}{% include "home/studio_v4/visual-pilots/discovery.html" %}{% else %}
           {% v5_editorial first_topic.key as editorial %}
-          <a data-v5-preview-image-link href="{% pageurl guide %}" aria-label="{% if visual_pilots %}A Field of Possibilities. {% endif %}Read {{ guide.title|studio_short }}">
+          <a data-v5-preview-image-link href="{% pageurl guide %}" aria-label="Read {{ guide.title|studio_short }}">
             {% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 960px) 90vw, 34vw' %}
           </a>
           {% endif %}
@@ -22,6 +22,5 @@
           <p data-v4-preview-summary>{{ guide.complete_excerpt|default:guide.introduction|studio_sentence }}</p>
           <a class="st-text-link" data-v4-preview-link href="{% pageurl guide %}">Read this guide{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
         </div>
-        {% if visual_pilots %}{% v8_art 'discovery' as full_art %}<p class="v8-art-source"><a href="{{ full_art.full }}">View the complete collage</a></p>{% endif %}
       </aside>
       {% endwith %}
