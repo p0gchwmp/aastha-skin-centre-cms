@@ -8,11 +8,20 @@ from html import unescape
 
 from django.conf import settings
 from django.http import Http404, JsonResponse
+from django.utils import timezone
 from django.utils.text import slugify
 from wagtail.models import Site
 
 from home.complete_preview import studio_v4_enabled, studio_v4_release_enabled
-from home.models import BlogPage, ClinicPage, DoctorPage, SiteSettings, TreatmentPage
+from home.models import (
+    BlogPage,
+    ClinicFAQ,
+    ClinicPage,
+    DermaDewKnowledgeEntry,
+    DoctorPage,
+    SiteSettings,
+    TreatmentPage,
+)
 from home.templatetags.editorial_studio_v4 import v4_doctor_work
 
 
@@ -309,9 +318,62 @@ def build_derma_dew_payload(request):
     primary_digits = re.sub(r"\D", "", primary_raw or "7006613362")[-10:]
     whatsapp_digits = re.sub(r"\D", "", whatsapp_raw or primary_digits)[-10:]
 
+    knowledge_entries = []
+    try:
+        for entry in (
+            DermaDewKnowledgeEntry.objects.filter(live=True, is_active=True)
+            .select_related("linked_page", "reviewed_by")
+            .order_by("sort_order", "title")
+        ):
+            linked_url = ""
+            if entry.linked_page and entry.linked_page.live:
+                linked_url = entry.linked_page.get_url(request=request) or ""
+            knowledge_entries.append({
+                "title": entry.title,
+                "slug": entry.slug,
+                "category": entry.category,
+                "synonyms": entry.synonym_list(),
+                "answer": _strip_tags(entry.approved_answer),
+                "citation": entry.source_citation or (entry.linked_page.title if entry.linked_page else "Aastha Skin Centre CMS"),
+                "url": linked_url,
+                "reviewStatus": entry.review_status,
+                "sourceType": "authoritative_cms_fact",
+            })
+    except Exception:
+        knowledge_entries = []
+
+    faqs = []
+    try:
+        for faq in (
+            ClinicFAQ.objects.filter(live=True, is_active=True)
+            .select_related("linked_page")
+            .order_by("sort_order", "question")
+        ):
+            linked_url = ""
+            if faq.linked_page and faq.linked_page.live:
+                linked_url = faq.linked_page.get_url(request=request) or ""
+            faqs.append({
+                "question": faq.question,
+                "answer": _strip_tags(faq.answer),
+                "category": faq.category,
+                "url": linked_url,
+                "sourceType": "authoritative_cms_fact",
+            })
+    except Exception:
+        faqs = []
+
     return {
         "brand": getattr(site_settings, "clinic_name", None) or "Aastha Skin & Dermato-Cosmetic Centre",
         "source": "wagtail-live-cms",
+        "knowledgeMeta": {
+            "generatedAt": timezone.now().isoformat(),
+            "authoritativeSource": "Wagtail CMS (Published Records Only)",
+            "liveTreatments": len(treatments),
+            "liveClinics": len(clinics),
+            "liveDoctors": len(doctors),
+            "liveKnowledgeEntries": len(knowledge_entries),
+            "liveFaqs": len(faqs),
+        },
         "policy": {
             "feeAmount": fee_amount,
             "feeDisplay": fee_display,
@@ -342,6 +404,8 @@ def build_derma_dew_payload(request):
         "concerns": CONCERN_GROUPS,
         "treatments": treatments,
         "journal": journal,
+        "knowledgeEntries": knowledge_entries,
+        "faqs": faqs,
     }
 
 

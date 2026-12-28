@@ -5,6 +5,7 @@ from __future__ import annotations
 from decimal import Decimal
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import models
 from django.utils import timezone
@@ -1052,3 +1053,204 @@ class ClinicPage(BaseFlexiblePage):
 
     parent_page_types = ["home.HomePage", "home.ContentIndexPage"]
     subpage_types: list[str] = []
+
+
+KNOWLEDGE_CATEGORY_CHOICES = [
+    ("clinic_policy", "Clinic & consultation policy"),
+    ("treatment_faq", "Treatment or procedure FAQ"),
+    ("concern_synonym", "Patient-language synonym & guide mapping"),
+    ("preparation_guide", "Consultation preparation & checklist"),
+    ("approved_response", "Approved clinic response"),
+]
+
+FAQ_CATEGORY_CHOICES = [
+    ("general", "General clinic questions"),
+    ("consultation", "Consultation, fees & follow-up"),
+    ("treatments", "Treatments & procedures"),
+    ("clinics", "Jammu branches & timings"),
+    ("preparation", "Before your visit"),
+]
+
+
+@register_snippet
+class DermaDewKnowledgeEntry(
+    DraftStateMixin,
+    LockableMixin,
+    RevisionMixin,
+    index.Indexed,
+    models.Model,
+):
+    """Authoritative clinic knowledge managed in Wagtail that feeds Derma Dew automatically."""
+
+    title = models.CharField(max_length=180)
+    slug = models.SlugField(max_length=180, unique=True)
+    category = models.CharField(
+        max_length=32,
+        choices=KNOWLEDGE_CATEGORY_CHOICES,
+        default="approved_response",
+    )
+    synonyms_csv = models.TextField(
+        blank=True,
+        help_text=(
+            "Comma-separated patient search phrases, Hindi/Hinglish terms, or "
+            "alternate spellings that should trigger this approved knowledge entry."
+        ),
+    )
+    approved_answer = models.TextField(
+        help_text=(
+            "Clinically or administratively approved factual answer. Keep clear, "
+            "concise (under 900 characters), and free of individualized diagnosis."
+        )
+    )
+    source_citation = models.CharField(
+        max_length=220,
+        blank=True,
+        help_text="Authoritative source reference (for example: Aastha Consultation Policy or published guide title).",
+    )
+    linked_page = models.ForeignKey(
+        Page,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="Optional verified website page cited alongside this entry.",
+    )
+    review_status = models.CharField(
+        max_length=20,
+        choices=REVIEW_CHOICES,
+        default="draft",
+    )
+    reviewed_by = models.ForeignKey(
+        Doctor,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    is_active = models.BooleanField(default=True)
+    sort_order = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    panels = [
+        MultiFieldPanel(
+            [
+                FieldPanel("title"),
+                FieldPanel("slug"),
+                FieldPanel("category"),
+            ],
+            heading="Knowledge entry identity",
+        ),
+        FieldPanel("synonyms_csv"),
+        FieldPanel("approved_answer"),
+        MultiFieldPanel(
+            [
+                FieldPanel("source_citation"),
+                FieldPanel("linked_page"),
+            ],
+            heading="Source citation & verified link",
+        ),
+        MultiFieldPanel(
+            [
+                FieldPanel("review_status"),
+                FieldPanel("reviewed_by"),
+                FieldRowPanel([FieldPanel("is_active"), FieldPanel("sort_order")]),
+            ],
+            heading="Approval & publication controls",
+        ),
+        PublishingPanel(),
+    ]
+
+    search_fields = [
+        index.SearchField("title"),
+        index.SearchField("synonyms_csv"),
+        index.SearchField("approved_answer"),
+        index.SearchField("source_citation"),
+    ]
+
+    class Meta:
+        ordering = ["sort_order", "title"]
+        verbose_name = "Derma Dew knowledge entry"
+        verbose_name_plural = "Derma Dew knowledge entries"
+
+    def clean(self):
+        super().clean()
+        answer = (self.approved_answer or "").strip()
+        if not answer:
+            raise ValidationError({"approved_answer": "Provide an approved factual answer."})
+        if len(answer) > 1200:
+            raise ValidationError(
+                {"approved_answer": "Keep approved assistant answers concise (1,200 characters or fewer)."}
+            )
+        if self.review_status == "approved" and not (self.source_citation or "").strip() and not self.linked_page_id:
+            raise ValidationError(
+                {"source_citation": "Approved knowledge entries require a source citation or linked verified page."}
+            )
+
+    def synonym_list(self) -> list[str]:
+        return [item.strip() for item in (self.synonyms_csv or "").split(",") if item.strip()]
+
+    def __str__(self):
+        return self.title
+
+
+@register_snippet
+class ClinicFAQ(
+    DraftStateMixin,
+    LockableMixin,
+    RevisionMixin,
+    index.Indexed,
+    models.Model,
+):
+    """Structured clinic FAQ snippet with draft/publish workflow feeding both site and Derma Dew."""
+
+    question = models.CharField(max_length=240)
+    answer = models.TextField()
+    category = models.CharField(
+        max_length=24,
+        choices=FAQ_CATEGORY_CHOICES,
+        default="general",
+    )
+    linked_page = models.ForeignKey(
+        Page,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    review_status = models.CharField(
+        max_length=20,
+        choices=REVIEW_CHOICES,
+        default="approved",
+    )
+    is_active = models.BooleanField(default=True)
+    sort_order = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    panels = [
+        FieldPanel("question"),
+        FieldPanel("answer"),
+        FieldRowPanel([FieldPanel("category"), FieldPanel("review_status")]),
+        FieldPanel("linked_page"),
+        FieldRowPanel([FieldPanel("is_active"), FieldPanel("sort_order")]),
+        PublishingPanel(),
+    ]
+
+    search_fields = [
+        index.SearchField("question"),
+        index.SearchField("answer"),
+    ]
+
+    class Meta:
+        ordering = ["sort_order", "question"]
+        verbose_name = "Clinic FAQ"
+        verbose_name_plural = "Clinic FAQs"
+
+    def clean(self):
+        super().clean()
+        if len((self.question or "").strip()) < 6:
+            raise ValidationError({"question": "Enter a clear full question (at least 6 characters)."})
+        if len((self.answer or "").strip()) < 10:
+            raise ValidationError({"answer": "Enter a clear, helpful answer."})
+
+    def __str__(self):
+        return self.question

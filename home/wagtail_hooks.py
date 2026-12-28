@@ -15,8 +15,10 @@ from wagtail.models import Page, Site
 
 from .models import (
     BlogPage,
+    ClinicFAQ,
     ClinicLocation,
     ConditionPage,
+    DermaDewKnowledgeEntry,
     Doctor,
     ExactPageLayout,
     ReusableSection,
@@ -60,6 +62,8 @@ class WebsiteControlPanel(Component):
             "clinics": ClinicLocation.objects.filter(is_active=True, live=True).count(),
             "reusable": ReusableSection.objects.filter(is_active=True, live=True).count(),
             "exact": ExactPageLayout.objects.filter(enabled=True).count(),
+            "dew_knowledge": DermaDewKnowledgeEntry.objects.filter(is_active=True, live=True).count(),
+            "faqs": ClinicFAQ.objects.filter(is_active=True, live=True).count(),
         }
         return mark_safe(f"""
         <section class="aastha-control-panel">
@@ -78,6 +82,8 @@ class WebsiteControlPanel(Component):
               <span><strong>{counts["doctors"]}</strong> active doctors</span>
               <span><strong>{counts["clinics"]}</strong> active clinics</span>
               <span><strong>{counts["reusable"]}</strong> shared sections</span>
+              <span><strong>{counts["dew_knowledge"]}</strong> assistant knowledge entries</span>
+              <span><strong>{counts["faqs"]}</strong> clinic FAQs</span>
             </div>
             <div class="aastha-editor-workflows">
               <h3>Simple editing without code</h3>
@@ -98,6 +104,8 @@ class WebsiteControlPanel(Component):
             <a href="/admin/images/">Upload or manage images</a>
             <a href="/admin/snippets/home/doctor/">Edit doctor profile and photograph</a>
             <a href="/admin/snippets/home/cliniclocation/">Edit clinic locations and photographs</a>
+            <a href="/admin/snippets/home/dermadewknowledgeentry/">Manage Derma Dew knowledge &amp; synonyms</a>
+            <a href="/admin/snippets/home/clinicfaq/">Manage structured clinic FAQs</a>
             <a href="/admin/snippets/home/reusablesection/add/">Create a reusable section</a>
             <a href="/admin/reports/">Review drafts, workflows and reports</a>
           </div>

@@ -1228,6 +1228,28 @@ export const DeterministicCmsProvider = {
       };
     }
 
+    // Check live Wagtail CMS-managed DermaDewKnowledgeEntry & ClinicFAQ records first!
+    if (Array.isArray(index.knowledgeEntries) && index.knowledgeEntries.length && normLower.length >= 3) {
+      const matchedEntry = index.knowledgeEntries.find(entry => {
+        const phrases = [entry.title, ...(entry.synonyms || [])].map(s => String(s || '').toLowerCase()).filter(s => s.length >= 3);
+        return phrases.some(p => normLower.includes(p) || (p.length >= 5 && rawTokens.some(t => t.length >= 4 && p.includes(t))));
+      });
+      if (matchedEntry && !isGuardrail) {
+        return {
+          mood: 'happy',
+          lang: replyLang,
+          text: `${matchedEntry.answer} (Source: ${matchedEntry.citation || 'Aastha Skin Centre CMS'})`,
+          cards: matchedEntry.url
+            ? [{ badge: 'Verified CMS Source', title: matchedEntry.title, meta: matchedEntry.citation || 'Published Aastha page', url: matchedEntry.url }]
+            : [],
+          followUps: [
+            { label: 'Prepare appointment request', query: 'Prepare my appointment request' },
+            { label: 'Jammu clinic timings', intent: 'clinics' },
+          ],
+        };
+      }
+    }
+
     const hasResults = cards.length > 0 || wantsPolicy || wantsBooking || wantsClinics || wantsDoctor || wantsJournal;
 
     if (!hasResults) {

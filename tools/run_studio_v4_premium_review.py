@@ -54,6 +54,10 @@ def run():
         settings.STUDIO_V4_MEDICAL_ART_REVIEW = False
         settings.STUDIO_V4_DERMA_DEW = args.derma_dew
         settings.EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
+        import django
+        from django.core.management import call_command
+        django.setup()
+        call_command("migrate", "--noinput", verbosity=0)
         for key in ("CINEMATIC_ASSET", "VISUAL_PILOT", "PAGE_ARTWORK", "CYSTIC_ARTWORK", "ERUPTIONS_ARTWORK"):
             name = f"STUDIO_V4_{key}_ROOT"
             current = getattr(settings, name)

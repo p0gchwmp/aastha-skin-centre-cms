@@ -544,6 +544,26 @@ def _retrieve_cms_snippets(query: str, cms: dict[str, Any]) -> list[dict[str, st
         score = sum(2 for t in tokens if t in hay)
         if score > 0:
             scored.append((score, {"badge": "Journal", "title": item["title"], "url": item["url"], "meta": item.get("summary", "")[:140]}))
+    for item in cms.get("knowledgeEntries", []):
+        hay = f"{item.get('title', '')} {' '.join(item.get('synonyms') or [])} {item.get('answer', '')}".lower()
+        score = sum(4 for t in tokens if t in hay)
+        if score > 0:
+            scored.append((score, {
+                "badge": "Approved Clinic Fact",
+                "title": f"{item['title']}: {item['answer'][:160]}",
+                "url": item.get("url") or "/contact/",
+                "meta": f"Source: {item.get('citation', 'Aastha CMS')}",
+            }))
+    for item in cms.get("faqs", []):
+        hay = f"{item.get('question', '')} {item.get('answer', '')}".lower()
+        score = sum(3 for t in tokens if t in hay)
+        if score > 0:
+            scored.append((score, {
+                "badge": "Clinic FAQ",
+                "title": f"{item['question']} — {item['answer'][:140]}",
+                "url": item.get("url") or "/contact/",
+                "meta": "Verified Clinic FAQ",
+            }))
     scored.sort(key=lambda x: x[0], reverse=True)
     return [row[1] for row in scored[:4]]
 
