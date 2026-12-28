@@ -3832,24 +3832,64 @@
 
 /* 1. (Superseded by V27 pre-entry .v27-line-clip / .v27-line rules above) */
 
-/* 2. Persistent Derma Dew Concierge:
-      - Desktop & tablet (>=701px): refined floating launcher persistently visible at all scroll positions
-      - Mobile (<=700px): dedicated, clearly labeled launcher integrated into the bottom action dock (zero content overlap) */
+/* 2. Persistent Derma Dew Concierge (top-level portal outside .st-utility-bar):
+      - Desktop & tablet (>=701px): always visible fixed bottom-right launcher at z-index 950
+      - Mobile (<=700px): dedicated, clearly labeled launcher integrated into the bottom action dock */
+.v4 .v28-dew-portal {
+  display: contents;
+}
 .v4 .v22-dew-fab {
-  opacity: 1;
-  pointer-events: auto;
+  position: fixed !important;
+  right: 24px !important;
+  bottom: 24px !important;
+  z-index: 950 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 18px 6px 8px;
+  border: 1.5px solid #e6dccb;
+  border-radius: 999px;
+  background: #173a32;
+  color: #fffaf3;
+  box-shadow: 0 12px 30px rgba(18, 28, 25, 0.32), 0 0 0 1px rgba(255, 250, 243, 0.14);
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
   transform: none;
   transition:
     background-color 160ms var(--motion-ease-tactile),
     border-color 160ms var(--motion-ease-tactile),
     box-shadow 180ms var(--motion-ease-editorial);
 }
+.v4 .v22-dew-fab-mark {
+  background: var(--v21-burgundy);
+  color: #fffaf3;
+  border: 1px solid rgba(255, 250, 243, 0.35);
+}
+.v4 .v22-dew-fab:hover,
+.v4 .v22-dew-fab:focus-visible {
+  background: var(--v21-burgundy);
+  border-color: #fffaf3;
+  transform: translateY(-2px);
+}
+.v4 .v21-dew-backdrop {
+  z-index: 990 !important;
+}
+.v4 .v22-dew-drawer {
+  z-index: 1000 !important;
+}
+@media (min-width: 701px) and (max-width: 900px) {
+  .v4 .v22-dew-fab .v21-dew-fab-text small {
+    display: block;
+  }
+}
 @media (max-height: 540px) and (min-width: 701px) {
   .v4 .v22-dew-fab {
-    bottom: 12px;
-    right: 12px;
-    min-height: 40px;
-    padding: 4px 12px 4px 7px;
+    bottom: 14px !important;
+    right: 14px !important;
+    min-height: 42px;
+    padding: 4px 13px 4px 7px;
   }
 }
 @media (max-width: 700px) {
@@ -3857,6 +3897,7 @@
     display: none !important;
   }
   .v4 .st-mobile-contact.v28-mobile-dock--dew {
+    z-index: 940;
     display: grid;
     grid-template-columns: minmax(0, .78fr) minmax(0, .96fr) minmax(0, 1.12fr) minmax(0, 1.14fr);
     align-items: stretch;
