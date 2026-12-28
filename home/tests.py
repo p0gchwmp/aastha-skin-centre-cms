@@ -51,18 +51,19 @@ class PublicSiteSwitchTests(WagtailPageTestCase):
         self.assertContains(response, "Disallow: /")
 
     @override_settings(
-        PUBLIC_SITE_HOST="aastha-skin-centre-cms.onrender.com",
-        PUBLIC_SITE_URL="https://aastha-skin-centre-cms.onrender.com",
+        ALLOWED_HOSTS=["www.aasthaskincentre.in", "testserver"],
+        PUBLIC_SITE_HOST="www.aasthaskincentre.in",
+        PUBLIC_SITE_URL="https://www.aasthaskincentre.in",
     )
     def test_public_robots_allows_crawlers_and_uses_public_sitemap(self):
         response = self.client.get(
             "/robots.txt",
-            HTTP_HOST="aastha-skin-centre-cms.onrender.com",
+            HTTP_HOST="www.aasthaskincentre.in",
         )
         self.assertContains(response, "Allow: /")
         self.assertContains(
             response,
-            "https://aastha-skin-centre-cms.onrender.com/sitemap.xml",
+            "https://www.aasthaskincentre.in/sitemap.xml",
         )
 
     @override_settings(PUBLIC_SITE_HOST="", PUBLIC_SITE_URL="")

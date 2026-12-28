@@ -25,6 +25,7 @@ from datetime import date, timedelta
 
 from django.conf import settings
 from django.contrib import messages
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.http import Http404, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -137,8 +138,38 @@ def submit_appointment_request(request):
 
     wa_status = "prepared_by_patient" if data.get("whatsappPrepared") else "not_opened"
 
+    raw_idem = (
+        request.headers.get("Idempotency-Key")
+        or data.get("idempotencyKey")
+        or ""
+    )
+    idempotency_key = re.sub(r"[^A-Za-z0-9_:\-]", "", str(raw_idem).strip())[:80] or None
+
     fingerprint = compute_appointment_fingerprint(branch_slug, mobile, preferred_date, preferred_time)
     cutoff = timezone.now() - timedelta(hours=24)
+    day_stamp = timezone.localdate().isoformat()
+    active_dedupe_key = f"{fingerprint[:60]}:{day_stamp}"
+
+    def _existing_response(existing_obj):
+        r = JsonResponse({
+            "referenceCode": existing_obj.reference_code,
+            "status": existing_obj.status,
+            "duplicatePrevented": True,
+            "idempotentReplay": True,
+            "confirmed": False,
+            "message": "An active appointment request with these details was already recorded; reception will confirm availability.",
+        })
+        r["Cache-Control"] = "no-store"
+        r["X-Robots-Tag"] = "noindex, nofollow"
+        return r
+
+    # 1. Exact idempotency-key replay check (survives page refresh, retries & repeated voice commands)
+    if idempotency_key:
+        existing_idem = AppointmentRequest.objects.filter(idempotency_key=idempotency_key).first()
+        if existing_idem:
+            return _existing_response(existing_idem)
+
+    # 2. 24-hour active dedupe-fingerprint check
     duplicate = (
         AppointmentRequest.objects.filter(
             dedupe_fingerprint=fingerprint,
@@ -149,43 +180,56 @@ def submit_appointment_request(request):
         .first()
     )
     if duplicate:
-        return JsonResponse({
-            "referenceCode": duplicate.reference_code,
-            "status": duplicate.status,
-            "duplicatePrevented": True,
-            "confirmed": False,
-            "message": "An active appointment request with these details was already recorded; reception will confirm availability.",
-        })
+        return _existing_response(duplicate)
 
+    # 3. Atomic concurrency-safe creation backed by DB-level unique constraints
     default_doctor = Doctor.objects.filter(is_active=True, live=True).order_by("sort_order").first()
-    req_obj = AppointmentRequest.objects.create(
-        status="pending",
-        branch_slug=branch_slug,
-        preferred_date=preferred_date,
-        preferred_time=preferred_time,
-        doctor=default_doctor,
-        requester_name=name,
-        requester_mobile=mobile,
-        concern_category=concern_category,
-        source=source,
-        whatsapp_handoff_status=wa_status,
-        consent_recorded=True,
-        consent_timestamp=timezone.now(),
-        dedupe_fingerprint=fingerprint,
-    )
-    AppointmentAuditEvent.objects.create(
-        appointment_request=req_obj,
-        actor=None,
-        actor_username="patient_request_intake",
-        action="created",
-        from_status="",
-        to_status="pending",
-        note=f"Source: {source}; WhatsApp: {wa_status} (not confirmed)",
-    )
+    try:
+        with transaction.atomic():
+            req_obj = AppointmentRequest.objects.create(
+                status="pending",
+                branch_slug=branch_slug,
+                preferred_date=preferred_date,
+                preferred_time=preferred_time,
+                doctor=default_doctor,
+                requester_name=name,
+                requester_mobile=mobile,
+                concern_category=concern_category,
+                source=source,
+                whatsapp_handoff_status=wa_status,
+                consent_recorded=True,
+                consent_timestamp=timezone.now(),
+                dedupe_fingerprint=fingerprint,
+                idempotency_key=idempotency_key,
+                active_dedupe_key=active_dedupe_key,
+            )
+            AppointmentAuditEvent.objects.create(
+                appointment_request=req_obj,
+                actor=None,
+                actor_username="patient_request_intake",
+                action="created",
+                from_status="",
+                to_status="pending",
+                note=f"Source: {source}; WhatsApp: {wa_status} (not confirmed)",
+            )
+    except IntegrityError:
+        winner = None
+        if idempotency_key:
+            winner = AppointmentRequest.objects.filter(idempotency_key=idempotency_key).first()
+        if not winner:
+            winner = (
+                AppointmentRequest.objects.filter(active_dedupe_key=active_dedupe_key).first()
+                or AppointmentRequest.objects.filter(dedupe_fingerprint=fingerprint).order_by("-created_at").first()
+            )
+        if winner:
+            return _existing_response(winner)
+        return JsonResponse({"error": "concurrent_duplicate_conflict"}, status=409)
+
     resp = JsonResponse({
         "referenceCode": req_obj.reference_code,
         "status": req_obj.status,
         "duplicatePrevented": False,
+        "idempotentReplay": False,
         "confirmed": False,
         "message": "Request recorded as pending; it is confirmed only after reception contacts you.",
     }, status=201)

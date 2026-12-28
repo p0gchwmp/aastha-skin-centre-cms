@@ -154,13 +154,13 @@ export function parseRelativeDateIST(text, nowDate = new Date()) {
   const ist = getNowIST(nowDate);
   const low = String(text || '').toLowerCase();
 
-  if (/\b(day\s+after\s+tomorrow|parso|परसों)\b/i.test(low)) {
+  if (/\b(day\s+after\s+tomorrow|parso|kaalketh)\b|परसों|کالکیٹھ/i.test(low)) {
     return { isoDate: addDaysToIST(ist.isoDate, 2), label: 'day after tomorrow' };
   }
-  if (/\b(tomorrow|tmrw|tmr|kal|कल)\b/i.test(low)) {
+  if (/\b(tomorrow|tmrw|tmr|kal|pagah)\b|कल|پگاہ/i.test(low)) {
     return { isoDate: addDaysToIST(ist.isoDate, 1), label: 'tomorrow' };
   }
-  if (/\b(today|tonight|this\s+evening|this\s+afternoon|this\s+morning|aaj|आज)\b/i.test(low)) {
+  if (/\b(today|tonight|this\s+evening|this\s+afternoon|this\s+morning|aaj|az)\b|आज|اَز/i.test(low)) {
     return { isoDate: ist.isoDate, label: 'today' };
   }
 
@@ -524,11 +524,20 @@ export function getSharedAppointmentCore() {
       _fallbackLastTs = nowMs;
       let receptionPromise = null;
       if (typeof document !== 'undefined' && document.body?.dataset?.receptionCaptureEnabled === 'true') {
+        let h = 2166136261;
+        for (let i = 0; i < sig.length; i++) {
+          h ^= sig.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        const idempotencyKey = `ast-${getNowIST().isoDate.replace(/-/g, '')}-${(h >>> 0).toString(36)}`;
         receptionPromise = fetch('/__appointment-request/submit/', {
           method: 'POST',
           credentials: 'same-origin',
           keepalive: true,
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'Idempotency-Key': idempotencyKey,
+          },
           body: JSON.stringify({
             name: String(draft.name || '').trim(),
             mobile: String(draft.mobile || '').replace(/\D/g, '').slice(0, 10),
@@ -539,6 +548,7 @@ export function getSharedAppointmentCore() {
             source: source === 'derma_dew_concierge' ? 'derma_dew' : 'website_form',
             whatsappPrepared: true,
             consent: true,
+            idempotencyKey,
           }),
         })
           .then(r => (r.ok ? r.json() : null))
@@ -572,16 +582,16 @@ export function buildPrefilledBookingPageUrl(draft = {}) {
 // ---------------------------------------------------------------------------
 
 const BOOKING_START_RE =
-  /\b(book\s+(me\s+)?(an?\s+)?(appointment|consultation|visit|slot)|schedule\s+(an?\s+)?(appointment|consultation|visit)|make\s+(an?\s+)?appointment|request\s+(an?\s+)?(appointment|consultation)|prepare\s+(my\s+|the\s+|that\s+)?(appointment\s+)?(message|request)|appointment\s+(tomorrow|today|next|for\s+me|in\s+paloura|at\s+karan|at\s+\d)|set\s+up\s+(an?\s+)?appointment|अपॉइंटमेंट\s*(बुक|लेना|बनाओ|तैयार))\b/i;
+  /(?:\b(?:book\s+(?:me\s+)?(?:an?\s+)?(?:appointment|consultation|visit|slot)|schedule\s+(?:an?\s+)?(?:appointment|consultation|visit)|make\s+(?:an?\s+)?appointment|request\s+(?:an?\s+)?(?:appointment|consultation)|prepare\s+(?:my\s+|the\s+|that\s+)?(?:appointment\s+)?(?:message|request)|appointment\s+(?:tomorrow|today|next|for\s+me|in\s+paloura|at\s+karan|at\s+\d)|set\s+up\s+(?:an?\s+)?appointment|(?:i\s+)?(?:want|would\s+like)\s+to\s+(?:come|visit)\s+(?:tomorrow|today|day\s+after|next|on\s+\w+|this\s+\w+|at\s+\d|in\s+the\s+(?:morning|afternoon|evening))|(?:number\s+lana|kado\s+aana|mulaqat\s+karun|appointment\s+karun))\b|अपॉइंटमेंट\s*(?:बुक|लेना|बनाओ|तैयार|चाहिदा)|नंबर\s*लाना|ملاقات|اپائنٹمنٹ)/i;
 
 const PREPARE_CONTINUE_RE =
   /\b(prepare\s+(that|the|my|this)?\s*(appointment\s+)?(message|request|draft)(\s+for\s+me)?|continue\s+(my\s+|the\s+)?(booking|appointment|request|draft)|resume\s+(my\s+|the\s+)?(booking|appointment|draft)|draft\s+(that|the|my)\s*(message|request)|write\s+(that|the|my)\s*(whatsapp\s+)?message)\b/i;
 
 const EDIT_BOOKING_RE =
-  /\b(make\s+it\s+\d|change\s+(the\s+)?(branch|clinic|date|time|slot|concern)|switch\s+(to\s+)?(paloura|karan\s*nagar)|instead\b|move\s+it\s+to|update\s+(my\s+)?(appointment|request|booking|time|date|branch))\b/i;
+  /\b(make\s+it\s+\d|change\s+(the\s+|it\s+)?(to\s+|branch|clinic|date|time|slot|concern)|switch\s+(to\s+)?(paloura|karan\s*nagar)|would\s+be\s+better|instead\b|move\s+it\s+to|actually[\s,]+change|update\s+(my\s+)?(appointment|request|booking|time|date|branch))\b/i;
 
 const READ_BOOKING_RE =
-  /\b(read\s+(my\s+|the\s+)?(appointment|booking)\s*(request|summary|message|details)?(\s+aloud)?|what'?s\s+in\s+my\s+(appointment|request|draft))\b/i;
+  /\b(read\s+(my\s+|the\s+)?(appointment|booking)\s*(request|summary|message|details)?(\s+aloud)?|what'?s\s+in\s+my\s+(appointment|request|draft)|show\s+(me\s+)?(what\s+you(?:'re|\s+are)\s+sending|the\s+message|my\s+(appointment\s+)?(message|request|preview))|preview\s+(the\s+|my\s+)?(whatsapp\s+)?message)\b/i;
 
 const CANCEL_BOOKING_RE =
   /\b(cancel\s+(my\s+|the\s+)?(appointment|booking|request|draft)|start\s+over\s+(booking|appointment)|never\s*mind|discard\s+(the\s+)?(request|draft)|stop\s+booking)\b/i;

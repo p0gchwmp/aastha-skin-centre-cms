@@ -54,8 +54,10 @@
 
       <div class="v30-dew-toolbar" aria-label="Voice and language controls">
         <div class="v30-dew-lang-group" role="group" aria-label="Language for speech and replies">
-          <button type="button" class="v30-dew-lang-btn" data-dew-lang="en-IN" aria-pressed="true">English (IN)</button>
+          <button type="button" class="v30-dew-lang-btn" data-dew-lang="en-IN" aria-pressed="true">English</button>
           <button type="button" class="v30-dew-lang-btn" data-dew-lang="hi-IN" aria-pressed="false">हिन्दी</button>
+          <button type="button" class="v30-dew-lang-btn" data-dew-lang="doi-IN" aria-pressed="false">डोगरी</button>
+          <button type="button" class="v30-dew-lang-btn" data-dew-lang="ks-IN" aria-pressed="false">کٲشُر</button>
         </div>
         <div class="v30-dew-voice-toggles">
           <button type="button" class="v30-dew-tool-btn" data-dew-speak-toggle aria-pressed="false" aria-label="Toggle spoken answers">
@@ -73,8 +75,15 @@
         <select id="dew-voice-select" class="v31-dew-voice-select" data-dew-voice-select aria-label="Choose Derma Dew spoken voice">
           <option value="">Auto (light &amp; warm)</option>
         </select>
-        <button type="button" class="v30-dew-tool-btn" data-dew-voice-preview>Preview voice</button>
+        <label class="v31-dew-voice-label" for="dew-voice-speed">Speed</label>
+        <select id="dew-voice-speed" class="v31-dew-voice-select" data-dew-voice-speed aria-label="Choose Derma Dew speaking speed" style="max-width:94px;">
+          <option value="0.85">Calm (0.85×)</option>
+          <option value="1" selected>Normal (1×)</option>
+          <option value="1.15">Brisk (1.15×)</option>
+        </select>
+        <button type="button" class="v30-dew-tool-btn" data-dew-voice-preview>Preview</button>
       </div>
+      <p class="v31-dew-lang-voice-note" data-dew-lang-voice-note hidden role="status" style="margin:0;padding:4px 14px 6px;font-size:11.5px;line-height:1.4;color:#4f5755;"></p>
     </div>
 
     <div class="v21-dew-body v29-dew-body" data-dew-body tabindex="-1">

@@ -81,7 +81,7 @@ export function extractVisibleSectionText() {
   return combined.slice(0, 620);
 }
 
-export function createDewActionExecutor({ root, voice, onClose, onTextScaleChange = () => {} }) {
+export function createDewActionExecutor({ root, voice, onClose, onTextScaleChange = () => {}, onSwitchLanguage = () => {}, onSearchSite = null }) {
   let scaleIndex = 0;
 
   function applyTextScale(nextIdx) {
@@ -119,7 +119,8 @@ export function createDewActionExecutor({ root, voice, onClose, onTextScaleChang
           return { executed: true, target: action.url };
         }
 
-        case 'navigateSection': {
+        case 'navigateSection':
+        case 'openSection': {
           const anchor = String(action.anchor || '').replace(/^#/, '');
           if (!/^[a-z0-9\-_]+$/i.test(anchor)) return { executed: false, reason: 'invalid-anchor' };
           const targetEl = document.getElementById(anchor);
@@ -129,6 +130,31 @@ export function createDewActionExecutor({ root, voice, onClose, onTextScaleChang
             targetEl.scrollIntoView({ behavior: moving ? 'smooth' : 'auto', block: 'start' });
           }, 260);
           return { executed: true, anchor };
+        }
+
+        case 'switchLanguage': {
+          const targetLang = String(action.lang || '').trim();
+          if (!['en-IN', 'hi-IN', 'doi-IN', 'ks-IN'].includes(targetLang)) {
+            return { executed: false, reason: 'unsupported-language' };
+          }
+          onSwitchLanguage(targetLang);
+          return { executed: true, lang: targetLang };
+        }
+
+        case 'searchSite': {
+          const q = String(action.query || '').replace(/[<>'"`]/g, '').trim().slice(0, 80);
+          if (q.length < 2) return { executed: false, reason: 'invalid-search-query' };
+          const searchUrl = `/search/?query=${encodeURIComponent(q)}`;
+          if (!isSafeInternalPath(searchUrl, cmsIndex)) {
+            return { executed: false, reason: 'disallowed-search-path' };
+          }
+          if (typeof onSearchSite === 'function') {
+            onSearchSite(q, searchUrl);
+          } else {
+            voice?.stopAll();
+            setTimeout(() => window.location.assign(searchUrl), action.delayMs || 650);
+          }
+          return { executed: true, query: q, target: searchUrl };
         }
 
         case 'folioHelp': {

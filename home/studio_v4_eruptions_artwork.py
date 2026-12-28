@@ -33,7 +33,9 @@ def artwork_for(context):
 
 def serve(request,width=None,extension='webp'):
     if not enabled(request) or (width is not None and width not in WIDTHS) or extension not in {'webp','avif'}:raise Http404
-    root=Path(settings.STUDIO_V4_ERUPTIONS_ARTWORK_ROOT)
+    raw_root=getattr(settings,'STUDIO_V4_ERUPTIONS_ARTWORK_ROOT',None)
+    if not raw_root:raise Http404
+    root=Path(raw_root)
     candidate=getattr(settings,'STUDIO_V4_ERUPTIONS_CANDIDATE','F1')
     if candidate not in {'F1','F2'}:raise Http404
     original=REFINED_ORIGINAL if candidate=='F2'else ORIGINAL

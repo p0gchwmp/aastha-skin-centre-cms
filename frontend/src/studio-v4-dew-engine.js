@@ -18,6 +18,14 @@ import {
 } from './studio-v4-dew-nlp.js';
 import { createBookingStateMachine, extractConcern } from './studio-v4-dew-booking.js';
 import { trackDewEvent } from './studio-v4-dew-analytics.js';
+import {
+  detectRegionalLanguage,
+  detectLanguageSwitchCommand,
+  matchJammuLocality,
+  buildLocalityRecommendationResponse,
+  matchRegionalGlossaryTerm,
+  cardsForRegionalIntent,
+} from './studio-v4-dew-localities.js';
 
 const URGENT_OR_INJURY_RE =
   /\b(hurt\s+(in\s+)?my\s+(leg|arm|hand|foot|knee|back|head|neck|ankle|shoulder|chest|stomach)|injured\s+my|broke\s+my|fractur\w*|sprain\w*|twisted\s+my\s+(ankle|knee|leg)|heavy\s+bleeding|won'?t\s+stop\s+bleeding|deep\s+cut|severe\s+burn|dog\s+bite|snake\s+bite|chest\s+pain|can'?t\s+breathe|trouble\s+breathing|shortness\s+of\s+breath|swollen\s+(lips|tongue|throat)|anaphylaxis|unconscious|fainted|seizure|bleeding\s+mole|rapidly\s+(growing|changing)\s+(mole|spot)|suicid\w*|emergency|पैर\s*में\s*चोट|चोट\s*लग\s*गई|खून\s*बह\s*रहा|सांस\s*लेने\s*में\s*तकलीफ)\b/i;
@@ -1775,19 +1783,51 @@ function detectOperatorAction(rawText, index, isHi) {
     };
   }
 
-  // Open clinic Google Maps directions
-  if (/\b(open|show|get)\s+(google\s+maps?\s+)?directions?\s+(to\s+|for\s+)?(paloura|palora|karan\s*nagar|amphalla|amphala)\b/i.test(norm)) {
+  // Open clinic Google Maps directions or "Take me to Paloura / Karan Nagar"
+  if (/(?:\b(?:open|show|get)\s+(?:google\s+maps?\s+)?directions?\s+(?:to\s+|for\s+)?|\btake\s+me\s+to\s+)(paloura|palora|karan\s*nagar|amphalla|amphala)\b/i.test(norm)) {
     const isPaloura = /paloura|palora/i.test(norm);
     const branchKey = isPaloura ? 'paloura' : 'karan-nagar';
     const label = isPaloura ? 'Paloura Chowk' : 'Karan Nagar / Amphalla';
     const clinic = (index?.clinics || []).find(c => (isPaloura ? /paloura/i.test(c.slug || c.name) : /karan/i.test(c.slug || c.name)));
+    const wantsMaps = /\b(directions?|maps?|route|navigate)\b/i.test(norm);
     return {
       mood: 'happy',
       lang: isHi ? 'hi-IN' : 'en-IN',
-      text: `Opening Google Maps directions to our ${label} clinic! If your browser blocked the new tab, use the direct Directions button below.`,
-      action: { type: 'openDirections', branch: branchKey },
+      text: wantsMaps
+        ? `Opening Google Maps directions to our ${label} clinic! If your browser blocked the new tab, use the direct Directions button below.`
+        : `Here is our ${label} branch — opening the clinic page or tap Directions below for Google Maps!`,
+      action: wantsMaps
+        ? { type: 'openDirections', branch: branchKey }
+        : { type: 'navigate', url: clinic?.url || `/locations/${branchKey}/` },
+      recommendedBranch: branchKey,
       clinics: clinic ? [clinic] : index?.clinics,
       reception: index?.reception,
+    };
+  }
+
+  // Search website content explicitly ("Search the website for melasma" / "Search site for laser")
+  const siteSearchMatch = norm.match(/\bsearch\s+(?:the\s+)?(?:site|website|aastha)\s+(?:for\s+)?(.+)/i);
+  if (siteSearchMatch && siteSearchMatch[1].trim().length >= 2) {
+    const q = siteSearchMatch[1].trim().slice(0, 80);
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: `Searching Aastha's published guides and articles for “${q}” — you can open the full search page directly:`,
+      action: { type: 'searchSite', query: q },
+      cards: [{ badge: 'Search', title: `Search Aastha for “${q}”`, meta: 'Open published site search results', url: `/search/?query=${encodeURIComponent(q)}` }],
+    };
+  }
+
+  // Jump to a specific published guide chapter on the current page ("Go to risks section" / "Jump to FAQ")
+  if (/\b(jump|go|scroll)\s+to\s+(?:the\s+)?(faq|frequently\s+asked|risks?|recovery|preparation|before\s+your\s+consultation|overview|causes?|treatment\s+options?)\s*(section|chapter|part)?\b/i.test(norm)) {
+    const m = norm.match(/\b(faq|frequently\s+asked|risks?|recovery|preparation|before\s+your\s+consultation|overview|causes?|treatment\s+options?)\b/i);
+    const wanted = (m?.[1] || '').toLowerCase();
+    const anchor = /preparation|before/.test(wanted) ? 'guide-preparation' : /faq|frequently/.test(wanted) ? 'frequently-asked-questions' : wanted.replace(/\s+/g, '-');
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: `Jumping to the ${wanted} section on this page!`,
+      action: { type: 'openSection', anchor },
     };
   }
 
@@ -2032,7 +2072,25 @@ export function createDewEngine({
       }
 
       const trimmed = String(query || '').trim();
-      const isHi = lang === 'hi-IN' || /[\u0900-\u097F]/.test(trimmed);
+      const langDetect = detectRegionalLanguage(trimmed, lang);
+      const effectiveLang = langDetect.lang || lang || 'en-IN';
+      const isHi = effectiveLang === 'hi-IN';
+
+      // -1. Explicit language switch command ("Speak in Dogri", "Switch to Kashmiri", "हिंदी में बोलो", "Switch to English")
+      if (trimmed && !intent) {
+        const sw = detectLanguageSwitchCommand(trimmed);
+        if (sw) {
+          lastMeta = { provider: 'deterministic-language-switch', fallbackReason: 'language_switch_local', externalTransmitted: false, privacyNotice: '' };
+          const swResp = {
+            mood: 'happy',
+            lang: sw.lang,
+            text: sw.reply,
+            action: { type: 'switchLanguage', lang: sw.lang },
+          };
+          history.push({ role: 'dew', text: swResp.text });
+          return swResp;
+        }
+      }
 
       // 0. Urgent physical injury / red-flag check FIRST (safety always precedes clinic conversion!)
       if (trimmed && !intent) {
@@ -2045,9 +2103,16 @@ export function createDewEngine({
       }
 
       // 1. Dedicated Deterministic Booking State Machine (STRICTLY LOCAL — personal booking data never leaves device!)
-      if (trimmed && !intent) {
+      // Always runs before locality lookup when a booking draft is active OR when the visitor uses booking/date/time phrasing
+      // (while skipping pure locality questions like "I am coming from Rupnagar, which clinic suits me?").
+      const isPureLocalityQuestion =
+        !bookingMachine.hasActiveDraft() &&
+        /\b(which\s+(clinic|branch)|closer|nearer|nearest|suits?\s+me|coming\s+from|come\s+from|directions?|open\s+maps?|show\s+(me\s+)?(the\s+)?route)\b/i.test(
+          trimmed
+        );
+      if (trimmed && !intent && !isPureLocalityQuestion) {
         const bookingResp = bookingMachine.handleUtterance(trimmed, {
-          lang,
+          lang: effectiveLang,
           inputMode: fromVoice ? 'voice' : 'chat',
           fromVoice,
           cmsClinics: index?.clinics || null,
@@ -2064,7 +2129,23 @@ export function createDewEngine({
         }
       }
 
-      // 2. Allowlisted local website operator actions (compare clinics, directions, folio help, copy link, article search)
+      // 1b. Verified CMS Jammu Locality & Clinic Recommendation Engine (runs BEFORE external AI so geography is NEVER hallucinated!)
+      if (trimmed && !intent) {
+        const locMatch = matchJammuLocality(trimmed, index);
+        if (locMatch) {
+          const locResp = buildLocalityRecommendationResponse(locMatch, index, effectiveLang, trimmed);
+          lastMeta = {
+            provider: 'deterministic-jammu-locality-cms',
+            fallbackReason: 'verified_locality_cms',
+            externalTransmitted: false,
+            privacyNotice: '',
+          };
+          history.push({ role: 'dew', text: locResp.text });
+          return locResp;
+        }
+      }
+
+      // 2. Allowlisted local website operator actions (compare clinics, directions, folio help, copy link, article search, site search, chapters)
       if (trimmed && !intent) {
         const opResp = detectOperatorAction(trimmed, index, isHi);
         if (opResp) {
@@ -2086,26 +2167,60 @@ export function createDewEngine({
 
       let response = null;
       if (!isDirectLocalControl && trimmed) {
-        response = await tryHostedCloudAI({ query: trimmed, context, lang });
+        response = await tryHostedCloudAI({ query: trimmed, context, lang: effectiveLang });
       }
 
       if (!response) {
+        // Check CMS regional glossary (Dogri / Kashmiri / regional terms) for accurate offline/fallback clinical guidance
+        const regTerm = !intent && trimmed ? matchRegionalGlossaryTerm(trimmed, index) : null;
+        if (regTerm && ['acne', 'pigmentation', 'hair-fall', 'itching-allergy', 'fungal-infection', 'laser-hair', 'paediatric', 'moles-warts', 'scars'].includes(regTerm.intent)) {
+          const regCards = cardsForRegionalIntent(regTerm.intent, index);
+          const regHint = regTerm.hint || `We can share Aastha's published guides on ${regTerm.meaning} and help you prepare an appointment request with Dr. Cheena Langer.`;
+          response = {
+            mood: 'reassure',
+            lang: effectiveLang,
+            text: regHint,
+            cards: regCards,
+            followUps: [
+              { label: 'Prepare appointment request', query: 'Prepare my appointment request' },
+              { label: 'Jammu clinics & timings', intent: 'clinics' },
+              { label: 'Consultation fee (₹500)', intent: 'policy' },
+            ],
+          };
+        } else if (regTerm && regTerm.intent === 'fees-policy') {
+          response = {
+            mood: 'happy',
+            lang: effectiveLang,
+            text: regTerm.hint || index?.policy?.fee || 'Consultation fee is ₹500 with one same-concern follow-up included within 10 days.',
+            policy: index?.policy,
+            reception: index?.reception,
+          };
+        } else if (regTerm && regTerm.intent === 'clinic-directions') {
+          response = {
+            mood: 'happy',
+            lang: effectiveLang,
+            text: regTerm.hint || 'Aastha Skin Centre has two Jammu clinics: Karan Nagar / Amphalla (Dr. Langer 11:00 AM–3:00 PM) and Paloura Chowk (Dr. Langer 6:00 PM–8:00 PM).',
+            clinics: index?.clinics,
+            reception: index?.reception,
+          };
+        }
+
         // Check empathetic vague dermatology expressions before generic search
-        const empathetic = !intent && trimmed ? handleEmpatheticDermatologyConcern(trimmed, index, isHi) : null;
+        const empathetic = !response && !intent && trimmed ? handleEmpatheticDermatologyConcern(trimmed, index, isHi) : null;
         if (empathetic) {
           response = empathetic;
           trackDewEvent('dew_consultation_interest', {
             page_family: context.pageFamily || 'home',
             source: 'local_empathy',
           });
-        } else {
+        } else if (!response) {
           response = await provider.respond({
             query,
             intent,
             history,
             context,
             index,
-            lang,
+            lang: effectiveLang,
             confidence,
           });
         }

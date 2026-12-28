@@ -48,7 +48,10 @@ def artwork_for(context):
 def serve(request, width=None, extension='webp'):
     if not enabled(request) or (width is not None and width not in WIDTHS) or extension not in {'webp', 'avif'}:
         raise Http404
-    root = Path(settings.STUDIO_V4_CYSTIC_ARTWORK_ROOT)
+    raw_root = getattr(settings, 'STUDIO_V4_CYSTIC_ARTWORK_ROOT', None)
+    if not raw_root:
+        raise Http404
+    root = Path(raw_root)
     candidate = getattr(settings, 'STUDIO_V4_CYSTIC_CANDIDATE', 'E1')
     if candidate not in {'E1', 'E2'}:
         raise Http404

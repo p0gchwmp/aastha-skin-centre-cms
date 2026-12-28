@@ -15,7 +15,7 @@
         <article id="atlas-{{ concern.key }}" data-atlas-panel="{{ concern.key }}" class="v4-atlas-leaf v4-subject--{{ concern.key }}{% if artwork %} v4-atlas-leaf--art{% endif %}"{% if artwork %} data-artwork-placement="{{ artwork.id }}"{% endif %}>
           {% if atlas_review and concern.pages %}
             <nav class="v6-atlas-mobile-guide" data-atlas-mobile-guide aria-label="Featured {{ concern.label }} guide">
-              <a data-atlas-featured href="{% pageurl concern.pages.0 %}">
+              <a data-atlas-featured href="{% pageurl concern.pages.0 %}" aria-label="Featured guide: {{ concern.pages.0.title|studio_short }}">
                 <span><small>Read the guide</small>{{ concern.pages.0.title|studio_short }}</span>
                 {% include "home/studio_v4/icon.html" with icon='arrow' %}
               </a>

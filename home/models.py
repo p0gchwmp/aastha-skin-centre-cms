@@ -1353,6 +1353,22 @@ class AppointmentRequest(models.Model):
     consent_recorded = models.BooleanField(default=False)
     consent_timestamp = models.DateTimeField(null=True, blank=True)
     dedupe_fingerprint = models.CharField(max_length=64, blank=True, db_index=True)
+    idempotency_key = models.CharField(
+        max_length=80,
+        blank=True,
+        null=True,
+        unique=True,
+        db_index=True,
+        help_text="Client/server idempotency token preventing duplicate inserts on refresh, retry, or concurrency.",
+    )
+    active_dedupe_key = models.CharField(
+        max_length=80,
+        blank=True,
+        null=True,
+        unique=True,
+        db_index=True,
+        help_text="DB-level unique guard for active requests sharing the same contact/branch/date/time on a given day.",
+    )
     staff_notes = models.TextField(
         blank=True,
         help_text="Restricted reception notes. Never shown publicly.",
@@ -1374,6 +1390,14 @@ class AppointmentRequest(models.Model):
             self.dedupe_fingerprint = compute_appointment_fingerprint(
                 self.branch_slug, self.requester_mobile, self.preferred_date, self.preferred_time
             )
+        if self.status in {"pending", "reviewed", "confirmed", "rescheduled"}:
+            day_stamp = (self.created_at.date() if self.created_at else timezone.localdate()).isoformat()
+            if not self.active_dedupe_key:
+                self.active_dedupe_key = f"{self.dedupe_fingerprint[:60]}:{day_stamp}"
+        else:
+            self.active_dedupe_key = None
+        if self.idempotency_key == "":
+            self.idempotency_key = None
         if self.consent_recorded and not self.consent_timestamp:
             self.consent_timestamp = timezone.now()
         super().save(*args, **kwargs)
@@ -1443,3 +1467,174 @@ class DailyAggregateMetric(models.Model):
 
     def __str__(self):
         return f"{self.metric_date} {self.metric_key}[{self.dimension}]={self.count}"
+
+
+LOCALITY_BRANCH_CHOICES = [
+    ("paloura", "Paloura Chowk"),
+    ("karan-nagar", "Karan Nagar / Amphalla"),
+    ("both", "Offer both Jammu branches (let patient choose by timing/route)"),
+]
+
+REGIONAL_LANGUAGE_CHOICES = [
+    ("dogri", "Dogri (डोगरी)"),
+    ("kashmiri", "Kashmiri (کٲشُر)"),
+    ("hindi", "Hindi (हिन्दी)"),
+    ("hinglish", "Hinglish"),
+    ("english", "Indian English"),
+]
+
+REGIONAL_INTENT_CHOICES = [
+    ("acne", "Acne, pimples & scars"),
+    ("pigmentation", "Pigmentation, melasma & dark spots"),
+    ("hair-fall", "Hair fall, thinning & scalp"),
+    ("itching-allergy", "Itching, allergy & inflammatory rashes"),
+    ("fungal-infection", "Fungal & skin infections"),
+    ("laser-hair", "Laser hair reduction & procedures"),
+    ("paediatric", "Children's dermatology"),
+    ("moles-warts", "Moles, warts, tags & nails"),
+    ("scars", "Scars, keloids & resurfacing"),
+    ("clinic-directions", "Clinic locations & directions"),
+    ("appointment-booking", "Appointment request & timings"),
+    ("fees-policy", "Consultation fees & follow-up"),
+    ("urgent-safety", "Urgent / non-dermatology safety escalation"),
+    ("general", "General conversational expression"),
+]
+
+
+@register_snippet
+class JammuLocalityRecommendation(
+    DraftStateMixin,
+    LockableMixin,
+    RevisionMixin,
+    index.Indexed,
+    models.Model,
+):
+    """CMS-managed Jammu neighbourhood & landmark mapping to Aastha branches."""
+
+    name = models.CharField(
+        max_length=140,
+        help_text="Verified neighbourhood or landmark name (e.g. Roop Nagar / Rupnagar).",
+    )
+    slug = models.SlugField(max_length=140, unique=True)
+    recommended_branch = models.CharField(
+        max_length=24,
+        choices=LOCALITY_BRANCH_CHOICES,
+        default="both",
+    )
+    aliases_csv = models.TextField(
+        blank=True,
+        help_text=(
+            "Comma-separated alternate spellings, nearby landmarks, Hindi, Hinglish, "
+            "Dogri (Devanagari/Roman), and Kashmiri (Perso-Arabic/Roman) variants."
+        ),
+    )
+    guidance_note = models.TextField(
+        blank=True,
+        help_text=(
+            "Factual guidance note for visitors from this area. Do NOT invent distances, "
+            "travel times, or traffic estimates."
+        ),
+    )
+    is_active = models.BooleanField(default=True)
+    sort_order = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    panels = [
+        MultiFieldPanel(
+            [
+                FieldPanel("name"),
+                FieldPanel("slug"),
+                FieldPanel("recommended_branch"),
+            ],
+            heading="Locality & recommended Aastha branch",
+        ),
+        FieldPanel("aliases_csv"),
+        FieldPanel("guidance_note"),
+        FieldRowPanel([FieldPanel("is_active"), FieldPanel("sort_order")]),
+        PublishingPanel(),
+    ]
+
+    search_fields = [
+        index.SearchField("name"),
+        index.SearchField("aliases_csv"),
+        index.SearchField("guidance_note"),
+    ]
+
+    class Meta:
+        ordering = ["sort_order", "name"]
+        verbose_name = "Jammu locality recommendation"
+        verbose_name_plural = "Jammu locality recommendations"
+
+    def alias_list(self) -> list[str]:
+        return [item.strip() for item in (self.aliases_csv or "").split(",") if item.strip()]
+
+    def __str__(self):
+        return f"{self.name} → {self.get_recommended_branch_display()}"
+
+
+@register_snippet
+class RegionalLanguageTerm(
+    DraftStateMixin,
+    LockableMixin,
+    RevisionMixin,
+    index.Indexed,
+    models.Model,
+):
+    """CMS-managed regional terminology & patient expressions (Dogri, Kashmiri, Hindi, Hinglish)."""
+
+    language = models.CharField(max_length=20, choices=REGIONAL_LANGUAGE_CHOICES, default="dogri")
+    term = models.CharField(max_length=160, help_text="Primary expression (native script or Roman).")
+    aliases_csv = models.TextField(
+        blank=True,
+        help_text="Comma-separated script, transliteration, and colloquial spelling variants.",
+    )
+    canonical_intent = models.CharField(max_length=32, choices=REGIONAL_INTENT_CHOICES, default="general")
+    english_meaning = models.CharField(max_length=220)
+    regional_response_hint = models.TextField(
+        blank=True,
+        help_text="Optional native-speaker reviewed regional wording hint for Derma Dew.",
+    )
+    linked_page = models.ForeignKey(
+        Page,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    review_status = models.CharField(max_length=20, choices=REVIEW_CHOICES, default="draft")
+    is_active = models.BooleanField(default=True)
+    sort_order = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    panels = [
+        MultiFieldPanel(
+            [
+                FieldRowPanel([FieldPanel("language"), FieldPanel("canonical_intent")]),
+                FieldPanel("term"),
+                FieldPanel("aliases_csv"),
+                FieldPanel("english_meaning"),
+            ],
+            heading="Regional term & patient meaning",
+        ),
+        FieldPanel("regional_response_hint"),
+        FieldPanel("linked_page"),
+        FieldRowPanel([FieldPanel("review_status"), FieldPanel("is_active"), FieldPanel("sort_order")]),
+        PublishingPanel(),
+    ]
+
+    search_fields = [
+        index.SearchField("term"),
+        index.SearchField("aliases_csv"),
+        index.SearchField("english_meaning"),
+    ]
+
+    class Meta:
+        ordering = ["language", "sort_order", "term"]
+        verbose_name = "Regional language term"
+        verbose_name_plural = "Regional language terms"
+
+    def alias_list(self) -> list[str]:
+        return [item.strip() for item in (self.aliases_csv or "").split(",") if item.strip()]
+
+    def __str__(self):
+        return f"[{self.get_language_display()}] {self.term} ({self.canonical_intent})"

@@ -22,6 +22,7 @@ from home.models import (
     SiteSettings,
     TreatmentPage,
 )
+from home.studio_v4_jammu_knowledge import get_live_localities, get_live_regional_terms
 from home.templatetags.editorial_studio_v4 import v4_doctor_work
 
 
@@ -362,6 +363,9 @@ def build_derma_dew_payload(request):
     except Exception:
         faqs = []
 
+    localities = get_live_localities()
+    regional_terms = get_live_regional_terms(request=request)
+
     return {
         "brand": getattr(site_settings, "clinic_name", None) or "Aastha Skin & Dermato-Cosmetic Centre",
         "source": "wagtail-live-cms",
@@ -373,6 +377,8 @@ def build_derma_dew_payload(request):
             "liveDoctors": len(doctors),
             "liveKnowledgeEntries": len(knowledge_entries),
             "liveFaqs": len(faqs),
+            "liveLocalities": len(localities),
+            "liveRegionalTerms": len(regional_terms),
         },
         "policy": {
             "feeAmount": fee_amount,
@@ -406,6 +412,8 @@ def build_derma_dew_payload(request):
         "journal": journal,
         "knowledgeEntries": knowledge_entries,
         "faqs": faqs,
+        "localities": localities,
+        "regionalTerms": regional_terms,
     }
 
 

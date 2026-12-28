@@ -36,7 +36,7 @@ class VisualPilotBoundaries(SimpleTestCase):
  def test_published_category_wins_over_first_guide_subject(self):
   self.assertEqual(category_theme('treatments','medical-dermatology')['key'],'medical')
   combined=category_theme('treatments','pigmentation-and-laser-treatments')
-  self.assertEqual(combined['key'],'laser');self.assertEqual(combined['companion_key'],'pigment')
+  self.assertEqual(combined['key'],'laser');self.assertEqual(combined['study_key'],'laser-facial-goggles')
   self.assertEqual(category_theme('treatments','minor-procedures-and-dermato-surgery')['key'],'medical')
   self.assertEqual(category_theme('conditions','scars-texture-and-skin-quality')['key'],'aesthetic')
   for key in ('acne','pigment','hair','medical','laser','aesthetic'):

@@ -134,6 +134,17 @@
         })
       );
 
+    // Deterministic client idempotency token (survives page refresh & repeated voice commands)
+    function _fnv1a(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36);
+    }
+    const idempotencyKey = `ast-${getTodayIST().replace(/-/g, "")}-${_fnv1a(`${d.clinic}|${d.mobile}|${d.date}|${d.time}`)}`;
+
     // Optional gated reception intake (STRICTLY OFF by default unless server flag enabled!)
     let receptionPromise = null;
     if (document.body?.dataset.receptionCaptureEnabled === "true") {
@@ -141,7 +152,10 @@
         method: "POST",
         credentials: "same-origin",
         keepalive: true,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey
+        },
         body: JSON.stringify({
           name: d.name,
           mobile: d.mobile,
@@ -151,7 +165,8 @@
           concern: d.concern,
           source: source === "derma_dew_concierge" ? "derma_dew" : "website_form",
           whatsappPrepared: true,
-          consent: true
+          consent: true,
+          idempotencyKey
         })
       })
         .then(r => (r.ok ? r.json() : null))

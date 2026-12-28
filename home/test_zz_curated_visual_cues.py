@@ -32,8 +32,9 @@ class CuratedVisualCueTests(SimpleTestCase):
 
     def test_build_uses_one_approved_generator(self):
         build = (self.root / "build.sh").read_text(encoding="utf-8")
-        generator = "python tools/build_visual_cue_assets.py"
-        self.assertIn(generator, build)
+        artifact_builder = (self.root / "tools" / "build_release_artifact.py").read_text(encoding="utf-8")
+        self.assertIn("tools/build_release_artifact.py", build)
+        self.assertIn('run(python, "tools/build_visual_cue_assets.py")', artifact_builder)
 
         compatibility = (
             self.root / "tools" / "install_curated_visual_cue_assets.py"

@@ -47,6 +47,35 @@ function scoreVoice(voice, langCode) {
   return score;
 }
 
+export function getLanguageVoiceSupport(langCode = 'en-IN') {
+  const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
+  const SR = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
+  const voices = synth && typeof synth.getVoices === 'function' ? synth.getVoices() || [] : [];
+  const norm = String(langCode || 'en-IN').toLowerCase();
+  const base = norm.split('-')[0];
+  const exactTts = voices.some(v => (v.lang || '').toLowerCase() === norm || (v.lang || '').toLowerCase().startsWith(`${base}-`) || (v.lang || '').toLowerCase() === base);
+
+  // Honest capability reporting: Web Speech API rarely ships native Dogri (doi-IN) or Kashmiri (ks-IN)
+  // browser STT/TTS engines across desktop/mobile browsers. Never falsely advertise native voice!
+  if (norm === 'doi-in' || norm === 'ks-in') {
+    const langName = norm === 'doi-in' ? 'Dogri' : 'Kashmiri';
+    return {
+      lang: langCode,
+      nativeSttVerified: false,
+      nativeTtsAvailable: exactTts,
+      textFallbackNote: exactTts
+        ? `Text chat works fully in ${langName}. Browser voice recognition for ${langName} is limited on most devices — typing in native script or Roman ${langName} is most reliable.`
+        : `Text chat works fully in ${langName} (native script or Roman). Your browser does not provide a native ${langName} speech voice, so spoken replies are unavailable for ${langName} — switch to English or Hindi for voice.`,
+    };
+  }
+  return {
+    lang: langCode,
+    nativeSttVerified: !!SR,
+    nativeTtsAvailable: exactTts || !!synth,
+    textFallbackNote: '',
+  };
+}
+
 export function getRankedVoices(synth, langCode = 'en-IN') {
   if (!synth || typeof synth.getVoices !== 'function') return [];
   const all = synth.getVoices() || [];
@@ -88,6 +117,7 @@ export function createDewVoice({
   let cadenceTimer = 0;
   let finalTextBuffer = '';
   let selectedVoiceURI = '';
+  let speechRateMultiplier = 1.0; // Adjustable speed: 0.85 (Slow), 1.0 (Normal), 1.15 (Brisk)
 
   function notifyVoices() {
     if (!synth) return;
@@ -310,12 +340,18 @@ export function createDewVoice({
     stopSpeaking({ silentState: true });
 
     const speakLang = overrideLang || lang;
-    const isHi = speakLang.toLowerCase().startsWith('hi');
+    const low = speakLang.toLowerCase();
+    // Honest guard: if user is in Dogri/Kashmiri and browser has NO matching voice, do NOT read Devanagari/Arabic in an English voice!
+    if ((low.startsWith('doi') || low.startsWith('ks')) && !getRankedVoices(synth, speakLang).length) {
+      setState('stopped', low.startsWith('doi') ? 'Native Dogri voice not available in this browser — showing text reply.' : 'Native Kashmiri voice not available in this browser — showing text reply.');
+      return false;
+    }
+    const isHi = low.startsWith('hi');
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = speakLang;
-    // Lighter, warmer, friendly pitch (1.15 English within 1.10-1.20) & clear comfortable pace
+    // Lighter, warmer, friendly pitch (1.15 English within 1.10-1.20) & user-adjustable speed
     utterance.pitch = isHi ? 1.10 : 1.15;
-    utterance.rate = isHi ? 0.96 : 0.98;
+    utterance.rate = Math.max(0.75, Math.min(1.3, (isHi ? 0.96 : 0.98) * speechRateMultiplier));
     const chosen = resolveVoiceForLang(speakLang);
     if (chosen) utterance.voice = chosen;
 
@@ -359,10 +395,16 @@ export function createDewVoice({
   return {
     capabilities: caps,
     getLang: () => lang,
+    getLanguageSupport: (code = lang) => getLanguageVoiceSupport(code),
     setLang: next => {
-      lang = next === 'hi-IN' ? 'hi-IN' : 'en-IN';
+      lang = ['en-IN', 'hi-IN', 'doi-IN', 'ks-IN'].includes(next) ? next : 'en-IN';
       selectedVoiceURI = '';
       notifyVoices();
+    },
+    getSpeed: () => speechRateMultiplier,
+    setSpeed: val => {
+      const n = Number(val);
+      if (Number.isFinite(n)) speechRateMultiplier = Math.max(0.8, Math.min(1.25, n));
     },
     getVoices: () => getRankedVoices(synth, lang),
     getSelectedVoice: () => resolveVoiceForLang(lang),
@@ -371,7 +413,7 @@ export function createDewVoice({
     },
     getSpeechTuning: () => {
       const isHi = lang.toLowerCase().startsWith('hi');
-      return { pitch: isHi ? 1.10 : 1.15, rate: isHi ? 0.96 : 0.98 };
+      return { pitch: isHi ? 1.10 : 1.15, rate: Number(((isHi ? 0.96 : 0.98) * speechRateMultiplier).toFixed(2)) };
     },
     getState: () => state,
     isListening: () => listening,

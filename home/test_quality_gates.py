@@ -51,18 +51,16 @@ class FrontendQualityGateContractTests(SimpleTestCase):
 
     def test_production_build_generates_and_audits_frontend_assets(self):
         build = self.read("build.sh")
-        responsive_clinical = build.index(
-            "python tools/generate_responsive_clinical_images.py"
-        )
-        audit_clinical = build.index(
-            "python tools/audit_clinical_result_images.py"
-        )
-        frontend_build = build.index("npm --prefix frontend run build")
-        js_syntax_gate = build.index("node --check")
-        collectstatic = build.index("python manage.py collectstatic --no-input")
+        self.assertIn("tools/build_release_artifact.py", build)
+        artifact_builder = self.read("tools/build_release_artifact.py")
+        visual_cues = artifact_builder.index("tools/build_visual_cue_assets.py")
+        renditions = artifact_builder.index("tools/build_studio_v4_renditions.py")
+        frontend_build = artifact_builder.index('run(npm, "--prefix", "frontend", "run", "build")')
+        js_syntax_gate = artifact_builder.index('run("node", "--check"')
+        collectstatic = artifact_builder.index('"collectstatic"')
 
-        self.assertLess(responsive_clinical, audit_clinical)
-        self.assertLess(audit_clinical, collectstatic)
+        self.assertLess(visual_cues, renditions)
+        self.assertLess(renditions, collectstatic)
         self.assertLess(frontend_build, collectstatic)
         self.assertLess(js_syntax_gate, collectstatic)
 

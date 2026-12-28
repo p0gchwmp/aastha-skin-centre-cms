@@ -79,6 +79,8 @@ def _remove_connected_white_canvas(source: Image.Image) -> Image.Image:
         (0, flood.height - 1),
         (flood.width - 1, flood.height - 1),
     ):
+        if flood.getpixel(seed) == key:
+            continue
         ImageDraw.floodfill(flood, seed, key, thresh=28)
 
     # Convert exact flood-fill green to an alpha mask using Pillow's native
@@ -121,14 +123,20 @@ def build_assets() -> list[Path]:
     changed: list[Path] = []
     source_cache: dict[str, Image.Image] = {}
 
+    script_mtime = Path(__file__).stat().st_mtime
     for slug, filename in sorted(APPROVED_SOURCES.items()):
+        source_mtime = max((SOURCE_DIR / filename).stat().st_mtime, script_mtime)
+        outputs = [OUTPUT_DIR / f"{slug}-{size}.webp" for size in SIZES]
+        for size in SIZES:
+            expected_names.add(f"{slug}-{size}.webp")
+        if all(p.is_file() and p.stat().st_mtime >= source_mtime for p in outputs):
+            continue
         if filename not in source_cache:
             source_cache[filename] = _remove_connected_white_canvas(
                 _source_image(filename)
             )
         source = source_cache[filename]
         for size in SIZES:
-            expected_names.add(f"{slug}-{size}.webp")
             rendered = source.resize((size, size), Image.Resampling.LANCZOS)
             output = OUTPUT_DIR / f"{slug}-{size}.webp"
             if _write_if_changed(output, _webp_bytes(rendered)):

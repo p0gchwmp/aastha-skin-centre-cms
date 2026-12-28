@@ -101,7 +101,9 @@ export function mountDermaDewAssistant(root) {
   const voiceSettingsToggle = host.querySelector('[data-dew-voice-settings-toggle]');
   const voiceSettingsRow = host.querySelector('[data-dew-voice-settings]');
   const voiceSelect = host.querySelector('[data-dew-voice-select]');
+  const voiceSpeedSelect = host.querySelector('[data-dew-voice-speed]');
   const voicePreviewBtn = host.querySelector('[data-dew-voice-preview]');
+  const langVoiceNoteEl = host.querySelector('[data-dew-lang-voice-note]');
 
   const pageFamily = host.dataset.pageFamily || 'home';
   const pagePath = host.dataset.pagePath || location.pathname;
@@ -332,6 +334,10 @@ export function mountDermaDewAssistant(root) {
     voice.setSelectedVoiceURI(voiceSelect.value);
   });
 
+  voiceSpeedSelect?.addEventListener('change', () => {
+    voice.setSpeed(voiceSpeedSelect.value);
+  });
+
   voicePreviewBtn?.addEventListener('click', () => {
     drawerRig?.wake();
     voice.previewVoice();
@@ -350,12 +356,26 @@ export function mountDermaDewAssistant(root) {
       btn.setAttribute('aria-pressed', btn.dataset.dewLang === activeLang ? 'true' : 'false');
     });
     if (input) {
-      input.placeholder =
-        activeLang === 'hi-IN'
-          ? 'लिखें या माइक दबाएं — फीस, पलौरा, मुंहासे…'
-          : 'Type or tap mic — fees, Paloura, acne…';
+      const placeholders = {
+        'hi-IN': 'लिखें या माइक दबाएं — फीस, पलौरा, मुंहासे…',
+        'doi-IN': 'डोगरी जां Roman च लिखो — रूपनगर, पलौरा, खुरक, फीस…',
+        'ks-IN': 'کٲشُر یا Roman منز لیکھِو — پلورا، خارش، فیس، ملاقات…',
+        'en-IN': 'Type or tap mic — Rupnagar, Paloura, fees, acne…',
+      };
+      input.placeholder = placeholders[activeLang] || placeholders['en-IN'];
+      input.dir = activeLang === 'ks-IN' ? 'auto' : 'ltr';
     }
     voice.setLang(activeLang);
+    if (langVoiceNoteEl && typeof voice.getLanguageSupport === 'function') {
+      const sup = voice.getLanguageSupport(activeLang);
+      if (sup.textFallbackNote) {
+        langVoiceNoteEl.textContent = sup.textFallbackNote;
+        langVoiceNoteEl.hidden = false;
+      } else {
+        langVoiceNoteEl.textContent = '';
+        langVoiceNoteEl.hidden = true;
+      }
+    }
   }
 
   // 3. Safe Allowlisted Website Action Executor
@@ -365,6 +385,12 @@ export function mountDermaDewAssistant(root) {
     onClose: () => closeSheet(),
     onTextScaleChange: scale => {
       if (textResetBtn) textResetBtn.hidden = scale === 1;
+    },
+    onSwitchLanguage: nextLang => {
+      if (['en-IN', 'hi-IN', 'doi-IN', 'ks-IN'].includes(nextLang)) {
+        activeLang = nextLang;
+        syncLangUi();
+      }
     },
   });
 
@@ -419,29 +445,36 @@ export function mountDermaDewAssistant(root) {
       </div>`;
   }
 
-  function renderClinicsHtml(clinics, reception) {
+  function renderClinicsHtml(clinics, reception, recommendedBranch = '') {
     if (!clinics || !clinics.length) return '';
     return `
       <div class="v29-dew-clinics">
         ${clinics
-          .map(
-            c => `
-          <article class="v29-dew-clinic">
+          .map(c => {
+            const isRec =
+              recommendedBranch &&
+              ((recommendedBranch === 'paloura' && /paloura/i.test(c.slug || c.name)) ||
+                (recommendedBranch === 'karan-nagar' && /karan/i.test(c.slug || c.name)));
+            const branchLabel = /paloura/i.test(c.slug || c.name) ? 'Paloura Chowk' : 'Karan Nagar';
+            return `
+          <article class="v29-dew-clinic${isRec ? ' is-recommended' : ''}"${isRec ? ' style="border-color:#17473a;background:#f4f8f5;"' : ''}>
+            ${isRec ? '<span class="v29-dew-badge" style="margin-bottom:4px;display:inline-block;">Recommended for your area</span>' : ''}
             <h4><a href="${esc(c.url)}">${esc(c.name)}</a></h4>
             <p class="v29-dew-addr">${esc(c.address)}</p>
             <p class="v29-dew-hours"><span>Clinic: ${esc(c.clinicHours)}</span> · <span>Dr. Langer: ${esc(c.doctorHours)}</span></p>
             <div class="v29-dew-actions">
-              ${c.mapsUrl ? `<a class="v21-dew-pill" href="${esc(c.mapsUrl)}" target="_blank" rel="noopener">Directions</a>` : ''}
+              ${c.mapsUrl ? `<a class="v21-dew-pill" href="${esc(c.mapsUrl)}" target="_blank" rel="noopener">Open in Google Maps</a>` : ''}
+              <button type="button" class="v21-dew-pill v21-dew-pill--ghost" data-dew-query="Prepare an appointment request at ${esc(branchLabel)}">Book here</button>
               <a class="v21-dew-pill v21-dew-pill--ghost" href="${esc(c.url)}">Branch page</a>
             </div>
-          </article>`
-          )
+          </article>`;
+          })
           .join('')}
         ${
           reception
-            ? `<p class="v29-dew-note">Reception: <a href="${esc(reception.telHref)}">${esc(reception.primaryMobile)}</a> / ${esc(
+            ? `<p class="v29-dew-note">Reception: <a href="${esc(reception.telHref)}">Call ${esc(reception.primaryMobile)}</a> / ${esc(
                 reception.secondaryMobile
-              )} · <a href="${esc(reception.whatsappUrl)}" target="_blank" rel="noopener">WhatsApp</a></p>`
+              )} · <a href="${esc(reception.whatsappUrl)}" target="_blank" rel="noopener">WhatsApp reception</a></p>`
             : ''
         }
       </div>`;
@@ -596,6 +629,9 @@ export function mountDermaDewAssistant(root) {
           <button type="button" class="v21-dew-pill" data-dew-booking-whatsapp="${turnIdx}">
             Continue to WhatsApp
           </button>
+          <button type="button" class="v21-dew-pill v21-dew-pill--ghost" data-dew-booking-copy="${turnIdx}">
+            Copy message
+          </button>
           <a class="v21-dew-pill v21-dew-pill--ghost" href="${esc(card.prefilledFormUrl || '/book-appointment/')}" data-dew-open-full-form>
             Open full form
           </a>
@@ -681,22 +717,27 @@ export function mountDermaDewAssistant(root) {
               </div>`
             : '';
 
-        const speakReplayBtn = voice.capabilities.ttsSupported && r.text
+        const bubbleLang = r.lang || activeLang;
+        const langVoiceOk = typeof voice.getLanguageSupport === 'function'
+          ? voice.getLanguageSupport(bubbleLang).nativeTtsAvailable
+          : voice.capabilities.ttsSupported;
+        const speakReplayBtn = voice.capabilities.ttsSupported && langVoiceOk && r.text
           ? `<button type="button" class="v30-dew-listen-btn" data-dew-speak-turn="${idx}" aria-label="Listen to this answer">Listen</button>`
           : '';
 
+        const isRtlText = /[\u0600-\u06FF]/.test(String(r.text || ''));
         return `
           <div class="v29-msg v29-msg--dew${r.mood === 'reassure' ? ' v29-msg--reassure' : ''}">
-            <div class="v29-dew-bubble">
-              <div class="v30-dew-bubble-top">
-                <p class="v29-dew-reply-text">${esc(r.text)}</p>
+            <div class="v29-dew-bubble" style="max-width:100%;overflow-x:hidden;">
+              <div class="v30-dew-bubble-top" style="min-width:0;max-width:100%;">
+                <p class="v29-dew-reply-text"${isRtlText ? ' dir="rtl" lang="ks"' : ''} style="min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;unicode-bidi:isolate;">${esc(r.text)}</p>
                 ${speakReplayBtn}
               </div>
               ${renderGuardrailHtml(r.guardrail)}
               ${renderAppointmentCardHtml(r.appointmentCard, idx)}
               ${renderPrepChecklistHtml(r.prepChecklist)}
               ${renderPolicyHtml(r.policy, r.reception)}
-              ${renderClinicsHtml(r.clinics, r.reception)}
+              ${renderClinicsHtml(r.clinics, r.reception, r.recommendedBranch || '')}
               ${renderDoctorHtml(r.doctor)}
               ${r.accessibilityToggle ? renderAccessibilityControlHtml() : ''}
               ${renderCardsHtml(r.cards)}
@@ -908,10 +949,11 @@ export function mountDermaDewAssistant(root) {
     input?.focus({ preventScroll: true });
   });
 
-  // Language switcher
+  // Language switcher (English, Hindi, Dogri, Kashmiri)
   langButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      activeLang = btn.dataset.dewLang === 'hi-IN' ? 'hi-IN' : 'en-IN';
+      const next = btn.dataset.dewLang;
+      activeLang = ['en-IN', 'hi-IN', 'doi-IN', 'ks-IN'].includes(next) ? next : 'en-IN';
       syncLangUi();
       if (turns.length <= 1) initOpeningConversation();
     });
@@ -1086,6 +1128,23 @@ export function mountDermaDewAssistant(root) {
     const cancelBkBtn = event.target.closest('[data-dew-booking-cancel]');
     if (cancelBkBtn) {
       submitConversation({ query: 'Cancel my appointment request', label: 'Cancel request' });
+      return;
+    }
+
+    const copyBkBtn = event.target.closest('[data-dew-booking-copy]');
+    if (copyBkBtn) {
+      const idx = Number(copyBkBtn.dataset.dewBookingCopy);
+      const cardWrap = copyBkBtn.closest('[data-dew-booking-card]');
+      const statusEl = cardWrap?.querySelector(`[data-dew-booking-status="${idx}"]`);
+      const snap = engine.getBookingSnapshot();
+      const textToCopy = (snap.previewLines || []).join('\n');
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(textToCopy).catch(() => {});
+      }
+      if (statusEl) {
+        statusEl.hidden = false;
+        statusEl.textContent = 'Prepared appointment request message copied to clipboard (remember: reception confirms every appointment).';
+      }
       return;
     }
 

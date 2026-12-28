@@ -421,6 +421,7 @@ class EditorialV37UiIslandTests(SimpleTestCase):
         bklit = (root / "frontend" / "src" / "bklit-insights.jsx").read_text(encoding="utf-8")
         shell = (root / "home" / "static" / "js" / "editorial-v37-shell.js").read_text(encoding="utf-8")
         build = (root / "build.sh").read_text(encoding="utf-8")
+        artifact_builder = (root / "tools" / "build_release_artifact.py").read_text(encoding="utf-8")
         admin = (root / "home" / "templates" / "home" / "admin" / "website_insights.html").read_text(encoding="utf-8")
 
         self.assertIn('"motion": "13.4.0"', package)
@@ -433,7 +434,8 @@ class EditorialV37UiIslandTests(SimpleTestCase):
         self.assertIn("Bklit UI", bklit)
         self.assertIn("data-bklit-clinical-mix", admin)
         self.assertIn('import("/assets/ui/kokonut-explore.js")', shell)
-        self.assertIn("npm --prefix frontend run build", build)
+        self.assertIn("tools/build_release_artifact.py", build)
+        self.assertIn('run(npm, "--prefix", "frontend", "run", "build")', artifact_builder)
 
     def test_bklit_island_remains_admin_only(self):
         root = Path(__file__).resolve().parents[1]

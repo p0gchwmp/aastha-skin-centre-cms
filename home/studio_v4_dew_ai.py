@@ -547,18 +547,49 @@ def get_active_provider() -> BaseAIProvider | None:
 # ---------------------------------------------------------------------------
 
 _RAG_SYNONYM_HINTS = (
-    (re.compile(r"baal|jhad|gir|hair\s*fall|hairfall|alopecia|गिर|बाल", re.I), "hair fall alopecia"),
-    (re.compile(r"muhas|pimple|acne|दाने|मुंहास", re.I), "acne pimples"),
-    (re.compile(r"scar|gaddhe|daag|निशान|दाग", re.I), "acne scars"),
-    (re.compile(r"melazma|melasma|jhaiy|pigment|झाइय|धब्ब", re.I), "melasma pigmentation"),
+    (re.compile(r"baal|jhad|gir|hair\s*fall|hairfall|alopecia|गिर|बाल|वाल|وال\s*ژھُن|ماس\s*ژھُن|wal\s*tshun|mas\s*tshun", re.I), "hair fall alopecia"),
+    (re.compile(r"muhas|pimple|acne|दाने|मुंहास|फुंस|phunsi|دانہ|buthas\s*daane", re.I), "acne pimples"),
+    (re.compile(r"scar|gaddhe|daag|निशान|दाग|داغ", re.I), "acne scars"),
+    (re.compile(r"melazma|melasma|jhaiy|chhaiy|pigment|झाइय|धब्ब|میلاسما", re.I), "melasma pigmentation"),
     (re.compile(r"safed\s*daag|vitiligo|leukoderma|सफेद\s*दाग", re.I), "vitiligo"),
-    (re.compile(r"daad|khujli|fungal|ringworm|दाद|खुजली|फंगल", re.I), "fungal infection"),
-    (re.compile(r"lazr|laser|hair\s*red|unwanted\s*hair|लेजर", re.I), "laser hair reduction"),
+    (re.compile(r"daad|khujli|khurak|kharish|fungal|ringworm|दाद|खुजली|खुरक|फंगल|خارش|داد", re.I), "fungal infection eczema itching"),
+    (re.compile(r"lazr|laser|hair\s*red|unwanted\s*hair|लेजर|لیزر", re.I), "laser hair reduction"),
     (re.compile(r"hydrafacial|hydra\s*facial|glow|facial", re.I), "hydrafacial"),
     (re.compile(r"botox|botulinum|wrinkl|झुर्रि", re.I), "botulinum toxin"),
-    (re.compile(r"palora|paloura|पलौरा", re.I), "paloura"),
-    (re.compile(r"amphala|amphalla|karan\s*nagar|करण\s*नगर", re.I), "karan nagar"),
+    (re.compile(r"child|kid|baby|bachh|shur|شُر|बच्च", re.I), "childrens dermatology eczema"),
+    (re.compile(r"palora|paloura|rupnagar|roop\s*nagar|janipur|bantalab|muthi|पलौरा|रूपनगर|روپ\s*نگر|پلورا", re.I), "paloura"),
+    (re.compile(r"amphala|amphalla|karan\s*nagar|gandhi\s*nagar|trikuta|rehari|करण\s*नगर|کرن\s*نگر", re.I), "karan nagar"),
 )
+
+DOGRI_CUE_RE = re.compile(
+    r"(डोगरी|तौह्|तुंदी|तुंदा|अस\s+समझदे|कन्नै|कियां|कित्थे|खुरक|किन्नी|किन्ना|नेड़े|बखत|दस्सो|होआ\s+दी|\b(dogri|kiyan|kithe|khurak|kinni|kinna|tundi|tunda|kanne|dasso|nedde|changa)\b)",
+    re.I,
+)
+KASHMIRI_CUE_RE = re.compile(
+    r"([\u0600-\u06FF]|\b(kashmiri|koshur|kati\s*chhu|kat\s*chhu|kootah|pagah|mulaqat|wal\s*tshun|mas\s*tshun|kharish|zild|shuryn|shuris|buthas|tohi|mye|chhu|chhi|wath|assalam|salam\s*alaikum)\b)",
+    re.I,
+)
+
+
+def _detect_request_lang(explicit_lang: str, query: str) -> str:
+    raw = str(explicit_lang or "").strip()
+    if raw in {"en-IN", "hi-IN", "doi-IN", "ks-IN"}:
+        # Auto-upgrade if visitor typed native Kashmiri script or strong Dogri/Hindi cues in English mode
+        if raw == "en-IN":
+            if KASHMIRI_CUE_RE.search(query):
+                return "ks-IN"
+            if DOGRI_CUE_RE.search(query):
+                return "doi-IN"
+            if re.search(r"[\u0900-\u097F]", query):
+                return "hi-IN"
+        return raw
+    if KASHMIRI_CUE_RE.search(query):
+        return "ks-IN"
+    if DOGRI_CUE_RE.search(query):
+        return "doi-IN"
+    if re.search(r"[\u0900-\u097F]", query):
+        return "hi-IN"
+    return "en-IN"
 
 
 def _retrieve_cms_snippets(query: str, cms: dict[str, Any]) -> list[dict[str, str]]:
@@ -612,20 +643,38 @@ def _build_system_prompt(cms: dict[str, Any], snippets: list[dict[str, str]], la
         for c in clinics
     )
     snippet_lines = "\n".join(f"- [{s['badge']}] {s['title']} -> {s['url']}" for s in snippets) or "- (No specific guide matched; use main directories /conditions/ or /treatments/)"
-    target_lang = "Hindi (Devanagari script, warm and simple)" if lang == "hi-IN" else "warm, friendly Indian English (or match Hinglish gently if visitor used Hinglish)"
+    lang_instructions = {
+        "hi-IN": "Hindi (Devanagari script, warm, polite and easy to read)",
+        "doi-IN": (
+            "Dogri (डोगरी — use natural respectful Jammu Dogri; match Devanagari script if the visitor wrote Devanagari, "
+            "or clear Roman Dogri if the visitor wrote Roman Dogri; keep clinic names, timings, and ₹500 exact)"
+        ),
+        "ks-IN": (
+            "Kashmiri (کٲشُر — use clean, concise, natural Kashmiri in standard Perso-Arabic script if the visitor wrote Perso-Arabic, "
+            "or clear Roman Kashmiri if they wrote Roman; keep replies under 35 words without repeating diacritics or special vowel marks; "
+            "keep clinic names, timings, and ₹500 exact)"
+        ),
+        "en-IN": "warm, friendly Indian English (or match Hinglish gently if visitor used Hinglish)",
+    }
+    target_lang = lang_instructions.get(lang, lang_instructions["en-IN"])
+
+    paloura_areas = ", ".join(loc["name"] for loc in cms.get("localities", []) if loc.get("branch") == "paloura")
+    karan_areas = ", ".join(loc["name"] for loc in cms.get("localities", []) if loc.get("branch") == "karan-nagar")
 
     return (
         "You are Derma Dew, the cute, warm, empathetic, intelligent website concierge for Aastha Skin & Dermato-Cosmetic Centre in Jammu.\n"
         f"Respond in {target_lang}.\n"
         "Strict rules:\n"
         "1. NEVER diagnose conditions, prescribe medicines/creams, judge treatment suitability, interpret photos, invent live slots, or confirm appointments.\n"
-        "2. NEVER invent clinic prices, doctor credentials, case counts, awards, or external URLs. Use ONLY verified facts below.\n"
-        "3. Do NOT claim access to live web search, booking databases, or external tools.\n"
-        "4. CASUAL / GENERAL / HOLIDAY / IDENTITY QUESTIONS (e.g. 'Are you a Muslim?', 'Merry Christmas ho ho ho', 'What is the capital of India?', jokes): "
-        "Reply warmly, respectfully, and naturally in 1-3 short sentences. Set cardUrls: [] and suggestBooking: false (NO medical links or promotional buttons!).\n"
-        "5. SKIN / HAIR / NAIL CONCERNS & ANXIOUS VISITORS (e.g. strange mark on back, hair falling out, child itching, worried about a spot, unsure what treatment they need, nervous about seeing a doctor): "
-        "Respond with genuine empathy, ask at most 1 brief helpful clarifying question, reassure them that Dr. Cheena Langer explains every step calmly in person, include up to 3 relevant verified URLs in cardUrls, and set suggestBooking: true.\n"
-        "6. NON-DERMATOLOGY OR URGENT CONCERNS: Prioritize patient safety over clinic conversion. Gently clarify whether a general physician, orthopaedic doctor, or urgent care is safer first, and set suggestBooking: false.\n"
+        "2. NEVER invent clinic prices, doctor credentials, case counts, awards, travel distances (km), travel times (minutes), or external URLs. Use ONLY verified facts below.\n"
+        "3. Do NOT claim access to live web search, GPS, booking databases, or external tools.\n"
+        "4. VERIFIED JAMMU GEOGRAPHY (CRITICAL): "
+        f"Paloura Chowk is the closer branch for: {paloura_areas or 'Roop Nagar/Rupnagar, Janipur, Bantalab, Muthi, Barnai, Domana, Akhnoor Road, Bohri, Talab Tillo'}. "
+        f"Karan Nagar / Amphalla is the closer branch for: {karan_areas or 'Karan Nagar, Amphalla, Bakshi Nagar, Rehari, Sarwal, Gandhi Nagar, Trikuta Nagar, Channi Himmat, Satwari, Sainik Colony, Sidhra, Nagrota'}. "
+        "For unknown or out-of-Jammu locations, offer BOTH branches with their published doctor timings (Karan Nagar 11:00 AM–3:00 PM; Paloura 6:00 PM–8:00 PM) and ask their timing/route preference.\n"
+        "5. CASUAL / GENERAL / HOLIDAY / IDENTITY QUESTIONS: Reply warmly, respectfully, and naturally in 1-3 short sentences. Set cardUrls: [] and suggestBooking: false.\n"
+        "6. SKIN / HAIR / NAIL CONCERNS & ANXIOUS VISITORS: Respond with genuine empathy, ask at most 1 brief helpful clarifying question, reassure them that Dr. Cheena Langer explains every step calmly in person, include up to 3 relevant verified URLs in cardUrls, and set suggestBooking: true.\n"
+        "7. NON-DERMATOLOGY OR URGENT CONCERNS: Prioritize patient safety over clinic conversion. Gently clarify whether a general physician, orthopaedic doctor, or urgent care is safer first, and set suggestBooking: false.\n"
         f"Current page: {page_context.get('pageTitle', 'Aastha Skin Centre')} ({page_context.get('pagePath', '/')}).\n"
         f"Verified clinic facts:\n"
         f"- Doctor: {doctor.get('name', 'Dr. Cheena Langer')}, {doctor.get('qualifications', 'MD Dermatology, Venereology & Leprology')}, {doctor.get('specialty', '')} ({doctor.get('url', '/dr-cheena-langer/')})\n"
@@ -636,10 +685,11 @@ def _build_system_prompt(cms: dict[str, Any], snippets: list[dict[str, str]], la
         "Reply ONLY as compact JSON with keys:\n"
         '{"reply":"short warm reply","mood":"happy|greeting|curious|celebrate|acknowledge|reassure","cardUrls":["/verified/url/"],"suggestBooking":false,"action":null}\n'
         'Allowed actions ONLY if visitor clearly asked to navigate/control the site: '
-        '{"type":"navigate","url":"/verified/path/"}, {"type":"scroll","direction":"down|up|top"}, '
-        '{"type":"motion","mode":"pause|resume"}, {"type":"textSize","mode":"bigger|smaller|reset"}, '
-        '{"type":"compareClinics"}, {"type":"folioHelp"}, {"type":"copyLink","url":"/verified/path/"}, '
-        '{"type":"openDirections","branch":"karan-nagar|paloura"}, '
+        '{"type":"navigate","url":"/verified/path/"}, {"type":"openSection","anchor":"section-id"}, '
+        '{"type":"searchSite","query":"short query"}, {"type":"switchLanguage","lang":"en-IN|hi-IN|doi-IN|ks-IN"}, '
+        '{"type":"scroll","direction":"down|up|top"}, {"type":"motion","mode":"pause|resume"}, '
+        '{"type":"textSize","mode":"bigger|smaller|reset"}, {"type":"compareClinics"}, {"type":"folioHelp"}, '
+        '{"type":"copyLink","url":"/verified/path/"}, {"type":"openDirections","branch":"karan-nagar|paloura"}, '
         '{"type":"readSection"}, {"type":"stopSpeaking"}, {"type":"closeAssistant"}, or null.'
     )
 
@@ -697,11 +747,26 @@ def _validate_action(raw_action: Any, valid_urls: set[str], user_query: str = ""
             return {"type": "copyLink", "url": url}
         return None
     if atype == "openDirections":
-        if not re.search(r"\b(directions?|maps?|route|navigate|rasta)\b|रास्ता|मैप|दिशा", user_query or "", re.I):
+        if not re.search(r"\b(directions?|maps?|route|navigate|rasta|wath|kiyan\s+jana)\b|रास्ता|मैप|दिशा|कियां\s*जाणा|وَتھ", user_query or "", re.I):
             return None
         branch = str(raw_action.get("branch") or "").strip().lower()
         if branch in {"karan-nagar", "paloura"}:
             return {"type": "openDirections", "branch": branch}
+        return None
+    if atype == "switchLanguage":
+        target = str(raw_action.get("lang") or "").strip()
+        if target in {"en-IN", "hi-IN", "doi-IN", "ks-IN"}:
+            return {"type": "switchLanguage", "lang": target}
+        return None
+    if atype == "openSection":
+        anchor = str(raw_action.get("anchor") or "").strip().lstrip("#")
+        if re.fullmatch(r"[a-z0-9][a-z0-9\-]{0,64}", anchor, re.I):
+            return {"type": "openSection", "anchor": anchor}
+        return None
+    if atype == "searchSite":
+        q = re.sub(r"[<>\"'`]", "", str(raw_action.get("query") or "")).strip()[:80]
+        if len(q) >= 2:
+            return {"type": "searchSite", "query": q}
         return None
     if atype in {"readSection", "stopSpeaking", "closeAssistant", "historyBack", "compareClinics", "folioHelp"}:
         return {"type": atype}
@@ -814,7 +879,7 @@ def serve_derma_dew_chat(request):
 
     lim = BUDGET_GUARD.limits()
     query = str(body.get("query") or "").strip()[: lim["max_input_chars"]]
-    lang = "hi-IN" if (body.get("lang") == "hi-IN" or re.search(r"[\u0900-\u097F]", query)) else "en-IN"
+    lang = _detect_request_lang(str(body.get("lang") or ""), query)
     page_context = body.get("context") if isinstance(body.get("context"), dict) else {}
     raw_history = body.get("history") if isinstance(body.get("history"), list) else []
 
@@ -913,7 +978,11 @@ def serve_derma_dew_chat(request):
     )
 
     parsed = _parse_model_json(result["content"])
-    reply_text = _strip_secret_leaks(str(parsed.get("reply") or "").strip())
+    raw_reply = str(parsed.get("reply") or "").strip()
+    # Prevent rare LLM repetition loops on Perso-Arabic / Indic combining diacritics
+    raw_reply = re.sub(r"([\u064B-\u065F\u0670\u06D6-\u06ED\u0900-\u0903\u093A-\u094F])\1{2,}", r"\1", raw_reply)
+    raw_reply = re.sub(r"([^\w\s])\1{5,}", r"\1", raw_reply)
+    reply_text = _strip_secret_leaks(raw_reply)[:680].strip()
     if not reply_text:
         return JsonResponse({"fallbackToLocal": True, "reason": "empty_parsed_reply"})
 
