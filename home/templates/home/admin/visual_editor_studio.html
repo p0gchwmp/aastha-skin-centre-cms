@@ -1,0 +1,85 @@
+{% extends "wagtailadmin/base.html" %}
+{% load static %}
+{% block titletag %}Visual Website Editor Studio{% endblock %}
+{% block content %}
+  {% include "wagtailadmin/shared/header.html" with title="Visual website editor studio" icon="edit" %}
+  <main style="padding:24px;max-width:1360px;display:grid;gap:20px;">
+    <section style="background:#faf7f1;border:1px solid #d7cfc2;border-radius:12px;padding:20px;display:grid;gap:14px;">
+      <div>
+        <p style="margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6a253d;font-weight:700;">AASTHA · AUTHORISED EDITORS ONLY</p>
+        <h2 style="margin:0 0 6px;">Create, reorder and preview pages safely</h2>
+        <p style="margin:0;max-width:72ch;color:#3d4442;">Use approved Wagtail layout templates and drag-and-drop StreamField blocks to expand the website without breaking Aastha's editorial design. Every page supports drafts, live preview, and full revision rollback.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        {% if treatments_index_id %}<a class="button" href="/admin/pages/add/home/treatmentpage/{{ treatments_index_id }}/">+ New treatment guide</a>{% endif %}
+        {% if conditions_index_id %}<a class="button" href="/admin/pages/add/home/conditionpage/{{ conditions_index_id }}/">+ New patient concern</a>{% endif %}
+        {% if blog_index_id %}<a class="button" href="/admin/pages/add/home/blogpage/{{ blog_index_id }}/">+ New Skin Journal article</a>{% endif %}
+        <a class="button button-secondary" href="/admin/snippets/home/doctor/add/">+ Add new doctor</a>
+        <a class="button button-secondary" href="/admin/snippets/home/cliniclocation/add/">+ Add new clinic branch</a>
+        <a class="button button-secondary" href="/admin/snippets/home/reusablesection/add/">+ Add reusable section</a>
+        <a class="button button-secondary" href="/admin/snippets/home/dermadewknowledgeentry/add/">+ Add Derma Dew knowledge</a>
+      </div>
+    </section>
+
+    <section style="background:#ffffff;border:1px solid #d7cfc2;border-radius:12px;padding:20px;display:grid;gap:14px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <h3 style="margin:0 0 4px;">Responsive page preview workbench</h3>
+          <p style="margin:0;color:#555d5b;font-size:13px;">Select any page below to inspect Desktop (1440px), Tablet (768px) and Mobile (390px) layouts, or jump straight into editing and revision history.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;" role="group" aria-label="Preview viewport width">
+          <button type="button" class="button button-small" data-ve-width="100%">Desktop (1440px)</button>
+          <button type="button" class="button button-small button-secondary" data-ve-width="768px">Tablet (768px)</button>
+          <button type="button" class="button button-small button-secondary" data-ve-width="390px">Mobile (390px)</button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+        <label for="ve-page-select" style="font-weight:600;">Page:</label>
+        <select id="ve-page-select" style="min-width:280px;max-width:460px;">
+          {% for p in editable_pages %}
+            <option value="{{ p.url }}" data-edit-url="/admin/pages/{{ p.id }}/edit/" data-history-url="/admin/pages/{{ p.id }}/history/">{{ p.title }} ({{ p.url }})</option>
+          {% endfor %}
+        </select>
+        <a id="ve-edit-link" class="button button-small" href="/admin/pages/">Edit page &amp; reorder sections</a>
+        <a id="ve-history-link" class="button button-small button-secondary" href="/admin/pages/">Revision history &amp; restore</a>
+      </div>
+
+      <div style="background:#ece8e0;border-radius:10px;padding:14px;overflow:auto;display:flex;justify-content:center;">
+        <iframe id="ve-preview-frame" title="Responsive page preview" src="{{ preview_initial_url }}" style="width:100%;height:560px;border:1px solid #bfb6a8;border-radius:8px;background:#fff;transition:width .2s ease;"></iframe>
+      </div>
+    </section>
+
+    <section style="background:#f5f1e8;border:1px solid #d7cfc2;border-radius:12px;padding:18px;">
+      <h3 style="margin:0 0 8px;">Built-in editorial guardrails</h3>
+      <ul style="margin:0;padding-left:20px;display:grid;gap:6px;color:#2f3634;">
+        <li><strong>Typography protection:</strong> Hero display headings are validated to 140 characters or fewer; image captions to 240 characters or fewer.</li>
+        <li><strong>Accessibility &amp; link safety:</strong> Linked images require descriptive alt text; external links require <code>https://</code> or <code>http://</code>.</li>
+        <li><strong>Section visibility:</strong> Every block supports <em>Hide on mobile</em>, <em>Hide on desktop</em>, and <em>Temporarily hide</em> without deleting saved content.</li>
+        <li><strong>Clinical integrity:</strong> Before/after comparison blocks reject duplicate images and include mandatory individual-results context notes.</li>
+      </ul>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const sel = document.getElementById('ve-page-select');
+      const frame = document.getElementById('ve-preview-frame');
+      const editLink = document.getElementById('ve-edit-link');
+      const histLink = document.getElementById('ve-history-link');
+      const sync = () => {
+        const opt = sel && sel.selectedOptions[0];
+        if (!opt) return;
+        if (frame) frame.src = opt.value;
+        if (editLink) editLink.href = opt.dataset.editUrl || '/admin/pages/';
+        if (histLink) histLink.href = opt.dataset.historyUrl || '/admin/pages/';
+      };
+      sel?.addEventListener('change', sync);
+      sync();
+      document.querySelectorAll('[data-ve-width]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (frame) frame.style.width = btn.dataset.veWidth;
+        });
+      });
+    })();
+  </script>
+{% endblock %}

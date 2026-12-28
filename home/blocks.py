@@ -135,6 +135,11 @@ class LinkBlock(blocks.StructBlock):
             raise ValidationError(
                 "Choose only one destination for this link."
             )
+        ext = str(cleaned.get("external_url") or "").strip().lower()
+        if ext and not ext.startswith(("https://", "http://")):
+            raise ValidationError(
+                {"external_url": "External links must begin with https:// or http://."}
+            )
         return cleaned
 
     class Meta:
@@ -188,6 +193,11 @@ class LayoutBlock(blocks.StructBlock):
     )
     hide_on_mobile = blocks.BooleanBlock(required=False, default=False)
     hide_on_desktop = blocks.BooleanBlock(required=False, default=False)
+    is_hidden = blocks.BooleanBlock(
+        required=False,
+        default=False,
+        help_text="Temporarily hide this section on all screens without deleting it.",
+    )
 
     def clean(self, value):
         cleaned = super().clean(value)
@@ -243,6 +253,19 @@ class HeroBlock(blocks.StructBlock):
     buttons = blocks.ListBlock(ButtonBlock(), required=False, max_num=3)
     layout = LayoutBlock()
 
+    def clean(self, value):
+        cleaned = super().clean(value)
+        heading = str(cleaned.get("heading") or "").strip()
+        if len(heading) > 140:
+            raise ValidationError(
+                {"heading": "Keep hero display headings concise (140 characters or fewer) to preserve editorial typography."}
+            )
+        if cleaned.get("media_position") == "background" and not cleaned.get("image") and not cleaned.get("video_url"):
+            raise ValidationError(
+                {"image": "Background hero layout requires an image or video URL."}
+            )
+        return cleaned
+
     class Meta:
         template = "home/blocks/hero.html"
         icon = "image"
@@ -272,6 +295,19 @@ class RichTextSectionBlock(blocks.StructBlock):
     )
     buttons = blocks.ListBlock(ButtonBlock(), required=False, max_num=3)
     layout = LayoutBlock()
+
+    def clean(self, value):
+        cleaned = super().clean(value)
+        heading = str(cleaned.get("heading") or "").strip()
+        if len(heading) > 140:
+            raise ValidationError(
+                {"heading": "Keep hero display headings concise (140 characters or fewer) to preserve editorial typography."}
+            )
+        if cleaned.get("media_position") == "background" and not cleaned.get("image") and not cleaned.get("video_url"):
+            raise ValidationError(
+                {"image": "Background hero layout requires an image or video URL."}
+            )
+        return cleaned
 
     class Meta:
         template = "home/blocks/rich_text_section.html"
@@ -346,6 +382,18 @@ class ImageSectionBlock(blocks.StructBlock):
         default="landscape",
     )
     layout = LayoutBlock()
+
+    def clean(self, value):
+        cleaned = super().clean(value)
+        link = cleaned.get("link")
+        has_link = bool(link and (link.get("page") or link.get("external_url") or link.get("global_action")))
+        if has_link and not str(cleaned.get("alt_text") or "").strip():
+            raise ValidationError(
+                {"alt_text": "Linked images must include descriptive alt text for screen-reader accessibility."}
+            )
+        if len(str(cleaned.get("caption") or "").strip()) > 240:
+            raise ValidationError({"caption": "Keep image captions concise (240 characters or fewer)."})
+        return cleaned
 
     class Meta:
         template = "home/blocks/image_section.html"
@@ -599,6 +647,14 @@ class ComparisonBlock(blocks.StructBlock):
         max_length=500,
     )
     layout = LayoutBlock()
+
+    def clean(self, value):
+        cleaned = super().clean(value)
+        if cleaned.get("first_image") and cleaned.get("second_image") and cleaned["first_image"].pk == cleaned["second_image"].pk:
+            raise ValidationError(
+                {"second_image": "Choose two distinct approved photographs for a before/after comparison."}
+            )
+        return cleaned
 
     class Meta:
         template = "home/blocks/comparison.html"

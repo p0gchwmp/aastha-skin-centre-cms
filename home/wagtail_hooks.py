@@ -18,6 +18,7 @@ from .models import (
     ClinicFAQ,
     ClinicLocation,
     ConditionPage,
+    ContentIndexPage,
     DermaDewKnowledgeEntry,
     Doctor,
     ExactPageLayout,
@@ -157,10 +158,33 @@ def website_insights(request):
     )
 
 
+@require_admin_access
+def visual_editor_studio(request):
+    editable_pages = []
+    for p in Page.objects.live().public().filter(depth__gte=2).order_by("path")[:60]:
+        url = p.get_url(request=request) or "/"
+        editable_pages.append({"id": p.pk, "title": p.title, "url": url})
+    treatments_idx = ContentIndexPage.objects.filter(index_kind="treatments").first()
+    conditions_idx = ContentIndexPage.objects.filter(index_kind="conditions").first()
+    blog_idx = ContentIndexPage.objects.filter(index_kind="blog").first()
+    return render(
+        request,
+        "home/admin/visual_editor_studio.html",
+        {
+            "editable_pages": editable_pages,
+            "preview_initial_url": editable_pages[0]["url"] if editable_pages else "/",
+            "treatments_index_id": treatments_idx.pk if treatments_idx else None,
+            "conditions_index_id": conditions_idx.pk if conditions_idx else None,
+            "blog_index_id": blog_idx.pk if blog_idx else None,
+        },
+    )
+
+
 @hooks.register("register_admin_urls")
 def register_website_insights_urls():
     return [
         path("website-insights/", website_insights, name="aastha_website_insights"),
+        path("visual-editor/", visual_editor_studio, name="aastha_visual_editor"),
     ]
 
 
@@ -171,6 +195,16 @@ def register_website_insights_menu_item():
         reverse("aastha_website_insights"),
         icon_name="site",
         order=55,
+    )
+
+
+@hooks.register("register_admin_menu_item")
+def register_visual_editor_menu_item():
+    return MenuItem(
+        "Visual editor",
+        reverse("aastha_visual_editor"),
+        icon_name="edit",
+        order=15,
     )
 
 
