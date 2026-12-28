@@ -62,9 +62,18 @@
             <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M11 5 6 9H2v6h4l5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             <span data-dew-speak-label>Voice: Off</span>
           </button>
+          <button type="button" class="v30-dew-tool-btn" data-dew-voice-settings-toggle aria-expanded="false" aria-controls="dew-voice-settings-row">Tone</button>
           <button type="button" class="v30-dew-stop-btn" data-dew-stop-speech hidden aria-label="Stop Derma Dew speaking">Stop speaking</button>
           <button type="button" class="v30-dew-tool-btn" data-dew-text-reset hidden aria-label="Reset page text size to normal">Reset text</button>
         </div>
+      </div>
+
+      <div id="dew-voice-settings-row" class="v31-dew-voice-row" data-dew-voice-settings hidden>
+        <label class="v31-dew-voice-label" for="dew-voice-select">Voice</label>
+        <select id="dew-voice-select" class="v31-dew-voice-select" data-dew-voice-select aria-label="Choose Derma Dew spoken voice">
+          <option value="">Auto (light &amp; warm)</option>
+        </select>
+        <button type="button" class="v30-dew-tool-btn" data-dew-voice-preview>Preview voice</button>
       </div>
     </div>
 
@@ -73,6 +82,19 @@
     </div>
 
     <footer class="v29-dew-footer">
+      <div class="v31-dew-consent" data-dew-mic-consent role="region" aria-labelledby="dew-mic-consent-title" hidden>
+        <h3 id="dew-mic-consent-title">Allow voice input for this session?</h3>
+        <p class="v31-dew-consent-copy" data-dew-consent-privacy>Derma Dew listens only when you tap the microphone and stops immediately when you close the assistant. Aastha never records or stores voice audio.</p>
+        <label class="v31-dew-consent-online" data-dew-consent-online-wrap hidden>
+          <input type="checkbox" data-dew-consent-online-check>
+          <span>I understand my browser’s online speech service may process voice audio to transcribe my words.</span>
+        </label>
+        <div class="v31-dew-consent-actions">
+          <button type="button" class="v21-dew-pill" data-dew-consent-allow>Allow voice input</button>
+          <button type="button" class="v21-dew-pill v21-dew-pill--ghost" data-dew-consent-decline>Continue typing</button>
+        </div>
+      </div>
+
       <div class="v30-dew-voice-bar" data-dew-voice-bar role="status" aria-live="polite" hidden>
         <div class="v30-dew-voice-bar-head">
           <span class="v30-dew-voice-pill" data-dew-voice-state-pill>Ready</span>

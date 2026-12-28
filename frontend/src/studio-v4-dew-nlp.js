@@ -186,7 +186,7 @@ export function fuzzyWordMatch(haystackWords, token) {
     if (skTok.length >= 3 && consonantSkeleton(w) === skTok && Math.abs(w.length - token.length) <= 2) {
       return true;
     }
-    if (token.length >= 4 && Math.abs(pkW.length - pkTok.length) <= maxDist) {
+    if (token.length >= 5 && w.length >= 5 && Math.abs(pkW.length - pkTok.length) <= maxDist) {
       if (editDistance(pkW, pkTok) <= maxDist) return true;
     }
   }

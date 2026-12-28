@@ -1,15 +1,13 @@
 /**
- * Derma Dew — Browser-Native Voice Input & Spoken Output Adapter (Phase 6.4)
+ * Derma Dew — Browser-Native Voice Input & Lighter Friendly Spoken Output (Phase 6.5)
  *
- * Privacy & Safety Contract:
- * - NEVER activates the microphone automatically or listens in the background.
- * - Activates speech recognition ONLY on explicit user click/tap.
- * - Cancels any active speech synthesis BEFORE opening the mic, and stops mic capture
- *   BEFORE speaking (zero microphone self-pickup).
- * - Automatically stops both mic and speech synthesis on drawer close or pagehide.
- * - Prefers on-device recognition (`processLocally`) when supported by the browser, and
- *   transparently reports whether the browser's speech service may process audio remotely.
- * - Never stores audio recordings or transmits voice data to any Aastha or third-party API.
+ * Refinements:
+ * - Explicit application-level microphone consent gate (per session, even if browser mic is allowed).
+ * - Smart lighter/warmer voice ranking (prefers Indian English & lighter friendly local voices over
+ *   deep default male voices like David/Mark/Ravi), pitch 1.15 (within 1.10–1.20), calm speed 0.98.
+ * - Handles delayed browser speechSynthesis voice-list loading reliably.
+ * - Compact voice selector + Preview voice helper + Hindi voice preservation.
+ * - Zero self-pickup, zero background listening, full teardown on close/pagehide.
  */
 
 export function getVoiceCapabilities() {
@@ -20,30 +18,45 @@ export function getVoiceCapabilities() {
     sttSupported: !!SR,
     ttsSupported: !!synth,
     supportsLocalHint,
+    requiresOnlineProcessing: !supportsLocalHint,
     privacySummary: supportsLocalHint
-      ? 'Mic runs only when tapped. On-device recognition is requested when supported; Aastha never stores audio.'
-      : 'Mic runs only when tapped. Your browser’s speech service may process voice remotely; Aastha never records or stores audio.',
+      ? 'Mic runs only after your consent and tap. On-device speech recognition is requested when supported; Aastha never stores audio.'
+      : 'Mic runs only after your consent and tap. Your browser’s online speech service may process voice audio; Aastha never records or stores audio.',
   };
 }
 
-function pickVoice(synth, langCode) {
-  const voices = synth.getVoices ? synth.getVoices() : [];
-  if (!voices.length) return null;
+const LIGHT_WARM_VOICE_RE = /\b(neerja|heera|veena|swara|kavya|aditi|raveena|zira|aria|jenny|samantha|victoria|karen|tessa|moira|natasha|sonia|female|ava|emma|allison|google\s+uk\s+english\s+female|google\s+हिन्दी)\b/i;
+const DEEP_HEAVY_VOICE_RE = /\b(david|mark|george|ravi|prabhat|madhur|daniel|guy|ryan|james|richard|male|rishi|alex)\b/i;
+
+function scoreVoice(voice, langCode) {
+  const vLang = (voice.lang || '').toLowerCase();
+  const vName = voice.name || '';
   const want = (langCode || 'en-IN').toLowerCase();
   const base = want.split('-')[0];
-  return (
-    voices.find(v => v.lang.toLowerCase() === want && v.localService) ||
-    voices.find(v => v.lang.toLowerCase() === want) ||
-    voices.find(v => v.lang.toLowerCase().startsWith(`${base}-`) && v.localService) ||
-    voices.find(v => v.lang.toLowerCase().startsWith(`${base}-`)) ||
-    voices.find(v => v.lang.toLowerCase() === base) ||
-    voices[0]
-  );
+
+  let score = 0;
+  if (vLang === want) score += 60;
+  else if (vLang.startsWith(`${base}-`)) score += 36;
+  else if (vLang === base) score += 30;
+  else return -100;
+
+  if (voice.localService) score += 22;
+  if (LIGHT_WARM_VOICE_RE.test(vName)) score += 45;
+  if (DEEP_HEAVY_VOICE_RE.test(vName)) score -= 42;
+  if (/natural|neural|online/i.test(vName) && LIGHT_WARM_VOICE_RE.test(vName)) score += 12;
+  return score;
 }
 
-/**
- * Strips extra symbols so spoken answers sound natural and calm for patients.
- */
+export function getRankedVoices(synth, langCode = 'en-IN') {
+  if (!synth || typeof synth.getVoices !== 'function') return [];
+  const all = synth.getVoices() || [];
+  return all
+    .map(v => ({ voice: v, score: scoreVoice(v, langCode) }))
+    .filter(x => x.score > -50)
+    .sort((a, b) => b.score - a.score)
+    .map(x => x.voice);
+}
+
 export function cleanTextForSpeech(text) {
   return String(text || '')
     .replace(/₹\s*(\d+)/g, '$1 rupees')
@@ -61,23 +74,38 @@ export function createDewVoice({
   onFinalTranscript = () => {},
   onError = () => {},
   onSpeechCadence = () => {},
+  onVoicesReady = () => {},
 } = {}) {
   const caps = getVoiceCapabilities();
   const SR = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
   const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
 
   let lang = initialLang;
-  let state = 'idle'; // idle | listening | processing | speaking | stopped | error
+  let state = 'idle';
   let recognition = null;
   let speaking = false;
   let listening = false;
   let cadenceTimer = 0;
   let finalTextBuffer = '';
+  let selectedVoiceURI = '';
 
-  // Warm voice list on browsers that load voices asynchronously (Chrome/Edge)
-  if (synth && typeof synth.addEventListener === 'function') {
-    synth.addEventListener('voiceschanged', () => {}, { passive: true });
-    synth.getVoices();
+  function notifyVoices() {
+    if (!synth) return;
+    const ranked = getRankedVoices(synth, lang);
+    if (ranked.length && !ranked.some(v => v.voiceURI === selectedVoiceURI)) {
+      selectedVoiceURI = ranked[0].voiceURI;
+    }
+    onVoicesReady(ranked, selectedVoiceURI);
+  }
+
+  // Handle delayed browser voice loading reliably (Chrome/Edge load voices asynchronously)
+  if (synth) {
+    if (typeof synth.addEventListener === 'function') {
+      synth.addEventListener('voiceschanged', notifyVoices, { passive: true });
+    }
+    notifyVoices();
+    setTimeout(notifyVoices, 250);
+    setTimeout(notifyVoices, 1000);
   }
 
   function setState(nextState, detail = '') {
@@ -176,7 +204,6 @@ export function createDewVoice({
       return false;
     }
 
-    // Never allow mic to pick up Derma Dew's own spoken audio!
     if (speaking) stopSpeaking({ silentState: true });
     if (listening) {
       stopListening({ abort: false });
@@ -264,26 +291,37 @@ export function createDewVoice({
     }
   }
 
+  function resolveVoiceForLang(speakLang) {
+    const ranked = getRankedVoices(synth, speakLang);
+    if (!ranked.length) return null;
+    if (selectedVoiceURI) {
+      const explicit = ranked.find(v => v.voiceURI === selectedVoiceURI);
+      if (explicit) return explicit;
+    }
+    return ranked[0];
+  }
+
   function speak(rawText, { overrideLang = '' } = {}) {
     if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return false;
     const text = cleanTextForSpeech(rawText);
     if (!text) return false;
 
-    // Stop mic first so Derma Dew never records its own voice
     if (listening) stopListening({ abort: true, silentState: true });
     stopSpeaking({ silentState: true });
 
     const speakLang = overrideLang || lang;
+    const isHi = speakLang.toLowerCase().startsWith('hi');
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = speakLang;
-    utterance.rate = 0.96; // slightly calmer, clearer pace for elderly/non-technical listeners
-    utterance.pitch = 1.04;
-    const chosen = pickVoice(synth, speakLang);
+    // Lighter, warmer, friendly pitch (1.15 English within 1.10-1.20) & clear comfortable pace
+    utterance.pitch = isHi ? 1.10 : 1.15;
+    utterance.rate = isHi ? 0.96 : 0.98;
+    const chosen = resolveVoiceForLang(speakLang);
     if (chosen) utterance.voice = chosen;
 
     utterance.onstart = () => {
       speaking = true;
-      setState('speaking', speakLang.toLowerCase().startsWith('hi') ? 'बोल रहा हूँ…' : 'Speaking…');
+      setState('speaking', isHi ? 'बोल रहा हूँ…' : 'Speaking…');
       startCadence();
     };
     utterance.onboundary = () => {
@@ -310,11 +348,30 @@ export function createDewVoice({
     }
   }
 
+  function previewVoice() {
+    const isHi = lang.toLowerCase().startsWith('hi');
+    const sample = isHi
+      ? 'नमस्ते! मैं डर्मा ड्यू हूँ — आस्था स्किन सेंटर में आपका स्वागत है!'
+      : "Hi! I'm Derma Dew, your warm and friendly guide at Aastha Skin Centre!";
+    return speak(sample, { overrideLang: lang });
+  }
+
   return {
     capabilities: caps,
     getLang: () => lang,
     setLang: next => {
       lang = next === 'hi-IN' ? 'hi-IN' : 'en-IN';
+      selectedVoiceURI = '';
+      notifyVoices();
+    },
+    getVoices: () => getRankedVoices(synth, lang),
+    getSelectedVoice: () => resolveVoiceForLang(lang),
+    setSelectedVoiceURI: uri => {
+      selectedVoiceURI = String(uri || '');
+    },
+    getSpeechTuning: () => {
+      const isHi = lang.toLowerCase().startsWith('hi');
+      return { pitch: isHi ? 1.10 : 1.15, rate: isHi ? 0.96 : 0.98 };
     },
     getState: () => state,
     isListening: () => listening,
@@ -322,6 +379,7 @@ export function createDewVoice({
     startListening,
     stopListening,
     speak,
+    previewVoice,
     stopSpeaking,
     stopAll,
   };

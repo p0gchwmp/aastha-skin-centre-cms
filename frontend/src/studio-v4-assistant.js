@@ -89,6 +89,18 @@ export function mountDermaDewAssistant(root) {
   const voiceDismissBtn = host.querySelector('[data-dew-voice-dismiss]');
   const voicePrivacyEl = host.querySelector('[data-dew-voice-privacy]');
 
+  // Phase 6.5: explicit mic consent & lighter voice selector controls
+  const consentBox = host.querySelector('[data-dew-mic-consent]');
+  const consentPrivacyEl = host.querySelector('[data-dew-consent-privacy]');
+  const consentOnlineWrap = host.querySelector('[data-dew-consent-online-wrap]');
+  const consentOnlineCheck = host.querySelector('[data-dew-consent-online-check]');
+  const consentAllowBtn = host.querySelector('[data-dew-consent-allow]');
+  const consentDeclineBtn = host.querySelector('[data-dew-consent-decline]');
+  const voiceSettingsToggle = host.querySelector('[data-dew-voice-settings-toggle]');
+  const voiceSettingsRow = host.querySelector('[data-dew-voice-settings]');
+  const voiceSelect = host.querySelector('[data-dew-voice-select]');
+  const voicePreviewBtn = host.querySelector('[data-dew-voice-preview]');
+
   const pageFamily = host.dataset.pageFamily || 'home';
   const pagePath = host.dataset.pagePath || location.pathname;
   const pageTitle = host.dataset.pageTitle || document.title;
@@ -114,6 +126,7 @@ export function mountDermaDewAssistant(root) {
   let activeLang = 'en-IN';
   let speakReplies = false;
   let userManuallyMuted = false;
+  let micSessionConsent = false;
   let pendingConfidence = 1;
   let lastTrigger = null;
   let thinkingTimer = 0;
@@ -270,16 +283,57 @@ export function mountDermaDewAssistant(root) {
     onSpeechCadence: (active, openness) => {
       drawerRig?.pulseMouth(active, openness);
     },
+    onVoicesReady: (rankedVoices, selectedURI) => {
+      if (!voiceSelect) return;
+      if (!rankedVoices.length) {
+        voiceSelect.innerHTML = '<option value="">Default browser voice</option>';
+        return;
+      }
+      voiceSelect.innerHTML = rankedVoices
+        .slice(0, 10)
+        .map(v => {
+          const localTag = v.localService ? ' · Local' : '';
+          return `<option value="${esc(v.voiceURI)}"${v.voiceURI === selectedURI ? ' selected' : ''}>${esc(v.name)} (${esc(v.lang)})${localTag}</option>`;
+        })
+        .join('');
+    },
   });
 
   if (voicePrivacyEl) {
     voicePrivacyEl.textContent = voice.capabilities.privacySummary;
   }
-
-  // Hide spoken-reply toggle if browser has no SpeechSynthesis
-  if (speakToggleBtn && !voice.capabilities.ttsSupported) {
-    speakToggleBtn.hidden = true;
+  if (consentPrivacyEl) {
+    consentPrivacyEl.textContent = voice.capabilities.privacySummary;
   }
+  if (consentOnlineWrap && consentOnlineCheck && voice.capabilities.requiresOnlineProcessing) {
+    consentOnlineWrap.hidden = false;
+    if (consentAllowBtn) consentAllowBtn.disabled = true;
+    consentOnlineCheck.addEventListener('change', () => {
+      if (consentAllowBtn) consentAllowBtn.disabled = !consentOnlineCheck.checked;
+    });
+  }
+
+  // Hide spoken-reply toggle & voice selector if browser has no SpeechSynthesis
+  if (!voice.capabilities.ttsSupported) {
+    if (speakToggleBtn) speakToggleBtn.hidden = true;
+    if (voiceSettingsToggle) voiceSettingsToggle.hidden = true;
+  }
+
+  voiceSettingsToggle?.addEventListener('click', () => {
+    if (!voiceSettingsRow) return;
+    const opening = voiceSettingsRow.hidden;
+    voiceSettingsRow.hidden = !opening;
+    voiceSettingsToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+  });
+
+  voiceSelect?.addEventListener('change', () => {
+    voice.setSelectedVoiceURI(voiceSelect.value);
+  });
+
+  voicePreviewBtn?.addEventListener('click', () => {
+    drawerRig?.wake();
+    voice.previewVoice();
+  });
 
   function syncSpeakToggleUi() {
     if (!speakToggleBtn) return;
@@ -719,12 +773,39 @@ export function mountDermaDewAssistant(root) {
     actionExecutor.resetTextScale();
   });
 
-  // Explicit microphone button (never auto-activated!)
+  // Explicit microphone button (always requires explicit in-session app consent first!)
   let lastInputWasVoice = false;
   micBtn?.addEventListener('click', () => {
+    if (voice.isListening()) {
+      voice.stopListening({ abort: false });
+      return;
+    }
+    if (!micSessionConsent && consentBox) {
+      consentBox.hidden = false;
+      drawerRig?.setState('curious', { autoReturnMs: 2200 });
+      (consentOnlineWrap && !consentOnlineWrap.hidden ? consentOnlineCheck : consentAllowBtn)?.focus({ preventScroll: true });
+      return;
+    }
     lastInputWasVoice = true;
     pendingConfidence = 1;
     voice.startListening();
+  });
+
+  consentAllowBtn?.addEventListener('click', () => {
+    if (consentOnlineWrap && !consentOnlineWrap.hidden && consentOnlineCheck && !consentOnlineCheck.checked) {
+      consentOnlineCheck.focus();
+      return;
+    }
+    micSessionConsent = true;
+    if (consentBox) consentBox.hidden = true;
+    lastInputWasVoice = true;
+    pendingConfidence = 1;
+    voice.startListening();
+  });
+
+  consentDeclineBtn?.addEventListener('click', () => {
+    if (consentBox) consentBox.hidden = true;
+    input?.focus({ preventScroll: true });
   });
 
   voiceStopBtn?.addEventListener('click', () => voice.stopListening({ abort: false }));
@@ -854,6 +935,10 @@ export function mountDermaDewAssistant(root) {
     providerName: engine.providerName,
     getVoiceState: () => voice.getState(),
     getVoiceCapabilities: () => voice.capabilities,
+    getSelectedVoiceName: () => voice.getSelectedVoice()?.name || '',
+    getSpeechTuning: () => voice.getSpeechTuning(),
+    hasMicConsent: () => micSessionConsent,
+    getLastEngineMeta: () => engine.getLastMeta(),
     setLang: l => {
       activeLang = l === 'hi-IN' ? 'hi-IN' : 'en-IN';
       syncLangUi();

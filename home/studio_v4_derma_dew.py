@@ -147,10 +147,7 @@ CONCERN_GROUPS = [
 ]
 
 
-def serve_derma_dew_index(request):
-    if not derma_dew_enabled(request):
-        raise Http404
-
+def build_derma_dew_payload(request):
     site = Site.find_for_request(request)
     site_settings = SiteSettings.for_site(site) if site else None
 
@@ -210,7 +207,7 @@ def serve_derma_dew_index(request):
     primary_digits = getattr(site_settings, "primary_phone_digits", "") if site_settings else "7006613362"
     whatsapp_url = getattr(site_settings, "whatsapp_url", "") if site_settings else "https://wa.me/917006613362"
 
-    payload = {
+    return {
         "brand": "Aastha Skin & Dermato-Cosmetic Centre",
         "policy": {
             "fee": "₹500 dermatologist consultation at either Jammu branch.",
@@ -232,6 +229,13 @@ def serve_derma_dew_index(request):
         "treatments": treatments,
         "journal": journal,
     }
+
+
+def serve_derma_dew_index(request):
+    if not derma_dew_enabled(request):
+        raise Http404
+
+    payload = build_derma_dew_payload(request)
     response = JsonResponse(payload)
     response["Cache-Control"] = "private, max-age=300"
     response["X-Robots-Tag"] = "noindex, nofollow"

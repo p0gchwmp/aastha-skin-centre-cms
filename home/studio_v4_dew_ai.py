@@ -1,0 +1,831 @@
+"""Derma Dew — Server-Side Free Cloud AI Gateway (Phase 6.5)
+
+Multi-provider architecture with strict ₹0 expenditure policy, patient privacy firewall,
+Wagtail CMS RAG grounding, and server-side action allowlisting:
+
+1. Primary: Cloudflare Workers AI (free 10,000 Neurons/day; ZDR; no training on customer content).
+   Verified free-tier models: @cf/openai/gpt-oss-20b (default), @cf/meta/llama-3.1-8b-instruct-fp8-fast,
+   @cf/meta/llama-3.2-3b-instruct, @cf/meta/llama-3.2-1b-instruct.
+2. Optional Secondary (explicit opt-in ONLY, never silent cross-routing):
+   - GroqCloud free tier (DEW_ENABLE_GROQ=1 + GROQ_API_KEY)
+   - OpenRouter :free endpoints (DEW_ENABLE_OPENROUTER=1 + DEW_OPENROUTER_PRIVACY_APPROVED=1 + OPENROUTER_API_KEY,
+     enforcing data_collection=deny & zdr=true)
+3. Future Optional Local Backup: OllamaAdapter (deferred; zero runtime dependency).
+4. Unconditional Fallback: Existing deterministic Wagtail CMS assistant.
+
+Security contract:
+- Credentials live strictly in server environment variables (or gitignored .env.derma-dew.local).
+- Never logged, serialized, exposed to browser responses, or committed to Git.
+- Identifiable patient info (PII) and sensitive clinical/diagnosis/prescription queries are
+  blocked BEFORE any external API call and handled locally via CMS guardrails.
+- All endpoints strictly gated behind derma_dew_enabled(request) -> 404 when disabled.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import threading
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from django.http import Http404, JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+
+from home.studio_v4_derma_dew import build_derma_dew_payload, derma_dew_enabled
+
+# ---------------------------------------------------------------------------
+# Verified ₹0 Free-Tier Model Allowlists & Cloudflare Neuron Rates (per 1M tokens)
+# ---------------------------------------------------------------------------
+
+CLOUDFLARE_FREE_MODELS = {
+    "@cf/openai/gpt-oss-20b": {"in_neurons_per_m": 18182, "out_neurons_per_m": 27273},
+    "@cf/meta/llama-3.1-8b-instruct-fp8-fast": {"in_neurons_per_m": 4119, "out_neurons_per_m": 34868},
+    "@cf/meta/llama-3.2-3b-instruct": {"in_neurons_per_m": 4625, "out_neurons_per_m": 30475},
+    "@cf/meta/llama-3.2-1b-instruct": {"in_neurons_per_m": 2457, "out_neurons_per_m": 18252},
+}
+
+GROQ_FREE_MODELS = {
+    "openai/gpt-oss-20b",
+    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant",
+}
+
+ALLOWED_STATIC_PATHS = frozenset({
+    "/",
+    "/conditions/",
+    "/treatments/",
+    "/dr-cheena-langer/",
+    "/locations/",
+    "/locations/karan-nagar/",
+    "/locations/paloura/",
+    "/book-appointment/",
+    "/blog/",
+    "/about/",
+    "/contact/",
+    "/search/",
+})
+
+ALLOWED_MOODS = frozenset({
+    "idle", "greeting", "curious", "happy", "celebrate", "acknowledge", "reassure",
+})
+
+# ---------------------------------------------------------------------------
+# Privacy & Clinical Firewall (runs BEFORE any external provider call!)
+# ---------------------------------------------------------------------------
+
+PII_PATTERNS = (
+    re.compile(r"\b(?:\+?91[\s\-]?)?[6-9]\d{9}\b"),  # Indian mobile numbers
+    re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),  # Emails
+    re.compile(r"\b\d{4}[\s\-]?\d{4}[\s\-]?\d{4}\b"),  # Aadhaar-like 12-digit IDs
+    re.compile(
+        r"\b(my\s+name\s+is|i\s+am\s+[A-Z][a-z]+\s+[A-Z][a-z]+|my\s+(phone|mobile|number|address|email)\s+is|patient\s+name|mera\s+naam)\b",
+        re.I,
+    ),
+)
+
+SENSITIVE_CLINICAL_RE = re.compile(
+    r"\b("
+    r"diagnos\w*|prescrib\w*|medicine|medicines|tablet|tablets|capsule|antibiotic|steroid|"
+    r"dawai|dawa|goli|malham|ilaj\s+batao|cream\s+(should|can|for\s+my)|ointment\s+for|"
+    r"what\s+should\s+i\s+(use|apply|take)|which\s+(laser|peel|treatment|cream|shampoo|serum)\s+is\s+best\s+for\s+me|"
+    r"am\s+i\s+(a\s+candidate|suitable)|suitab\w*|send\s+(a\s+)?(photo|pic|picture|image)|"
+    r"upload\s+(a\s+)?(photo|pic|picture|image)|look\s+at\s+my\s+(photo|skin|rash)|"
+    r"confirm\s+(my\s+)?(appointment|slot|booking)|book\s+my\s+slot|"
+    r"is\s+this\s+(cancer|fungal|ringworm|eczema|psoriasis|melasma|vitiligo|herpes|infection|hiv|std|sti)|"
+    r"cure\s+my|dosage|side\s+effects?\s+for\s+me|pregnant|pregnancy|breastfeeding|"
+    r"bleeding\s+mole|suicid\w*|emergency|"
+    r"दवाई|दवा|गोली|क्रीम\s*बताओ|मलहम|इलाज\s*बताओ|फोटो\s*भेज"
+    r")\b",
+    re.I,
+)
+
+
+def inspect_privacy_and_clinical_safety(text: str) -> dict[str, Any]:
+    """Determines whether a visitor message must remain strictly local (never sent to cloud AI)."""
+    cleaned = str(text or "").strip()
+    for pat in PII_PATTERNS:
+        if pat.search(cleaned):
+            return {
+                "allow_external": False,
+                "reason": "pii_detected",
+                "notice": (
+                    "For your privacy, I didn't send personal contact details to any external AI service. "
+                    "Please avoid sharing phone numbers, emails, or personal identifiers in chat — use our "
+                    "appointment page or call reception directly."
+                ),
+            }
+    if SENSITIVE_CLINICAL_RE.search(cleaned):
+        return {
+            "allow_external": False,
+            "reason": "clinical_guardrail_local_only",
+            "notice": "",
+        }
+    return {"allow_external": True, "reason": "ok", "notice": ""}
+
+
+# ---------------------------------------------------------------------------
+# ₹0 Budget, Daily Neuron/Token/Request Cap & Per-Session Rate Limiter
+# ---------------------------------------------------------------------------
+
+class BudgetAndRateGuard:
+    """Thread-safe in-memory daily budget & per-session abuse guard (resets at 00:00 UTC)."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._day = self._utc_day()
+        self._daily_requests = 0
+        self._daily_prompt_tokens = 0
+        self._daily_completion_tokens = 0
+        self._daily_neurons = 0.0
+        self._provider_requests: dict[str, int] = {}
+        self._session_minute: dict[str, list[float]] = {}
+        self._session_daily: dict[str, int] = {}
+
+    @staticmethod
+    def _utc_day() -> str:
+        return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    def _roll_day_if_needed(self) -> None:
+        today = self._utc_day()
+        if today != self._day:
+            self._day = today
+            self._daily_requests = 0
+            self._daily_prompt_tokens = 0
+            self._daily_completion_tokens = 0
+            self._daily_neurons = 0.0
+            self._provider_requests.clear()
+            self._session_daily.clear()
+
+    def limits(self) -> dict[str, int]:
+        return {
+            "daily_requests": int(os.environ.get("DEW_DAILY_REQUEST_LIMIT", "250")),
+            "daily_tokens": int(os.environ.get("DEW_DAILY_TOKEN_LIMIT", "180000")),
+            "daily_neurons": int(os.environ.get("DEW_DAILY_NEURON_LIMIT", "8500")),
+            "session_rpm": int(os.environ.get("DEW_SESSION_RPM", "12")),
+            "session_daily": int(os.environ.get("DEW_SESSION_DAILY_LIMIT", "40")),
+            "max_input_chars": int(os.environ.get("DEW_MAX_INPUT_CHARS", "500")),
+        }
+
+    def check_allowed(self, session_key: str) -> tuple[bool, str]:
+        with self._lock:
+            self._roll_day_if_needed()
+            lim = self.limits()
+            if self._daily_requests >= lim["daily_requests"]:
+                return False, "daily_request_budget_exhausted"
+            if (self._daily_prompt_tokens + self._daily_completion_tokens) >= lim["daily_tokens"]:
+                return False, "daily_token_budget_exhausted"
+            if self._daily_neurons >= lim["daily_neurons"]:
+                return False, "daily_neuron_budget_exhausted"
+
+            now = time.monotonic()
+            recent = [t for t in self._session_minute.get(session_key, []) if now - t < 60.0]
+            if len(recent) >= lim["session_rpm"]:
+                self._session_minute[session_key] = recent
+                return False, "session_rate_limited"
+            if self._session_daily.get(session_key, 0) >= lim["session_daily"]:
+                return False, "session_daily_limit_reached"
+
+            recent.append(now)
+            self._session_minute[session_key] = recent
+            return True, "ok"
+
+    def record_usage(
+        self,
+        session_key: str,
+        provider_name: str,
+        prompt_tokens: int,
+        completion_tokens: int,
+        neurons: float,
+    ) -> None:
+        with self._lock:
+            self._roll_day_if_needed()
+            self._daily_requests += 1
+            self._daily_prompt_tokens += max(0, int(prompt_tokens))
+            self._daily_completion_tokens += max(0, int(completion_tokens))
+            self._daily_neurons += max(0.0, float(neurons))
+            self._provider_requests[provider_name] = self._provider_requests.get(provider_name, 0) + 1
+            self._session_daily[session_key] = self._session_daily.get(session_key, 0) + 1
+
+    def snapshot(self) -> dict[str, Any]:
+        with self._lock:
+            self._roll_day_if_needed()
+            lim = self.limits()
+            return {
+                "utcDay": self._day,
+                "dailyRequests": self._daily_requests,
+                "dailyRequestLimit": lim["daily_requests"],
+                "dailyPromptTokens": self._daily_prompt_tokens,
+                "dailyCompletionTokens": self._daily_completion_tokens,
+                "dailyTotalTokens": self._daily_prompt_tokens + self._daily_completion_tokens,
+                "dailyTokenLimit": lim["daily_tokens"],
+                "estimatedDailyNeurons": round(self._daily_neurons, 2),
+                "dailyNeuronLimit": lim["daily_neurons"],
+                "providerRequests": dict(self._provider_requests),
+                "expenditurePolicy": "INR_0_FREE_TIER_ONLY",
+            }
+
+
+BUDGET_GUARD = BudgetAndRateGuard()
+
+
+# ---------------------------------------------------------------------------
+# Optional Local Secret Env Loader (strictly gitignored .env.derma-dew.local)
+# ---------------------------------------------------------------------------
+
+_ENV_LOADED = False
+
+
+def load_local_dew_env() -> None:
+    """Loads optional local server-only credentials from gitignored .env.derma-dew.local if present.
+    Never overrides already-set OS environment variables.
+    """
+    global _ENV_LOADED
+    if _ENV_LOADED:
+        return
+    _ENV_LOADED = True
+    repo_root = Path(__file__).resolve().parent.parent
+    candidate = repo_root / ".env.derma-dew.local"
+    if not candidate.is_file():
+        return
+    try:
+        for raw_line in candidate.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            key = key.strip()
+            val = val.strip().strip('"').strip("'")
+            if key and val and key not in os.environ:
+                os.environ[key] = val
+    except OSError:
+        pass
+
+
+# ---------------------------------------------------------------------------
+# Provider Adapters (Cloudflare Primary, Optional Groq/OpenRouter, Future Ollama)
+# ---------------------------------------------------------------------------
+
+class BaseAIProvider:
+    name = "base"
+
+    def is_configured(self) -> bool:
+        return False
+
+    def model_id(self) -> str:
+        return ""
+
+    def estimate_neurons(self, prompt_tokens: int, completion_tokens: int) -> float:
+        return 0.0
+
+    def chat(self, messages: list[dict[str, str]], timeout_s: float) -> dict[str, Any]:
+        raise NotImplementedError
+
+
+def _http_post_json(url: str, headers: dict[str, str], body: dict[str, Any], timeout_s: float) -> dict[str, Any]:
+    data = json.dumps(body).encode("utf-8")
+    req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+        raw = resp.read().decode("utf-8", errors="replace")
+        return json.loads(raw)
+
+
+class CloudflareWorkersAIProvider(BaseAIProvider):
+    """Primary free-tier provider: Cloudflare Workers AI (10,000 free Neurons/day, ZDR)."""
+
+    name = "cloudflare-workers-ai"
+
+    def is_configured(self) -> bool:
+        load_local_dew_env()
+        return bool(os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip() and os.environ.get("CLOUDFLARE_API_TOKEN", "").strip())
+
+    def model_id(self) -> str:
+        load_local_dew_env()
+        requested = os.environ.get("DEW_CF_MODEL", "@cf/openai/gpt-oss-20b").strip()
+        if requested in CLOUDFLARE_FREE_MODELS:
+            return requested
+        return "@cf/openai/gpt-oss-20b"
+
+    def estimate_neurons(self, prompt_tokens: int, completion_tokens: int) -> float:
+        rates = CLOUDFLARE_FREE_MODELS.get(self.model_id(), CLOUDFLARE_FREE_MODELS["@cf/openai/gpt-oss-20b"])
+        return (prompt_tokens / 1_000_000.0) * rates["in_neurons_per_m"] + (
+            completion_tokens / 1_000_000.0
+        ) * rates["out_neurons_per_m"]
+
+    def chat(self, messages: list[dict[str, str]], timeout_s: float) -> dict[str, Any]:
+        account_id = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+        token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+        model = self.model_id()
+        url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1/chat/completions"
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "User-Agent": "Aastha-DermaDew/6.5",
+        }
+        payload = {
+            "model": model,
+            "messages": messages,
+            "temperature": 0.45,
+            "max_tokens": 320,
+        }
+        res = _http_post_json(url, headers, payload, timeout_s)
+        choices = res.get("choices") or []
+        content = ""
+        if choices:
+            msg = choices[0].get("message") or {}
+            content = str(msg.get("content") or msg.get("reasoning_content") or "").strip()
+        usage = res.get("usage") or {}
+        prompt_tokens = int(usage.get("prompt_tokens") or max(40, len(json.dumps(messages)) // 4))
+        completion_tokens = int(usage.get("completion_tokens") or max(20, len(content) // 4))
+        return {
+            "content": content,
+            "model": model,
+            "prompt_tokens": prompt_tokens,
+            "completion_tokens": completion_tokens,
+            "neurons": self.estimate_neurons(prompt_tokens, completion_tokens),
+        }
+
+
+class GroqFreeProvider(BaseAIProvider):
+    """Optional secondary provider: GroqCloud free tier (strictly opt-in via DEW_ENABLE_GROQ=1)."""
+
+    name = "groq-free"
+
+    def is_configured(self) -> bool:
+        load_local_dew_env()
+        return (
+            os.environ.get("DEW_ENABLE_GROQ", "0").strip() == "1"
+            and bool(os.environ.get("GROQ_API_KEY", "").strip())
+        )
+
+    def model_id(self) -> str:
+        load_local_dew_env()
+        requested = os.environ.get("DEW_GROQ_MODEL", "openai/gpt-oss-20b").strip()
+        return requested if requested in GROQ_FREE_MODELS else "openai/gpt-oss-20b"
+
+    def chat(self, messages: list[dict[str, str]], timeout_s: float) -> dict[str, Any]:
+        key = os.environ.get("GROQ_API_KEY", "").strip()
+        model = self.model_id()
+        url = "https://api.groq.com/openai/v1/chat/completions"
+        headers = {
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "User-Agent": "Aastha-DermaDew/6.5",
+        }
+        payload = {
+            "model": model,
+            "messages": messages,
+            "temperature": 0.45,
+            "max_tokens": 320,
+        }
+        res = _http_post_json(url, headers, payload, timeout_s)
+        choices = res.get("choices") or []
+        content = str((choices[0].get("message") or {}).get("content") or "").strip() if choices else ""
+        usage = res.get("usage") or {}
+        return {
+            "content": content,
+            "model": model,
+            "prompt_tokens": int(usage.get("prompt_tokens") or 0),
+            "completion_tokens": int(usage.get("completion_tokens") or 0),
+            "neurons": 0.0,
+        }
+
+
+class OpenRouterFreeProvider(BaseAIProvider):
+    """Optional secondary provider: OpenRouter :free endpoints ONLY with explicit privacy approval & ZDR."""
+
+    name = "openrouter-free-zdr"
+
+    def is_configured(self) -> bool:
+        load_local_dew_env()
+        return (
+            os.environ.get("DEW_ENABLE_OPENROUTER", "0").strip() == "1"
+            and os.environ.get("DEW_OPENROUTER_PRIVACY_APPROVED", "0").strip() == "1"
+            and bool(os.environ.get("OPENROUTER_API_KEY", "").strip())
+        )
+
+    def model_id(self) -> str:
+        load_local_dew_env()
+        requested = os.environ.get("DEW_OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free").strip()
+        # Strict ₹0 policy: refuse any model ID not explicitly suffixed with :free
+        return requested if requested.endswith(":free") else "meta-llama/llama-3.3-70b-instruct:free"
+
+    def chat(self, messages: list[dict[str, str]], timeout_s: float) -> dict[str, Any]:
+        key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+        model = self.model_id()
+        url = "https://openrouter.ai/api/v1/chat/completions"
+        headers = {
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://www.aasthaskincentre.in/",
+            "X-Title": "Aastha Derma Dew",
+        }
+        payload = {
+            "model": model,
+            "messages": messages,
+            "temperature": 0.45,
+            "max_tokens": 320,
+            "provider": {"data_collection": "deny", "zdr": True},
+        }
+        res = _http_post_json(url, headers, payload, timeout_s)
+        choices = res.get("choices") or []
+        content = str((choices[0].get("message") or {}).get("content") or "").strip() if choices else ""
+        usage = res.get("usage") or {}
+        return {
+            "content": content,
+            "model": model,
+            "prompt_tokens": int(usage.get("prompt_tokens") or 0),
+            "completion_tokens": int(usage.get("completion_tokens") or 0),
+            "neurons": 0.0,
+        }
+
+
+class OllamaOptionalBackupAdapter(BaseAIProvider):
+    """Deferred future optional local backup adapter (disabled by default; zero runtime dependency)."""
+
+    name = "ollama-local-backup"
+
+    def is_configured(self) -> bool:
+        return False
+
+
+def get_active_provider() -> BaseAIProvider | None:
+    """Selects the single explicitly configured provider without silent third-party cross-routing.
+
+    Explicit order:
+    - If DEW_PRIMARY_PROVIDER is set ('cloudflare' | 'groq' | 'openrouter'), ONLY that approved provider runs.
+    - Otherwise Cloudflare Workers AI is primary; secondary providers only run if explicitly enabled AND
+      Cloudflare is not configured (never silently forwarding visitor data across unconsented vendors).
+    """
+    load_local_dew_env()
+    explicit = os.environ.get("DEW_PRIMARY_PROVIDER", "cloudflare").strip().lower()
+    cf = CloudflareWorkersAIProvider()
+    groq = GroqFreeProvider()
+    or_prov = OpenRouterFreeProvider()
+
+    if explicit == "groq":
+        return groq if groq.is_configured() else None
+    if explicit == "openrouter":
+        return or_prov if or_prov.is_configured() else None
+    if cf.is_configured():
+        return cf
+    if groq.is_configured():
+        return groq
+    if or_prov.is_configured():
+        return or_prov
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Wagtail CMS RAG Grounding & Server-Side Action Validation
+# ---------------------------------------------------------------------------
+
+def _retrieve_cms_snippets(query: str, cms: dict[str, Any]) -> list[dict[str, str]]:
+    tokens = [w for w in re.findall(r"[a-z0-9]+", query.lower()) if len(w) >= 3]
+    scored = []
+    for item in cms.get("treatments", []):
+        hay = f"{item.get('shortTitle', '')} {item.get('title', '')} {item.get('summary', '')}".lower()
+        score = sum(3 if t in item.get("shortTitle", "").lower() else 1 for t in tokens if t in hay)
+        if score > 0:
+            scored.append((score, {"badge": "Guide", "title": item["shortTitle"], "url": item["url"], "meta": item.get("summary", "")[:140]}))
+    for item in cms.get("journal", []):
+        hay = f"{item.get('title', '')} {item.get('summary', '')}".lower()
+        score = sum(2 for t in tokens if t in hay)
+        if score > 0:
+            scored.append((score, {"badge": "Journal", "title": item["title"], "url": item["url"], "meta": item.get("summary", "")[:140]}))
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [row[1] for row in scored[:4]]
+
+
+def _build_system_prompt(cms: dict[str, Any], snippets: list[dict[str, str]], lang: str, page_context: dict[str, Any]) -> str:
+    policy = cms.get("policy", {})
+    reception = cms.get("reception", {})
+    doctor = cms.get("doctor", {})
+    clinics = cms.get("clinics", [])
+    clinic_lines = "; ".join(
+        f"{c['name']} ({c['url']}): {c['address']} | Clinic {c['clinicHours']} | Dr. Langer {c['doctorHours']}"
+        for c in clinics
+    )
+    snippet_lines = "\n".join(f"- [{s['badge']}] {s['title']} -> {s['url']}" for s in snippets) or "- (No specific guide matched; use main directories /conditions/ or /treatments/)"
+    target_lang = "Hindi (Devanagari script, warm and simple)" if lang == "hi-IN" else "warm, friendly Indian English (or match Hinglish gently if visitor used Hinglish)"
+
+    return (
+        "You are Derma Dew, the cute, warm, cheerful, helpful website companion for Aastha Skin & Dermato-Cosmetic Centre in Jammu.\n"
+        f"Respond in {target_lang}.\n"
+        "Strict rules:\n"
+        "1. NEVER diagnose conditions, prescribe medicines/creams, judge treatment suitability, interpret photos, or confirm appointments.\n"
+        "2. NEVER invent clinic prices, doctor credentials, case counts, awards, or external URLs. Use ONLY verified facts below.\n"
+        "3. Do NOT claim access to live web search, booking databases, or external tools.\n"
+        "4. You CAN chat naturally about greetings, seasonal wishes, light jokes, everyday general knowledge, follow-ups, and multi-part questions warmly and concisely (2-4 short sentences).\n"
+        "5. Never force casual questions into treatment searches.\n"
+        f"Current page: {page_context.get('pageTitle', 'Aastha Skin Centre')} ({page_context.get('pagePath', '/')}).\n"
+        f"Verified clinic facts:\n"
+        f"- Doctor: {doctor.get('name', 'Dr. Cheena Langer')}, {doctor.get('qualifications', 'MD Dermatology, Venereology & Leprology')}, {doctor.get('specialty', '')} ({doctor.get('url', '/dr-cheena-langer/')})\n"
+        f"- Fee & Policy: {policy.get('fee', '')} {policy.get('followUp', '')} {policy.get('confirmation', '')}\n"
+        f"- Reception: {reception.get('primaryMobile', '70066 13362')} / {reception.get('secondaryMobile', '97966 76541')}, booking form at /book-appointment/.\n"
+        f"- Clinics: {clinic_lines}\n"
+        f"Relevant verified guides:\n{snippet_lines}\n"
+        "Reply ONLY as compact JSON with keys:\n"
+        '{"reply":"short warm reply","mood":"happy|greeting|curious|celebrate|acknowledge|reassure","cardUrls":["/verified/url/"],"action":null}\n'
+        'Allowed actions ONLY if visitor clearly asked to navigate/control the site: '
+        '{"type":"navigate","url":"/verified/path/"}, {"type":"scroll","direction":"down|up|top"}, '
+        '{"type":"motion","mode":"pause|resume"}, {"type":"textSize","mode":"bigger|smaller|reset"}, '
+        '{"type":"readSection"}, {"type":"stopSpeaking"}, {"type":"closeAssistant"}, or null.'
+    )
+
+
+def _allowed_url_map(cms: dict[str, Any]) -> dict[str, dict[str, str]]:
+    url_map: dict[str, dict[str, str]] = {
+        "/": {"badge": "Page", "title": "Aastha Homepage", "meta": "Start here", "url": "/"},
+        "/conditions/": {"badge": "Directory", "title": "Patient Concerns (8 areas)", "meta": "Browse by what you notice", "url": "/conditions/"},
+        "/treatments/": {"badge": "Directory", "title": "All 52 Treatment Guides", "meta": "Medical, laser, hair & aesthetic care", "url": "/treatments/"},
+        "/dr-cheena-langer/": {"badge": "Doctor", "title": "Dr. Cheena Langer", "meta": "MD Dermatology, Venereology & Leprology", "url": "/dr-cheena-langer/"},
+        "/locations/": {"badge": "Clinics", "title": "Jammu Clinics & Timings", "meta": "Compare Karan Nagar & Paloura", "url": "/locations/"},
+        "/book-appointment/": {"badge": "Booking", "title": "Request a Consultation", "meta": "Prepare a WhatsApp request for reception", "url": "/book-appointment/"},
+        "/blog/": {"badge": "Journal", "title": "The Skin Journal", "meta": "Patient education articles", "url": "/blog/"},
+        "/contact/": {"badge": "Contact", "title": "Contact Reception", "meta": "Phone & clinic details", "url": "/contact/"},
+    }
+    for t in cms.get("treatments", []):
+        url_map[t["url"]] = {"badge": "Guide", "title": t["shortTitle"], "meta": t.get("summary", "")[:140], "url": t["url"]}
+    for c in cms.get("concerns", []):
+        url_map[c["url"]] = {"badge": "Concern", "title": c["title"], "meta": c.get("summary", "")[:140], "url": c["url"]}
+    for j in cms.get("journal", []):
+        url_map[j["url"]] = {"badge": "Journal", "title": j["title"], "meta": j.get("summary", "")[:140], "url": j["url"]}
+    for cl in cms.get("clinics", []):
+        url_map[cl["url"]] = {"badge": "Clinic", "title": cl["name"], "meta": cl.get("address", "")[:140], "url": cl["url"]}
+    return url_map
+
+
+def _validate_action(raw_action: Any, valid_urls: set[str]) -> dict[str, Any] | None:
+    """Strictly validates any LLM-proposed action server-side; rejects unknown actions or unverified URLs."""
+    if not isinstance(raw_action, dict):
+        return None
+    atype = str(raw_action.get("type") or "").strip()
+    if atype == "navigate":
+        url = str(raw_action.get("url") or "").strip()
+        if url in valid_urls or url in ALLOWED_STATIC_PATHS:
+            return {"type": "navigate", "url": url}
+        return None
+    if atype == "scroll":
+        direction = str(raw_action.get("direction") or "")
+        if direction in {"down", "up", "top"}:
+            return {"type": "scroll", "direction": direction}
+        return None
+    if atype == "motion":
+        mode = str(raw_action.get("mode") or "")
+        if mode in {"pause", "resume"}:
+            return {"type": "motion", "mode": mode}
+        return None
+    if atype == "textSize":
+        mode = str(raw_action.get("mode") or "")
+        if mode in {"bigger", "smaller", "reset"}:
+            return {"type": "textSize", "mode": mode}
+        return None
+    if atype in {"readSection", "stopSpeaking", "closeAssistant", "historyBack"}:
+        return {"type": atype}
+    return None
+
+
+def _parse_model_json(raw_text: str) -> dict[str, Any]:
+    text = str(raw_text or "").strip()
+    if not text:
+        return {}
+    # Strip optional markdown code fences
+    fence = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, flags=re.S)
+    if fence:
+        text = fence.group(1)
+    elif "{" in text and "}" in text:
+        text = text[text.find("{") : text.rfind("}") + 1]
+    try:
+        parsed = json.loads(text)
+        if isinstance(parsed, dict) and parsed.get("reply"):
+            return parsed
+    except json.JSONDecodeError:
+        pass
+    # Graceful plain-text fallback if model replied conversationally without JSON wrapper
+    return {"reply": str(raw_text).strip()[:700], "mood": "happy", "cardUrls": [], "action": None}
+
+
+# ---------------------------------------------------------------------------
+# Django HTTP Endpoints (strictly gated behind derma_dew_enabled)
+# ---------------------------------------------------------------------------
+
+def _session_key(request) -> str:
+    ip = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip() or request.META.get("REMOTE_ADDR", "local")
+    sid = request.headers.get("X-Dew-Session", "")[:32]
+    return f"{ip}:{sid}"
+
+
+def serve_derma_dew_health(request):
+    """Health, provider configuration & ₹0 budget telemetry (never exposes secrets)."""
+    if not derma_dew_enabled(request):
+        raise Http404
+
+    load_local_dew_env()
+    cf = CloudflareWorkersAIProvider()
+    groq = GroqFreeProvider()
+    or_prov = OpenRouterFreeProvider()
+    active = get_active_provider()
+
+    payload = {
+        "status": "ok",
+        "activeProvider": active.name if active else "deterministic-cms-only",
+        "activeModel": active.model_id() if active else None,
+        "hostedConfigured": active is not None,
+        "providers": {
+            "cloudflare": {
+                "configured": cf.is_configured(),
+                "model": cf.model_id(),
+                "freeTier": "10,000 Neurons/day (Workers Free hard cap, ZDR, no training)",
+            },
+            "groq": {
+                "configured": groq.is_configured(),
+                "model": groq.model_id(),
+                "optInRequired": "DEW_ENABLE_GROQ=1 + GROQ_API_KEY",
+            },
+            "openrouter": {
+                "configured": or_prov.is_configured(),
+                "model": or_prov.model_id(),
+                "optInRequired": "DEW_ENABLE_OPENROUTER=1 + DEW_OPENROUTER_PRIVACY_APPROVED=1 + OPENROUTER_API_KEY (:free + ZDR enforced)",
+            },
+            "ollama": {
+                "configured": False,
+                "status": "deferred_optional_future_backup",
+            },
+            "deterministicCms": {
+                "configured": True,
+                "status": "unconditional_fallback",
+            },
+        },
+        "budget": BUDGET_GUARD.snapshot(),
+    }
+    resp = JsonResponse(payload)
+    resp["Cache-Control"] = "no-store"
+    resp["X-Robots-Tag"] = "noindex, nofollow"
+    return resp
+
+
+@csrf_exempt
+def serve_derma_dew_chat(request):
+    """Server-side AI chat endpoint with privacy firewall, ₹0 budgets & unconditional CMS fallback."""
+    if not derma_dew_enabled(request):
+        raise Http404
+    if request.method != "POST":
+        return JsonResponse({"error": "method_not_allowed"}, status=405)
+
+    # Same-origin guard (prevents cross-site abuse of free quota)
+    origin = request.headers.get("Origin", "")
+    host = request.get_host()
+    if origin and host not in origin:
+        return JsonResponse({"fallbackToLocal": True, "reason": "origin_mismatch"}, status=403)
+
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"fallbackToLocal": True, "reason": "invalid_json"}, status=400)
+
+    lim = BUDGET_GUARD.limits()
+    query = str(body.get("query") or "").strip()[: lim["max_input_chars"]]
+    lang = "hi-IN" if body.get("lang") == "hi-IN" else "en-IN"
+    page_context = body.get("context") if isinstance(body.get("context"), dict) else {}
+    raw_history = body.get("history") if isinstance(body.get("history"), list) else []
+
+    if not query:
+        return JsonResponse({"fallbackToLocal": True, "reason": "empty_query"})
+
+    # 1. Privacy & Clinical Firewall (runs BEFORE any external provider call!)
+    safety = inspect_privacy_and_clinical_safety(query)
+    if not safety["allow_external"]:
+        resp = JsonResponse({
+            "fallbackToLocal": True,
+            "reason": safety["reason"],
+            "privacyNotice": safety["notice"],
+            "externalTransmitted": False,
+            "provider": "deterministic-cms-local-guardrail",
+        })
+        resp["Cache-Control"] = "no-store"
+        return resp
+
+    # 2. Check configured provider
+    provider = get_active_provider()
+    if provider is None:
+        resp = JsonResponse({
+            "fallbackToLocal": True,
+            "reason": "no_hosted_credentials_configured",
+            "externalTransmitted": False,
+            "provider": "deterministic-cms",
+        })
+        resp["Cache-Control"] = "no-store"
+        return resp
+
+    # 3. Enforce ₹0 daily request/token/neuron budgets & per-session rate limits
+    s_key = _session_key(request)
+    allowed, budget_reason = BUDGET_GUARD.check_allowed(s_key)
+    if not allowed:
+        resp = JsonResponse({
+            "fallbackToLocal": True,
+            "reason": budget_reason,
+            "externalTransmitted": False,
+            "provider": "deterministic-cms-budget-fallback",
+            "budget": BUDGET_GUARD.snapshot(),
+        })
+        resp["Cache-Control"] = "no-store"
+        return resp
+
+    # 4. Ground with live Wagtail CMS index & build sanitized conversation messages
+    cms = build_derma_dew_payload(request)
+    snippets = _retrieve_cms_snippets(query, cms)
+    system_prompt = _build_system_prompt(cms, snippets, lang, page_context)
+
+    messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
+    for turn in raw_history[-6:]:
+        if not isinstance(turn, dict):
+            continue
+        role = "assistant" if turn.get("role") == "dew" else "user"
+        txt = str(turn.get("text") or "").strip()[:300]
+        if txt and inspect_privacy_and_clinical_safety(txt)["allow_external"]:
+            messages.append({"role": role, "content": txt})
+    messages.append({"role": "user", "content": query})
+
+    # 5. Bounded retry + timeout call to hosted provider
+    timeout_s = float(os.environ.get("DEW_TIMEOUT_SECONDS", "9.0"))
+    result = None
+    last_err = ""
+    for attempt in range(2):
+        try:
+            result = provider.chat(messages, timeout_s=timeout_s)
+            if result and result.get("content"):
+                break
+        except urllib.error.HTTPError as exc:
+            last_err = f"http_{exc.code}"
+            if exc.code in {401, 403, 429}:
+                break  # Do not retry auth or quota exhaustion
+            time.sleep(0.35)
+        except Exception as exc:
+            last_err = type(exc).__name__
+            time.sleep(0.35)
+
+    if not result or not result.get("content"):
+        resp = JsonResponse({
+            "fallbackToLocal": True,
+            "reason": f"provider_error:{last_err or 'empty_response'}",
+            "externalTransmitted": False,
+            "provider": "deterministic-cms-error-fallback",
+        })
+        resp["Cache-Control"] = "no-store"
+        return resp
+
+    # 6. Record ₹0 budget consumption & validate structured output server-side
+    BUDGET_GUARD.record_usage(
+        session_key=s_key,
+        provider_name=provider.name,
+        prompt_tokens=result.get("prompt_tokens", 0),
+        completion_tokens=result.get("completion_tokens", 0),
+        neurons=result.get("neurons", 0.0),
+    )
+
+    parsed = _parse_model_json(result["content"])
+    reply_text = str(parsed.get("reply") or "").strip()
+    if not reply_text:
+        return JsonResponse({"fallbackToLocal": True, "reason": "empty_parsed_reply"})
+
+    mood = str(parsed.get("mood") or "happy").strip()
+    if mood not in ALLOWED_MOODS:
+        mood = "happy"
+
+    url_map = _allowed_url_map(cms)
+    raw_urls = parsed.get("cardUrls") if isinstance(parsed.get("cardUrls"), list) else []
+    cards = []
+    seen_urls: set[str] = set()
+    for u in raw_urls[:4]:
+        if isinstance(u, str) and u in url_map and u not in seen_urls:
+            seen_urls.add(u)
+            cards.append(url_map[u])
+
+    validated_action = _validate_action(parsed.get("action"), set(url_map.keys()))
+
+    resp = JsonResponse({
+        "fallbackToLocal": False,
+        "provider": provider.name,
+        "model": result.get("model", provider.model_id()),
+        "externalTransmitted": True,
+        "reply": reply_text,
+        "mood": mood,
+        "lang": lang,
+        "cards": cards,
+        "action": validated_action,
+        "usage": {
+            "promptTokens": result.get("prompt_tokens", 0),
+            "completionTokens": result.get("completion_tokens", 0),
+            "estimatedNeurons": round(float(result.get("neurons", 0.0)), 4),
+        },
+        "budget": BUDGET_GUARD.snapshot(),
+    })
+    resp["Cache-Control"] = "no-store"
+    resp["X-Robots-Tag"] = "noindex, nofollow"
+    return resp

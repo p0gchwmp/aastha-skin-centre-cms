@@ -5154,3 +5154,79 @@
     padding: 7px 14px;
   }
 }
+
+
+/* ==========================================================================
+   V31 — PHASE 6.5: EXPLICIT MIC CONSENT DIALOGUE & LIGHTER VOICE SELECTOR
+   ========================================================================== */
+.v4 .v31-dew-voice-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 18px 9px;
+  background: #f5f0e7;
+  border-bottom: 1px solid var(--v21-rule);
+}
+.v4 .v31-dew-voice-label {
+  font: 600 0.74rem/1 var(--st-body);
+  color: var(--v21-ink-muted);
+  flex: 0 0 auto;
+}
+.v4 .v31-dew-voice-select {
+  min-width: 0;
+  flex: 1 1 auto;
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid #c7beb0;
+  background: #fffdf9;
+  color: var(--v21-charcoal);
+  font: 500 0.75rem/1.2 var(--st-body);
+}
+.v4 .v31-dew-consent {
+  margin-bottom: 10px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  border: 1px solid #b9cbb7;
+  background: #edf4ec;
+  color: var(--v21-charcoal);
+}
+.v4 .v31-dew-consent h3 {
+  margin: 0 0 5px;
+  font: 700 0.88rem/1.25 var(--st-display);
+  color: #173b32;
+}
+.v4 .v31-dew-consent-copy {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--v21-charcoal);
+}
+.v4 .v31-dew-consent-online {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 9px;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--v21-charcoal);
+  cursor: pointer;
+}
+.v4 .v31-dew-consent-online input {
+  margin-top: 2px;
+  flex: 0 0 auto;
+}
+.v4 .v31-dew-consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.v4 .v31-dew-consent-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (max-width: 768px) {
+  .v4 .v31-dew-voice-row {
+    padding: 7px 14px 8px;
+  }
+}

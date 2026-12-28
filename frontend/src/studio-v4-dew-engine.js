@@ -155,14 +155,15 @@ const STOP_WORDS = new Set([
   'read', 'guide', 'page', 'much', 'which', 'hai', 'kya', 'mein', 'ka', 'ki', 'ke',
   'aastha', 'skin', 'centre', 'center', 'jammu', 'do', 'is', 'in', 'on', 'to', 'of', 'me',
   'it', 'its', 'at', 'an', 'or', 'be', 'as', 'by', 'if', 'my', 'up', 'so', 'no', 'we', 'he', 'she',
-  'take', 'open', 'go', 'profile', 'form', 'treatment', 'treatments',
+  'take', 'open', 'go', 'profile', 'form', 'treatment', 'treatments', 'should', 'could', 'must', 'need',
 ]);
 
 const ADMIN_TOKENS = new Set([
   'clinic', 'clinics', 'branch', 'branches', 'karan', 'nagar', 'amphalla', 'amphala', 'paloura', 'palora', 'chowk',
   'address', 'direction', 'directions', 'map', 'maps', 'timing', 'timings', 'hours', 'open',
   'nearest', 'near', 'phone', 'call', 'reception', 'contact', 'location', 'locations',
-  'fee', 'fees', 'cost', 'charge', 'charges', 'price', '500', 'follow', 'followup', 'policy',
+  'fee', 'fees', 'feess', 'cost', 'charge', 'charges', 'price', '500', 'follow', 'followup', 'policy',
+  'bring', 'prepare', 'preparation', 'evening', 'morning', 'afternoon', 'sunday', 'saturday', 'today', 'tomorrow',
   'book', 'booking', 'appointment', 'request', 'whatsapp', 'slot', 'schedule', 'visit',
   'doctor', 'dr', 'cheena', 'langer', 'dermatologist', 'qualification', 'publications',
   'consultation', 'consult', 'kitna', 'kitni', 'kharcha', 'samay', 'kab', 'khula', 'kahan', 'pata', 'rasta',
@@ -802,7 +803,22 @@ function detectConversationalIntent(normLower, history, isHi) {
     };
   }
 
-  // Hello, how are you? / greetings
+  // Seasonal wishes (only intercept standalone wishes; if combined with a clinic question, fall through with a festive prefix!)
+  if (/\b(happy\s+(diwali|holi|eid|christmas|new\s+year|navratri|lohri|baisakhi|rakhi|dussehra|birthday|weekend)|merry\s+christmas|festive\s+wishes|diwali\s+mubarak|eid\s+mubarak|shubh\s+diwali)\b/i.test(normLower) && !/\b(fee|fees|cost|consultation|timing|clinic|paloura|karan|acne|hair|melasma|book|appointment)\b/i.test(normLower)) {
+    return {
+      mood: 'celebrate',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? 'आपको और आपके परिवार को ढेर सारी शुभकामनाएँ! आशा है आपका दिन खुशियों से भरा रहे। बताइए, मैं आज आस्था स्किन सेंटर पर आपकी क्या मदद करूँ?'
+        : 'Warmest festive wishes to you and your family! Wishing you brightness, health, and happy skin. How can I help you explore Aastha today?',
+      followUps: [
+        { label: 'Jammu clinic hours', intent: 'clinics' },
+        { label: 'Skin Journal', intent: 'journal' },
+        { label: 'Browse skin concerns', intent: 'concerns' },
+      ],
+    };
+  }
+
   if (/^(hi+|hello+|hey+|namaste|good\s+(morning|afternoon|evening)|hola|hii+)(\s*,?\s*(how\s+are\s+you|how'?s\s+it\s+going|derma\s+dew|dew))?[!?\.\s]*$/i.test(normLower) || /^how\s+are\s+you\b/i.test(normLower)) {
     return {
       mood: 'celebrate',
@@ -935,14 +951,15 @@ export const DeterministicCmsProvider = {
     const navRes = detectVoiceCommand(normLower, isHi, index);
     if (navRes) return navRes;
 
-    // 2. Conversational intelligence layer (small talk, repeat, simplify, jokes, fun facts, recall)
-    const convRes = detectConversationalIntent(normLower, history, isHi);
-    if (convRes) return convRes;
-
-    // 3. Page navigation, chapters, Clinical Folio & accessibility
+    // 2. Page navigation, chapters, Clinical Folio & accessibility (checked BEFORE generic "can you help me")
     if (/\b(navigate\s+this\s+page|help\s+me\s+navigate|what'?s\s+on\s+this\s+page|sections?\s+(on\s+this\s+page|here)|chapters?|table\s+of\s+contents)\b/i.test(normLower)) {
       return buildPageNavigationResponse(context, index, isHi);
     }
+
+    // 3. Conversational intelligence layer (small talk, repeat, simplify, jokes, fun facts, recall)
+    const convRes = detectConversationalIntent(normLower, history, isHi);
+    if (convRes) return convRes;
+
     if (/\b(folio|reading\s+points|prepare\s+questions)\b/i.test(normLower) && context.hasFolio) {
       return handleStructuredIntent('folio', context, index, isHi);
     }
@@ -1027,6 +1044,14 @@ export const DeterministicCmsProvider = {
     const stripBoilerplate = text =>
       String(text || '').replace(/available at karan nagar and paloura chowk\.?/gi, '');
 
+    // Handle common Hinglish compound phrases cleanly (e.g., safed daag = vitiligo)
+    if (/\bsafed\s+daag\b/i.test(normLower)) {
+      rawTokens.length = 0;
+      rawTokens.push('vitiligo');
+      expanded.clear();
+      expanded.add('vitiligo');
+    }
+
     const clinicalTokens = rawTokens.filter(
       t =>
         t.length >= 3 &&
@@ -1036,6 +1061,7 @@ export const DeterministicCmsProvider = {
         editDistance(t, 'paloura') > 2 &&
         editDistance(t, 'amphalla') > 2 &&
         editDistance(t, 'timings') > 1 &&
+        editDistance(t, 'fees') > 1 &&
         editDistance(t, 'clinic') > 1 &&
         editDistance(t, 'consultation') > 2 &&
         editDistance(t, 'appointment') > 2
@@ -1280,6 +1306,11 @@ export const DeterministicCmsProvider = {
       followUps.push({ label: 'Any articles on this?', query: 'any articles on this' });
     }
 
+    // Add warm festive greeting prefix if user combined a seasonal wish with a clinic question
+    if (/\b(happy\s+(diwali|holi|eid|christmas|new\s+year|navratri|lohri|baisakhi)|merry\s+christmas)\b/i.test(normLower) && reply) {
+      reply = `Warmest festive wishes to you! ${reply}`;
+    }
+
     return {
       mood,
       lang: replyLang,
@@ -1494,9 +1525,26 @@ function handleStructuredIntent(intent, context, index, isHi = false) {
   }
 }
 
-export function createDewEngine({ fetchIndex, provider = DeterministicCmsProvider } = {}) {
+const CLIENT_PII_RE = /\b(?:\+?91[\s\-]?)?[6-9]\d{9}\b|\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b|\b\d{4}[\s\-]?\d{4}[\s\-]?\d{4}\b/i;
+
+/**
+ * Multi-provider engine with Hosted Free Cloud AI (/ __derma-dew/chat/) + unconditional
+ * local deterministic Wagtail CMS fallback.
+ *
+ * - Never sends PII or sensitive clinical/diagnosis queries to any external AI provider.
+ * - Keeps fast local commands (scroll, pause motion, text size, stop speaking, close, repeat) instant.
+ * - Falls back seamlessly to DeterministicCmsProvider on missing credentials, quota exhaustion, or network errors.
+ */
+export function createDewEngine({
+  fetchIndex,
+  chatUrl = '/__derma-dew/chat/',
+  enableHosted = true,
+  provider = DeterministicCmsProvider,
+} = {}) {
   let cachedIndex = null;
   let pendingFetch = null;
+  let lastMeta = { provider: provider.name || 'deterministic', fallbackReason: '', externalTransmitted: false };
+  const sessionId = `dew-${Math.random().toString(36).slice(2, 10)}`;
   const history = [];
 
   async function ensureIndex() {
@@ -1513,9 +1561,91 @@ export function createDewEngine({ fetchIndex, provider = DeterministicCmsProvide
     return pendingFetch;
   }
 
+  async function tryHostedCloudAI({ query, context, lang }) {
+    if (!enableHosted || !chatUrl || !query) return null;
+    // Client-side PII & clinical privacy barrier: NEVER transmit identifiable or sensitive medical questions!
+    if (CLIENT_PII_RE.test(query)) {
+      lastMeta = {
+        provider: 'deterministic-cms-privacy-local',
+        fallbackReason: 'pii_blocked_locally',
+        externalTransmitted: false,
+        privacyNotice: 'For your privacy, I kept your personal contact details off external AI services. Please avoid sharing phone numbers or emails in chat.',
+      };
+      return null;
+    }
+    if (CLINICAL_GUARDRAIL_RE.test(query)) {
+      lastMeta = { provider: 'deterministic-cms-privacy-local', fallbackReason: 'clinical_local_only', externalTransmitted: false, privacyNotice: '' };
+      return null;
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 9500);
+    try {
+      const res = await fetch(chatUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Dew-Session': sessionId,
+        },
+        body: JSON.stringify({
+          query,
+          lang,
+          context: {
+            pageFamily: context.pageFamily || 'home',
+            pagePath: context.pagePath || '/',
+            pageTitle: context.pageTitle || 'Aastha Skin Centre',
+          },
+          history: history.slice(-6).map(h => ({ role: h.role, text: h.text })),
+        }),
+        signal: ctrl.signal,
+      });
+      if (!res.ok) {
+        lastMeta = { provider: 'deterministic-cms', fallbackReason: `http_${res.status}`, externalTransmitted: false };
+        return null;
+      }
+      const data = await res.json();
+      if (!data || data.fallbackToLocal || !data.reply) {
+        lastMeta = {
+          provider: data?.provider || 'deterministic-cms',
+          fallbackReason: data?.reason || 'fallback_requested',
+          externalTransmitted: false,
+          privacyNotice: data?.privacyNotice || '',
+        };
+        return null;
+      }
+      lastMeta = {
+        provider: data.provider || 'hosted-free-ai',
+        model: data.model || '',
+        fallbackReason: '',
+        externalTransmitted: true,
+        usage: data.usage || null,
+      };
+      return {
+        mood: data.mood || 'happy',
+        lang: data.lang || lang,
+        text: data.reply,
+        cards: Array.isArray(data.cards) ? data.cards : [],
+        action: data.action || null,
+        provider: data.provider,
+        model: data.model,
+        followUps: [
+          { label: 'Jammu clinics & hours', intent: 'clinics' },
+          { label: 'Consultation fees', intent: 'policy' },
+          { label: 'Browse skin concerns', intent: 'concerns' },
+        ],
+      };
+    } catch {
+      lastMeta = { provider: 'deterministic-cms', fallbackReason: 'network_or_timeout', externalTransmitted: false };
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   return {
     providerName: provider.name || 'custom',
     getCachedIndex: () => cachedIndex,
+    getLastMeta: () => ({ ...lastMeta }),
     getHistory: () => [...history],
     reset() {
       history.length = 0;
@@ -1527,15 +1657,42 @@ export function createDewEngine({ fetchIndex, provider = DeterministicCmsProvide
       if (userText) {
         history.push({ role: 'user', text: userText });
       }
-      const response = await provider.respond({
-        query,
-        intent,
-        history,
-        context,
-        index,
-        lang,
-        confidence,
-      });
+
+      // Fast deterministic local path for structured chip intents, low-confidence speech,
+      // direct local UI commands (scroll/textSize/pause/close/stop), and repeat/recall.
+      const trimmed = String(query || '').trim();
+      const normLower = normaliseMultilingualText(trimmed).toLowerCase();
+      const isDirectLocalControl =
+        !!intent ||
+        (confidence > 0 && confidence < 0.42) ||
+        /\b(scroll\s+(down|up|to\s+top)|pause\s+animations?|resume\s+animations?|make\s+(the\s+)?text\s+(bigger|smaller)|reset\s+text|stop\s+speaking|close\s+(the\s+)?assistant|read\s+(this|the)?\s*section\s*aloud|repeat\s+(your\s+)?answer|what\s+did\s+i\s+ask\s+earlier)\b/i.test(
+          normLower
+        );
+
+      let response = null;
+      if (!isDirectLocalControl && trimmed) {
+        response = await tryHostedCloudAI({ query: trimmed, context, lang });
+      }
+
+      if (!response) {
+        response = await provider.respond({
+          query,
+          intent,
+          history,
+          context,
+          index,
+          lang,
+          confidence,
+        });
+        if (lastMeta.privacyNotice && !response.guardrail) {
+          response = {
+            ...response,
+            mood: 'reassure',
+            text: `${lastMeta.privacyNotice} ${response.text}`,
+          };
+        }
+      }
+
       history.push({
         role: 'dew',
         text: response.text,
