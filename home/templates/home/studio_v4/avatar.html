@@ -1,15 +1,15 @@
-<div class="v28-booking-concierge v28-booking-concierge--{{ avatar_key }} v29-booking-companion" data-dew-companion>
-  <div class="v28-booking-concierge-row">
-    <span class="v29-booking-avatar" data-dew-booking-rig aria-hidden="true">
-      {% include "home/studio_v4/dew-character.html" with dew_id=avatar_key|default:"booking" dew_size=48 dew_compact=False %}
-    </span>
-    <div class="v28-booking-concierge-copy">
-      <div class="v29-companion-head">
-        <strong>Need a little help preparing your visit?</strong>
-        <button type="button" class="v29-companion-dismiss" data-dew-dismiss aria-label="Dismiss Derma Dew suggestion">&times;</button>
-      </div>
-      <p>I can share the consultation fee, 10-day follow-up policy, clinic hours, or what to bring.</p>
-      <button type="button" class="v28-booking-concierge-btn" data-dew-open data-dew-intent="booking" aria-haspopup="dialog" aria-expanded="false" aria-controls="derma-dew-dialog"><span>Chat with Derma Dew</span>{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
-    </div>
+{% load static %}
+<div class="v4-avatar v4-avatar--{{ avatar_key }} v4-avatar--dew v29-booking-avatar-wrap" data-booking-avatar data-state="IDLE" data-gaze="0">
+  <div class="v4-avatar-paper" aria-hidden="true">
+    {% include "home/studio_v4/avatar-rig.html" with avatar_key=avatar_key|default:"booking" body_path="images/studio-v4-avatar/dew.webp" ink="#214c3d" blush="#a8665d" fin="#739b83" face_y="4.5" eye_rx="5.9" eye_ry="7.3" %}
+  </div>
+  <div class="v4-avatar-caption">
+    <strong>Derma Dew</strong>
+    <p data-guide-caption>Need a little help preparing your visit? Here while you complete your request.</p>
+  </div>
+  <div class="v29-booking-dew-cta">
+    <button type="button" class="v28-booking-concierge-btn" data-dew-open data-dew-intent="booking" aria-haspopup="dialog" aria-expanded="false" aria-controls="derma-dew-dialog">
+      <span>Chat with Derma Dew</span>{% include "home/studio_v4/icon.html" with icon='arrow' %}
+    </button>
   </div>
 </div>

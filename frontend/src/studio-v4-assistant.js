@@ -51,6 +51,7 @@ export function mountDermaDewAssistant(root) {
   const sheet = host.querySelector('[data-dew-sheet]');
   const stagePortrait = host.querySelector('[data-dew-stage-portrait]');
   const moodBadge = host.querySelector('[data-dew-mood-badge]');
+  const tapHint = host.querySelector('.v29-dew-tap-hint');
   const quipBar = host.querySelector('[data-dew-quip]');
   const backBtn = host.querySelector('[data-dew-back]');
   const resetBtn = host.querySelector('[data-dew-reset]');
@@ -112,6 +113,7 @@ export function mountDermaDewAssistant(root) {
     canMove: moving,
     enableSleepy: true,
     onPlayfulTap: (quip, state) => {
+      if (tapHint) tapHint.hidden = true;
       setMoodLabel(state);
       showQuip(quip);
     },

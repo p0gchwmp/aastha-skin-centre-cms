@@ -4178,156 +4178,140 @@
 
 
 /* ==========================================================================
-   V29 — PHASE 6.2: FROSTED CELADON GLASS DERMA DEW CHARACTER & CONVERSATIONAL COMPANION
+   V29 — PHASE 6.3: RESTORED EXACT ORIGINAL DERMA DEW CHARACTER & GENEROUS SCALE
    ========================================================================== */
 
-/* 1. Expressive Frosted Celadon Glass SVG Character Rig (GPU-only transforms) */
-.v4 .dew-rig {
+/* 1. Exact Original `avatar-rig.html` + `dew.webp` Animation Rules (GPU-only) */
+.v4 .v29-orig-rig .v4-avatar-stage {
   display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
   overflow: visible;
-  filter: drop-shadow(0 5px 10px rgba(23, 59, 50, 0.16));
+  filter: drop-shadow(0 6px 12px rgba(23, 59, 50, 0.16));
 }
-.v4 .dew-rig--compact {
-  filter: drop-shadow(0 2px 4px rgba(23, 59, 50, 0.14));
+.v4 .v29-orig-rig .guide-sway {
+  transform-box: view-box;
+  transform-origin: 50% 81%;
+  animation: v29-orig-breathe 4.6s ease-in-out infinite;
 }
-.v4 .dew-sway {
+.v4 .v29-orig-rig .guide-body {
+  transform-box: view-box;
+  transform-origin: 50% 81%;
+  transform: translate3d(0, var(--lift, 0px), 0) rotate(var(--turn, 0deg));
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.v4 .v29-orig-rig .guide-eye {
   transform-box: fill-box;
-  transform-origin: 50% 82%;
-  animation: v29-dew-breathe 4.4s ease-in-out infinite;
+  transform-origin: center;
+  transform: scaleY(var(--eye-open, 1));
+  transition: transform var(--blink-speed, 185ms) ease-out;
 }
-.v4 .dew-body {
-  transform-box: fill-box;
-  transform-origin: 50% 76%;
-  transform: translate3d(0, var(--dew-lift, 0px), 0) rotate(var(--dew-tilt, 0deg));
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+.v4 .v29-orig-rig .guide-pupil {
+  transform: translate3d(var(--look-x, 0px), var(--look-y, 0px), 0);
+  transition: transform 210ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
-.v4 .dew-pupil {
-  transform: translate3d(var(--dew-px, 0px), var(--dew-py, 0px), 0);
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.v4 .dew-eye {
-  transform-box: fill-box;
-  transform-origin: 50% 52%;
-  transform: scaleY(var(--dew-eye-y, 1));
-  transition: transform 160ms ease;
-}
-.v4 .is-dew-blinking .dew-eye {
-  transform: scaleY(0.08) !important;
-  transition: transform 75ms ease;
-}
-.v4 .dew-eyes-open,
-.v4 .dew-eyes-happy {
-  transition: opacity 160ms ease;
-}
-.v4 .dew-eyes-happy {
-  opacity: 0;
-}
-.v4 .dew-cheeks {
-  opacity: var(--dew-blush, 0.28);
+.v4 .v29-orig-rig .guide-cheeks {
+  opacity: var(--blush, 0.31);
   transition: opacity 240ms ease;
 }
-.v4 .dew-wave {
-  transform-box: fill-box;
-  transform-origin: 100% 100%;
-  opacity: 0;
-  transition: opacity 180ms ease;
+.v4 .v29-orig-rig .guide-gesture {
+  opacity: var(--gesture, 0);
+  transform: rotate(var(--gesture-turn, -14deg));
+  transform-origin: 26px 72px;
+  transition: opacity 180ms ease, transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.v4 .dew-sparkles {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  opacity: 0;
-  transition: opacity 220ms ease;
+.v4 .v29-orig-rig[data-dew-state="celebrate"] .guide-body {
+  animation: v29-orig-hop 520ms cubic-bezier(0.22, 1, 0.36, 1) 1;
 }
-.v4 .dew-thoughts {
-  opacity: 0;
-  transition: opacity 220ms ease;
+.v4 .v29-orig-rig[data-dew-state="greeting"] .guide-gesture,
+.v4 .v29-orig-rig[data-dew-state="celebrate"] .guide-gesture {
+  animation: v29-orig-wave 560ms ease-in-out 2;
 }
-
-/* Expressive character states */
-.v4 [data-dew-state="greeting"] .dew-wave,
-.v4 [data-dew-state="celebrate"] .dew-wave {
-  opacity: 1;
-  animation: v29-dew-wave 580ms ease-in-out 2;
-}
-.v4 [data-dew-state="celebrate"] .dew-body {
-  animation: v29-dew-hop 540ms cubic-bezier(0.22, 1, 0.36, 1) 1;
-}
-.v4 [data-dew-state="celebrate"] .dew-sparkles,
-.v4 [data-dew-state="happy"] .dew-sparkles {
-  opacity: 1;
-  animation: v29-dew-sparkle 1.4s ease-in-out infinite;
-}
-.v4 [data-dew-state="thinking"] .dew-thoughts {
-  opacity: 1;
-  animation: v29-dew-think 1.3s ease-in-out infinite;
-}
-.v4 [data-dew-state="sleepy"] .dew-sway {
-  animation-duration: 6.2s;
+.v4 .v29-orig-rig[data-dew-state="sleepy"] .guide-sway {
+  animation-duration: 6.4s;
 }
 
-@keyframes v29-dew-breathe {
+@keyframes v29-orig-breathe {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1, 1); }
-  50% { transform: translate3d(0, -1.6px, 0) scale(1.012, 0.99); }
+  50% { transform: translate3d(0, -1.6px, 0) scale(1.014, 0.992); }
 }
-@keyframes v29-dew-wave {
-  0%, 100% { transform: rotate(0deg); }
-  35% { transform: rotate(-20deg); }
-  70% { transform: rotate(10deg); }
+@keyframes v29-orig-wave {
+  0%, 100% { transform: rotate(4deg); }
+  35% { transform: rotate(-18deg); }
+  70% { transform: rotate(12deg); }
 }
-@keyframes v29-dew-hop {
+@keyframes v29-orig-hop {
   0% { transform: translate3d(0, 0, 0) rotate(-3deg); }
-  38% { transform: translate3d(0, -7px, 0) rotate(-6deg) scale(1.03, 0.98); }
-  72% { transform: translate3d(0, 1px, 0) rotate(2deg) scale(0.98, 1.02); }
+  40% { transform: translate3d(0, -6px, 0) rotate(-6deg) scale(1.03, 0.98); }
+  75% { transform: translate3d(0, 1px, 0) rotate(2deg) scale(0.98, 1.02); }
   100% { transform: translate3d(0, -4px, 0) rotate(-5deg); }
 }
-@keyframes v29-dew-sparkle {
-  0%, 100% { opacity: 0.45; transform: scale(0.92); }
-  50% { opacity: 1; transform: scale(1.08); }
-}
-@keyframes v29-dew-think {
-  0%, 100% { opacity: 0.45; transform: translate3d(0, 0, 0); }
-  50% { opacity: 1; transform: translate3d(0, -2.5px, 0); }
-}
 
-/* Strict reduced-motion & Pause-motion safety */
-.v4.is-paused .dew-sway,
-.v4.is-paused .dew-body,
-.v4.is-paused .dew-wave,
-.v4.is-paused .dew-sparkles,
-.v4.is-paused .dew-thoughts {
+.v4.is-paused .v29-orig-rig :is(.guide-sway, .guide-body, .guide-eye, .guide-pupil, .guide-gesture, .guide-cheeks) {
   animation: none !important;
   transition: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .v4 .dew-sway,
-  .v4 .dew-body,
-  .v4 .dew-wave,
-  .v4 .dew-sparkles,
-  .v4 .dew-thoughts {
+  .v4 .v29-orig-rig :is(.guide-sway, .guide-body, .guide-eye, .guide-pupil, .guide-gesture, .guide-cheeks) {
     animation: none !important;
     transition: none !important;
   }
 }
 
-/* 2. Refined Floating Desktop Launcher, Utility Bar & Mobile Dock Character Integration */
+/* 2. Prominent Floating Desktop Companion Launcher (Large Animated Original Derma Dew) */
 .v4 .v29-dew-fab {
-  padding: 5px 18px 5px 7px !important;
-  gap: 9px;
+  position: fixed !important;
+  right: 22px !important;
+  bottom: 20px !important;
+  min-height: 64px !important;
+  padding: 6px 20px 6px 8px !important;
+  gap: 10px !important;
+  overflow: visible !important;
+  border-radius: 999px !important;
+  border: 1.5px solid #d5cfc2 !important;
+  background: #173a32 !important;
+  color: #fffaf3 !important;
+  box-shadow: 0 14px 34px rgba(18, 32, 27, 0.30), 0 0 0 1px rgba(255, 250, 243, 0.14) !important;
 }
 .v4 .v29-dew-fab-character {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 42% 35%, #f8f5ef 0%, #e7ece4 100%);
-  border: 1px solid rgba(255, 250, 243, 0.45);
-  flex: 0 0 40px;
+  width: 74px;
+  height: 74px;
+  margin: -22px 0 -8px -2px;
+  flex: 0 0 74px;
+  overflow: visible;
+  pointer-events: none;
 }
-.v4 .v29-dew-fab-character .dew-rig {
-  width: 34px;
-  height: 34px;
+.v4 .v29-dew-fab .v21-dew-fab-text strong {
+  font-size: 0.96rem;
+  line-height: 1.15;
 }
+.v4 .v29-dew-fab .v21-dew-fab-text small {
+  font-size: 0.74rem;
+  opacity: 0.9;
+}
+.v4 .v29-dew-fab:hover,
+.v4 .v29-dew-fab:focus-visible {
+  background: var(--v21-burgundy) !important;
+  border-color: #fffaf3 !important;
+  transform: translateY(-2px);
+}
+@media (max-height: 540px) and (min-width: 701px) {
+  .v4 .v29-dew-fab {
+    min-height: 54px !important;
+    padding: 4px 16px 4px 6px !important;
+  }
+  .v4 .v29-dew-fab-character {
+    width: 58px;
+    height: 58px;
+    margin: -14px 0 -4px 0;
+    flex-basis: 58px;
+  }
+}
+
+/* Compact original guide.webp ONLY in genuine micro-slots (utility bar & mobile bottom dock) */
 .v4 .v29-dew-bar-trigger {
   padding: 4px 13px 4px 7px;
   gap: 7px;
@@ -4335,40 +4319,42 @@
 .v4 .v29-dew-mini-avatar {
   display: inline-grid;
   place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+}
+.v4 .v29-dew-mini-avatar img {
+  display: block;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
-  background: #edf3eb;
-  flex: 0 0 24px;
-}
-.v4 .v29-dew-mini-avatar .dew-rig {
-  width: 20px;
-  height: 20px;
+  object-fit: contain;
 }
 .v4 .v29-dock-dew-avatar {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   line-height: 1;
 }
-.v4 .v29-dock-dew-avatar .dew-rig {
-  width: 22px;
-  height: 22px;
+.v4 .v29-dock-dew-avatar img {
+  display: block;
+  width: 25px;
+  height: 25px;
+  object-fit: contain;
 }
 
-/* 3. Conversational Derma Dew Drawer / Mobile Sheet */
+/* 3. Conversational Derma Dew Drawer / Mobile Sheet (Prominent Original Character Stage) */
 .v4 .v29-dew-drawer {
   display: grid !important;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
-  width: min(460px, 95vw);
+  width: min(476px, 95vw);
   background: #f9f6f0;
 }
 .v4 .v29-dew-header {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 15px 18px 13px;
+  padding: 16px 18px 14px;
   background: linear-gradient(180deg, #f3ede2 0%, #f7f3eb 100%);
   border-bottom: 1px solid var(--v21-rule);
 }
@@ -4381,34 +4367,35 @@
 .v4 .v29-dew-stage {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 15px;
   min-width: 0;
   flex: 1 1 auto;
 }
 .v4 .v29-dew-portrait-btn {
-  flex: 0 0 66px;
-  width: 66px;
-  height: 66px;
+  --avatar-paper: #dce8da;
+  flex: 0 0 112px;
+  width: 112px;
+  height: 112px;
   padding: 4px;
-  border-radius: 18px;
-  border: 1px solid #d5cfc2;
-  background: radial-gradient(circle at 46% 36%, #fffdf9 0%, #eae6dc 100%);
+  border: 1px solid #b6c6ac;
+  border-radius: 54% 50% 10px 10px / 44% 42% 10px 10px;
   display: grid;
   place-items: center;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(23, 59, 50, 0.08);
+  overflow: visible;
+  box-shadow: 0 6px 16px rgba(23, 59, 50, 0.10);
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease;
 }
 .v4 .v29-dew-portrait-btn:hover {
-  border-color: #84a48d;
-  transform: translateY(-1px);
+  border-color: #173b32;
+  transform: translateY(-2px);
 }
 .v4 .v29-dew-portrait-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 .v4 .v29-dew-portrait-btn:focus-visible {
   outline: 2px solid var(--v21-burgundy);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 .v4 .v29-dew-identity {
   min-width: 0;
@@ -4422,34 +4409,40 @@
 }
 .v4 .v29-dew-identity h2 {
   margin: 0;
-  font: 700 1.2rem/1.15 var(--st-display);
+  font: 700 1.26rem/1.15 var(--st-display);
   letter-spacing: -0.02em;
   color: var(--v21-charcoal);
 }
 .v4 .v29-dew-mood-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
-  background: #e3ece4;
+  background: #dce8da;
   color: #173b32;
-  font: 600 0.7rem/1.3 var(--st-body);
+  font: 650 0.72rem/1.3 var(--st-body);
   letter-spacing: 0.01em;
 }
 .v4 .v29-dew-tagline {
-  margin: 3px 0 0;
-  font-size: 0.8rem;
+  margin: 4px 0 0;
+  font-size: 0.82rem;
   line-height: 1.35;
   color: var(--v21-ink-muted);
 }
+.v4 .v29-dew-tap-hint {
+  margin: 3px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: #466658;
+}
 .v4 .v29-dew-quip {
   margin: 0;
-  padding: 6px 11px;
+  padding: 7px 12px;
   border-radius: 10px;
   background: #fffdf9;
-  border: 1px solid #d5cfc2;
-  font-size: 0.79rem;
-  line-height: 1.4;
+  border: 1px solid #c6d4c4;
+  font-size: 0.8rem;
+  line-height: 1.42;
   color: #173b32;
 }
 .v4 .v29-dew-header-actions {
@@ -4457,15 +4450,16 @@
   align-items: center;
   gap: 6px;
   flex: 0 0 auto;
+  align-self: flex-start;
 }
 .v4 .v29-dew-mini-btn {
   min-height: 34px;
-  padding: 5px 9px;
+  padding: 5px 10px;
   border-radius: 999px;
   border: 1px solid var(--v21-rule-strong);
   background: var(--v21-card);
   color: var(--v21-charcoal);
-  font: 600 0.74rem/1 var(--st-body);
+  font: 600 0.75rem/1 var(--st-body);
   cursor: pointer;
 }
 .v4 .v29-dew-mini-btn:hover,
@@ -4497,7 +4491,7 @@
   border: 1px solid #d5cdc0;
   background: #fffdf9;
   color: var(--v21-charcoal);
-  font: 600 0.76rem/1.1 var(--st-body);
+  font: 600 0.77rem/1.1 var(--st-body);
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
@@ -4511,13 +4505,13 @@
 /* Conversation thread */
 .v4 .v29-dew-body {
   overflow-y: auto;
-  padding: 16px 18px 18px;
+  padding: 16px 18px 20px;
   overscroll-behavior: contain;
 }
 .v4 .v29-dew-thread {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 15px;
 }
 .v4 .v29-msg {
   display: flex;
@@ -4534,15 +4528,15 @@
   border-radius: 16px 16px 4px 16px;
   background: #173b32;
   color: #fffaf3;
-  font-size: 0.86rem;
+  font-size: 0.87rem;
   line-height: 1.45;
 }
 .v4 .v29-dew-bubble {
-  padding: 14px 15px;
+  padding: 14px 16px;
   border-radius: 4px 16px 16px 16px;
   background: #fffdf9;
   border: 1px solid #dfd7ca;
-  border-inline-start: 3px solid #7f9f87;
+  border-inline-start: 3px solid #739b83;
   box-shadow: 0 3px 10px rgba(24, 34, 30, 0.04);
 }
 .v4 .v29-msg--reassure .v29-dew-bubble {
@@ -4551,7 +4545,7 @@
 }
 .v4 .v29-dew-reply-text {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: 0.89rem;
   line-height: 1.56;
   color: var(--v21-charcoal);
 }
@@ -4569,7 +4563,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 9px 11px;
+  padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid #e3dcd0;
   background: #f9f6f0;
@@ -4583,15 +4577,13 @@
   border-color: var(--v21-burgundy);
   transform: translateX(2px);
 }
-.v4 .v29-dew-card-body {
-  min-width: 0;
-}
+.v4 .v29-dew-card-body { min-width: 0; }
 .v4 .v29-dew-badge {
   display: inline-block;
   margin-bottom: 3px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: #e5ede6;
+  background: #dce8da;
   color: #173b32;
   font: 700 0.66rem/1.4 var(--st-body);
   letter-spacing: 0.04em;
@@ -4599,7 +4591,7 @@
 }
 .v4 .v29-dew-card-body strong {
   display: block;
-  font-size: 0.87rem;
+  font-size: 0.88rem;
   line-height: 1.3;
   color: var(--v21-charcoal);
 }
@@ -4609,7 +4601,7 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin-top: 2px;
-  font-size: 0.76rem;
+  font-size: 0.77rem;
   line-height: 1.4;
   color: var(--v21-ink-muted);
 }
@@ -4623,7 +4615,7 @@
 .v4 .v29-dew-clinic,
 .v4 .v29-dew-guardrail-card {
   margin-top: 11px;
-  padding: 12px;
+  padding: 12px 13px;
   border-radius: 10px;
   border: 1px solid #e1d9cc;
   background: #f9f6f0;
@@ -4636,7 +4628,7 @@
 .v4 .v29-dew-guardrail-card h3,
 .v4 .v29-dew-clinic h4 {
   margin: 0 0 6px;
-  font: 700 0.9rem/1.25 var(--st-display);
+  font: 700 0.92rem/1.25 var(--st-display);
   color: var(--v21-charcoal);
 }
 .v4 .v29-dew-clinic h4 a {
@@ -4650,8 +4642,8 @@
 .v4 .v29-dew-facts {
   margin: 0 0 10px;
   padding-inline-start: 17px;
-  font-size: 0.8rem;
-  line-height: 1.48;
+  font-size: 0.81rem;
+  line-height: 1.5;
   color: var(--v21-charcoal);
 }
 .v4 .v29-dew-facts li { margin-bottom: 4px; }
@@ -4662,15 +4654,12 @@
 .v4 .v29-dew-note,
 .v4 .v29-dew-guardrail-card p {
   margin: 0 0 7px;
-  font-size: 0.8rem;
+  font-size: 0.81rem;
   line-height: 1.48;
   color: var(--v21-ink-muted);
 }
 .v4 .v29-dew-lead { color: var(--v21-charcoal); }
-.v4 .v29-dew-clinics {
-  display: grid;
-  gap: 8px;
-}
+.v4 .v29-dew-clinics { display: grid; gap: 8px; }
 .v4 .v29-dew-actions {
   display: flex;
   flex-wrap: wrap;
@@ -4685,13 +4674,13 @@
   gap: 6px;
 }
 .v4 .v29-dew-chip {
-  min-height: 34px;
-  padding: 6px 12px;
+  min-height: 36px;
+  padding: 6px 13px;
   border-radius: 999px;
-  border: 1px solid #c9d5ca;
-  background: #eef4ee;
+  border: 1px solid #bfd0bf;
+  background: #e9f2e8;
   color: #173b32;
-  font: 600 0.78rem/1.2 var(--st-body);
+  font: 600 0.79rem/1.2 var(--st-body);
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
@@ -4713,7 +4702,7 @@
   grid-template-columns: minmax(0, 1fr) 40px;
   align-items: center;
   gap: 6px;
-  padding: 4px 4px 4px 13px;
+  padding: 4px 4px 4px 14px;
   border-radius: 999px;
   border: 1.5px solid #cfc6b7;
   background: #fffdf9;
@@ -4736,7 +4725,7 @@
   box-shadow: none !important;
   outline: none !important;
   color: var(--v21-charcoal);
-  font: 450 0.88rem/1.3 var(--st-body);
+  font: 450 0.89rem/1.3 var(--st-body);
 }
 .v4 .v29-dew-send {
   width: 36px;
@@ -4760,39 +4749,51 @@
   height: 15px;
 }
 
-/* 4. Compact, Dismissible Contextual Derma Dew Appearances Across Pages */
+/* 4. Contextual Page Companions — Generous Expressive Character Scale (98px Desktop / 76px Mobile) */
 .v4 .v29-dew-companion-band {
-  margin-block: clamp(14px, 2vw, 24px);
+  margin-block: clamp(16px, 2.2vw, 28px);
 }
 .v4 .v29-dew-companion {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px 18px;
-  padding: 12px 16px;
-  border-radius: 14px;
-  border: 1px solid #dad2c4;
-  background: linear-gradient(95deg, #f6f2ea 0%, #f1f5f0 100%);
-  box-shadow: 0 4px 14px rgba(23, 59, 50, 0.05);
+  gap: 14px 20px;
+  padding: 14px 20px;
+  border-radius: 16px;
+  border: 1px solid #ccd5c8;
+  background: linear-gradient(96deg, #f5f2ea 0%, #ebf1e9 100%);
+  box-shadow: 0 6px 18px rgba(23, 59, 50, 0.06);
 }
 .v4 .v29-dew-companion-avatar {
-  flex: 0 0 48px;
-  width: 48px;
-  height: 48px;
+  --avatar-paper: #dce8da;
+  flex: 0 0 98px;
+  width: 98px;
+  height: 98px;
+  padding: 4px;
+  border: 1px solid #b6c6ac;
+  border-radius: 54% 50% 10px 10px / 44% 42% 10px 10px;
   display: grid;
   place-items: center;
-  border-radius: 14px;
-  background: #fffdf9;
-  border: 1px solid #d9d1c4;
+  cursor: pointer;
+  overflow: visible;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease;
+}
+.v4 .v29-dew-companion-avatar:hover {
+  border-color: #173b32;
+  transform: translateY(-2px);
+}
+.v4 .v29-dew-companion-avatar:focus-visible {
+  outline: 2px solid var(--v21-burgundy);
+  outline-offset: 3px;
 }
 .v4 .v29-dew-companion-copy {
   min-width: 0;
-  flex: 1 1 240px;
+  flex: 1 1 250px;
 }
 .v4 .v29-dew-companion-title {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 1rem;
   line-height: 1.38;
   color: var(--v21-charcoal);
 }
@@ -4800,9 +4801,9 @@
   color: #173b32;
 }
 .v4 .v29-dew-companion-sub {
-  margin: 2px 0 0;
-  font-size: 0.8rem;
-  line-height: 1.4;
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
   color: var(--v21-ink-muted);
 }
 .v4 .v29-dew-companion-actions {
@@ -4814,14 +4815,14 @@
 .v4 .v29-dew-companion-cta {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 7px 14px;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 17px;
   border-radius: 999px;
   border: 1px solid #173b32;
   background: #173b32;
   color: #fffaf3;
-  font: 600 0.8rem/1.1 var(--st-body);
+  font: 600 0.84rem/1.1 var(--st-body);
   cursor: pointer;
   transition: background-color 150ms ease, border-color 150ms ease;
 }
@@ -4831,75 +4832,79 @@
   border-color: var(--v21-burgundy);
 }
 .v4 .v29-dew-companion-cta svg {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
 }
 .v4 .v29-companion-dismiss {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   border: 1px solid transparent;
   background: transparent;
   color: var(--v21-ink-muted);
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   line-height: 1;
   cursor: pointer;
 }
 .v4 .v29-companion-dismiss:hover,
 .v4 .v29-companion-dismiss:focus-visible {
-  background: #e9e2d6;
+  background: #e1e8de;
   color: var(--v21-charcoal);
 }
 
-/* Booking sidebar/mobile companion refinement */
-.v4 .v29-booking-avatar {
-  flex: 0 0 52px;
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: radial-gradient(circle at 46% 36%, #fffdf9 0%, #eae6dc 100%);
-  border: 1px solid #dad2c4;
+/* Booking page restored full-scale original Derma Dew + integrated Chat CTA */
+.v4 .v29-booking-avatar-wrap .v4-avatar-stage {
+  width: min(100%, 248px);
 }
-.v4 .v29-companion-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
+.v4 .v29-booking-dew-cta {
+  padding: 8px 3px 2px;
+}
+@media (max-width: 950px) {
+  .v4 .v29-booking-avatar-wrap.v4-avatar--mobile {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 10px 14px;
+    padding-block: 10px;
+  }
+  .v4 .v29-booking-avatar-wrap.v4-avatar--mobile .v4-avatar-stage {
+    width: 96px;
+  }
+  .v4 .v29-booking-avatar-wrap.v4-avatar--mobile .v29-booking-dew-cta {
+    grid-column: 1 / -1;
+    padding: 4px 0 2px;
+  }
 }
 
 @media (max-width: 768px) {
   .v4 .v29-dew-drawer {
     width: 100%;
-    max-height: min(calc(var(--dew-vvh, 100dvh) - 10px), 760px);
+    max-height: min(calc(var(--dew-vvh, 100dvh) - 10px), 780px);
   }
   .v4 .v29-dew-header {
     padding: 13px 14px 11px;
   }
   .v4 .v29-dew-portrait-btn {
-    flex: 0 0 54px;
-    width: 54px;
-    height: 54px;
-    border-radius: 14px;
-  }
-  .v4 .v29-dew-portrait-btn .dew-rig {
-    width: 46px;
-    height: 46px;
+    flex: 0 0 84px;
+    width: 84px;
+    height: 84px;
   }
   .v4 .v29-dew-quick-nav {
     padding: 8px 14px;
   }
   .v4 .v29-dew-body {
-    padding: 12px 14px 14px;
+    padding: 12px 14px 16px;
   }
   .v4 .v29-dew-footer {
     padding: 10px 14px 12px;
   }
   .v4 .v29-dew-companion {
-    padding: 11px 13px;
+    padding: 12px 14px;
+  }
+  .v4 .v29-dew-companion-avatar {
+    flex: 0 0 76px;
+    width: 76px;
+    height: 76px;
   }
   .v4 .v29-dew-companion-actions {
     width: 100%;
@@ -4914,17 +4919,14 @@
     border-radius: 0;
   }
   .v4 .v29-dew-portrait-btn {
-    flex: 0 0 42px;
-    width: 42px;
-    height: 42px;
+    flex: 0 0 58px;
+    width: 58px;
+    height: 58px;
   }
-  .v4 .v29-dew-portrait-btn .dew-rig {
-    width: 34px;
-    height: 34px;
-  }
-  .v4 .v29-dew-tagline { display: none; }
+  .v4 .v29-dew-tagline,
+  .v4 .v29-dew-tap-hint { display: none; }
 }
 @media print {
   .v4 .v29-dew-companion-band,
-  .v4 .v29-booking-companion { display: none !important; }
+  .v4 .v29-booking-avatar-wrap { display: none !important; }
 }

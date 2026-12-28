@@ -7,9 +7,9 @@
      data-page-slug="{% if page %}{{ page.slug }}{% endif %}"
      data-clinic-slug="{% if complete_clinic %}{{ complete_clinic.slug }}{% endif %}"
      data-index-url="/__derma-dew/index.json">
-  <button type="button" class="v21-dew-fab v22-dew-fab v29-dew-fab" data-dew-open aria-haspopup="dialog" aria-expanded="false" aria-controls="derma-dew-dialog" aria-label="Chat with Derma Dew, Aastha website companion">
+  <button type="button" class="v21-dew-fab v22-dew-fab v29-dew-fab v29-orig-rig" data-dew-open aria-haspopup="dialog" aria-expanded="false" aria-controls="derma-dew-dialog" aria-label="Chat with Derma Dew, Aastha website companion">
     <span class="v29-dew-fab-character" aria-hidden="true">
-      {% include "home/studio_v4/dew-character.html" with dew_id="fab" dew_size=40 dew_compact=False %}
+      {% include "home/studio_v4/dew-character.html" with dew_id="fab" %}
     </span>
     <span class="v21-dew-fab-text"><strong>Derma Dew</strong><small>Ask me anything</small></span>
   </button>
@@ -19,8 +19,8 @@
     <header class="v29-dew-header">
       <div class="v29-dew-header-top">
         <div class="v29-dew-stage">
-          <button type="button" class="v29-dew-portrait-btn" data-dew-stage-portrait aria-label="Say hello to Derma Dew" title="Tap Derma Dew to say hi">
-            {% include "home/studio_v4/dew-character.html" with dew_id="stage" dew_size=60 dew_interactive=True %}
+          <button type="button" class="v29-dew-portrait-btn v4-avatar-paper v29-orig-rig" data-dew-stage-portrait aria-label="Say hello to Derma Dew" title="Tap Derma Dew to say hi">
+            {% include "home/studio_v4/dew-character.html" with dew_id="stage" %}
           </button>
           <div class="v29-dew-identity">
             <div class="v29-dew-name-row">
@@ -28,6 +28,7 @@
               <span class="v29-dew-mood-badge" data-dew-mood-badge>Here to help</span>
             </div>
             <p class="v29-dew-tagline">Aastha’s friendly site companion</p>
+            <p class="v29-dew-tap-hint">Tap Derma Dew to say hi</p>
           </div>
         </div>
         <div class="v29-dew-header-actions">
@@ -57,7 +58,7 @@
     <footer class="v29-dew-footer">
       <form class="v29-dew-composer" data-dew-form role="search" aria-label="Ask Derma Dew a question">
         <label class="v21-sr-only" for="derma-dew-input">Ask Derma Dew about concerns, treatments, Dr. Langer, fees or clinics</label>
-        <input id="derma-dew-input" data-dew-input type="text" autocomplete="off" placeholder="Ask me about acne, hair fall, fees, Paloura…">
+        <input id="derma-dew-input" data-dew-input type="text" autocomplete="off" placeholder="Ask about fees, timings, acne scars, Paloura…">
         <button type="submit" class="v29-dew-send" aria-label="Send message">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
       </form>
       <div class="v29-dew-footer-meta">

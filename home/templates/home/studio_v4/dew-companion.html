@@ -2,9 +2,9 @@
 {% if character_enabled %}
 <aside class="v29-dew-companion-band st-wrap" data-dew-companion aria-label="Derma Dew page suggestion">
   <div class="v29-dew-companion">
-    <span class="v29-dew-companion-avatar" data-dew-companion-rig aria-hidden="true">
-      {% include "home/studio_v4/dew-character.html" with dew_id=companion_id|default:"page" dew_size=46 dew_compact=False %}
-    </span>
+    <button type="button" class="v29-dew-companion-avatar v4-avatar-paper v29-orig-rig" data-dew-companion-rig aria-label="Wave hello to Derma Dew" title="Tap Derma Dew to say hi">
+      {% include "home/studio_v4/dew-character.html" with dew_id=companion_id|default:"page" %}
+    </button>
     <div class="v29-dew-companion-copy">
       <p class="v29-dew-companion-title"><strong>Derma Dew:</strong> {{ companion_prompt }}</p>
       {% if companion_sub %}<p class="v29-dew-companion-sub">{{ companion_sub }}</p>{% endif %}
