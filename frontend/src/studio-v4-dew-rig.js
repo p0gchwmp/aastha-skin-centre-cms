@@ -117,6 +117,18 @@ const EXPRESSIONS = {
     gesture: 0,
     gestureTurn: -14,
   },
+  speaking: {
+    open: [0.95, 0.98],
+    brow: [1.3, 1.1],
+    mouth: [2.8, 6.2],
+    turn: -1.8,
+    lift: -1.2,
+    lookX: 0,
+    lookY: 0,
+    blush: 0.42,
+    gesture: 0.4,
+    gestureTurn: -4,
+  },
   sleepy: {
     open: [0.22, 0.24],
     brow: [-0.6, -0.6],
@@ -256,6 +268,19 @@ export function mountDewRig(container, { canMove, enableSleepy = false, onPlayfu
     if (typeof onPlayfulTap === 'function') onPlayfulTap(pick.quip, pick.state);
   }
 
+  /** Subtle synchronized mouth cadence while Derma Dew speaks aloud (respects reduced motion). */
+  function pulseMouth(active, openness = 0.6) {
+    if (disposed) return;
+    if (!active || !moving()) {
+      const pose = EXPRESSIONS[currentState] || EXPRESSIONS.idle;
+      drawOriginalFace(svg, [...pose.brow, ...pose.mouth]);
+      return;
+    }
+    const top = 1.6 + openness * 1.4;
+    const bottom = 3.2 + openness * 5.2;
+    drawOriginalFace(svg, [1.3, 1.1, top, bottom]);
+  }
+
   if (onPlayfulTap) {
     container.addEventListener('click', triggerPlayfulTap);
   }
@@ -267,6 +292,7 @@ export function mountDewRig(container, { canMove, enableSleepy = false, onPlayfu
     setState: applyState,
     wake,
     triggerPlayfulTap,
+    pulseMouth,
     getState: () => currentState,
     destroy: () => {
       disposed = true;

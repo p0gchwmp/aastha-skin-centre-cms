@@ -1,20 +1,26 @@
 /**
- * Derma Dew — Modular Conversational CMS Companion Engine (Phase 6.3)
+ * Derma Dew — Modular Multilingual Conversational & Navigation Engine (Phase 6.4)
  *
  * Architecture:
- * - Grounded 100% in live verified Wagtail CMS data (/__derma-dew/index.json).
- * - Zero paid AI APIs, zero external transmission, zero persistent storage of queries.
- * - Pluggable `provider` contract so an optional future LLM adapter can answer broader
- *   natural-language questions without rebuilding Derma Dew's UI, character rig, or guardrails.
- * - Strict clinical safety: never diagnoses, prescribes, recommends individualized procedures,
- *   assesses suitability, accepts photos, or confirms appointments.
+ * - Conversational intelligence layer (small talk, fun facts, jokes, repeat, simplify, session recall).
+ * - Safe allowlisted website navigation & accessibility command detector (English & Hindi).
+ * - Multilingual normalisation & Indian phonetic/typo matching (Indian English, Devanagari Hindi, Hinglish).
+ * - Deterministic Wagtail CMS provider for verified clinic truth (zero paid AI APIs, zero external transmission).
+ * - Pluggable `provider` contract ready for an optional future local/authorized LLM adapter.
  */
 
+import {
+  normaliseMultilingualText,
+  detectReplyLanguage,
+  phoneticKey,
+  editDistance,
+  fuzzyWordMatch,
+} from './studio-v4-dew-nlp.js';
+
 const CLINICAL_GUARDRAIL_RE =
-  /\b(diagnos\w*|prescrib\w*|medicine|medicines|tablet|tablets|capsule|antibiotic|steroid|dawai|dawa|goli|malham|ilaj\s+batao|cream\s+(should|can|for\s+my)|ointment\s+for|what\s+should\s+i\s+(use|apply|take)|which\s+(laser|peel|treatment|cream|shampoo|serum)\s+is\s+best\s+for\s+me|best\s+for\s+my|am\s+i\s+(a\s+candidate|suitable)|suitab\w*|can\s+i\s+send\s+(a\s+)?(photo|pic|picture|image)|upload\s+(a\s+)?(photo|pic|image)|look\s+at\s+my\s+(photo|skin|rash)|confirm\s+(my\s+)?(appointment|slot|booking)|book\s+my\s+slot|is\s+this\s+(cancer|fungal|ringworm|eczema|psoriasis|melasma|vitiligo|herpes|infection)|cure\s+my|dosage|side\s+effects?\s+for\s+me)\b/i;
+  /\b(diagnos\w*|prescrib\w*|medicine|medicines|tablet|tablets|capsule|antibiotic|steroid|dawai|dawa|goli|malham|ilaj\s+batao|cream\s+(should|can|for\s+my)|ointment\s+for|what\s+should\s+i\s+(use|apply|take)|which\s+(laser|peel|treatment|cream|shampoo|serum)\s+is\s+best\s+for\s+me|best\s+for\s+my|am\s+i\s+(a\s+candidate|suitable)|suitab\w*|can\s+i\s+send\s+(a\s+)?(photo|pic|picture|image)|upload\s+(a\s+)?(photo|pic|image)|send\s+photo|look\s+at\s+my\s+(photo|skin|rash)|confirm\s+(my\s+)?(appointment|slot|booking)|book\s+my\s+slot|is\s+this\s+(cancer|fungal|ringworm|eczema|psoriasis|melasma|vitiligo|herpes|infection)|cure\s+my|dosage|side\s+effects?\s+for\s+me)\b/i;
 
 const SYNONYMS = {
-  // English & Hinglish everyday patient terms
   pimple: ['acne', 'papules', 'pustules'],
   pimples: ['acne', 'papules', 'pustules'],
   muhase: ['acne'],
@@ -26,6 +32,7 @@ const SYNONYMS = {
   breakouts: ['acne'],
   jhaiya: ['melasma', 'pigmentation'],
   jhaiyan: ['melasma', 'pigmentation'],
+  melazma: ['melasma'],
   spots: ['pigmentation', 'freckles', 'sun damage', 'melasma'],
   daag: ['pigmentation', 'acne scar', 'melasma'],
   dhabbe: ['pigmentation', 'melasma', 'freckles'],
@@ -37,7 +44,6 @@ const SYNONYMS = {
   scar: ['acne scar', 'keloid', 'mnrf', 'fractional co2'],
   scars: ['acne scar', 'keloid', 'mnrf', 'fractional co2'],
   pits: ['acne scar', 'mnrf', 'fractional co2'],
-  holes: ['acne scar', 'mnrf'],
   baal: ['hair fall', 'hair transplant', 'alopecia', 'dandruff'],
   jhadna: ['hair fall', 'alopecia'],
   ganjapan: ['hair transplant', 'hair fall', 'alopecia'],
@@ -90,7 +96,6 @@ const SYNONYMS = {
   keloid: ['keloid', 'hypertrophic'],
   underarm: ['laser hair reduction', 'hyperhidrosis'],
   unwanted: ['laser hair reduction', 'electrolysis'],
-  // Admin / clinic terms (English + Hinglish)
   fee: ['policy', 'consultation', '500'],
   fees: ['policy', 'consultation', '500'],
   kitna: ['policy', 'consultation', '500'],
@@ -118,6 +123,8 @@ const SYNONYMS = {
   directions: ['clinic', 'karan nagar', 'paloura'],
   map: ['clinic', 'karan nagar', 'paloura'],
   amphalla: ['karan nagar'],
+  amphala: ['karan nagar'],
+  palora: ['paloura'],
   doctor: ['dr cheena langer', 'physician'],
   dermatologist: ['dr cheena langer', 'physician'],
   cheena: ['dr cheena langer'],
@@ -148,10 +155,11 @@ const STOP_WORDS = new Set([
   'read', 'guide', 'page', 'much', 'which', 'hai', 'kya', 'mein', 'ka', 'ki', 'ke',
   'aastha', 'skin', 'centre', 'center', 'jammu', 'do', 'is', 'in', 'on', 'to', 'of', 'me',
   'it', 'its', 'at', 'an', 'or', 'be', 'as', 'by', 'if', 'my', 'up', 'so', 'no', 'we', 'he', 'she',
+  'take', 'open', 'go', 'profile', 'form', 'treatment', 'treatments',
 ]);
 
 const ADMIN_TOKENS = new Set([
-  'clinic', 'clinics', 'branch', 'branches', 'karan', 'nagar', 'amphalla', 'paloura', 'chowk',
+  'clinic', 'clinics', 'branch', 'branches', 'karan', 'nagar', 'amphalla', 'amphala', 'paloura', 'palora', 'chowk',
   'address', 'direction', 'directions', 'map', 'maps', 'timing', 'timings', 'hours', 'open',
   'nearest', 'near', 'phone', 'call', 'reception', 'contact', 'location', 'locations',
   'fee', 'fees', 'cost', 'charge', 'charges', 'price', '500', 'follow', 'followup', 'policy',
@@ -159,6 +167,33 @@ const ADMIN_TOKENS = new Set([
   'doctor', 'dr', 'cheena', 'langer', 'dermatologist', 'qualification', 'publications',
   'consultation', 'consult', 'kitna', 'kitni', 'kharcha', 'samay', 'kab', 'khula', 'kahan', 'pata', 'rasta',
 ]);
+
+const INTERESTING_FACTS = {
+  en: [
+    'Here is a neat skin fact: your skin is your body’s largest organ, renewing its outer surface layers naturally every few weeks! Want to explore our Skin Journal for more everyday skin science?',
+    'Fun fact: even on cloudy days in Jammu, ultraviolet rays still reach our skin — which is why dermatologists talk about daily sun protection! Would you like to browse our pigmentation or Skin Journal guides?',
+    'Did you know your skin barrier holds natural lipids that keep moisture in and everyday irritants out? Gentle cleansing helps protect it. Want to read one of Dr. Langer’s educational articles?',
+  ],
+  hi: [
+    'एक रोचक जानकारी: त्वचा हमारे शरीर का सबसे बड़ा अंग है और इसकी ऊपरी परत हर कुछ हफ़्तों में प्राकृतिक रूप से नई होती रहती है! क्या आप हमारे स्किन जर्नल के लेख देखना चाहेंगे?',
+    'क्या आप जानते हैं कि बादल वाले दिनों में भी सूरज की यूवी किरणें त्वचा तक पहुँचती हैं? आप हमारे पिगमेंटेशन या स्किन जर्नल गाइड पढ़ सकते हैं।',
+  ],
+};
+
+const SHORT_JOKES = {
+  en: [
+    'Why did the sunscreen go to school? Because it wanted to stay SPF-smart! Need help finding a guide or clinic hours?',
+    'What did one healthy skin cell say to the other? “Keep glowing, we’ve got this covered!” What can I help you look up today?',
+    'Why do dermatologists love calm routines? Because they don’t like things getting under anyone’s skin! How can I help you explore Aastha?',
+  ],
+  hi: [
+    'एक छोटा सा चुटकुला: सनस्क्रीन हमेशा धूप में भी खुश क्यों रहती है? क्योंकि उसे हमेशा सही प्रोटेक्शन का भरोसा होता है! बताइए, मैं आज आपकी क्या मदद करूँ?',
+    'एक स्वस्थ त्वचा ने दूसरी से क्या कहा? “मुस्कुराते रहो, ग्लो अपने आप आएगा!” आज आप किस विषय के बारे में जानना चाहेंगे?',
+  ],
+};
+
+let factIdx = 0;
+let jokeIdx = 0;
 
 function cleanSummary(summary, group) {
   const text = String(summary || '').trim();
@@ -168,39 +203,6 @@ function cleanSummary(summary, group) {
   return text;
 }
 
-function editDistance(a, b) {
-  if (a === b) return 0;
-  const al = a.length;
-  const bl = b.length;
-  if (Math.abs(al - bl) > 2) return 3;
-  const prev = new Array(bl + 1);
-  const curr = new Array(bl + 1);
-  for (let j = 0; j <= bl; j++) prev[j] = j;
-  for (let i = 1; i <= al; i++) {
-    curr[0] = i;
-    let rowMin = curr[0];
-    for (let j = 1; j <= bl; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
-      if (curr[j] < rowMin) rowMin = curr[j];
-    }
-    if (rowMin > 2) return 3;
-    for (let j = 0; j <= bl; j++) prev[j] = curr[j];
-  }
-  return prev[bl];
-}
-
-function fuzzyIncludes(haystackWords, token) {
-  if (token.length < 4) return false;
-  const maxDist = token.length >= 7 ? 2 : 1;
-  for (const w of haystackWords) {
-    if (Math.abs(w.length - token.length) > maxDist) continue;
-    if (w[0] !== token[0] && editDistance(w, token) > 1) continue;
-    if (editDistance(w, token) <= maxDist) return true;
-  }
-  return false;
-}
-
 function tokenize(str) {
   return String(str || '')
     .toLowerCase()
@@ -208,16 +210,33 @@ function tokenize(str) {
     .filter(Boolean);
 }
 
-/**
- * Context-aware opening greeting and suggested starters for each page family.
- */
-export function buildOpeningMessage(context) {
+function singularize(w) {
+  return w.length >= 4 && w.endsWith('s') && !w.endsWith('ss') && !w.endsWith('is') ? w.slice(0, -1) : w;
+}
+
+export function buildOpeningMessage(context, lang = 'en-IN') {
+  const isHi = lang === 'hi-IN';
   const { pageFamily, pageTitle, clinicSlug, is404, isSearch, chapters = [], hasFolio = false } = context;
+
+  if (isHi) {
+    return {
+      mood: 'greeting',
+      lang: 'hi-IN',
+      text: 'नमस्ते! मैं डर्मा ड्यू हूँ — आस्था स्किन सेंटर का आपका सहायक। आप बोलकर या लिखकर त्वचा, बाल, डॉ. चीना लंगर, जम्मू क्लिनिक, परामर्श शुल्क या पेज नेविगेशन के बारे में पूछ सकते हैं!',
+      followUps: [
+        { label: 'परामर्श शुल्क (₹500)', query: 'परामर्श शुल्क कितना है' },
+        { label: 'जम्मू क्लिनिक समय', query: 'क्लिनिक का समय क्या है' },
+        { label: 'मुंहासे और दाग', query: 'मुंहासे और दाग' },
+        { label: 'बाल झड़ना', query: 'बाल झड़ना' },
+      ],
+    };
+  }
 
   if (is404) {
     return {
       mood: 'curious',
-      text: "Oops — this page seems to have wandered off! Tell me what you were looking for and I'll lead you straight to the right Aastha guide or clinic.",
+      lang: 'en-IN',
+      text: "Oops — this page seems to have wandered off! Tell me or speak what you were looking for and I'll lead you straight to the right Aastha guide or clinic.",
       followUps: [
         { label: 'Explore patient concerns', intent: 'concerns' },
         { label: 'Browse 52 treatments', intent: 'treatments' },
@@ -230,7 +249,8 @@ export function buildOpeningMessage(context) {
   if (isSearch) {
     return {
       mood: 'greeting',
-      text: "Hi! Ask me in your own words — even everyday terms like “acne scars”, “baal jhadna”, “jhaiya”, or “fees” — and I'll gather the matching published guides for you.",
+      lang: 'en-IN',
+      text: "Hi! Ask or speak in your own words — even everyday terms like “acne scars”, “baal jhadna”, “jhaiya”, or “fees” — and I'll gather the matching published guides for you.",
       followUps: [
         { label: 'Popular concerns', intent: 'concerns' },
         { label: 'Key treatments', intent: 'treatments' },
@@ -244,11 +264,12 @@ export function buildOpeningMessage(context) {
     const folioChip = hasFolio ? [{ label: 'Open Clinical Folio', intent: 'folio' }] : [];
     return {
       mood: 'greeting',
-      text: `You're reading “${pageTitle}”. Want to jump to a chapter on this page, open the Clinical Folio, or check consultation fees?`,
+      lang: 'en-IN',
+      text: `You're reading “${pageTitle}”. Want to jump to a chapter, read this section aloud, open the Clinical Folio, or check consultation fees?`,
       followUps: [
         { label: 'Chapters on this page', intent: 'chapters' },
         ...folioChip,
-        { label: 'Related guides', intent: 'related' },
+        { label: 'Read this section aloud', query: 'read this section aloud' },
         { label: 'Fees & 10-day follow-up', intent: 'policy' },
       ],
     };
@@ -257,6 +278,7 @@ export function buildOpeningMessage(context) {
   if (pageFamily === 'doctor') {
     return {
       mood: 'greeting',
+      lang: 'en-IN',
       text: "Welcome! You're viewing Dr. Cheena Langer's profile. I can pull up her publications and talks, clinic consultation slots, or consultation policy.",
       followUps: [
         { label: 'Publications & talks', intent: 'doctor' },
@@ -276,6 +298,7 @@ export function buildOpeningMessage(context) {
           : '';
     return {
       mood: 'greeting',
+      lang: 'en-IN',
       text: `${branchNote}I can help you compare Jammu branches, open Google Maps directions, check Dr. Langer's consultation slots, or prepare your visit.`,
       followUps: [
         { label: 'Compare both clinics', intent: 'clinics' },
@@ -289,6 +312,7 @@ export function buildOpeningMessage(context) {
   if (pageFamily === 'booking' || pageFamily === 'contact') {
     return {
       mood: 'greeting',
+      lang: 'en-IN',
       text: "Hi! Need a little help preparing your visit? I can share the ₹500 consultation fee, 10-day follow-up policy, clinic timings, or what to bring along.",
       followUps: [
         { label: 'Fee & 10-day follow-up', intent: 'policy' },
@@ -302,6 +326,7 @@ export function buildOpeningMessage(context) {
   if (pageFamily === 'journal') {
     return {
       mood: 'greeting',
+      lang: 'en-IN',
       text: "Looking for something interesting to read? Ask about any topic and I'll suggest articles from The Skin Journal along with matching treatment guides.",
       followUps: [
         { label: 'All 10 journal articles', intent: 'journal' },
@@ -315,7 +340,8 @@ export function buildOpeningMessage(context) {
   if (pageFamily === 'conditions' || pageFamily === 'treatments') {
     return {
       mood: 'greeting',
-      text: "Not sure where to start? Tell me what you're noticing in plain language, or pick a quick path below and we'll explore together.",
+      lang: 'en-IN',
+      text: "Not sure where to start? Type or tap the mic to tell me what you're noticing in English, Hindi, or Hinglish, and we'll explore together.",
       followUps: [
         { label: 'Browse 8 concern areas', intent: 'concerns' },
         { label: 'Popular treatment guides', intent: 'treatments' },
@@ -327,7 +353,8 @@ export function buildOpeningMessage(context) {
 
   return {
     mood: 'greeting',
-    text: "Hi! I'm Derma Dew, Aastha's site companion. Ask me about a skin or hair concern, Dr. Langer, Jammu clinics, consultation fees, or how to navigate this page!",
+    lang: 'en-IN',
+    text: "Hi! I'm Derma Dew, Aastha's friendly site companion. Type or tap the mic to ask about skin or hair concerns, clinics, fees, or say “take me to Paloura” or “make the text bigger”!",
     followUps: [
       { label: 'Browse skin & hair concerns', intent: 'concerns' },
       { label: 'Popular treatments', intent: 'treatments' },
@@ -338,13 +365,16 @@ export function buildOpeningMessage(context) {
   };
 }
 
-function buildPageNavigationResponse(context, index) {
+function buildPageNavigationResponse(context, index, isHi) {
   const { pageFamily, pageTitle, chapters = [], hasFolio = false } = context;
 
   if ((pageFamily === 'treatment' || pageFamily === 'article') && chapters.length) {
     return {
       mood: 'happy',
-      text: `Here are the sections inside “${pageTitle}” — click any chapter to jump straight there:`,
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? `“${pageTitle}” पेज के मुख्य भाग यहाँ हैं — किसी भी हिस्से पर जाने के लिए क्लिक करें:`
+        : `Here are the sections inside “${pageTitle}” — click any chapter to jump straight there:`,
       cards: [
         ...chapters.map((c, idx) => ({
           badge: String(idx + 1).padStart(2, '0'),
@@ -366,26 +396,9 @@ function buildPageNavigationResponse(context, index) {
           : []),
       ],
       followUps: [
+        { label: 'Read this section aloud', query: 'read this section aloud' },
         { label: 'Related guides', intent: 'related' },
         { label: 'Fees & 10-day follow-up', intent: 'policy' },
-        { label: 'Prepare an appointment', intent: 'booking' },
-      ],
-    };
-  }
-
-  if (pageFamily === 'doctor') {
-    return {
-      mood: 'happy',
-      text: "Here's what's on Dr. Cheena Langer's profile page — click any section to jump straight there:",
-      cards: [
-        { badge: 'Section', title: 'Clinical focus', meta: 'Medical, laser, hair & procedural care', url: '#clinical-focus', inPage: true },
-        { badge: 'Section', title: 'Selected work & publications', meta: 'PubMed reports, conferences & articles', url: '#selected-work', inPage: true },
-        { badge: 'Section', title: 'Meet in Jammu', meta: 'Karan Nagar & Paloura consultation slots', url: '#jammu-clinics', inPage: true },
-        { badge: 'Section', title: 'Common questions', meta: 'Consultation & clinic guidance', url: '#visit-questions', inPage: true },
-      ],
-      followUps: [
-        { label: 'Fees & 10-day follow-up', intent: 'policy' },
-        { label: 'Request a consultation', intent: 'booking' },
       ],
     };
   }
@@ -393,7 +406,10 @@ function buildPageNavigationResponse(context, index) {
   if (pageFamily === 'home') {
     return {
       mood: 'happy',
-      text: "Here's how to jump quickly around the homepage — or open one of our main directories:",
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? 'होमपेज पर जल्दी जाने के लिए नीचे दिए गए सेक्शन चुनें:'
+        : "Here's how to jump quickly around the homepage — or open one of our main directories:",
       cards: [
         { badge: 'On page', title: 'Concerns & treatments Atlas', meta: 'Explore skin & hair categories interactively', url: '#skin-atlas', inPage: true },
         { badge: 'On page', title: 'Featured treatment collection', meta: 'Interactive 6-pathway guide showcase', url: '#treatment-collection', inPage: true },
@@ -401,141 +417,549 @@ function buildPageNavigationResponse(context, index) {
         { badge: 'Directory', title: 'All 52 treatment guides', meta: 'Filter by medical, laser, hair & aesthetic care', url: '/treatments/' },
       ],
       followUps: [
-        { label: 'Browse 8 patient concerns', intent: 'concerns' },
+        { label: 'Make the text bigger', query: 'make the text bigger' },
+        { label: 'Pause animations', query: 'pause animations' },
+        { label: 'Read this section aloud', query: 'read this section aloud' },
+      ],
+    };
+  }
+
+  return handleStructuredIntent('how-to', context, index, isHi);
+}
+
+/**
+ * Safe Voice-Controlled Website Action Detector.
+ * Recognises flexible natural phrasing in English and Hindi, resolves ambiguity safely,
+ * and NEVER submits forms or initiates external communication automatically.
+ */
+function detectVoiceCommand(normLower, isHi, index) {
+  // Never auto-submit forms or auto-send WhatsApp
+  if (/\b(submit|send)\s+(my\s+)?(appointment|whatsapp|form|message|booking)\b/i.test(normLower)) {
+    return {
+      mood: 'reassure',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? 'मैं आपकी ओर से अपॉइंटमेंट फॉर्म या व्हाट्सऐप संदेश अपने आप नहीं भेजता — आप हमेशा खुद समीक्षा करके भेजते हैं। क्या मैं अपॉइंटमेंट पेज खोल दूँ?'
+        : "For your privacy and safety, I never submit appointment forms or send WhatsApp messages automatically — you always review and send them yourself. Would you like me to open the appointment request form?",
+      cards: [{ badge: 'Booking', title: 'Open appointment request form', meta: 'Review and send your WhatsApp draft yourself', url: '/book-appointment/' }],
+      followUps: [
+        { label: 'Open appointment form', query: 'open the appointment form' },
+        { label: 'Check consultation fees', intent: 'policy' },
+      ],
+    };
+  }
+
+  // Stop speaking
+  if (/\b(stop\s+(speaking|talking|reading|voice)|be\s+quiet|mute\s+voice|shut\s+up)\b/i.test(normLower)) {
+    return {
+      mood: 'acknowledge',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi ? 'ठीक है, मैंने बोलना बंद कर दिया है।' : 'Stopped speaking. Let me know whenever you need me!',
+      silentReply: true,
+      action: { type: 'stopSpeaking' },
+    };
+  }
+
+  // Close assistant
+  if (/\b(close\s+(the\s+)?(assistant|drawer|chat|derma\s+dew|this)|bye+|goodbye|exit\s+chat)\b/i.test(normLower)) {
+    return {
+      mood: 'greeting',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi ? 'अलविदा! जब भी ज़रूरत हो मुझे फिर से बुला लीजिएगा।' : 'Closing Derma Dew — tap me anytime you want to chat again!',
+      silentReply: true,
+      action: { type: 'closeAssistant' },
+    };
+  }
+
+  // Read this section aloud
+  if (/\b(read\s+(this|the)?\s*(section|page|part)?\s*(aloud|out\s+loud|to\s+me)|read\s+aloud)\b/i.test(normLower)) {
+    return {
+      mood: 'speaking',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? 'मैं इस पेज के मुख्य हिस्से को पढ़कर सुना रहा हूँ। रोकने के लिए ऊपर “Stop speaking” दबाएं।'
+        : 'Reading this visible page section aloud now — tap “Stop speaking” anytime to pause.',
+      silentReply: true, // readSection itself speaks the section cleanly
+      action: { type: 'readSection' },
+      followUps: [{ label: 'Stop speaking', query: 'stop speaking' }],
+    };
+  }
+
+  // Scroll commands
+  if (/\b(scroll\s+down|move\s+down|page\s+down)\b/i.test(normLower)) {
+    return {
+      mood: 'acknowledge',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi ? 'पेज को नीचे स्क्रॉल कर दिया है।' : 'Scrolled down for you!',
+      action: { type: 'scroll', direction: 'down' },
+      followUps: [
+        { label: 'Scroll down more', query: 'scroll down' },
+        { label: 'Scroll back up', query: 'scroll up' },
+      ],
+    };
+  }
+  if (/\b(scroll\s+up|move\s+up|page\s+up)\b/i.test(normLower)) {
+    return {
+      mood: 'acknowledge',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi ? 'पेज को ऊपर स्क्रॉल कर दिया है।' : 'Scrolled back up!',
+      action: { type: 'scroll', direction: 'up' },
+    };
+  }
+  if (/\b(scroll\s+to\s+(the\s+)?top|back\s+to\s+top)\b/i.test(normLower)) {
+    return {
+      mood: 'acknowledge',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi ? 'पेज के सबसे ऊपर पहुँच गए हैं।' : 'Back at the top of the page!',
+      action: { type: 'scroll', direction: 'top' },
+    };
+  }
+
+  // History back
+  if (/^(go\s+back|previous\s+page|back\s+page|take\s+me\s+back)\b/i.test(normLower)) {
+    return {
+      mood: 'acknowledge',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi ? 'पिछले पेज पर वापस ले जा रहा हूँ।' : 'Taking you back to the previous page.',
+      action: { type: 'historyBack' },
+    };
+  }
+
+  // Pause / resume animations
+  if (/\b(pause|stop|turn\s+off|disable)\s+(the\s+)?(animations?|motion)\b/i.test(normLower)) {
+    return {
+      mood: 'acknowledge',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? 'मैंने वेबसाइट की सभी एनीमेशन रोक दी हैं। आप कभी भी “Resume animations” कहकर इन्हें फिर चालू कर सकते हैं।'
+        : 'Done — I have paused animations across the site. Say “resume animations” anytime to turn them back on.',
+      accessibilityToggle: true,
+      action: { type: 'motion', mode: 'pause' },
+      followUps: [{ label: 'Resume animations', query: 'resume animations' }],
+    };
+  }
+  if (/\b(resume|start|turn\s+on|enable)\s+(the\s+)?(animations?|motion)\b/i.test(normLower)) {
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi ? 'वेबसाइट की एनीमेशन फिर से चालू कर दी गई हैं।' : 'Animations are back on!',
+      accessibilityToggle: true,
+      action: { type: 'motion', mode: 'resume' },
+    };
+  }
+
+  // Text size controls (elderly-friendly!)
+  if (/\b(make\s+(the\s+)?text\s+(bigger|larger)|bigger\s+text|larger\s+text|increase\s+(text|font)\s*(size)?|zoom\s+in)\b/i.test(normLower)) {
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? 'मैंने पढ़ने के लिए टेक्स्ट को बड़ा कर दिया है। अगर और बड़ा या सामान्य करना हो तो नीचे चुनें।'
+        : 'Done — I increased the reading text size across the page so it is easier to read.',
+      action: { type: 'textSize', mode: 'bigger' },
+      followUps: [
+        { label: 'Make text even bigger', query: 'make the text bigger' },
+        { label: 'Reset text size', query: 'reset text size' },
+      ],
+    };
+  }
+  if (/\b(make\s+(the\s+)?text\s+smaller|smaller\s+text|decrease\s+(text|font))\b/i.test(normLower)) {
+    return {
+      mood: 'acknowledge',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi ? 'टेक्स्ट का आकार थोड़ा छोटा कर दिया है।' : 'Reduced the text size a step.',
+      action: { type: 'textSize', mode: 'smaller' },
+      followUps: [{ label: 'Reset text size', query: 'reset text size' }],
+    };
+  }
+  if (/\b(reset|normal|default)\s+(the\s+)?(text|font)\s*(size)?\b/i.test(normLower)) {
+    return {
+      mood: 'acknowledge',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi ? 'टेक्स्ट का आकार वापस सामान्य (100%) कर दिया गया है।' : 'Text size is back to normal (100%).',
+      action: { type: 'textSize', mode: 'reset' },
+    };
+  }
+
+  // Explicit navigation verb check (flexible natural phrasing — no rigid command syntax!)
+  const hasNavVerb = /\b(take\s+me\s+to|go\s+to|open(\s+the)?|show(\s+me)?(\s+the)?|visit|navigate\s+to)\b/i.test(normLower);
+  if (!hasNavVerb) return null;
+
+  if (/\b(home\s*page|home|start\s+page)\b/i.test(normLower)) {
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi ? 'आपको होमपेज पर ले जा रहा हूँ!' : 'Taking you to the Aastha homepage now!',
+      cards: [{ badge: 'Page', title: 'Aastha Skin Centre Homepage', meta: 'Opening /', url: '/' }],
+      action: { type: 'navigate', url: '/' },
+    };
+  }
+
+  if (/\b(appointment\s+form|booking\s+(page|form)|book\s+appointment)\b/i.test(normLower)) {
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? 'अपॉइंटमेंट अनुरोध फॉर्म खोल रहा हूँ — आप विवरण भरकर स्वयं समीक्षा करके भेज सकते हैं।'
+        : 'Opening the appointment request form now — you can fill in your details and review before sending.',
+      cards: [{ badge: 'Booking', title: 'Appointment Request Form', meta: 'Opening /book-appointment/', url: '/book-appointment/' }],
+      action: { type: 'navigate', url: '/book-appointment/' },
+    };
+  }
+
+  if (/\b(dr\.?\s*cheena|cheena|langer|doctor('?s)?\s+profile|physician)\b/i.test(normLower)) {
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi ? 'डॉ. चीना लंगर का प्रोफ़ाइल खोल रहा हूँ।' : "Opening Dr. Cheena Langer's profile now!",
+      cards: [{ badge: 'Doctor', title: 'Dr. Cheena Langer', meta: 'MD Dermatology, Venereology & Leprology', url: '/dr-cheena-langer/' }],
+      action: { type: 'navigate', url: '/dr-cheena-langer/' },
+    };
+  }
+
+  if (/\b(paloura|palora)\b/i.test(normLower)) {
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi ? 'पलौरा चौक क्लिनिक पेज खोल रहा हूँ!' : 'Taking you to the Paloura Chowk clinic page now!',
+      cards: [{ badge: 'Clinic', title: 'Paloura Chowk Clinic', meta: 'Opening /locations/paloura/', url: '/locations/paloura/' }],
+      action: { type: 'navigate', url: '/locations/paloura/' },
+    };
+  }
+
+  if (/\b(karan\s*nagar|amphalla|amphala)\b/i.test(normLower)) {
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi ? 'करण नगर / अम्फल्ला क्लिनिक पेज खोल रहा हूँ!' : 'Taking you to the Karan Nagar / Amphalla clinic page now!',
+      cards: [{ badge: 'Clinic', title: 'Karan Nagar / Amphalla Clinic', meta: 'Opening /locations/karan-nagar/', url: '/locations/karan-nagar/' }],
+      action: { type: 'navigate', url: '/locations/karan-nagar/' },
+    };
+  }
+
+  // Ambiguous clinic navigation ("take me to the clinic page") -> ask clarifying follow-up!
+  if (/\bclinic\s+page\b/i.test(normLower)) {
+    return {
+      mood: 'curious',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? 'हम जम्मू में दो क्लिनिक चलाते हैं — आप कौन सा पेज खोलना चाहेंगे?'
+        : 'We have two Jammu clinics! Which clinic page would you like me to open?',
+      followUps: [
+        { label: 'Open Karan Nagar / Amphalla', query: 'take me to the karan nagar clinic page' },
+        { label: 'Open Paloura Chowk', query: 'take me to the paloura clinic page' },
+        { label: 'Compare both clinics', intent: 'clinics' },
+      ],
+    };
+  }
+
+  if (/\b(skin\s+journal|journal|blog)\b/i.test(normLower)) {
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi ? 'द स्किन जर्नल खोल रहा हूँ!' : 'Opening The Skin Journal now!',
+      cards: [{ badge: 'Journal', title: 'The Skin Journal', meta: 'Opening /blog/', url: '/blog/' }],
+      action: { type: 'navigate', url: '/blog/' },
+    };
+  }
+
+  // Navigate to a specific treatment guide if explicitly requested ("open the hair fall guide", "show me acne treatments")
+  if (/\b(open(\s+the)?|take\s+me\s+to|go\s+to|show(\s+me)?(\s+the)?)\b/i.test(normLower) && /\b(guide|treatments?|page)\b/i.test(normLower) && index?.treatments) {
+    const queryWords = tokenize(normLower).filter(w => w.length >= 3 && !STOP_WORDS.has(w));
+    const best = index.treatments
+      .map(t => {
+        const tWords = tokenize(`${t.shortTitle} ${t.title}`);
+        let sc = 0;
+        for (const qw of queryWords) {
+          if (tWords.includes(qw) || tWords.includes(singularize(qw))) sc += 25;
+          else if (fuzzyWordMatch(tWords, qw)) sc += 20;
+        }
+        return { item: t, sc };
+      })
+      .filter(x => x.sc >= 20)
+      .sort((a, b) => b.sc - a.sc);
+
+    if (best.length && best[0].sc >= 25 && (!best[1] || best[0].sc > best[1].sc)) {
+      const target = best[0].item;
+      return {
+        mood: 'happy',
+        lang: isHi ? 'hi-IN' : 'en-IN',
+        topic: target.shortTitle,
+        group: target.group,
+        text: isHi
+          ? `“${target.shortTitle}” गाइड खोल रहा हूँ!`
+          : `Opening the ${target.shortTitle} guide for you now!`,
+        cards: [{ badge: 'Guide', title: target.shortTitle, meta: cleanSummary(target.summary, target.group), url: target.url }],
+        action: { type: 'navigate', url: target.url },
+      };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Conversational Intelligence Layer — handles greetings, small talk, clarification,
+ * repeat, simplify, jokes, fun facts, and session recall WITHOUT pushing them through treatment search.
+ */
+function detectConversationalIntent(normLower, history, isHi) {
+  // Repeat last answer
+  if (/\b(repeat(\s+your)?(\s+last)?(\s+answer)?|say\s+that\s+again|pardon|come\s+again)\b/i.test(normLower)) {
+    const prevDew = [...history].reverse().find(m => m.role === 'dew' && m.text);
+    if (prevDew) {
+      return {
+        mood: 'acknowledge',
+        lang: isHi ? 'hi-IN' : 'en-IN',
+        speakAgain: true,
+        text: isHi ? `ज़रूर, मैं दोबारा बताता हूँ: ${prevDew.text}` : `Of course! Here is what I shared: ${prevDew.text}`,
+        followUps: [
+          { label: 'Explain more simply', query: 'could you explain that more simply' },
+          { label: 'Clinics & timings', intent: 'clinics' },
+        ],
+      };
+    }
+  }
+
+  // Explain more simply / didn't understand
+  if (/\b(didn'?t\s+understand|do\s+not\s+understand|explain(\s+that)?\s+(more\s+)?simply|simpler|too\s+complicated|confused)\b/i.test(normLower)) {
+    const prevDew = [...history].reverse().find(m => m.role === 'dew' && m.text);
+    const simpleText = prevDew
+      ? prevDew.text.split(/(?<=[.!?।])\s+/).slice(0, 2).join(' ')
+      : '';
+    return {
+      mood: 'reassure',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? `कोई बात नहीं! सरल शब्दों में: ${simpleText || 'आप नीचे दिए गए बटन से परामर्श शुल्क (₹500), क्लिनिक समय या किसी भी त्वचा/बाल गाइड को सीधे खोल सकते हैं।'}`
+        : `No problem at all — let me put that simply! ${simpleText || 'You can ask about any skin or hair concern, check our ₹500 consultation fee, or see Jammu clinic timings.'} Would you like to call reception on 70066 13362 or open a guide directly?`,
+      followUps: [
+        { label: 'Consultation fee (₹500)', intent: 'policy' },
+        { label: 'Jammu clinic hours', intent: 'clinics' },
+        { label: 'Browse concerns', intent: 'concerns' },
+      ],
+    };
+  }
+
+  // Session memory recall ("What did I ask you earlier?")
+  if (/\b(what\s+did\s+i\s+ask(\s+you)?\s*(earlier|before)?|my\s+earlier\s+questions?|conversation\s+history|what\s+were\s+we\s+talking)\b/i.test(normLower)) {
+    const userQuestions = history
+      .filter(m => m.role === 'user' && m.text)
+      .map(m => m.text)
+      .slice(-5);
+    if (!userQuestions.length) {
+      return {
+        mood: 'curious',
+        lang: isHi ? 'hi-IN' : 'en-IN',
+        text: isHi
+          ? 'हमने अभी-अभी बातचीत शुरू की है! आप जो भी पूछेंगे, मैं इसी सेशन में याद रखूँगा (और बंद करते ही सब साफ़ हो जाता है)।'
+          : "We just started chatting! Whatever you ask stays in temporary session memory while this tab is open, and is never saved to a server.",
+        followUps: [
+          { label: 'Browse skin concerns', intent: 'concerns' },
+          { label: 'Jammu clinics & hours', intent: 'clinics' },
+        ],
+      };
+    }
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? `इस सेशन में आपने अभी तक ये पूछा था: ${userQuestions.map(q => `“${q}”`).join(', ')}। क्या आप इनमें से किसी विषय पर आगे बढ़ना चाहेंगे?`
+        : `Earlier in this session, you asked: ${userQuestions.map(q => `“${q}”`).join(', ')}. Would you like to continue with any of those?`,
+      followUps: [
         { label: 'Fees & 10-day follow-up', intent: 'policy' },
+        { label: 'Prepare a visit request', intent: 'booking' },
+      ],
+    };
+  }
+
+  // Tell me a short joke
+  if (/\b(tell\s+me\s+a(\s+short)?\s+joke|short\s+joke|make\s+me\s+laugh|funny\s+joke)\b/i.test(normLower)) {
+    const list = isHi ? SHORT_JOKES.hi : SHORT_JOKES.en;
+    const joke = list[jokeIdx++ % list.length];
+    return {
+      mood: 'celebrate',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: joke,
+      followUps: [
+        { label: 'Tell me something interesting', query: 'tell me something interesting' },
+        { label: 'Explore Skin Journal', intent: 'journal' },
+      ],
+    };
+  }
+
+  // Tell me something interesting
+  if (/\b(tell\s+me\s+something\s+interesting|fun\s+fact|interesting\s+fact|something\s+cool)\b/i.test(normLower)) {
+    const list = isHi ? INTERESTING_FACTS.hi : INTERESTING_FACTS.en;
+    const fact = list[factIdx++ % list.length];
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: fact,
+      followUps: [
+        { label: 'Browse Skin Journal', intent: 'journal' },
+        { label: 'Tell me a short joke', query: 'tell me a short joke' },
+      ],
+    };
+  }
+
+  // Hello, how are you? / greetings
+  if (/^(hi+|hello+|hey+|namaste|good\s+(morning|afternoon|evening)|hola|hii+)(\s*,?\s*(how\s+are\s+you|how'?s\s+it\s+going|derma\s+dew|dew))?[!?\.\s]*$/i.test(normLower) || /^how\s+are\s+you\b/i.test(normLower)) {
+    return {
+      mood: 'celebrate',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? 'नमस्ते! मैं बिल्कुल बढ़िया हूँ और आपकी मदद के लिए तैयार हूँ। आज आप किस त्वचा या बाल समस्या, क्लिनिक समय या परामर्श शुल्क के बारे में जानना चाहेंगे?'
+        : "Hello! I'm doing wonderfully, thank you for asking! Are you exploring a skin or hair topic today, checking Jammu clinic timings, or planning a visit?",
+      followUps: isHi
+        ? [
+            { label: 'परामर्श शुल्क', query: 'परामर्श शुल्क कितना है' },
+            { label: 'जम्मू क्लिनिक', query: 'क्लिनिक का समय क्या है' },
+            { label: 'मुंहासे और दाग', query: 'मुंहासे और दाग' },
+          ]
+        : [
+            { label: 'Acne & scars', query: 'acne scars' },
+            { label: 'Hair fall care', query: 'hair fall' },
+            { label: 'Jammu clinics & hours', intent: 'clinics' },
+            { label: 'Consultation fees', intent: 'policy' },
+          ],
+    };
+  }
+
+  // Thank you
+  if (/\b(thank\s*you|thanks|thx|shukriya|dhanyawad|appreciate|awesome|great\s+help|helpful)\b/i.test(normLower)) {
+    return {
+      mood: 'celebrate',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? 'आपका बहुत-बहुत स्वागत है! जब भी किसी गाइड या क्लिनिक जानकारी की ज़रूरत हो, मुझसे पूछ लीजिएगा।'
+        : "You're very welcome! Happy to help anytime. Tap my portrait whenever you'd like a wave, or ask if anything else comes to mind.",
+      followUps: [
+        { label: 'Explore another concern', intent: 'concerns' },
+        { label: 'Prepare a visit request', intent: 'booking' },
+        { label: 'Read The Skin Journal', intent: 'journal' },
+      ],
+    };
+  }
+
+  // What's your name / who are you
+  if (/\b(who\s+are\s+you|what\s+are\s+you|what'?s\s+your\s+name|your\s+name|about\s+you|are\s+you\s+(a\s+bot|ai|real|human)|cute|adorable)\b/i.test(normLower)) {
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? 'मेरा नाम डर्मा ड्यू है — मैं आस्था स्किन सेंटर की वेबसाइट का दोस्ताना सहायक हूँ! मैं आपको प्रकाशित गाइड, डॉ. चीना लंगर की जानकारी, क्लिनिक समय और अपॉइंटमेंट तैयारी में मदद करता हूँ। मैं मेडिकल सलाह या निदान नहीं देता।'
+        : "I'm Derma Dew — Aastha Skin Centre's friendly website companion! I help you find verified treatment guides, Dr. Cheena Langer's profile, Jammu clinic timings, and even navigate by voice or enlarge text. I'm grounded in Aastha's published clinic pages rather than unrestricted AI, and I never diagnose or store private notes.",
+      followUps: [
+        { label: 'What can you do?', query: 'what can you do' },
+        { label: 'Explore 52 treatments', intent: 'treatments' },
         { label: 'Accessibility & motion', intent: 'accessibility' },
       ],
     };
   }
 
-  if (pageFamily === 'booking') {
+  // What can you do / Can you help me?
+  if (/\b(what\s+can\s+you\s+do|can\s+you\s+help(\s+me)?|how\s+can\s+you\s+help|your\s+features)\b/i.test(normLower)) {
     return {
       mood: 'happy',
-      text: "Here's what you'll find on the appointment page:",
-      cards: [
-        { badge: 'On page', title: 'Consultation request form', meta: 'Choose your branch, date & consent for WhatsApp draft', url: '#request-title', inPage: true },
-        { badge: 'On page', title: 'Common appointment questions', meta: 'How confirmation & follow-up work', url: '#request-questions', inPage: true },
-        { badge: 'Clinics', title: 'Compare Jammu branches', meta: 'Karan Nagar / Amphalla & Paloura addresses & maps', url: '/locations/' },
-      ],
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? 'मैं आपकी कई तरह से मदद कर सकता हूँ: त्वचा व बालों के 52 प्रकाशित गाइड खोजना, जम्मू के दोनों क्लिनिक का पता व समय बताना, ₹500 परामर्श शुल्क व 10 दिन के फॉलो-अप की जानकारी देना, हिंदी/अंग्रेज़ी वॉइस से पेज खोलना, और टेक्स्ट बड़ा या एनीमेशन बंद करना!'
+        : 'I can help you find all 52 published dermatology guides, check Dr. Cheena Langer’s profile and Jammu clinic timings, explain the ₹500 consultation & 10-day follow-up policy, navigate pages by voice (“take me to Paloura”), read sections aloud, enlarge text, or pause animations!',
       followUps: [
-        { label: 'Fee & 10-day follow-up', intent: 'policy' },
-        { label: 'Branch hours & maps', intent: 'clinics' },
+        { label: 'Browse skin concerns', intent: 'concerns' },
+        { label: 'Clinics & timings', intent: 'clinics' },
+        { label: 'Consultation fees', intent: 'policy' },
+        { label: 'Make text bigger', query: 'make the text bigger' },
       ],
     };
   }
 
-  if (pageFamily === 'locations' || pageFamily === 'location') {
-    return {
-      mood: 'happy',
-      text: "Here's what's on this clinics page:",
-      cards: [
-        { badge: 'On page', title: 'Jammu branch addresses & hours', meta: 'Directions, consultation slots & phone', url: '#jammu-clinics', inPage: true },
-        { badge: 'On page', title: 'Before you travel checklist', meta: 'Quick arrival preparation checklist', url: '#visit-checklist', inPage: true },
-        { badge: 'Booking', title: 'Request an appointment', meta: 'Prepare a WhatsApp request for reception', url: '/book-appointment/' },
-      ],
-      followUps: [
-        { label: 'Fee & 10-day follow-up', intent: 'policy' },
-        { label: 'Meet Dr. Cheena Langer', intent: 'doctor' },
-      ],
-    };
-  }
-
-  return handleStructuredIntent('how-to', context, index);
+  return null;
 }
 
 /**
- * Default local deterministic CMS provider (grounded strictly in Wagtail CMS JSON).
- * Future LLM providers implement the exact same `respond({ query, intent, history, context, index })` signature.
+ * Default local deterministic CMS + conversational provider.
+ * Future local/authorized LLM adapters implement the exact same `respond({ query, intent, history, context, index, lang })` contract.
  */
 export const DeterministicCmsProvider = {
-  name: 'deterministic-wagtail-cms',
+  name: 'deterministic-wagtail-cms-multilingual-v2',
 
-  async respond({ query = '', intent = '', history = [], context = {}, index }) {
+  async respond({ query = '', intent = '', history = [], context = {}, index, lang = 'en-IN', confidence = 1 }) {
+    const replyLang = detectReplyLanguage(query, lang);
+    const isHi = replyLang === 'hi-IN';
+
     if (!index) {
       return {
         mood: 'curious',
-        text: "I couldn't reach the clinic index just this second, sorry! You can still browse our main directories directly below.",
+        lang: replyLang,
+        text: isHi
+          ? 'अभी क्लिनिक सूची लोड नहीं हो सकी — आप सीधे नीचे दिए मुख्य सेक्शन खोल सकते हैं।'
+          : "I couldn't reach the clinic index just this second, sorry! You can still browse our main directories directly below.",
         cards: [
           { badge: 'Directory', title: 'Patient concerns (8 areas)', meta: 'Browse by what you notice', url: '/conditions/' },
           { badge: 'Directory', title: 'All 52 treatment guides', meta: 'Medical, laser, hair & aesthetic care', url: '/treatments/' },
           { badge: 'Clinics', title: 'Jammu clinics & hours', meta: 'Karan Nagar & Paloura', url: '/locations/' },
         ],
-        followUps: [{ label: 'Try again', intent: 'home' }],
       };
     }
 
     if (intent) {
-      return handleStructuredIntent(intent, context, index);
+      return handleStructuredIntent(intent, context, index, isHi);
     }
 
     const trimmed = String(query || '').trim();
     if (!trimmed) {
-      return buildOpeningMessage(context);
+      return buildOpeningMessage(context, replyLang);
     }
 
-    const lower = trimmed.toLowerCase();
-    const lastTurnWithTopic = [...history].reverse().find(m => m.topic);
-    const lastTopic = lastTurnWithTopic?.topic || '';
-    const lastGroup = lastTurnWithTopic?.group || '';
-
-    // 1. Conversational greetings, thanks & personality
-    if (/^(hi+|hello+|hey+|namaste|good\s+(morning|afternoon|evening)|hola|hii+)\b[!.\s]*$/i.test(lower)) {
+    // Low speech confidence gentle clarification
+    if (confidence > 0 && confidence < 0.42 && trimmed.length < 18) {
       return {
-        mood: 'celebrate',
-        text: "Hello there! So glad you popped in. Are you exploring a skin or hair topic today, checking Dr. Langer's clinic timings, or planning a visit?",
+        mood: 'curious',
+        lang: replyLang,
+        text: isHi
+          ? `मुझे पूरा यकीन नहीं हुआ कि मैंने “${trimmed}” ठीक से सुना — क्या आप इनमें से कुछ जानना चाहते थे, या थोड़ा दोबारा बोलेंगे?`
+          : `I wasn't completely sure I heard “${trimmed}” clearly — did you mean one of these, or would you like to try again?`,
         followUps: [
-          { label: 'Acne & scars', query: 'acne scars' },
-          { label: 'Hair fall care', query: 'hair fall' },
-          { label: 'Jammu clinics & hours', intent: 'clinics' },
+          { label: 'Browse concerns', intent: 'concerns' },
+          { label: 'Clinics & timings', intent: 'clinics' },
           { label: 'Consultation fees', intent: 'policy' },
         ],
       };
     }
 
-    if (/\b(thank\s*you|thanks|thx|shukriya|dhanyawad|appreciate|awesome|great\s+help|helpful)\b/i.test(lower)) {
-      return {
-        mood: 'celebrate',
-        text: "You're very welcome! Happy to help anytime. Tap my portrait whenever you'd like a smile, or ask if anything else comes to mind.",
-        followUps: [
-          { label: 'Explore another concern', intent: 'concerns' },
-          { label: 'Prepare a visit request', intent: 'booking' },
-          { label: 'Read The Skin Journal', intent: 'journal' },
-        ],
-      };
+    const normalised = normaliseMultilingualText(trimmed);
+    const normLower = normalised.toLowerCase();
+
+    // 1. Safe allowlisted voice/website navigation commands
+    const navRes = detectVoiceCommand(normLower, isHi, index);
+    if (navRes) return navRes;
+
+    // 2. Conversational intelligence layer (small talk, repeat, simplify, jokes, fun facts, recall)
+    const convRes = detectConversationalIntent(normLower, history, isHi);
+    if (convRes) return convRes;
+
+    // 3. Page navigation, chapters, Clinical Folio & accessibility
+    if (/\b(navigate\s+this\s+page|help\s+me\s+navigate|what'?s\s+on\s+this\s+page|sections?\s+(on\s+this\s+page|here)|chapters?|table\s+of\s+contents)\b/i.test(normLower)) {
+      return buildPageNavigationResponse(context, index, isHi);
+    }
+    if (/\b(folio|reading\s+points|prepare\s+questions)\b/i.test(normLower) && context.hasFolio) {
+      return handleStructuredIntent('folio', context, index, isHi);
+    }
+    if (/\b(how\s+(do\s+i|to)\s+use|where\s+do\s+i\s+start|site\s+tour|guide\s+me|i'?m\s+lost|how\s+this\s+works)\b/i.test(normLower)) {
+      return handleStructuredIntent('how-to', context, index, isHi);
+    }
+    if (/\b(reduced\s+motion|accessibility|accessible|keyboard)\b/i.test(normLower)) {
+      return handleStructuredIntent('accessibility', context, index, isHi);
     }
 
-    if (/\b(who\s+are\s+you|what\s+are\s+you|your\s+name|about\s+you|are\s+you\s+(a\s+bot|ai|real|human)|cute|adorable)\b/i.test(lower)) {
-      return {
-        mood: 'happy',
-        text: "I'm Derma Dew — Aastha Skin Centre's website companion! I keep track of every published guide, Dr. Cheena Langer's profile, Jammu clinic timings, and visit prep so you don't have to hunt around. I don't diagnose or store your notes — I'm strictly your friendly wayfinder.",
-        followUps: [
-          { label: 'Help me navigate this page', intent: 'navigate-page' },
-          { label: 'Explore 52 treatments', intent: 'treatments' },
-          { label: 'Accessibility & motion', intent: 'accessibility' },
-        ],
-      };
-    }
+    const lastTurnWithTopic = [...history].reverse().find(m => m.topic);
+    const lastTopic = lastTurnWithTopic?.topic || '';
+    const lastGroup = lastTurnWithTopic?.group || '';
 
-    // 2. Page navigation, chapters, Clinical Folio & accessibility
-    if (/\b(navigate\s+this\s+page|help\s+me\s+navigate|what'?s\s+on\s+this\s+page|sections?\s+(on\s+this\s+page|here)|chapters?|table\s+of\s+contents)\b/i.test(lower)) {
-      return buildPageNavigationResponse(context, index);
-    }
-
-    if (/\b(folio|reading\s+points|prepare\s+questions)\b/i.test(lower) && context.hasFolio) {
-      return handleStructuredIntent('folio', context, index);
-    }
-
-    if (/\b(how\s+(do\s+i|to)\s+use|where\s+do\s+i\s+start|site\s+tour|guide\s+me|i'?m\s+lost|how\s+this\s+works)\b/i.test(lower)) {
-      return handleStructuredIntent('how-to', context, index);
-    }
-
-    if (/\b(pause\s+motion|stop\s+(motion|animation|animations|moving)|reduced\s+motion|accessibility|accessible|text\s+size|zoom|keyboard)\b/i.test(lower)) {
-      return handleStructuredIntent('accessibility', context, index);
-    }
-
-    // 3. Follow-up awareness without repeating context ("any articles on this?", "related to this?", "more about this")
-    const isContextualFollowUp = /\b(on\s+this|about\s+this|for\s+this|about\s+it|for\s+it|for\s+that|related|more\s+articles?|any\s+articles?|any\s+blog|journal\s+on)\b/i.test(lower);
-    const wantsJournal = /\b(journal|article|articles|blog|read\s+more)\b/i.test(lower);
+    // 4. Contextual follow-up without repeating topic ("any articles on this?")
+    const isContextualFollowUp = /\b(on\s+this|about\s+this|for\s+this|about\s+it|for\s+it|for\s+that|related|more\s+articles?|any\s+articles?|any\s+blog|journal\s+on)\b/i.test(normLower);
+    const wantsJournal = /\b(journal|article|articles|blog|read\s+more)\b/i.test(normLower);
     if (isContextualFollowUp && wantsJournal && lastTopic) {
       const topicWords = tokenize(lastTopic).filter(w => !STOP_WORDS.has(w) && w !== 'treatment');
       const matched = index.journal.filter(j => {
@@ -545,7 +969,10 @@ export const DeterministicCmsProvider = {
       if (matched.length) {
         return {
           mood: 'happy',
-          text: `Yes! Here ${matched.length === 1 ? 'is a Skin Journal article' : 'are Skin Journal articles'} connected to ${lastTopic}:`,
+          lang: replyLang,
+          text: isHi
+            ? `हाँ! ${lastTopic} से जुड़े स्किन जर्नल के लेख यहाँ हैं:`
+            : `Yes! Here ${matched.length === 1 ? 'is a Skin Journal article' : 'are Skin Journal articles'} connected to ${lastTopic}:`,
           topic: lastTopic,
           group: lastGroup,
           cards: matched.map(j => ({ badge: 'Journal', title: j.title, meta: j.summary, url: j.url })),
@@ -556,24 +983,16 @@ export const DeterministicCmsProvider = {
           ],
         };
       }
-      return {
-        mood: 'acknowledge',
-        text: `We don't have a separate Skin Journal article specifically titled for ${lastTopic}, but here are our latest dermatology articles you may enjoy:`,
-        topic: lastTopic,
-        group: lastGroup,
-        cards: index.journal.slice(0, 4).map(j => ({ badge: 'Journal', title: j.title, meta: j.summary, url: j.url })),
-        followUps: [
-          { label: 'Fees & 10-day follow-up', intent: 'policy' },
-          { label: 'Jammu clinics & hours', intent: 'clinics' },
-        ],
-      };
     }
 
-    // 4. Ambiguous broad queries ("skin problem", "hair", "face", "help", "laser")
-    if (/^(skin|skin\s+problem|skin\s+issue|face|face\s+problem|help|not\s+sure|start)$/i.test(lower)) {
+    // 5. Ambiguous broad queries
+    if (/^(skin|skin\s+problem|skin\s+issue|face|face\s+problem|help|not\s+sure|start)$/i.test(normLower)) {
       return {
         mood: 'curious',
-        text: "I'd love to narrow that down with you! Are you looking for a specific concern like acne, pigmentation, hair fall, or itching — or checking Dr. Langer's clinic hours?",
+        lang: replyLang,
+        text: isHi
+          ? 'मैं इसे आसान बनाता हूँ — क्या आप मुंहासे, झाइयां, बाल झड़ना या खुजली जैसे किसी विषय के बारे में देखना चाहते हैं, या क्लिनिक का समय?'
+          : "I'd love to narrow that down with you! Are you looking for a specific concern like acne, pigmentation, hair fall, or itching — or checking Dr. Langer's clinic hours?",
         cards: index.concerns.slice(0, 4).map(c => ({ badge: 'Concern', title: c.title, meta: c.summary, url: c.url })),
         followUps: [
           { label: 'All 8 concern areas', intent: 'concerns' },
@@ -584,19 +1003,20 @@ export const DeterministicCmsProvider = {
       };
     }
 
-    // 5. Clinical safety guardrail
-    const isGuardrail = CLINICAL_GUARDRAIL_RE.test(trimmed);
+    // 6. Strict clinical safety guardrail
+    const isGuardrail = CLINICAL_GUARDRAIL_RE.test(normLower);
 
-    // 6. Tokenization + synonym expansion + fuzzy Levenshtein matching
-    const rawTokens = tokenize(trimmed).filter(t => t.length >= 2 && !STOP_WORDS.has(t));
+    // 7. Word-boundary + phonetic + synonym + typo-tolerant CMS search
+    const rawTokens = tokenize(normLower).filter(t => t.length >= 2 && !STOP_WORDS.has(t));
     const expanded = new Set(rawTokens);
     for (const tok of rawTokens) {
       for (const syn of SYNONYMS[tok] || []) {
         tokenize(syn).forEach(w => expanded.add(w));
       }
       if (tok.length >= 4 && !SYNONYMS[tok]) {
+        const pkTok = phoneticKey(tok);
         for (const key of Object.keys(SYNONYMS)) {
-          if (key.length >= 4 && editDistance(tok, key) <= 1) {
+          if (key.length >= 4 && (phoneticKey(key) === pkTok || editDistance(tok, key) <= 1)) {
             SYNONYMS[key].forEach(syn => tokenize(syn).forEach(w => expanded.add(w)));
           }
         }
@@ -609,7 +1029,10 @@ export const DeterministicCmsProvider = {
 
     const clinicalTokens = rawTokens.filter(
       t =>
+        t.length >= 3 &&
         !ADMIN_TOKENS.has(t) &&
+        phoneticKey(t) !== phoneticKey('paloura') &&
+        phoneticKey(t) !== phoneticKey('amphalla') &&
         editDistance(t, 'paloura') > 2 &&
         editDistance(t, 'amphalla') > 2 &&
         editDistance(t, 'timings') > 1 &&
@@ -618,7 +1041,6 @@ export const DeterministicCmsProvider = {
         editDistance(t, 'appointment') > 2
     );
 
-    const singularize = w => (w.length >= 4 && w.endsWith('s') && !w.endsWith('ss') && !w.endsWith('is') ? w.slice(0, -1) : w);
     const clinicalPhrase = clinicalTokens.join(' ');
     const clinicalPhraseSingular = clinicalTokens.map(singularize).join(' ');
 
@@ -634,30 +1056,29 @@ export const DeterministicCmsProvider = {
         if (tLow.startsWith(clinicalPhrase) || tLow.startsWith(clinicalPhraseSingular)) score += 16;
       }
 
-      let matchedTitleClinicalCount = 0;
+      let matchedTitleCount = 0;
       for (const tok of clinicalTokens) {
-        if (tok.length < 3) continue;
         const sing = singularize(tok);
-        if (tLow.includes(tok) || tLow.includes(sing)) {
-          score += 22;
-          matchedTitleClinicalCount++;
-        } else if (fuzzyIncludes(tWords, tok)) {
+        if (tWords.includes(tok) || tWords.includes(sing)) {
           score += 24;
-          matchedTitleClinicalCount++;
-        } else if (bLow.includes(tok) || bLow.includes(sing)) {
+          matchedTitleCount++;
+        } else if (fuzzyWordMatch(tWords, tok) || fuzzyWordMatch(tWords, sing)) {
+          score += 24;
+          matchedTitleCount++;
+        } else if (bWords.includes(tok) || bWords.includes(sing) || (tok.length >= 5 && bLow.includes(tok))) {
           score += 6;
-        } else if (fuzzyIncludes(bWords, tok)) {
+        } else if (fuzzyWordMatch(bWords, tok)) {
           score += 5;
         }
       }
-      if (clinicalTokens.length >= 2 && matchedTitleClinicalCount === clinicalTokens.length) {
-        score += 36;
+      if (clinicalTokens.length >= 2 && matchedTitleCount === clinicalTokens.length) {
+        score += 38;
       }
 
       for (const tok of tokens) {
         if (tok.length < 3 || rawTokens.includes(tok) || ADMIN_TOKENS.has(tok) || STOP_WORDS.has(tok)) continue;
-        if (tLow.includes(tok)) score += 8;
-        else if (bLow.includes(tok)) score += 2;
+        if (tWords.includes(tok) || fuzzyWordMatch(tWords, tok)) score += 9;
+        else if (bWords.includes(tok)) score += 2;
       }
       return score;
     };
@@ -686,68 +1107,60 @@ export const DeterministicCmsProvider = {
       .sort((a, b) => b.score - a.score)
       .slice(0, 3);
 
-    const wantsFollowUp = /\bfollow[\s-]?up\b/i.test(lower);
+    const wantsFollowUp = /\bfollow[\s-]?up\b/i.test(normLower);
     const wantsFees =
-      /\b(fee|fees|cost|charge|charges|price|500|how\s+much|kitna|kitni|kharcha|paisa)\b/i.test(lower) ||
+      /\b(fee|fees|cost|charge|charges|price|500|how\s+much|kitna|kitni|kharcha|paisa)\b/i.test(normLower) ||
       rawTokens.some(t => editDistance(t, 'fees') <= 1);
-    const wantsPolicy = wantsFees || wantsFollowUp || /\b(policy|bring|prepare|preparation)\b/i.test(lower);
-    const wantsBooking = /\b(book|booking|appointment|request|whatsapp|slot|schedule|visit\s+prep)\b/i.test(lower);
+    const wantsPolicy = wantsFees || wantsFollowUp || /\b(policy|bring|prepare|preparation)\b/i.test(normLower);
+    const wantsBooking = /\b(book|booking|appointment|request|whatsapp|slot|schedule|visit\s+prep)\b/i.test(normLower);
 
     const mentionsPaloura =
-      /\bpaloura\b/i.test(lower) || rawTokens.some(t => t.length >= 5 && editDistance(t, 'paloura') <= 2);
+      /\b(paloura|palora)\b/i.test(normLower) ||
+      rawTokens.some(t => t.length >= 5 && (phoneticKey(t) === phoneticKey('paloura') || editDistance(t, 'paloura') <= 2));
     const mentionsKaran =
-      /\b(karan|amphalla)\b/i.test(lower) || rawTokens.some(t => t.length >= 6 && editDistance(t, 'amphalla') <= 2);
-    const wantsTimings = /\b(timing|timings|hours|open|khula|samay|kab|when)\b/i.test(lower) || rawTokens.some(t => editDistance(t, 'timings') <= 1);
+      /\b(karan|amphalla|amphala)\b/i.test(normLower) ||
+      rawTokens.some(t => t.length >= 6 && (phoneticKey(t) === phoneticKey('amphalla') || editDistance(t, 'amphalla') <= 2));
+    const wantsTimings =
+      /\b(timing|timings|hours|open|khula|samay|kab|when)\b/i.test(normLower) ||
+      rawTokens.some(t => editDistance(t, 'timings') <= 1);
     const wantsClinics =
       mentionsPaloura ||
       mentionsKaran ||
       wantsTimings ||
-      /\b(clinic|clinics|branch|branches|address|direction|directions|map|nearest|near|phone|call|reception|contact|location|locations|kahan|pata|rasta)\b/i.test(lower);
+      /\b(clinic|clinics|branch|branches|address|direction|directions|map|nearest|near|phone|call|reception|contact|location|locations|kahan|pata|rasta)\b/i.test(normLower);
     const wantsDoctor =
-      /\b(doctor|dr|cheena|langer|dermatologist|qualification|degree|md|publication|publications|talk|lecture|paper|pubmed)\b/i.test(lower) ||
+      /\b(doctor|dr|cheena|langer|dermatologist|qualification|degree|md|publication|publications|talk|lecture|paper|pubmed)\b/i.test(normLower) ||
       rawTokens.some(t => editDistance(t, 'cheena') <= 1 || editDistance(t, 'langer') <= 1);
 
     const cards = [];
     matchedTreatments.forEach(({ item }) => {
-      cards.push({
-        badge: 'Guide',
-        title: item.shortTitle,
-        meta: cleanSummary(item.summary, item.group),
-        url: item.url,
-      });
+      cards.push({ badge: 'Guide', title: item.shortTitle, meta: cleanSummary(item.summary, item.group), url: item.url });
     });
     matchedConcerns.forEach(({ item }) => {
-      cards.push({
-        badge: 'Concern',
-        title: item.title,
-        meta: item.summary,
-        url: item.url,
-      });
+      cards.push({ badge: 'Concern', title: item.title, meta: item.summary, url: item.url });
     });
     matchedJournal.forEach(({ item }) => {
-      cards.push({
-        badge: 'Journal',
-        title: item.title,
-        meta: jSummary(item.summary),
-        url: item.url,
-      });
+      cards.push({ badge: 'Journal', title: item.title, meta: String(item.summary || '').trim(), url: item.url });
     });
 
-    // Clinical guardrail response (always empathetic, reassuring, non-diagnostic)
     if (isGuardrail) {
       return {
         mood: 'reassure',
-        text:
-          cards.length > 0
+        lang: replyLang,
+        text: isHi
+          ? 'मैं समझता हूँ कि आप तुरंत सही सलाह चाहते हैं। मैं केवल वेबसाइट का सहायक हूँ, इसलिए मैं बीमारी का निदान नहीं कर सकता, कोई दवाई या क्रीम नहीं लिख सकता, फोटो नहीं देख सकता और न ही अपॉइंटमेंट कन्फर्म कर सकता हूँ। कृपया डॉ. चीना लंगर से परामर्श लें।'
+          : cards.length > 0
             ? "I understand wanting a quick answer. Because I'm a website guide, I can't diagnose conditions, prescribe medicines, recommend whether a treatment suits you, review photos, or confirm an appointment. Here are our verified guides so you can read ahead and note questions for Dr. Cheena Langer:"
             : "I completely understand wanting clarity right away. As a website companion, I can't diagnose conditions, prescribe medicines, judge suitability, review clinical photos, or confirm appointments — that always needs an in-person assessment with Dr. Cheena Langer.",
         topic: matchedTreatments[0]?.item.shortTitle || lastTopic,
         group: matchedTreatments[0]?.item.group || lastGroup,
         guardrail: {
-          title: 'In-person dermatology assessment',
-          body: 'Use the appointment request form or call reception directly. Do not enter private medical details here.',
+          title: isHi ? 'प्रत्यक्ष त्वचा विशेषज्ञ जांच आवश्यक है' : 'In-person dermatology assessment',
+          body: isHi
+            ? 'कृपया अपॉइंटमेंट अनुरोध फॉर्म भरें या रिसेप्शन पर कॉल करें। यहाँ निजी मेडिकल जानकारी न लिखें।'
+            : 'Use the appointment request form or call reception directly. Do not enter private medical details here.',
           actions: [
-            { label: 'Request a consultation', url: '/book-appointment/', primary: true },
+            { label: isHi ? 'परामर्श का अनुरोध करें' : 'Request a consultation', url: '/book-appointment/', primary: true },
             { label: `Call ${index.reception.primaryMobile}`, url: index.reception.telHref },
           ],
         },
@@ -765,14 +1178,12 @@ export const DeterministicCmsProvider = {
     if (!hasResults) {
       return {
         mood: 'curious',
-        text: `I checked all of Aastha's published guides and clinic pages, and I don't have verified information on “${trimmed}” — and I never want to guess! Try asking about a skin or hair concern (like acne scars, hair fall, melasma, or laser hair reduction), clinic timings, or consultation fees — or call reception directly.`,
+        lang: replyLang,
+        text: isHi
+          ? `मैंने आस्था की सभी प्रकाशित जानकारी देख ली, पर “${trimmed}” के लिए कोई सत्यापित पेज नहीं मिला — और मैं कभी अंदाज़ा नहीं लगाता! आप किसी त्वचा/बाल समस्या (जैसे मुंहासे, बाल झड़ना, झाइयां, लेजर), क्लिनिक समय या शुल्क के बारे में पूछ सकते हैं, या रिसेप्शन पर कॉल कर सकते हैं।`
+          : `I checked all of Aastha's published guides and clinic pages, and I don't have verified information on “${trimmed}” — and I never want to guess! Try asking about a skin or hair concern (like acne scars, hair fall, melasma, or laser hair reduction), clinic timings, or consultation fees — or call reception directly.`,
         cards: [
-          {
-            badge: 'Search',
-            title: `Search the full site for “${trimmed}”`,
-            meta: 'Open Wagtail site search',
-            url: `/search/?query=${encodeURIComponent(trimmed)}`,
-          },
+          { badge: 'Search', title: `Search the full site for “${trimmed}”`, meta: 'Open Wagtail site search', url: `/search/?query=${encodeURIComponent(trimmed)}` },
           { badge: 'Directory', title: 'Browse all 8 patient concerns', meta: 'Start from what you notice', url: '/conditions/' },
           { badge: 'Reception', title: `Call reception (${index.reception.primaryMobile})`, meta: 'Speak directly with Aastha’s clinic team', url: index.reception.telHref },
         ],
@@ -784,7 +1195,6 @@ export const DeterministicCmsProvider = {
       };
     }
 
-    // Prioritize specific branch if the visitor specifically asked about Paloura or Karan Nagar
     let clinicsToShow = wantsClinics ? index.clinics : null;
     if (wantsClinics && mentionsPaloura && !mentionsKaran) {
       const paloura = index.clinics.filter(c => /paloura/i.test(`${c.slug} ${c.name}`));
@@ -801,59 +1211,62 @@ export const DeterministicCmsProvider = {
 
     if (wantsFollowUp && !cards.length) {
       mood = 'acknowledge';
-      reply = lastTopic
-        ? `One follow-up consultation for the same concern (including ${lastTopic}) is included within 10 days of your ₹500 dermatologist consultation:`
-        : 'One follow-up consultation for the same concern is included within 10 days of your ₹500 dermatologist consultation at either Jammu branch:';
+      reply = isHi
+        ? '₹500 के त्वचा विशेषज्ञ परामर्श के साथ उसी समस्या के लिए 10 दिनों के भीतर एक फॉलो-अप परामर्श शामिल है:'
+        : lastTopic
+          ? `One follow-up consultation for the same concern (including ${lastTopic}) is included within 10 days of your ₹500 dermatologist consultation:`
+          : 'One follow-up consultation for the same concern is included within 10 days of your ₹500 dermatologist consultation at either Jammu branch:';
     } else if (wantsFees && !cards.length && !wantsClinics && !wantsDoctor) {
       mood = 'acknowledge';
-      reply = lastTopic
-        ? `A dermatologist consultation with Dr. Cheena Langer is ₹500 at either Jammu clinic (with one 10-day follow-up included). Specific ${lastTopic} options are discussed after in-person assessment:`
-        : 'A dermatologist consultation with Dr. Cheena Langer is ₹500 at either Jammu clinic, and includes one follow-up consultation for the same concern within 10 days:';
+      reply = isHi
+        ? 'डॉ. चीना लंगर के साथ किसी भी जम्मू क्लिनिक में परामर्श शुल्क ₹500 है, जिसमें उसी समस्या के लिए 10 दिनों के भीतर एक फॉलो-अप शामिल है:'
+        : lastTopic
+          ? `A dermatologist consultation with Dr. Cheena Langer is ₹500 at either Jammu clinic (with one 10-day follow-up included). Specific ${lastTopic} options are discussed after in-person assessment:`
+          : 'A dermatologist consultation with Dr. Cheena Langer is ₹500 at either Jammu clinic, and includes one follow-up consultation for the same concern within 10 days:';
     } else if (wantsClinics && !cards.length) {
       mood = 'happy';
       if (mentionsPaloura && !mentionsKaran) {
-        reply =
-          "Our Paloura clinic is at Paloura Chowk (Top Paloura, opposite Government Senior Secondary School). Clinic hours are 10:00 AM–8:00 PM and Dr. Cheena Langer's consultation slot is 6:00 PM–8:00 PM (confirm same-day availability with reception):";
+        reply = isHi
+          ? 'हमारा पलौरा क्लिनिक पलौरा चौक (टॉप पलौरा, गवर्नमेंट सीनियर सेकेंडरी स्कूल के सामने) में है। क्लिनिक सुबह 10:00 से रात 8:00 बजे तक खुला रहता है और डॉ. चीना लंगर शाम 6:00 से 8:00 बजे तक परामर्श देती हैं (जाने से पहले रिसेप्शन से पुष्टि करें):'
+          : "Our Paloura clinic is at Paloura Chowk (Top Paloura, opposite Government Senior Secondary School). Clinic hours are 10:00 AM–8:00 PM and Dr. Cheena Langer's consultation slot is 6:00 PM–8:00 PM (confirm same-day availability with reception):";
       } else if (mentionsKaran && !mentionsPaloura) {
-        reply =
-          "Our Karan Nagar / Amphalla clinic is at Lane 2, Karan Nagar (near Amphalla Chowk). Clinic hours are 10:00 AM–8:00 PM and Dr. Cheena Langer's consultation slot is 11:00 AM–3:00 PM (confirm same-day availability with reception):";
+        reply = isHi
+          ? 'हमारा करण नगर / अम्फल्ला क्लिनिक लेन 2, करण नगर (अम्फल्ला चौक के पास) में है। क्लिनिक सुबह 10:00 से रात 8:00 बजे तक खुलता है और डॉ. चीना लंगर सुबह 11:00 से दोपहर 3:00 बजे तक उपलब्ध रहती हैं (जाने से पहले रिसेप्शन से पुष्टि करें):'
+          : "Our Karan Nagar / Amphalla clinic is at Lane 2, Karan Nagar (near Amphalla Chowk). Clinic hours are 10:00 AM–8:00 PM and Dr. Cheena Langer's consultation slot is 11:00 AM–3:00 PM (confirm same-day availability with reception):";
       } else if (wantsTimings) {
-        reply =
-          "Both Jammu clinics are open 10:00 AM–8:00 PM. Dr. Cheena Langer consults at Karan Nagar / Amphalla (11:00 AM–3:00 PM) and Paloura Chowk (6:00 PM–8:00 PM) — please confirm same-day availability with reception before travelling:";
+        reply = isHi
+          ? 'जम्मू के दोनों क्लिनिक सुबह 10:00 से रात 8:00 बजे तक खुले रहते हैं। डॉ. चीना लंगर करण नगर में सुबह 11:00 से दोपहर 3:00 बजे और पलौरा में शाम 6:00 से रात 8:00 बजे परामर्श देती हैं — आने से पहले रिसेप्शन से पुष्टि ज़रूर करें:'
+          : "Both Jammu clinics are open 10:00 AM–8:00 PM. Dr. Cheena Langer consults at Karan Nagar / Amphalla (11:00 AM–3:00 PM) and Paloura Chowk (6:00 PM–8:00 PM) — please confirm same-day availability with reception before travelling:";
       } else {
-        reply = lastTopic
-          ? `Dr. Cheena Langer consults at both Jammu clinics for ${lastTopic} — here are both addresses, timings, and Google Maps links:`
+        reply = isHi
+          ? 'जम्मू में आस्था स्किन सेंटर के दो क्लिनिक हैं — करण नगर / अम्फल्ला और पलौरा चौक:'
           : 'Aastha Skin Centre has two Jammu clinics — Karan Nagar / Amphalla and Paloura Chowk. Here are addresses, timings, and Google Maps links:';
       }
     } else if (wantsBooking && !cards.length) {
       mood = 'acknowledge';
-      reply = lastTopic
-        ? `To book for ${lastTopic}, choose your Jammu branch and preferred date on our appointment page — it prepares a WhatsApp message for you to review and send, and reception confirms your slot:`
+      reply = isHi
+        ? 'अपॉइंटमेंट अनुरोध के लिए हमारे बुकिंग पेज पर क्लिनिक और तारीख चुनें — यह एक व्हाट्सऐप संदेश तैयार करता है जिसे आप स्वयं जांचकर भेजते हैं, फिर रिसेप्शन पुष्टि करता है:'
         : 'To request an appointment, choose your Jammu branch and preferred date on our booking page. It prepares a WhatsApp message for you to review and send, and reception confirms your slot:';
     } else if (wantsDoctor && !cards.length) {
       mood = 'happy';
-      reply = "Here's Dr. Cheena Langer's verified profile along with her published clinical work and lectures:";
+      reply = isHi
+        ? 'डॉ. चीना लंगर (एमडी डर्मेटोलॉजी, वेनेरियोलॉजी एवं लेप्रोलॉजी) की सत्यापित जानकारी और चयनित प्रकाशन यहाँ हैं:'
+        : "Here's Dr. Cheena Langer's verified profile along with her published clinical work and lectures:";
     } else if (wantsJournal && !cards.length) {
-      return handleStructuredIntent('journal', context, index);
+      return handleStructuredIntent('journal', context, index, isHi);
     } else if (cards.length) {
       mood = cards.length >= 2 ? 'celebrate' : 'happy';
       const topTitle = cards[0].title;
-      reply =
-        cards.length === 1
+      reply = isHi
+        ? `यह रहा! आप “${topTitle}” से शुरुआत कर सकते हैं${cards.length > 1 ? ` और नीचे ${cards.length - 1} संबंधित गाइड भी हैं` : ''}:`
+        : cards.length === 1
           ? `Found it! Here's the verified Aastha guide for ${topTitle}:`
           : `Right here! Start with ${topTitle}, plus ${cards.length - 1} related Aastha ${cards.length - 1 === 1 ? 'page' : 'pages'}:`;
     }
 
     const bookingCards =
       wantsBooking && !cards.some(c => c.url === '/book-appointment/')
-        ? [
-            {
-              badge: 'Booking',
-              title: 'Open appointment request form',
-              meta: 'Choose Karan Nagar or Paloura & prepare your WhatsApp request',
-              url: '/book-appointment/',
-            },
-          ]
+        ? [{ badge: 'Booking', title: 'Open appointment request form', meta: 'Choose Karan Nagar or Paloura & prepare your WhatsApp request', url: '/book-appointment/' }]
         : [];
 
     const followUps = [];
@@ -869,6 +1282,7 @@ export const DeterministicCmsProvider = {
 
     return {
       mood,
+      lang: replyLang,
       text: reply,
       topic,
       group,
@@ -882,26 +1296,21 @@ export const DeterministicCmsProvider = {
   },
 };
 
-function jSummary(text) {
-  return String(text || '').trim();
-}
-
-function handleStructuredIntent(intent, context, index) {
+function handleStructuredIntent(intent, context, index, isHi = false) {
+  const lang = isHi ? 'hi-IN' : 'en-IN';
   switch (intent) {
     case 'navigate-page':
     case 'chapters':
-      return buildPageNavigationResponse(context, index);
+      return buildPageNavigationResponse(context, index, isHi);
 
     case 'concerns':
       return {
         mood: 'happy',
-        text: "Start with whatever you're noticing — here are all 8 patient-concern areas published on Aastha:",
-        cards: index.concerns.map(c => ({
-          badge: 'Concern',
-          title: c.title,
-          meta: c.summary,
-          url: c.url,
-        })),
+        lang,
+        text: isHi
+          ? 'अपनी समस्या के अनुसार नीचे दिए गए 8 मुख्य क्षेत्रों में से चुनें:'
+          : "Start with whatever you're noticing — here are all 8 patient-concern areas published on Aastha:",
+        cards: index.concerns.map(c => ({ badge: 'Concern', title: c.title, meta: c.summary, url: c.url })),
         followUps: [
           { label: 'Popular treatments', intent: 'treatments' },
           { label: 'Fees & follow-up', intent: 'policy' },
@@ -918,20 +1327,13 @@ function handleStructuredIntent(intent, context, index) {
       const picks = index.treatments.filter(t => featuredSlugs.includes(t.slug)).slice(0, 7);
       return {
         mood: 'happy',
-        text: `We have ${index.treatments.length} published dermatology guides! Here are popular starting points — or type any treatment name below:`,
+        lang,
+        text: isHi
+          ? `हमारे पास ${index.treatments.length} प्रकाशित त्वचा व बाल उपचार गाइड हैं! प्रमुख गाइड नीचे हैं:`
+          : `We have ${index.treatments.length} published dermatology guides! Here are popular starting points — or type/speak any treatment name below:`,
         cards: [
-          ...picks.map(t => ({
-            badge: 'Guide',
-            title: t.shortTitle,
-            meta: cleanSummary(t.summary, t.group),
-            url: t.url,
-          })),
-          {
-            badge: 'All 52',
-            title: 'Open the full 52-guide treatment directory',
-            meta: 'Filter by medical, laser, hair, aesthetic & surgical care',
-            url: '/treatments/',
-          },
+          ...picks.map(t => ({ badge: 'Guide', title: t.shortTitle, meta: cleanSummary(t.summary, t.group), url: t.url })),
+          { badge: 'All 52', title: 'Open the full 52-guide treatment directory', meta: 'Filter by medical, laser, hair, aesthetic & surgical care', url: '/treatments/' },
         ],
         followUps: [
           { label: 'Browse by concern', intent: 'concerns' },
@@ -943,7 +1345,10 @@ function handleStructuredIntent(intent, context, index) {
     case 'clinics':
       return {
         mood: 'happy',
-        text: "Both Jammu clinics are open 10:00 AM–8:00 PM. Dr. Cheena Langer consults at Karan Nagar / Amphalla (11:00 AM–3:00 PM) and Paloura Chowk (6:00 PM–8:00 PM) — always confirm same-day availability with reception:",
+        lang,
+        text: isHi
+          ? 'दोनों जम्मू क्लिनिक सुबह 10:00 से रात 8:00 बजे तक खुले रहते हैं। डॉ. चीना लंगर करण नगर में 11:00–3:00 और पलौरा में 6:00–8:00 बजे परामर्श देती हैं:'
+          : "Both Jammu clinics are open 10:00 AM–8:00 PM. Dr. Cheena Langer consults at Karan Nagar / Amphalla (11:00 AM–3:00 PM) and Paloura Chowk (6:00 PM–8:00 PM) — always confirm same-day availability with reception:",
         clinics: index.clinics,
         reception: index.reception,
         followUps: [
@@ -956,7 +1361,10 @@ function handleStructuredIntent(intent, context, index) {
     case 'policy':
       return {
         mood: 'acknowledge',
-        text: "A dermatologist consultation is ₹500 at either Jammu clinic, and includes one follow-up for the same concern within 10 days:",
+        lang,
+        text: isHi
+          ? 'दोनों जम्मू क्लिनिक में परामर्श शुल्क ₹500 है और उसी समस्या के लिए 10 दिनों के भीतर एक फॉलो-अप शामिल है:'
+          : 'A dermatologist consultation is ₹500 at either Jammu clinic, and includes one follow-up for the same concern within 10 days:',
         policy: index.policy,
         reception: index.reception,
         followUps: [
@@ -969,17 +1377,13 @@ function handleStructuredIntent(intent, context, index) {
     case 'booking':
       return {
         mood: 'acknowledge',
-        text: "Pick your Jammu branch and concern on our appointment page, consent to open a prefilled WhatsApp message, review it yourself, and send. Reception then confirms availability — nothing is stored in Derma Dew.",
+        lang,
+        text: isHi
+          ? 'हमारे अपॉइंटमेंट पेज पर क्लिनिक और तारीख चुनें, प्री-फिल्ड व्हाट्सऐप संदेश की समीक्षा करें और स्वयं भेजें। रिसेप्शन समय की पुष्टि करता है।'
+          : 'Pick your Jammu branch and concern on our appointment page, consent to open a prefilled WhatsApp message, review it yourself, and send. Reception then confirms availability — nothing is stored in Derma Dew.',
         policy: index.policy,
         reception: index.reception,
-        cards: [
-          {
-            badge: 'Booking',
-            title: 'Open appointment request form',
-            meta: 'Choose Karan Nagar or Paloura and prepare your WhatsApp message',
-            url: '/book-appointment/',
-          },
-        ],
+        cards: [{ badge: 'Booking', title: 'Open appointment request form', meta: 'Choose Karan Nagar or Paloura and prepare your WhatsApp message', url: '/book-appointment/' }],
         followUps: [
           { label: 'Jammu clinic timings & maps', intent: 'clinics' },
           { label: 'Meet Dr. Cheena Langer', intent: 'doctor' },
@@ -989,7 +1393,10 @@ function handleStructuredIntent(intent, context, index) {
     case 'doctor':
       return {
         mood: 'happy',
-        text: "Dr. Cheena Langer (MD Dermatology, Venereology & Leprology) leads diagnosis-first medical, laser, hair, and dermato-cosmetic care across both Jammu clinics:",
+        lang,
+        text: isHi
+          ? 'डॉ. चीना लंगर (एमडी डर्मेटोलॉजी, वेनेरियोलॉजी एवं लेप्रोलॉजी) जम्मू के दोनों क्लिनिक में मेडिकल, लेज़र और हेयर-ट्रांसप्लांट सेवाएं देती हैं:'
+          : 'Dr. Cheena Langer (MD Dermatology, Venereology & Leprology) leads diagnosis-first medical, laser, hair, and dermato-cosmetic care across both Jammu clinics:',
         doctor: index.doctor,
         followUps: [
           { label: 'Clinic consultation slots', intent: 'clinics' },
@@ -1001,46 +1408,32 @@ function handleStructuredIntent(intent, context, index) {
     case 'journal':
       return {
         mood: 'happy',
-        text: `The Skin Journal has ${index.journal.length} patient-education articles to help you understand skin changes and prepare consultation questions:`,
-        cards: index.journal.slice(0, 6).map(j => ({
-          badge: 'Article',
-          title: j.title,
-          meta: j.summary,
-          url: j.url,
-        })),
+        lang,
+        text: isHi
+          ? `द स्किन जर्नल में त्वचा और बालों पर ${index.journal.length} उपयोगी लेख हैं:`
+          : `The Skin Journal has ${index.journal.length} patient-education articles to help you understand skin changes and prepare consultation questions:`,
+        cards: index.journal.slice(0, 6).map(j => ({ badge: 'Article', title: j.title, meta: j.summary, url: j.url })),
         followUps: [
           { label: 'Open all 10 articles', intent: 'journal-all' },
           { label: 'Browse patient concerns', intent: 'concerns' },
-          { label: 'Popular treatments', intent: 'treatments' },
         ],
       };
 
     case 'journal-all':
       return {
         mood: 'happy',
+        lang,
         text: `Here are all ${index.journal.length} published Skin Journal articles:`,
-        cards: index.journal.map(j => ({
-          badge: 'Article',
-          title: j.title,
-          meta: j.summary,
-          url: j.url,
-        })),
+        cards: index.journal.map(j => ({ badge: 'Article', title: j.title, meta: j.summary, url: j.url })),
         followUps: [{ label: 'Browse treatments', intent: 'treatments' }],
       };
 
     case 'folio':
       return {
         mood: 'celebrate',
+        lang,
         text: "The Clinical Folio lets you tick reading points from this guide and copy your own shortlist of questions to bring into your consultation!",
-        cards: [
-          {
-            badge: 'Folio',
-            title: 'Jump to the Clinical Folio on this page',
-            meta: 'Inspect reading points and prepare your questions',
-            url: '#guide-preparation',
-            inPage: true,
-          },
-        ],
+        cards: [{ badge: 'Folio', title: 'Jump to the Clinical Folio on this page', meta: 'Inspect reading points and prepare your questions', url: '#guide-preparation', inPage: true }],
         followUps: [
           { label: 'Chapters on this page', intent: 'chapters' },
           { label: 'Prepare an appointment request', intent: 'booking' },
@@ -1049,20 +1442,12 @@ function handleStructuredIntent(intent, context, index) {
 
     case 'related': {
       const current = index.treatments.find(t => t.slug === context.pageSlug);
-      const related = index.treatments
-        .filter(t => t.slug !== context.pageSlug && (!current || t.group === current.group))
-        .slice(0, 6);
+      const related = index.treatments.filter(t => t.slug !== context.pageSlug && (!current || t.group === current.group)).slice(0, 6);
       return {
         mood: 'happy',
-        text: current
-          ? `Here are related published guides in ${GROUP_LABELS[current.group] || 'this specialty'}:`
-          : 'Here are related published guides you might find useful:',
-        cards: related.map(t => ({
-          badge: 'Guide',
-          title: t.shortTitle,
-          meta: cleanSummary(t.summary, t.group),
-          url: t.url,
-        })),
+        lang,
+        text: current ? `Here are related published guides in ${GROUP_LABELS[current.group] || 'this specialty'}:` : 'Here are related published guides you might find useful:',
+        cards: related.map(t => ({ badge: 'Guide', title: t.shortTitle, meta: cleanSummary(t.summary, t.group), url: t.url })),
         followUps: [
           { label: 'Browse all concerns', intent: 'concerns' },
           { label: 'Consultation fees', intent: 'policy' },
@@ -1073,18 +1458,25 @@ function handleStructuredIntent(intent, context, index) {
     case 'accessibility':
       return {
         mood: 'acknowledge',
-        text: "You can pause or resume all page motion and character animations right below — Aastha also respects your device's Reduced Motion setting, supports full keyboard navigation (Tab, Enter, Escape), and scales cleanly up to 200% browser zoom.",
+        lang,
+        text: isHi
+          ? 'आप नीचे से एनीमेशन रोक सकते हैं या टेक्स्ट का आकार बड़ा कर सकते हैं। वेबसाइट कीबोर्ड और स्क्रीन-रीडर के लिए भी तैयार है।'
+          : "You can pause or resume animations, adjust reading text size, or have page sections read aloud right from here — Aastha also honours Reduced Motion and full keyboard navigation.",
         accessibilityToggle: true,
         followUps: [
-          { label: 'Help me navigate this page', intent: 'navigate-page' },
-          { label: 'Browse patient concerns', intent: 'concerns' },
+          { label: 'Make the text bigger', query: 'make the text bigger' },
+          { label: 'Reset text size', query: 'reset text size' },
+          { label: 'Read this section aloud', query: 'read this section aloud' },
         ],
       };
 
     case 'how-to':
       return {
         mood: 'happy',
-        text: "Here's the easiest way around Aastha Skin Centre: start with Patient Concerns if you're describing symptoms, open Treatments to read about specific procedures, use the Clinical Folio inside guides to shortlist questions, and visit Book Appointment when you're ready to message reception.",
+        lang,
+        text: isHi
+          ? 'शुरुआत करने का सबसे आसान तरीका: लक्षण देखने के लिए Patient Concerns, उपचार के लिए Treatments, और अपॉइंटमेंट के लिए Book Appointment चुनें।'
+          : "Here's the easiest way around Aastha: start with Patient Concerns if you're describing symptoms, open Treatments to read about procedures, use the Clinical Folio inside guides to shortlist questions, and visit Book Appointment when ready to message reception.",
         cards: [
           { badge: 'Step 1', title: 'Patient concerns (8 areas)', meta: 'Browse by what you notice', url: '/conditions/' },
           { badge: 'Step 2', title: 'Treatment guides (52)', meta: 'Detailed dermatologist-led guides', url: '/treatments/' },
@@ -1098,7 +1490,7 @@ function handleStructuredIntent(intent, context, index) {
       };
 
     default:
-      return buildOpeningMessage(context);
+      return buildOpeningMessage(context, lang);
   }
 }
 
@@ -1123,16 +1515,13 @@ export function createDewEngine({ fetchIndex, provider = DeterministicCmsProvide
 
   return {
     providerName: provider.name || 'custom',
-
-    getHistory() {
-      return [...history];
-    },
-
+    getCachedIndex: () => cachedIndex,
+    getHistory: () => [...history],
     reset() {
       history.length = 0;
     },
 
-    async ask({ query = '', intent = '', label = '', context = {} }) {
+    async ask({ query = '', intent = '', label = '', context = {}, lang = 'en-IN', confidence = 1 }) {
       const index = await ensureIndex();
       const userText = label || query;
       if (userText) {
@@ -1144,6 +1533,8 @@ export function createDewEngine({ fetchIndex, provider = DeterministicCmsProvide
         history,
         context,
         index,
+        lang,
+        confidence,
       });
       history.push({
         role: 'dew',

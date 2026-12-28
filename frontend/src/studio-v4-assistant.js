@@ -1,14 +1,17 @@
 /**
- * Sitewide Conversational Derma Dew Companion (Phase 6.2)
+ * Sitewide Conversational & Voice-Enabled Derma Dew Companion (Phase 6.4)
  *
- * - Expressive Frosted Celadon Glass character rig (10 lightweight states + playful tap reactions).
- * - Modular CMS-backed conversational engine (future-LLM-ready provider contract, zero paid APIs).
- * - Persistent desktop floating companion + dedicated mobile dock slot + dismissible page companions.
+ * - Exact restored original Derma Dew character (`dew.webp` + `avatar-rig.html`) with synchronized mouth cadence.
+ * - Optional browser-native SpeechRecognition & SpeechSynthesis (explicit mic activation only, zero background listening).
+ * - Multilingual Indian English, Devanagari Hindi, and Hinglish support.
+ * - Safe allowlisted voice navigation & accessibility commands (never auto-submits forms or sends WhatsApp).
  * - Strict clinical, privacy, reduced-motion, Pause-motion, and WCAG 2.1 AA accessibility safeguards.
  */
 
 import { mountDewRig } from './studio-v4-dew-rig.js';
 import { createDewEngine, buildOpeningMessage } from './studio-v4-dew-engine.js';
+import { createDewVoice } from './studio-v4-dew-voice.js';
+import { createDewActionExecutor } from './studio-v4-dew-actions.js';
 
 function esc(value) {
   return String(value || '')
@@ -33,11 +36,21 @@ const MOOD_CAPTIONS = {
   curious: 'Thinking with you',
   listening: 'Listening…',
   thinking: 'Checking clinic guides…',
+  speaking: 'Speaking…',
   happy: 'Found something helpful',
   celebrate: 'Yay — right here!',
   acknowledge: 'Got it',
   reassure: 'Calm guidance',
   sleepy: 'Resting quietly…',
+};
+
+const VOICE_PILL_LABELS = {
+  idle: 'Ready',
+  listening: 'Listening',
+  processing: 'Review & edit',
+  speaking: 'Speaking',
+  stopped: 'Stopped',
+  error: 'Voice notice',
 };
 
 export function mountDermaDewAssistant(root) {
@@ -61,6 +74,21 @@ export function mountDermaDewAssistant(root) {
   const input = host.querySelector('[data-dew-input]');
   const quickNav = host.querySelector('[data-dew-quick-nav]');
 
+  // Voice & accessibility controls
+  const micBtn = host.querySelector('[data-dew-mic]');
+  const langButtons = [...host.querySelectorAll('[data-dew-lang]')];
+  const speakToggleBtn = host.querySelector('[data-dew-speak-toggle]');
+  const speakLabelEl = host.querySelector('[data-dew-speak-label]');
+  const stopSpeechBtn = host.querySelector('[data-dew-stop-speech]');
+  const textResetBtn = host.querySelector('[data-dew-text-reset]');
+  const voiceBar = host.querySelector('[data-dew-voice-bar]');
+  const voicePill = host.querySelector('[data-dew-voice-state-pill]');
+  const voiceMsg = host.querySelector('[data-dew-voice-msg]');
+  const voiceSendBtn = host.querySelector('[data-dew-voice-send]');
+  const voiceStopBtn = host.querySelector('[data-dew-voice-stop]');
+  const voiceDismissBtn = host.querySelector('[data-dew-voice-dismiss]');
+  const voicePrivacyEl = host.querySelector('[data-dew-voice-privacy]');
+
   const pageFamily = host.dataset.pageFamily || 'home';
   const pagePath = host.dataset.pagePath || location.pathname;
   const pageTitle = host.dataset.pageTitle || document.title;
@@ -83,6 +111,14 @@ export function mountDermaDewAssistant(root) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const moving = () => !reduced.matches && !root.classList.contains('is-paused');
 
+  let activeLang = 'en-IN';
+  let speakReplies = false;
+  let userManuallyMuted = false;
+  let pendingConfidence = 1;
+  let lastTrigger = null;
+  let thinkingTimer = 0;
+  let turns = [];
+
   const engine = createDewEngine({
     fetchIndex: () =>
       fetch(indexUrl, { credentials: 'same-origin' }).then(r => {
@@ -91,7 +127,7 @@ export function mountDermaDewAssistant(root) {
       }),
   });
 
-  // 1. Mount expressive Frosted Celadon Glass rigs across page placements
+  // 1. Character Rigs (Exact Original Derma Dew)
   let quipTimer = 0;
   function showQuip(text) {
     if (!quipBar) return;
@@ -119,7 +155,6 @@ export function mountDermaDewAssistant(root) {
     },
   });
 
-  // Keyboard support for playful character portrait tap
   if (stagePortrait && drawerRig) {
     stagePortrait.addEventListener('keydown', event => {
       if (event.key === 'Enter' || event.key === ' ') {
@@ -129,7 +164,6 @@ export function mountDermaDewAssistant(root) {
     });
   }
 
-  // Mount live character on desktop floating launcher
   const fabEl = host.querySelector('.v22-dew-fab');
   const fabRig = fabEl ? mountDewRig(fabEl, { canMove: moving, enableSleepy: false }) : null;
   if (fabEl && fabRig) {
@@ -141,21 +175,16 @@ export function mountDermaDewAssistant(root) {
     });
   }
 
-  // Mount live character on contextual page companions & wire dismiss
-  const companionRigs = [];
   root.querySelectorAll('[data-dew-companion]').forEach(banner => {
     const rigWrap = banner.querySelector('[data-dew-companion-rig]');
     const rig = rigWrap
       ? mountDewRig(rigWrap, {
           canMove: moving,
           enableSleepy: false,
-          onPlayfulTap: () => {
-            // Tapping the inline companion smiles/waves warmly
-          },
+          onPlayfulTap: () => {},
         })
       : null;
     if (rig) {
-      companionRigs.push(rig);
       banner.addEventListener('mouseenter', () => rig.setState('greeting', { autoReturnMs: 1700 }));
     }
     const dismissBtn = banner.querySelector('[data-dew-dismiss]');
@@ -166,31 +195,129 @@ export function mountDermaDewAssistant(root) {
     }
   });
 
-  // Mount live character on booking companion(s) and react gently to appointment form activity
-  const bookingRigs = [];
-  root.querySelectorAll('[data-dew-booking-rig]').forEach(el => {
-    const rig = mountDewRig(el, { canMove: moving, enableSleepy: false });
-    if (rig) bookingRigs.push(rig);
-  });
-  const bookingForm = root.querySelector('[data-appointment-form]');
-  if (bookingForm && bookingRigs.length) {
-    bookingForm.addEventListener('focusin', () => {
-      bookingRigs.forEach(r => r.setState('listening', { autoReturnMs: 2600 }));
-    });
-    bookingForm.addEventListener('change', event => {
-      const target = event.target;
-      if (target && (target.name === 'preferred_clinic' || target.type === 'checkbox')) {
-        bookingRigs.forEach(r => r.setState(target.checked ? 'happy' : 'acknowledge', { autoReturnMs: 2000 }));
-      }
-    });
+  // 2. Voice Input / Output Adapter (explicit user trigger only)
+  function updateVoiceUi(vState, detail = '') {
+    if (micBtn) {
+      const active = vState === 'listening';
+      micBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      micBtn.classList.toggle('is-listening', active);
+      micBtn.setAttribute('aria-label', active ? 'Stop listening' : 'Speak your question');
+    }
+    if (stopSpeechBtn) {
+      stopSpeechBtn.hidden = vState !== 'speaking';
+    }
+    if (voiceBar) {
+      const showBar = vState !== 'idle';
+      voiceBar.hidden = !showBar;
+      voiceBar.dataset.voiceState = vState;
+    }
+    if (voicePill) voicePill.textContent = VOICE_PILL_LABELS[vState] || 'Ready';
+    if (voiceMsg && detail) voiceMsg.textContent = detail;
+    if (voiceStopBtn) voiceStopBtn.hidden = vState !== 'listening';
+    if (voiceSendBtn) voiceSendBtn.hidden = !(vState === 'processing' && input && input.value.trim());
+
+    if (vState === 'listening') {
+      drawerRig?.wake();
+      drawerRig?.setState('listening');
+      setMoodLabel('listening');
+    } else if (vState === 'speaking') {
+      drawerRig?.wake();
+      drawerRig?.setState('speaking');
+      setMoodLabel('speaking');
+    } else if (vState === 'error') {
+      drawerRig?.setState('curious', { autoReturnMs: 2600 });
+      setMoodLabel('curious');
+    } else if (vState === 'stopped') {
+      drawerRig?.pulseMouth(false, 0);
+      drawerRig?.setState('idle');
+      setMoodLabel('idle');
+    } else if (vState === 'idle') {
+      drawerRig?.pulseMouth(false, 0);
+    }
   }
 
-  // Keep character expressions calm when Pause motion is toggled
+  const voice = createDewVoice({
+    initialLang: activeLang,
+    onStateChange: updateVoiceUi,
+    onTranscript: ({ transcript, confidence }) => {
+      pendingConfidence = confidence || 1;
+      if (input) input.value = transcript;
+      if (voiceMsg) {
+        voiceMsg.textContent = transcript
+          ? `Heard: “${transcript}” — edit below or tap Send`
+          : activeLang === 'hi-IN'
+            ? 'सुन रहा हूँ… बोलिए'
+            : 'Listening… speak naturally';
+      }
+      if (voiceSendBtn) voiceSendBtn.hidden = !transcript.trim();
+    },
+    onFinalTranscript: finalText => {
+      if (input) {
+        input.value = finalText;
+        input.focus({ preventScroll: true });
+      }
+      if (voiceMsg) {
+        voiceMsg.textContent =
+          activeLang === 'hi-IN'
+            ? `सुना गया: “${finalText}” — सुधारें या भेजें दबाएं`
+            : `Transcript ready: “${finalText}” — edit if needed, then press Send`;
+      }
+      if (voiceSendBtn) voiceSendBtn.hidden = !finalText.trim();
+    },
+    onError: (_code, message) => {
+      if (voiceMsg) voiceMsg.textContent = message;
+    },
+    onSpeechCadence: (active, openness) => {
+      drawerRig?.pulseMouth(active, openness);
+    },
+  });
+
+  if (voicePrivacyEl) {
+    voicePrivacyEl.textContent = voice.capabilities.privacySummary;
+  }
+
+  // Hide spoken-reply toggle if browser has no SpeechSynthesis
+  if (speakToggleBtn && !voice.capabilities.ttsSupported) {
+    speakToggleBtn.hidden = true;
+  }
+
+  function syncSpeakToggleUi() {
+    if (!speakToggleBtn) return;
+    speakToggleBtn.setAttribute('aria-pressed', speakReplies ? 'true' : 'false');
+    if (speakLabelEl) {
+      speakLabelEl.textContent = speakReplies ? 'Voice: On' : 'Voice: Off';
+    }
+  }
+
+  function syncLangUi() {
+    langButtons.forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.dewLang === activeLang ? 'true' : 'false');
+    });
+    if (input) {
+      input.placeholder =
+        activeLang === 'hi-IN'
+          ? 'लिखें या माइक दबाएं — फीस, पलौरा, मुंहासे…'
+          : 'Type or tap mic — fees, Paloura, acne…';
+    }
+    voice.setLang(activeLang);
+  }
+
+  // 3. Safe Allowlisted Website Action Executor
+  const actionExecutor = createDewActionExecutor({
+    root,
+    voice,
+    onClose: () => closeSheet(),
+    onTextScaleChange: scale => {
+      if (textResetBtn) textResetBtn.hidden = scale === 1;
+    },
+  });
+
   const pauseBtn = root.querySelector('[data-st-pause]');
   if (pauseBtn) {
     pauseBtn.addEventListener('click', () => {
       setTimeout(() => {
         if (!moving()) {
+          drawerRig?.pulseMouth(false, 0);
           drawerRig?.setState('idle');
           fabRig?.setState('idle');
         }
@@ -199,11 +326,7 @@ export function mountDermaDewAssistant(root) {
     });
   }
 
-  // 2. Conversation state & rich editorial rendering
-  let turns = []; // Array of { type: 'user'|'dew', text?, response? }
-  let lastTrigger = null;
-  let thinkingTimer = 0;
-
+  // 4. Thread Rendering
   function renderCardsHtml(cards) {
     if (!cards || !cards.length) return '';
     return `<ul class="v29-dew-cards">${cards
@@ -312,11 +435,12 @@ export function mountDermaDewAssistant(root) {
     return `
       <div class="v29-dew-info-card">
         <h3>Website comfort controls</h3>
-        <p class="v29-dew-copy">Toggle animations across the site right now without leaving this page.</p>
+        <p class="v29-dew-copy">Toggle animations or adjust reading text size right here.</p>
         <div class="v29-dew-actions">
           <button type="button" class="v21-dew-pill" data-dew-toggle-motion aria-pressed="${isPaused ? 'true' : 'false'}">
             ${isPaused ? 'Resume site motion' : 'Pause site motion'}
           </button>
+          <button type="button" class="v21-dew-pill v21-dew-pill--ghost" data-dew-text-bigger>Bigger text (A+)</button>
           <a class="v21-dew-pill v21-dew-pill--ghost" href="#main-content" data-dew-inpage>Skip to main content</a>
         </div>
       </div>`;
@@ -359,10 +483,17 @@ export function mountDermaDewAssistant(root) {
               </div>`
             : '';
 
+        const speakReplayBtn = voice.capabilities.ttsSupported && r.text
+          ? `<button type="button" class="v30-dew-listen-btn" data-dew-speak-turn="${idx}" aria-label="Listen to this answer">Listen</button>`
+          : '';
+
         return `
           <div class="v29-msg v29-msg--dew${r.mood === 'reassure' ? ' v29-msg--reassure' : ''}">
             <div class="v29-dew-bubble">
-              <p class="v29-dew-reply-text">${esc(r.text)}</p>
+              <div class="v30-dew-bubble-top">
+                <p class="v29-dew-reply-text">${esc(r.text)}</p>
+                ${speakReplayBtn}
+              </div>
               ${renderGuardrailHtml(r.guardrail)}
               ${renderPolicyHtml(r.policy, r.reception)}
               ${renderClinicsHtml(r.clinics, r.reception)}
@@ -396,8 +527,9 @@ export function mountDermaDewAssistant(root) {
   }
 
   function initOpeningConversation() {
+    voice.stopAll();
     engine.reset();
-    const opening = buildOpeningMessage(context);
+    const opening = buildOpeningMessage(context, activeLang);
     turns = [{ type: 'dew', response: opening }];
     renderThread({ scrollToLatest: false });
     if (bodyEl) bodyEl.scrollTop = 0;
@@ -405,11 +537,16 @@ export function mountDermaDewAssistant(root) {
     setMoodLabel(opening.mood || 'greeting');
   }
 
-  async function submitConversation({ query = '', intent = '', label = '' }) {
+  async function submitConversation({ query = '', intent = '', label = '', fromVoice = false, confidence = 1 }) {
     const userDisplay = label || query.trim();
     if (!userDisplay && !intent) return;
 
+    // Interrupt any currently playing speech and stop mic cleanly before processing
+    voice.stopAll();
     if (quipBar) quipBar.hidden = true;
+    if (tapHint) tapHint.hidden = true;
+    if (voiceBar) voiceBar.hidden = true;
+
     drawerRig?.wake();
     drawerRig?.setState('thinking');
     setMoodLabel('thinking');
@@ -419,23 +556,44 @@ export function mountDermaDewAssistant(root) {
       renderThread({ scrollToLatest: true });
     }
 
-    // Brief natural beat when motion is enabled so the character visibly thinks before replying (zero lag)
     clearTimeout(thinkingTimer);
     const minBeat = moving() ? 160 : 0;
     const [response] = await Promise.all([
-      engine.ask({ query, intent, label: userDisplay, context }),
+      engine.ask({ query, intent, label: userDisplay, context, lang: activeLang, confidence }),
       minBeat ? new Promise(resolve => { thinkingTimer = setTimeout(resolve, minBeat); }) : Promise.resolve(),
     ]);
 
     turns.push({ type: 'dew', response });
     renderThread({ scrollToLatest: true });
 
+    // Execute allowlisted website action safely (scroll, navigate, text size, pause motion, read section, stop, close)
+    if (response.action) {
+      actionExecutor.execute(response.action, {
+        cmsIndex: engine.getCachedIndex(),
+        moving: moving(),
+        lang: response.lang || activeLang,
+      });
+    }
+
     const mood = response.mood || 'happy';
     drawerRig?.setState(mood, { autoReturnMs: mood === 'reassure' ? 0 : 2800 });
     setMoodLabel(mood);
+
+    // Speak reply if voice replies are enabled (or automatically when user spoke via mic and didn't mute)
+    const shouldSpeak =
+      !response.silentReply &&
+      voice.capabilities.ttsSupported &&
+      (speakReplies || (fromVoice && !userManuallyMuted) || response.speakAgain);
+    if (shouldSpeak) {
+      if (fromVoice && !userManuallyMuted && !speakReplies) {
+        speakReplies = true;
+        syncSpeakToggleUi();
+      }
+      voice.speak(response.text, { overrideLang: response.lang || activeLang });
+    }
   }
 
-  // Keep mobile sheet comfortably sized when the on-screen virtual keyboard opens
+  // Mobile virtual keyboard height sync
   const syncVisualViewport = () => {
     const vv = window.visualViewport;
     if (vv && sheet && !sheet.hidden) {
@@ -490,6 +648,8 @@ export function mountDermaDewAssistant(root) {
 
   function closeSheet() {
     if (sheet.hidden) return;
+    // Always stop mic & spoken playback immediately on close!
+    voice.stopAll();
     backdrop.classList.remove('is-open');
     sheet.classList.remove('is-open');
     openTriggers.forEach(btn => btn.setAttribute('aria-expanded', 'false'));
@@ -502,7 +662,9 @@ export function mountDermaDewAssistant(root) {
     else finish();
   }
 
-  // Wire all open triggers (FAB, utility bar, mobile dock, booking companion, contextual banners)
+  // Stop voice cleanly on page navigation / unload
+  window.addEventListener('pagehide', () => voice.stopAll());
+
   openTriggers.forEach(btn => {
     btn.addEventListener('click', () => {
       const preset = btn.dataset.dewIntent || '';
@@ -515,8 +677,8 @@ export function mountDermaDewAssistant(root) {
   backdrop?.addEventListener('click', closeSheet);
 
   backBtn?.addEventListener('click', () => {
+    voice.stopSpeaking({ silentState: true });
     if (turns.length <= 1) return;
-    // Step back one full Q&A pair
     if (turns.length >= 3 && turns[turns.length - 1].type === 'dew' && turns[turns.length - 2].type === 'user') {
       turns = turns.slice(0, -2);
     } else {
@@ -532,6 +694,53 @@ export function mountDermaDewAssistant(root) {
     input?.focus({ preventScroll: true });
   });
 
+  // Language switcher
+  langButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeLang = btn.dataset.dewLang === 'hi-IN' ? 'hi-IN' : 'en-IN';
+      syncLangUi();
+      if (turns.length <= 1) initOpeningConversation();
+    });
+  });
+
+  // Spoken replies toggle & Stop speaking
+  speakToggleBtn?.addEventListener('click', () => {
+    speakReplies = !speakReplies;
+    userManuallyMuted = !speakReplies;
+    if (!speakReplies) voice.stopSpeaking();
+    syncSpeakToggleUi();
+  });
+
+  stopSpeechBtn?.addEventListener('click', () => {
+    voice.stopSpeaking();
+  });
+
+  textResetBtn?.addEventListener('click', () => {
+    actionExecutor.resetTextScale();
+  });
+
+  // Explicit microphone button (never auto-activated!)
+  let lastInputWasVoice = false;
+  micBtn?.addEventListener('click', () => {
+    lastInputWasVoice = true;
+    pendingConfidence = 1;
+    voice.startListening();
+  });
+
+  voiceStopBtn?.addEventListener('click', () => voice.stopListening({ abort: false }));
+  voiceDismissBtn?.addEventListener('click', () => {
+    voice.stopListening({ abort: true, silentState: true });
+    if (voiceBar) voiceBar.hidden = true;
+  });
+  voiceSendBtn?.addEventListener('click', () => {
+    const val = input?.value.trim() || '';
+    if (!val) return;
+    input.value = '';
+    submitConversation({ query: val, label: val, fromVoice: true, confidence: pendingConfidence });
+    lastInputWasVoice = false;
+    pendingConfidence = 1;
+  });
+
   sheet.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -539,15 +748,29 @@ export function mountDermaDewAssistant(root) {
     }
   });
 
-  // Quick topic bar at top of drawer
   quickNav?.addEventListener('click', event => {
     const btn = event.target.closest('[data-dew-intent]');
     if (!btn) return;
     submitConversation({ intent: btn.dataset.dewIntent, label: btn.textContent.trim() });
   });
 
-  // Thread interactions: follow-up chips, in-page chapter links, and inline Pause motion toggle
   threadWrap?.addEventListener('click', event => {
+    const listenBtn = event.target.closest('[data-dew-speak-turn]');
+    if (listenBtn) {
+      const idx = Number(listenBtn.dataset.dewSpeakTurn);
+      const t = turns[idx];
+      if (t?.response?.text) {
+        voice.speak(t.response.text, { overrideLang: t.response.lang || activeLang });
+      }
+      return;
+    }
+
+    const biggerBtn = event.target.closest('[data-dew-text-bigger]');
+    if (biggerBtn) {
+      actionExecutor.execute({ type: 'textSize', mode: 'bigger' }, { moving: moving() });
+      return;
+    }
+
     const chip = event.target.closest('.v29-dew-chip');
     if (chip) {
       submitConversation({
@@ -561,11 +784,8 @@ export function mountDermaDewAssistant(root) {
     const motionBtn = event.target.closest('[data-dew-toggle-motion]');
     if (motionBtn) {
       const sitePauseBtn = root.querySelector('[data-st-pause]');
-      if (sitePauseBtn) {
-        sitePauseBtn.click();
-      } else {
-        root.classList.toggle('is-paused');
-      }
+      if (sitePauseBtn) sitePauseBtn.click();
+      else root.classList.toggle('is-paused');
       setTimeout(syncMotionToggleButtons, 30);
       return;
     }
@@ -584,10 +804,9 @@ export function mountDermaDewAssistant(root) {
     }
   });
 
-  // Conversational composer input & submit
   input?.addEventListener('focus', () => {
     drawerRig?.wake();
-    if (!suppressFocusMood) {
+    if (!suppressFocusMood && !voice.isListening() && !voice.isSpeaking()) {
       drawerRig?.setState('listening');
       setMoodLabel('listening');
     }
@@ -595,12 +814,19 @@ export function mountDermaDewAssistant(root) {
 
   input?.addEventListener('input', () => {
     drawerRig?.wake();
-    if (input.value.trim()) {
-      drawerRig?.setState('listening');
-      setMoodLabel('listening');
-    } else {
-      drawerRig?.setState('idle');
-      setMoodLabel('idle');
+    // Typing interrupts spoken playback so user is always in control
+    if (voice.isSpeaking()) voice.stopSpeaking({ silentState: true });
+    if (voiceSendBtn && voiceBar && !voiceBar.hidden) {
+      voiceSendBtn.hidden = !input.value.trim();
+    }
+    if (!voice.isListening()) {
+      if (input.value.trim()) {
+        drawerRig?.setState('listening');
+        setMoodLabel('listening');
+      } else {
+        drawerRig?.setState('idle');
+        setMoodLabel('idle');
+      }
     }
   });
 
@@ -609,10 +835,16 @@ export function mountDermaDewAssistant(root) {
     const val = input.value.trim();
     if (!val) return;
     input.value = '';
-    submitConversation({ query: val, label: val });
+    const wasVoice = lastInputWasVoice;
+    const conf = pendingConfidence;
+    lastInputWasVoice = false;
+    pendingConfidence = 1;
+    submitConversation({ query: val, label: val, fromVoice: wasVoice, confidence: conf });
   });
 
-  // Expose lightweight debug/test hook for verification scripts without leaking private data
+  syncLangUi();
+  syncSpeakToggleUi();
+
   host._dewApi = {
     open: (intent = '') => openSheet(fabEl || openTriggers[0], intent),
     close: closeSheet,
@@ -620,5 +852,17 @@ export function mountDermaDewAssistant(root) {
     getState: () => drawerRig?.getState() || 'idle',
     tap: () => drawerRig?.triggerPlayfulTap(),
     providerName: engine.providerName,
+    getVoiceState: () => voice.getState(),
+    getVoiceCapabilities: () => voice.capabilities,
+    setLang: l => {
+      activeLang = l === 'hi-IN' ? 'hi-IN' : 'en-IN';
+      syncLangUi();
+    },
+    setSpeakReplies: val => {
+      speakReplies = !!val;
+      userManuallyMuted = !speakReplies;
+      syncSpeakToggleUi();
+    },
+    getTextScale: () => actionExecutor.getTextScale(),
   };
 }

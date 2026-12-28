@@ -42,23 +42,59 @@
       <p class="v29-dew-quip" data-dew-quip role="status" aria-live="polite" hidden></p>
     </header>
 
-    <nav class="v29-dew-quick-nav" data-dew-quick-nav aria-label="Quick topics">
-      <button type="button" data-dew-intent="concerns">Concerns</button>
-      <button type="button" data-dew-intent="treatments">Treatments</button>
-      <button type="button" data-dew-intent="clinics">Clinics</button>
-      <button type="button" data-dew-intent="policy">Fees &amp; policy</button>
-      <button type="button" data-dew-intent="doctor">Dr. Langer</button>
-      <button type="button" data-dew-intent="journal">Journal</button>
-    </nav>
+    <div class="v30-dew-controls-stack">
+      <nav class="v29-dew-quick-nav" data-dew-quick-nav aria-label="Quick topics">
+        <button type="button" data-dew-intent="concerns">Concerns</button>
+        <button type="button" data-dew-intent="treatments">Treatments</button>
+        <button type="button" data-dew-intent="clinics">Clinics</button>
+        <button type="button" data-dew-intent="policy">Fees &amp; policy</button>
+        <button type="button" data-dew-intent="doctor">Dr. Langer</button>
+        <button type="button" data-dew-intent="journal">Journal</button>
+      </nav>
+
+      <div class="v30-dew-toolbar" aria-label="Voice and language controls">
+        <div class="v30-dew-lang-group" role="group" aria-label="Language for speech and replies">
+          <button type="button" class="v30-dew-lang-btn" data-dew-lang="en-IN" aria-pressed="true">English (IN)</button>
+          <button type="button" class="v30-dew-lang-btn" data-dew-lang="hi-IN" aria-pressed="false">हिन्दी</button>
+        </div>
+        <div class="v30-dew-voice-toggles">
+          <button type="button" class="v30-dew-tool-btn" data-dew-speak-toggle aria-pressed="false" aria-label="Toggle spoken answers">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M11 5 6 9H2v6h4l5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span data-dew-speak-label>Voice: Off</span>
+          </button>
+          <button type="button" class="v30-dew-stop-btn" data-dew-stop-speech hidden aria-label="Stop Derma Dew speaking">Stop speaking</button>
+          <button type="button" class="v30-dew-tool-btn" data-dew-text-reset hidden aria-label="Reset page text size to normal">Reset text</button>
+        </div>
+      </div>
+    </div>
 
     <div class="v21-dew-body v29-dew-body" data-dew-body tabindex="-1">
       <div class="v29-dew-thread" data-dew-thread aria-live="polite"></div>
     </div>
 
     <footer class="v29-dew-footer">
-      <form class="v29-dew-composer" data-dew-form role="search" aria-label="Ask Derma Dew a question">
-        <label class="v21-sr-only" for="derma-dew-input">Ask Derma Dew about concerns, treatments, Dr. Langer, fees or clinics</label>
-        <input id="derma-dew-input" data-dew-input type="text" autocomplete="off" placeholder="Ask about fees, timings, acne scars, Paloura…">
+      <div class="v30-dew-voice-bar" data-dew-voice-bar role="status" aria-live="polite" hidden>
+        <div class="v30-dew-voice-bar-head">
+          <span class="v30-dew-voice-pill" data-dew-voice-state-pill>Ready</span>
+          <p class="v30-dew-voice-msg" data-dew-voice-msg></p>
+        </div>
+        <div class="v30-dew-voice-bar-actions">
+          <button type="button" class="v30-dew-voice-mini" data-dew-voice-send hidden>Send transcript</button>
+          <button type="button" class="v30-dew-voice-mini" data-dew-voice-stop hidden>Stop mic</button>
+          <button type="button" class="v30-dew-voice-mini v30-dew-voice-mini--ghost" data-dew-voice-dismiss aria-label="Hide voice status">&times;</button>
+        </div>
+        <p class="v30-dew-voice-privacy" data-dew-voice-privacy></p>
+      </div>
+
+      <form class="v29-dew-composer v30-dew-composer" data-dew-form role="search" aria-label="Ask Derma Dew by typing or voice">
+        <button type="button" class="v30-dew-mic" data-dew-mic aria-label="Speak your question" aria-pressed="false" title="Tap to speak your question">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <rect x="9" y="2.5" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/>
+            <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <label class="v21-sr-only" for="derma-dew-input">Ask Derma Dew about concerns, treatments, Dr. Langer, fees, clinics or voice navigation</label>
+        <input id="derma-dew-input" data-dew-input type="text" autocomplete="off" placeholder="Type or tap mic — fees, Paloura, acne…">
         <button type="submit" class="v29-dew-send" aria-label="Send message">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
       </form>
       <div class="v29-dew-footer-meta">
