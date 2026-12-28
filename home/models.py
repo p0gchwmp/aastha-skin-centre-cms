@@ -1409,3 +1409,37 @@ class AppointmentAuditEvent(models.Model):
 
     def __str__(self):
         return f"{self.appointment_request.reference_code}: {self.action}"
+
+
+AGGREGATE_METRIC_KEYS = [
+    ("page_view", "Page view"),
+    ("guide_opened", "Treatment or concern guide opened"),
+    ("clinic_interest", "Clinic branch interest"),
+    ("dew_assistant_opened", "Derma Dew opened"),
+    ("dew_response_success", "Derma Dew response succeeded"),
+    ("dew_unanswered_query", "Derma Dew unanswered / fallback query"),
+    ("dew_consultation_interest", "Consultation interest"),
+    ("dew_appointment_draft_started", "Appointment draft started"),
+    ("dew_appointment_draft_completed", "Appointment draft completed"),
+    ("dew_whatsapp_handoff_initiated", "WhatsApp handoff initiated (not confirmed)"),
+    ("dew_clinic_contact_clicked", "Clinic contact clicked"),
+    ("device_desktop", "Desktop session"),
+    ("device_mobile", "Mobile session"),
+]
+
+
+class DailyAggregateMetric(models.Model):
+    """Strictly zero-PII daily aggregate counters for privacy-conscious admin insights."""
+
+    metric_date = models.DateField(default=timezone.localdate, db_index=True)
+    metric_key = models.CharField(max_length=48, choices=AGGREGATE_METRIC_KEYS, db_index=True)
+    dimension = models.CharField(max_length=48, default="all", db_index=True)
+    count = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = [("metric_date", "metric_key", "dimension")]
+        ordering = ["-metric_date", "metric_key"]
+
+    def __str__(self):
+        return f"{self.metric_date} {self.metric_key}[{self.dimension}]={self.count}"

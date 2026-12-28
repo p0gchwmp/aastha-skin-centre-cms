@@ -26,6 +26,7 @@ from .models import (
     TreatmentPage,
 )
 from .studio_image_operations import StudioPortraitCrop
+from .studio_v4_insights import build_insights_summary
 from .studio_v4_reception import reception_dashboard_view
 
 
@@ -150,10 +151,10 @@ def website_insights(request):
         {
             "metrics": metrics,
             "clinical_mix": clinical_mix,
+            "insights": build_insights_summary(days=30),
             "bklit_note": (
-                "Visual language follows Bklit UI chart composition; "
-                "live traffic/conversion series will activate once an analytics API "
-                "is connected."
+                "Visual language follows Bklit UI chart composition; all counters "
+                "below are strictly zero-PII daily aggregates."
             ),
         },
     )
