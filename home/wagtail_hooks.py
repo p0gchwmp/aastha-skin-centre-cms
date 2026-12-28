@@ -26,6 +26,7 @@ from .models import (
     TreatmentPage,
 )
 from .studio_image_operations import StudioPortraitCrop
+from .studio_v4_reception import reception_dashboard_view
 
 
 @hooks.register("register_image_operations")
@@ -185,7 +186,18 @@ def register_website_insights_urls():
     return [
         path("website-insights/", website_insights, name="aastha_website_insights"),
         path("visual-editor/", visual_editor_studio, name="aastha_visual_editor"),
+        path("reception-requests/", reception_dashboard_view, name="aastha_reception_dashboard"),
     ]
+
+
+@hooks.register("register_admin_menu_item")
+def register_reception_menu_item():
+    return MenuItem(
+        "Reception requests",
+        reverse("aastha_reception_dashboard"),
+        icon_name="date",
+        order=12,
+    )
 
 
 @hooks.register("register_admin_menu_item")

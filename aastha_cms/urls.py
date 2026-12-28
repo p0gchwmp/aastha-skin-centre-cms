@@ -13,6 +13,7 @@ from home.studio_v4_cinematic import serve_candidate
 from home.studio_v4_contextual_media import serve_contextual_photo
 from home.studio_v4_derma_dew import serve_derma_dew_index
 from home.studio_v4_dew_ai import serve_derma_dew_chat, serve_derma_dew_health
+from home.studio_v4_reception import submit_appointment_request
 from home.studio_v4_visual_pilots import serve as serve_visual_pilot
 from home.studio_v4_page_artwork import serve as serve_page_artwork
 from home.studio_v4_cystic_artwork import serve as serve_cystic_artwork
@@ -45,6 +46,7 @@ urlpatterns = [
     path("__derma-dew/index.json", serve_derma_dew_index),
     path("__derma-dew/chat/", serve_derma_dew_chat),
     path("__derma-dew/health/", serve_derma_dew_health),
+    path("__appointment-request/submit/", submit_appointment_request),
     path("healthz/", home_views.healthz, name="healthz"),
     path("favicon.ico", home_views.favicon, name="favicon"),
     path("admin/", include(wagtailadmin_urls)),

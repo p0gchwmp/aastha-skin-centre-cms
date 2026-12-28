@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from decimal import Decimal
+import hashlib
+import secrets
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -1254,3 +1257,155 @@ class ClinicFAQ(
 
     def __str__(self):
         return self.question
+
+
+APPOINTMENT_STATUS_CHOICES = [
+    ("pending", "Pending review"),
+    ("reviewed", "Reviewed by reception"),
+    ("confirmed", "Confirmed by staff"),
+    ("rescheduled", "Rescheduled"),
+    ("cancelled", "Cancelled"),
+    ("completed", "Completed"),
+]
+
+APPOINTMENT_BRANCH_CHOICES = [
+    ("karan-nagar", "Karan Nagar / Amphalla"),
+    ("paloura", "Paloura Chowk"),
+    ("no-preference", "No preference"),
+]
+
+APPOINTMENT_SOURCE_CHOICES = [
+    ("website_form", "Website consultation form"),
+    ("derma_dew", "Derma Dew concierge"),
+    ("reception_manual", "Reception desk entry"),
+]
+
+WHATSAPP_HANDOFF_CHOICES = [
+    ("not_opened", "Not opened"),
+    ("prepared_by_patient", "Prepared on patient device (not confirmed)"),
+]
+
+
+def _default_retention_expiry():
+    return timezone.now() + timedelta(days=90)
+
+
+def generate_appointment_reference() -> str:
+    stamp = timezone.localdate().strftime("%Y%m%d")
+    token = secrets.token_hex(3).upper()
+    return f"AST-{stamp}-{token}"
+
+
+def compute_appointment_fingerprint(branch_slug: str, mobile: str, preferred_date, preferred_time: str) -> str:
+    clean_mobile = re_digits(mobile)[-10:]
+    date_part = preferred_date.isoformat() if hasattr(preferred_date, "isoformat") else str(preferred_date or "")
+    raw = f"{branch_slug.strip().lower()}|{clean_mobile}|{date_part}|{str(preferred_time or '').strip().lower()}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+class AppointmentRequest(models.Model):
+    """Private administrative appointment request record (NOT an EMR).
+
+    Live public capture stays strictly gated behind settings.AASTHA_ENABLE_RECEPTION_CAPTURE
+    (default False) until explicit privacy and operational sign-off.
+    """
+
+    reference_code = models.CharField(
+        max_length=24,
+        unique=True,
+        default=generate_appointment_reference,
+        db_index=True,
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=APPOINTMENT_STATUS_CHOICES,
+        default="pending",
+        db_index=True,
+    )
+    branch_slug = models.CharField(
+        max_length=24,
+        choices=APPOINTMENT_BRANCH_CHOICES,
+        default="no-preference",
+        db_index=True,
+    )
+    preferred_date = models.DateField(null=True, blank=True, db_index=True)
+    preferred_time = models.CharField(max_length=60, blank=True, default="Any available time")
+    doctor = models.ForeignKey(
+        Doctor,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="appointment_requests",
+    )
+    requester_name = models.CharField(max_length=120)
+    requester_mobile = models.CharField(max_length=15)
+    concern_category = models.CharField(max_length=100, blank=True)
+    source = models.CharField(
+        max_length=24,
+        choices=APPOINTMENT_SOURCE_CHOICES,
+        default="website_form",
+    )
+    whatsapp_handoff_status = models.CharField(
+        max_length=24,
+        choices=WHATSAPP_HANDOFF_CHOICES,
+        default="not_opened",
+    )
+    consent_recorded = models.BooleanField(default=False)
+    consent_timestamp = models.DateTimeField(null=True, blank=True)
+    dedupe_fingerprint = models.CharField(max_length=64, blank=True, db_index=True)
+    staff_notes = models.TextField(
+        blank=True,
+        help_text="Restricted reception notes. Never shown publicly.",
+    )
+    retention_expires_at = models.DateTimeField(default=_default_retention_expiry, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        permissions = [
+            ("confirm_appointmentrequest", "Can confirm, reschedule or cancel appointment requests"),
+            ("purge_appointmentrequest", "Can purge expired appointment requests"),
+        ]
+
+    def save(self, *args, **kwargs):
+        self.requester_mobile = re_digits(self.requester_mobile)[-10:]
+        if not self.dedupe_fingerprint:
+            self.dedupe_fingerprint = compute_appointment_fingerprint(
+                self.branch_slug, self.requester_mobile, self.preferred_date, self.preferred_time
+            )
+        if self.consent_recorded and not self.consent_timestamp:
+            self.consent_timestamp = timezone.now()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.reference_code} ({self.get_status_display()})"
+
+
+class AppointmentAuditEvent(models.Model):
+    """Immutable audit trail for reception dashboard status changes and notes."""
+
+    appointment_request = models.ForeignKey(
+        AppointmentRequest,
+        on_delete=models.CASCADE,
+        related_name="audit_events",
+    )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    actor_username = models.CharField(max_length=150, blank=True)
+    action = models.CharField(max_length=40)
+    from_status = models.CharField(max_length=20, blank=True)
+    to_status = models.CharField(max_length=20, blank=True)
+    note = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.appointment_request.reference_code}: {self.action}"
