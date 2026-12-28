@@ -611,6 +611,23 @@ export function mountDermaDewAssistant(root) {
       </div>`;
   }
 
+  function renderPrepChecklistHtml(items) {
+    if (!Array.isArray(items) || !items.length) return '';
+    return `
+      <div class="v29-dew-info-card v32-dew-checklist" data-dew-prep-checklist role="region" aria-label="Consultation preparation checklist">
+        <h3>Before your consultation</h3>
+        <ul class="v32-dew-checklist-items">
+          ${items
+            .map(
+              (item, i) =>
+                `<li><label><input type="checkbox" data-dew-check-item="${i}"><span>${esc(item)}</span></label></li>`
+            )
+            .join('')}
+        </ul>
+        <p class="v32-dew-checklist-status" data-dew-check-status role="status" aria-live="polite">0 of ${items.length} steps checked (stays private on your device).</p>
+      </div>`;
+  }
+
   function renderAccessibilityControlHtml() {
     const isPaused = root.classList.contains('is-paused');
     return `
@@ -677,6 +694,7 @@ export function mountDermaDewAssistant(root) {
               </div>
               ${renderGuardrailHtml(r.guardrail)}
               ${renderAppointmentCardHtml(r.appointmentCard, idx)}
+              ${renderPrepChecklistHtml(r.prepChecklist)}
               ${renderPolicyHtml(r.policy, r.reception)}
               ${renderClinicsHtml(r.clinics, r.reception)}
               ${renderDoctorHtml(r.doctor)}
@@ -708,10 +726,16 @@ export function mountDermaDewAssistant(root) {
     }
   }
 
-  function initOpeningConversation() {
+  function initOpeningConversation({ clearBooking = false } = {}) {
     voice.stopAll();
-    engine.reset();
+    engine.reset({ clearBooking });
     const opening = buildOpeningMessage(context, activeLang);
+    if (!clearBooking && engine.hasActiveBookingDraft()) {
+      const fups = Array.isArray(opening.followUps) ? opening.followUps : [];
+      if (!fups.some(f => /appointment/i.test(f.label))) {
+        opening.followUps = [{ label: 'Resume appointment draft', query: 'Can you prepare that message for me?' }, ...fups].slice(0, 4);
+      }
+    }
     turns = [{ type: 'dew', response: opening }];
     renderThread({ scrollToLatest: false });
     if (bodyEl) bodyEl.scrollTop = 0;
@@ -880,7 +904,7 @@ export function mountDermaDewAssistant(root) {
   });
 
   resetBtn?.addEventListener('click', () => {
-    initOpeningConversation();
+    initOpeningConversation({ clearBooking: true });
     input?.focus({ preventScroll: true });
   });
 
@@ -972,6 +996,23 @@ export function mountDermaDewAssistant(root) {
   });
 
   threadWrap?.addEventListener('change', event => {
+    const chk = event.target.closest('[data-dew-check-item]');
+    if (chk) {
+      const box = chk.closest('[data-dew-prep-checklist]');
+      if (box) {
+        const all = [...box.querySelectorAll('[data-dew-check-item]')];
+        const done = all.filter(c => c.checked).length;
+        const status = box.querySelector('[data-dew-check-status]');
+        if (status) {
+          status.textContent =
+            done === all.length
+              ? 'All preparation steps checked — ready whenever reception confirms your slot!'
+              : `${done} of ${all.length} steps checked (stays private on your device).`;
+        }
+      }
+      return;
+    }
+
     const fieldEl = event.target.closest('[data-dew-bk-field]');
     if (!fieldEl) return;
     const cardWrap = fieldEl.closest('[data-dew-booking-card]');

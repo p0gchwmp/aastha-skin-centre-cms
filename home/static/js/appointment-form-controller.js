@@ -138,11 +138,11 @@
   function prefillNonSensitiveFromQuery(form) {
     try {
       const params = new URLSearchParams(window.location.search);
-      if (!params.size) return;
+      // STRICT PRIVACY: URL query params ONLY carry non-sensitive logistics (clinic, date, time).
+      // Medical concerns, names, phones, and notes are NEVER accepted or placed in URLs!
       const clinicParam = (params.get("clinic") || "").trim();
       const dateParam = (params.get("date") || "").trim();
       const timeParam = (params.get("time") || "").trim();
-      const concernParam = (params.get("concern") || "").trim();
 
       if (clinicParam) {
         const sel = form.querySelector('[name="clinic"], [name="branch"]');
@@ -164,15 +164,6 @@
             o => o.value.toLowerCase() === timeParam.toLowerCase() || o.textContent.trim().toLowerCase() === timeParam.toLowerCase()
           );
           if (match) timeEl.value = match.value;
-        }
-      }
-      if (concernParam) {
-        const concernEl = form.querySelector('[name="concern"]');
-        if (concernEl && concernEl.tagName === "SELECT") {
-          const match = [...concernEl.options].find(
-            o => o.value.toLowerCase() === concernParam.toLowerCase() || o.textContent.trim().toLowerCase() === concernParam.toLowerCase()
-          );
-          if (match) concernEl.value = match.value;
         }
       }
     } catch (_) {}

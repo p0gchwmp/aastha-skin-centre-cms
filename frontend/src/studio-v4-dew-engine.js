@@ -1265,24 +1265,30 @@ export const DeterministicCmsProvider = {
     const group = matchedTreatments[0]?.item.group || lastGroup;
 
     if (wantsFollowUp && !cards.length) {
+      const feeDisp = index.policy?.feeDisplay || '₹500';
+      const fuDays = index.policy?.followUpDays || 10;
       mood = 'acknowledge';
       reply = isHi
-        ? '₹500 के त्वचा विशेषज्ञ परामर्श के साथ उसी समस्या के लिए 10 दिनों के भीतर एक फॉलो-अप परामर्श शामिल है:'
+        ? `${feeDisp} के त्वचा विशेषज्ञ परामर्श के साथ उसी समस्या के लिए ${fuDays} दिनों के भीतर एक फॉलो-अप परामर्श शामिल है:`
         : lastTopic
-          ? `One follow-up consultation for the same concern (including ${lastTopic}) is included within 10 days of your ₹500 dermatologist consultation:`
-          : 'One follow-up consultation for the same concern is included within 10 days of your ₹500 dermatologist consultation at either Jammu branch:';
+          ? `One follow-up consultation for the same concern (including ${lastTopic}) is included within ${fuDays} days of your ${feeDisp} dermatologist consultation:`
+          : `One follow-up consultation for the same concern is included within ${fuDays} days of your ${feeDisp} dermatologist consultation at either Jammu branch:`;
     } else if (wantsFees && !cards.length && !wantsClinics && !wantsDoctor) {
+      const feeDisp = index.policy?.feeDisplay || '₹500';
+      const fuDays = index.policy?.followUpDays || 10;
       mood = 'acknowledge';
       reply = isHi
-        ? 'डॉ. चीना लंगर के साथ किसी भी जम्मू क्लिनिक में परामर्श शुल्क ₹500 है, जिसमें उसी समस्या के लिए 10 दिनों के भीतर एक फॉलो-अप शामिल है:'
+        ? `डॉ. चीना लंगर के साथ किसी भी जम्मू क्लिनिक में परामर्श शुल्क ${feeDisp} है, जिसमें उसी समस्या के लिए ${fuDays} दिनों के भीतर एक फॉलो-अप शामिल है:`
         : lastTopic
-          ? `A dermatologist consultation with Dr. Cheena Langer is ₹500 at either Jammu clinic (with one 10-day follow-up included). Specific ${lastTopic} options are discussed after in-person assessment:`
-          : 'A dermatologist consultation with Dr. Cheena Langer is ₹500 at either Jammu clinic, and includes one follow-up consultation for the same concern within 10 days:';
+          ? `A dermatologist consultation with Dr. Cheena Langer is ${feeDisp} at either Jammu clinic (with one ${fuDays}-day follow-up included). Specific ${lastTopic} options are discussed after in-person assessment:`
+          : `A dermatologist consultation with Dr. Cheena Langer is ${feeDisp} at either Jammu clinic, and includes one follow-up consultation for the same concern within ${fuDays} days:`;
     } else if (wantsPolicy && !cards.length && !wantsClinics && !wantsDoctor && !wantsBooking) {
+      const feeDisp = index.policy?.feeDisplay || '₹500';
+      const fuDays = index.policy?.followUpDays || 10;
       mood = 'acknowledge';
       reply = isHi
-        ? 'परामर्श के लिए अपनी पुरानी प्रिस्क्रिप्शन, हाल की रिपोर्ट और जो क्रीम/दवाई आप अभी लगा रहे हैं उनकी जानकारी साथ लाएँ। शुल्क ₹500 है और उसी समस्या के लिए 10 दिनों में एक फॉलो-अप शामिल है:'
-        : 'For your consultation, bring any recent prescriptions, lab reports, and a note of current creams or skincare products you use. The consultation fee is ₹500 with one 10-day follow-up included — here is our full consultation policy:';
+        ? `परामर्श के लिए अपनी पुरानी प्रिस्क्रिप्शन, हाल की रिपोर्ट और जो क्रीम/दवाई आप अभी लगा रहे हैं उनकी जानकारी साथ लाएँ। शुल्क ${feeDisp} है और उसी समस्या के लिए ${fuDays} दिनों में एक फॉलो-अप शामिल है:`
+        : `For your consultation, bring any recent prescriptions, lab reports, and a note of current creams or skincare products you use. The consultation fee is ${feeDisp} with one ${fuDays}-day follow-up included — use the checklist below to prepare:`;
     } else if (wantsClinics && !cards.length) {
       mood = 'happy';
       if (mentionsPaloura && !mentionsKaran) {
@@ -1352,6 +1358,7 @@ export const DeterministicCmsProvider = {
       topic,
       group,
       policy: wantsPolicy || wantsBooking ? index.policy : null,
+      prepChecklist: /\b(bring|prepare|preparation|checklist)\b/i.test(normLower) ? index.policy?.preparationChecklist || null : null,
       reception: index.reception,
       clinics: clinicsToShow,
       doctor: wantsDoctor ? index.doctor : null,
@@ -1762,14 +1769,34 @@ function detectOperatorAction(rawText, index, isHi) {
     };
   }
 
-  // Help with Clinical Folio / consultation reading checklist
-  if (/\b(clinical\s+folio|reading[\s-]point\s+checklist|consultation\s+checklist|folio\s+help|help\s+with\s+(the\s+)?checklist)\b/i.test(norm)) {
+  // Help with Clinical Folio OR patient consultation preparation checklist
+  if (/\b(clinical\s+folio|reading[\s-]point\s+checklist|folio\s+help)\b/i.test(norm)) {
     return {
       mood: 'happy',
       lang: isHi ? 'hi-IN' : 'en-IN',
       text: 'Each treatment guide includes a Clinical Folio where you can tick reading points and copy your own shortlist of consultation questions! If you are on a treatment guide, I can jump right to it now — otherwise pick any treatment guide to try it.',
       action: { type: 'folioHelp' },
       cards: [{ badge: 'Directory', title: 'Browse all 52 treatment guides', meta: 'Each guide includes a Clinical Folio checklist', url: '/treatments/' }],
+    };
+  }
+
+  if (/\b(visit\s+checklist|consultation\s+(prep|preparation)\s*checklist|patient\s+checklist|how\s+to\s+prepare\s+for\s+(my\s+)?(visit|consultation))\b/i.test(norm)) {
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: 'Here is a simple checklist to help you get the most out of your consultation with Dr. Cheena Langer — tick items off as you get ready:',
+      prepChecklist: index?.policy?.preparationChecklist || [
+        'Bring previous prescriptions, biopsy/lab reports, or recent dermatology notes',
+        'Note the names of creams, face washes, shampoos, or tablets you currently use',
+        'Write down 2–3 main questions you want to ask the dermatologist',
+        'Confirm same-day consultation hours with reception before travelling',
+      ],
+      policy: index?.policy || null,
+      reception: index?.reception || null,
+      followUps: [
+        { label: 'Prepare appointment request', query: 'Prepare my appointment request' },
+        { label: 'Compare Jammu clinics', query: 'Compare both Jammu clinics' },
+      ],
     };
   }
 
@@ -1970,9 +1997,9 @@ export function createDewEngine({
     updateBookingField: patch => bookingMachine.updateField(patch),
     startBookingDraft: opts => bookingMachine.startFromContext(opts),
     cancelBookingDraft: () => bookingMachine.cancel(),
-    reset() {
+    reset({ clearBooking = true } = {}) {
       history.length = 0;
-      bookingMachine.cancel();
+      if (clearBooking) bookingMachine.cancel();
     },
 
     async ask({ query = '', intent = '', label = '', context = {}, lang = 'en-IN', confidence = 1, fromVoice = false }) {
@@ -2001,6 +2028,7 @@ export function createDewEngine({
           lang,
           inputMode: fromVoice ? 'voice' : 'chat',
           fromVoice,
+          cmsClinics: index?.clinics || null,
         });
         if (bookingResp) {
           lastMeta = {

@@ -324,33 +324,63 @@ export function extractPersonalFieldsFromBookingReply(text) {
 // Schedule Validation Against Verified Wagtail Clinic & Doctor Timings
 // ---------------------------------------------------------------------------
 
-export function validateSchedule(branch, parsedTime) {
+function resolveLiveSchedules(cmsClinics = null) {
+  if (!Array.isArray(cmsClinics) || !cmsClinics.length) return CLINIC_SCHEDULES;
+  const resolved = { ...CLINIC_SCHEDULES };
+  for (const c of cmsClinics) {
+    const isKaran = /karan/i.test(`${c.slug || ''} ${c.name || ''}`);
+    const isPaloura = /paloura/i.test(`${c.slug || ''} ${c.name || ''}`);
+    const key = isKaran ? 'Karan Nagar' : isPaloura ? 'Paloura Chowk' : c.name;
+    if (!key) continue;
+    const base = resolved[key] || CLINIC_SCHEDULES['Karan Nagar'];
+    const sched = c.schedule || {};
+    resolved[key] = {
+      ...base,
+      label: c.name || key,
+      clinicOpenMin: typeof sched.clinicOpenMin === 'number' ? sched.clinicOpenMin : base.clinicOpenMin,
+      clinicCloseMin: typeof sched.clinicCloseMin === 'number' ? sched.clinicCloseMin : base.clinicCloseMin,
+      doctorStartMin: typeof sched.doctorStartMin === 'number' ? sched.doctorStartMin : base.doctorStartMin,
+      doctorEndMin: typeof sched.doctorEndMin === 'number' ? sched.doctorEndMin : base.doctorEndMin,
+      doctorWindowLabel: String(c.doctorHours || base.doctorWindowLabel).replace(/\s*\(confirm.*?\)/i, '').trim() || base.doctorWindowLabel,
+      clinicHoursLabel: String(c.clinicHours || base.clinicHoursLabel).trim() || base.clinicHoursLabel,
+    };
+  }
+  return resolved;
+}
+
+export function validateSchedule(branch, parsedTime, cmsClinics = null) {
   if (!parsedTime || parsedTime.minutes == null) {
     return { status: 'ok', message: '', suggestedBranch: '', suggestedOptions: [] };
   }
+  const schedules = resolveLiveSchedules(cmsClinics);
+  const karan = schedules['Karan Nagar'];
+  const paloura = schedules['Paloura Chowk'];
   const mins = parsedTime.minutes;
   const timeLabel = parsedTime.display;
 
-  // Outside overall clinic hours (10:00 AM–8:00 PM)
-  if (mins < 10 * 60 || mins > 20 * 60) {
+  const minOpen = Math.min(karan.clinicOpenMin, paloura.clinicOpenMin);
+  const maxClose = Math.max(karan.clinicCloseMin, paloura.clinicCloseMin);
+
+  // Outside overall clinic hours
+  if (mins < minOpen || mins > maxClose) {
     return {
       status: 'outside_clinic_hours',
       timeLabel,
       message:
-        `${timeLabel} is outside Aastha's published clinic hours (10:00 AM–8:00 PM). ` +
-        `Dr. Cheena Langer's published consultation slots are 11:00 AM–3:00 PM at Karan Nagar / Amphalla and 6:00 PM–8:00 PM at Paloura Chowk. ` +
+        `${timeLabel} is outside Aastha's published clinic hours (${karan.clinicHoursLabel}). ` +
+        `Dr. Cheena Langer's published consultation slots are ${karan.doctorWindowLabel} at Karan Nagar / Amphalla and ${paloura.doctorWindowLabel} at Paloura Chowk. ` +
         `Note that published hours do not confirm live availability — reception confirms every slot.`,
       suggestedOptions: [
-        { label: 'Karan Nagar · 11:30 AM', branch: 'Karan Nagar', time: '11:30 AM' },
-        { label: 'Karan Nagar · 2:00 PM', branch: 'Karan Nagar', time: '2:00 PM' },
-        { label: 'Paloura Chowk · 6:30 PM', branch: 'Paloura Chowk', time: '6:30 PM' },
-        { label: 'Paloura Chowk · 7:00 PM', branch: 'Paloura Chowk', time: '7:00 PM' },
+        { label: `Karan Nagar · ${karan.suggestedTimes[0]}`, branch: 'Karan Nagar', time: karan.suggestedTimes[0] },
+        { label: `Karan Nagar · ${karan.suggestedTimes[2] || karan.suggestedTimes[1]}`, branch: 'Karan Nagar', time: karan.suggestedTimes[2] || karan.suggestedTimes[1] },
+        { label: `Paloura Chowk · ${paloura.suggestedTimes[1] || paloura.suggestedTimes[0]}`, branch: 'Paloura Chowk', time: paloura.suggestedTimes[1] || paloura.suggestedTimes[0] },
+        { label: `Paloura Chowk · ${paloura.suggestedTimes[2] || paloura.suggestedTimes[0]}`, branch: 'Paloura Chowk', time: paloura.suggestedTimes[2] || paloura.suggestedTimes[0] },
       ],
     };
   }
 
-  const inKaranDoctor = mins >= 11 * 60 && mins <= 15 * 60;
-  const inPalouraDoctor = mins >= 18 * 60 && mins <= 20 * 60;
+  const inKaranDoctor = mins >= karan.doctorStartMin && mins <= karan.doctorEndMin;
+  const inPalouraDoctor = mins >= paloura.doctorStartMin && mins <= paloura.doctorEndMin;
 
   if (branch === 'Karan Nagar' && !inKaranDoctor) {
     return {
@@ -358,12 +388,12 @@ export function validateSchedule(branch, parsedTime) {
       timeLabel,
       suggestedBranch: inPalouraDoctor ? 'Paloura Chowk' : '',
       message: inPalouraDoctor
-        ? `${timeLabel} is outside Dr. Cheena Langer's published Karan Nagar slot (11:00 AM–3:00 PM), though she consults at Paloura Chowk from 6:00 PM–8:00 PM. Would you like to switch to Paloura Chowk at ${timeLabel}, or choose a Karan Nagar time between 11:00 AM and 3:00 PM?`
-        : `${timeLabel} is outside Dr. Cheena Langer's published Karan Nagar consultation window (11:00 AM–3:00 PM). Please pick a time between 11:00 AM–3:00 PM for Karan Nagar, or 6:00 PM–8:00 PM for Paloura Chowk.`,
+        ? `${timeLabel} is outside Dr. Cheena Langer's published Karan Nagar slot (${karan.doctorWindowLabel}), though she consults at Paloura Chowk from ${paloura.doctorWindowLabel}. Would you like to switch to Paloura Chowk at ${timeLabel}, or choose a Karan Nagar time between ${karan.doctorWindowLabel}?`
+        : `${timeLabel} is outside Dr. Cheena Langer's published Karan Nagar consultation window (${karan.doctorWindowLabel}). Please pick a time between ${karan.doctorWindowLabel} for Karan Nagar, or ${paloura.doctorWindowLabel} for Paloura Chowk.`,
       suggestedOptions: [
         ...(inPalouraDoctor ? [{ label: `Switch to Paloura · ${timeLabel}`, branch: 'Paloura Chowk', time: timeLabel }] : []),
-        { label: 'Karan Nagar · 11:30 AM', branch: 'Karan Nagar', time: '11:30 AM' },
-        { label: 'Karan Nagar · 2:00 PM', branch: 'Karan Nagar', time: '2:00 PM' },
+        { label: `Karan Nagar · ${karan.suggestedTimes[0]}`, branch: 'Karan Nagar', time: karan.suggestedTimes[0] },
+        { label: `Karan Nagar · ${karan.suggestedTimes[2] || karan.suggestedTimes[1]}`, branch: 'Karan Nagar', time: karan.suggestedTimes[2] || karan.suggestedTimes[1] },
       ],
     };
   }
@@ -374,28 +404,28 @@ export function validateSchedule(branch, parsedTime) {
       timeLabel,
       suggestedBranch: inKaranDoctor ? 'Karan Nagar' : '',
       message: inKaranDoctor
-        ? `${timeLabel} is outside Dr. Cheena Langer's published Paloura Chowk slot (6:00 PM–8:00 PM), though she consults at Karan Nagar / Amphalla from 11:00 AM–3:00 PM. Would you like to switch to Karan Nagar at ${timeLabel}, or pick a Paloura evening time between 6:00 PM and 8:00 PM?`
-        : `${timeLabel} is outside Dr. Cheena Langer's published Paloura Chowk consultation window (6:00 PM–8:00 PM). Please pick an evening time (6:00 PM–8:00 PM) for Paloura, or 11:00 AM–3:00 PM for Karan Nagar.`,
+        ? `${timeLabel} is outside Dr. Cheena Langer's published Paloura Chowk slot (${paloura.doctorWindowLabel}), though she consults at Karan Nagar / Amphalla from ${karan.doctorWindowLabel}. Would you like to switch to Karan Nagar at ${timeLabel}, or pick a Paloura evening time between ${paloura.doctorWindowLabel}?`
+        : `${timeLabel} is outside Dr. Cheena Langer's published Paloura Chowk consultation window (${paloura.doctorWindowLabel}). Please pick a time in ${paloura.doctorWindowLabel} for Paloura, or ${karan.doctorWindowLabel} for Karan Nagar.`,
       suggestedOptions: [
         ...(inKaranDoctor ? [{ label: `Switch to Karan Nagar · ${timeLabel}`, branch: 'Karan Nagar', time: timeLabel }] : []),
-        { label: 'Paloura Chowk · 6:00 PM', branch: 'Paloura Chowk', time: '6:00 PM' },
-        { label: 'Paloura Chowk · 7:00 PM', branch: 'Paloura Chowk', time: '7:00 PM' },
+        { label: `Paloura Chowk · ${paloura.suggestedTimes[0]}`, branch: 'Paloura Chowk', time: paloura.suggestedTimes[0] },
+        { label: `Paloura Chowk · ${paloura.suggestedTimes[2] || paloura.suggestedTimes[1]}`, branch: 'Paloura Chowk', time: paloura.suggestedTimes[2] || paloura.suggestedTimes[1] },
       ],
     };
   }
 
-  // No branch yet, but time is inside one doctor's window or in the 3 PM–6 PM gap
+  // No branch yet, but time is in the gap between doctor windows
   if (!inKaranDoctor && !inPalouraDoctor) {
     return {
       status: 'outside_doctor_hours',
       timeLabel,
       message:
-        `Both clinics are open from 10:00 AM–8:00 PM, but ${timeLabel} falls outside Dr. Cheena Langer's published consultation windows ` +
-        `(Karan Nagar: 11:00 AM–3:00 PM; Paloura Chowk: 6:00 PM–8:00 PM). Would you like to choose one of those windows?`,
+        `Both clinics are open ${karan.clinicHoursLabel}, but ${timeLabel} falls outside Dr. Cheena Langer's published consultation windows ` +
+        `(Karan Nagar: ${karan.doctorWindowLabel}; Paloura Chowk: ${paloura.doctorWindowLabel}). Would you like to choose one of those windows?`,
       suggestedOptions: [
-        { label: 'Karan Nagar · 2:00 PM', branch: 'Karan Nagar', time: '2:00 PM' },
-        { label: 'Paloura Chowk · 6:00 PM', branch: 'Paloura Chowk', time: '6:00 PM' },
-        { label: 'Paloura Chowk · 7:00 PM', branch: 'Paloura Chowk', time: '7:00 PM' },
+        { label: `Karan Nagar · ${karan.suggestedTimes[2] || karan.suggestedTimes[0]}`, branch: 'Karan Nagar', time: karan.suggestedTimes[2] || karan.suggestedTimes[0] },
+        { label: `Paloura Chowk · ${paloura.suggestedTimes[0]}`, branch: 'Paloura Chowk', time: paloura.suggestedTimes[0] },
+        { label: `Paloura Chowk · ${paloura.suggestedTimes[2] || paloura.suggestedTimes[1]}`, branch: 'Paloura Chowk', time: paloura.suggestedTimes[2] || paloura.suggestedTimes[1] },
       ],
     };
   }
@@ -490,7 +520,8 @@ export function getSharedAppointmentCore() {
 
 export function buildPrefilledBookingPageUrl(draft = {}) {
   const params = new URLSearchParams();
-  // STRICT PRIVACY: ONLY non-sensitive fields in URL query string (NEVER name, phone, or notes!)
+  // STRICT PRIVACY: ONLY non-sensitive logistics (clinic, date, time) in URL query string.
+  // NEVER place medical concerns, names, phone numbers, or notes in URLs!
   if (draft.clinic) params.set('clinic', draft.clinic);
   if (draft.date && /^\d{4}-\d{2}-\d{2}$/.test(draft.date)) params.set('date', draft.date);
   if (draft.time) {
@@ -499,9 +530,6 @@ export function buildPrefilledBookingPageUrl(draft = {}) {
     else if (/afternoon|12:|1:|2:|3:|12\s*pm|1\s*pm|2\s*pm/.test(low)) params.set('time', 'Afternoon');
     else if (/evening|6:|7:|8:|6\s*pm|7\s*pm/.test(low)) params.set('time', 'Evening');
     else params.set('time', 'Any available time');
-  }
-  if (draft.concern && CANONICAL_CONCERNS.includes(draft.concern)) {
-    params.set('concern', draft.concern);
   }
   const qs = params.toString();
   return qs ? `/book-appointment/?${qs}` : '/book-appointment/';
@@ -529,12 +557,49 @@ const CANCEL_BOOKING_RE =
 const SEND_WHATSAPP_RE =
   /\b(send\s+(it|the\s+message|my\s+request)(\s+for\s+me)?(\s+on\s+whatsapp)?|open\s+whatsapp(\s+now)?|continue\s+to\s+whatsapp|confirm\s+and\s+open\s+whatsapp|yes[,\s]+(send|open)\s+(it|whatsapp))\b/i;
 
+const SESSION_DRAFT_KEY = 'aastha_dew_draft_logistics_v1';
+
 export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
   let state = 'idle'; // 'idle' | 'collecting' | 'review'
   let draft = createEmptyDraft();
   let lastScheduleCheck = { status: 'ok', message: '', suggestedOptions: [] };
+  let lastCmsClinics = null;
   let wasStartedTracked = false;
   let wasCompletedTracked = false;
+
+  // Restore strictly non-PII, non-medical logistics (clinic, date, time) across same-tab navigation
+  try {
+    const saved = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(SESSION_DRAFT_KEY) : null;
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === 'object' && (parsed.clinic || parsed.date || parsed.time)) {
+        state = 'collecting';
+        draft.clinic = String(parsed.clinic || '');
+        draft.date = String(parsed.date || '');
+        draft.time = String(parsed.time || '');
+        if (draft.time) {
+          const pt = parseTimeExpression(draft.time);
+          draft.timeMinutes = pt ? pt.minutes : null;
+          lastScheduleCheck = validateSchedule(draft.clinic, pt, lastCmsClinics);
+        }
+      }
+    }
+  } catch (_) {}
+
+  function persistLogisticsOnly() {
+    try {
+      if (typeof sessionStorage === 'undefined') return;
+      if (state === 'idle' || (!draft.clinic && !draft.date && !draft.time)) {
+        sessionStorage.removeItem(SESSION_DRAFT_KEY);
+      } else {
+        // STRICT PRIVACY: never write name, mobile, concern, or notes to sessionStorage!
+        sessionStorage.setItem(
+          SESSION_DRAFT_KEY,
+          JSON.stringify({ clinic: draft.clinic, date: draft.date, time: draft.time })
+        );
+      }
+    } catch (_) {}
+  }
 
   function createEmptyDraft() {
     return {
@@ -578,14 +643,15 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
     if (patch.time !== undefined) {
       const parsed = parseTimeExpression(patch.time);
       draft.timeMinutes = parsed ? parsed.minutes : null;
-      lastScheduleCheck = validateSchedule(draft.clinic, parsed);
+      lastScheduleCheck = validateSchedule(draft.clinic, parsed, lastCmsClinics);
     } else if (patch.clinic !== undefined && draft.time) {
       const parsed = parseTimeExpression(draft.time);
-      lastScheduleCheck = validateSchedule(draft.clinic, parsed);
+      lastScheduleCheck = validateSchedule(draft.clinic, parsed, lastCmsClinics);
     }
     if (state === 'idle' && (draft.clinic || draft.date || draft.time || draft.name || draft.mobile)) {
       state = 'collecting';
     }
+    persistLogisticsOnly();
     const snap = getSnapshot();
     if (snap.readyForWhatsApp) {
       state = 'review';
@@ -607,6 +673,7 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
     lastScheduleCheck = { status: 'ok', message: '', suggestedOptions: [] };
     wasStartedTracked = false;
     wasCompletedTracked = false;
+    persistLogisticsOnly();
   }
 
   function startFromContext({ concern = '', clinic = '', inputMode = 'chat' } = {}) {
@@ -640,7 +707,8 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
    * Returns a full Derma Dew response object if handled by the booking workflow,
    * OR returns `null` if the visitor asked an unrelated question (preserving the draft!).
    */
-  function handleUtterance(rawText, { lang = 'en-IN', inputMode = 'chat', fromVoice = false, nowDate = new Date() } = {}) {
+  function handleUtterance(rawText, { lang = 'en-IN', inputMode = 'chat', fromVoice = false, nowDate = new Date(), cmsClinics = null } = {}) {
+    if (Array.isArray(cmsClinics) && cmsClinics.length) lastCmsClinics = cmsClinics;
     const text = String(rawText || '').trim();
     if (!text) return null;
     const isHi = lang === 'hi-IN' || /[\u0900-\u097F]/.test(text);
@@ -756,15 +824,16 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
     if (parsedTime) {
       draft.time = parsedTime.display;
       draft.timeMinutes = parsedTime.minutes;
-      lastScheduleCheck = validateSchedule(draft.clinic, parsedTime);
+      lastScheduleCheck = validateSchedule(draft.clinic, parsedTime, lastCmsClinics);
       // If branch wasn't specified and time uniquely matches one doctor's window, suggest it cleanly
       if (!draft.clinic && lastScheduleCheck.status === 'ok' && lastScheduleCheck.inferredBranch) {
         draft.clinic = lastScheduleCheck.inferredBranch;
       }
     } else if (parsedBranch && draft.time) {
       const existingTime = parseTimeExpression(draft.time);
-      lastScheduleCheck = validateSchedule(draft.clinic, existingTime);
+      lastScheduleCheck = validateSchedule(draft.clinic, existingTime, lastCmsClinics);
     }
+    persistLogisticsOnly();
 
     const snap = getSnapshot();
 

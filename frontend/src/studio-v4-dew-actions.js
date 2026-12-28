@@ -32,10 +32,10 @@ export function isSafeInternalPath(url, cmsIndex = null) {
   const [cleanPath, queryStr = ''] = withoutHash.split('?');
   if (!/^\/[a-z0-9\-\/]*$/i.test(cleanPath)) return false;
 
-  // If query params exist, allow ONLY safe non-sensitive params on /book-appointment/ or /search/
+  // If query params exist, allow ONLY safe non-sensitive logistics params (NEVER concerns or PII!)
   if (queryStr) {
     if (cleanPath === '/book-appointment/') {
-      const allowedParams = new Set(['clinic', 'date', 'time', 'concern']);
+      const allowedParams = new Set(['clinic', 'date', 'time']);
       const params = new URLSearchParams(queryStr);
       for (const k of params.keys()) {
         if (!allowedParams.has(k)) return false;

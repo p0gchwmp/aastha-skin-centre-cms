@@ -5396,3 +5396,28 @@
   margin: 8px 0 0;
   font-size: 0.78rem;
 }
+.v4 .v32-dew-checklist-items {
+  list-style: none;
+  margin: 6px 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.v4 .v32-dew-checklist-items label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--v21-charcoal);
+  cursor: pointer;
+}
+.v4 .v32-dew-checklist-items input {
+  margin-top: 2px;
+  flex: 0 0 auto;
+}
+.v4 .v32-dew-checklist-status {
+  margin: 0;
+  font-size: 0.73rem;
+  color: var(--v21-ink-muted);
+}

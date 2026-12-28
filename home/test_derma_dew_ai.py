@@ -161,3 +161,24 @@ class DermaDewCloudAIGatewayTests(TestCase):
                 self.assertEqual(data["activeProvider"], "cloudflare-workers-ai")
                 self.assertTrue(data["hostedConfigured"])
                 self.assertEqual(data["budget"]["expenditurePolicy"], "INR_0_FREE_TIER_ONLY")
+
+    def test_derma_dew_index_reflects_live_wagtail_fee_and_schedule(self):
+        from decimal import Decimal
+        from wagtail.models import Site
+        from home.models import SiteSettings
+
+        with override_settings(STUDIO_V4_DERMA_DEW=True, STUDIO_V4_RELEASE=True):
+            site = Site.objects.first()
+            if site:
+                s = SiteSettings.for_site(site)
+                s.consultation_fee = Decimal("650.00")
+                s.follow_up_days = 14
+                s.save()
+            resp = self.client.get("/__derma-dew/index.json")
+            self.assertEqual(resp.status_code, 200)
+            data = resp.json()
+            self.assertEqual(data["source"], "wagtail-live-cms")
+            self.assertEqual(data["policy"]["feeAmount"], 650)
+            self.assertEqual(data["policy"]["feeDisplay"], "₹650")
+            self.assertEqual(data["policy"]["followUpDays"], 14)
+            self.assertTrue(len(data["policy"]["preparationChecklist"]) >= 3)
