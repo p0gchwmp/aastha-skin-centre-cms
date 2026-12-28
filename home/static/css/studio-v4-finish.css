@@ -3773,12 +3773,32 @@
   }
 }
 
-/* 7. Restrained desktop-only scroll depth parallax */
-@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
-  .v4 [data-p5-parallax="true"] {
-    transform: translate3d(0, var(--p5-py, 0px), 0);
-    will-change: transform;
-  }
+/* 7. Pre-entry masked line-by-line typography wrappers & subtle prepared states (zero flash, zero parallax lag) */
+.v4 .v27-line-clip {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.09em;
+  margin-bottom: -0.09em;
+}
+.v4 .v27-line {
+  display: block;
+  transform: translate3d(0, 108%, 0);
+  will-change: transform;
+}
+.v4 [data-v27-follower="pending"] {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+}
+.v4 [data-v27-media-pending="true"] {
+  overflow: hidden;
+}
+.v4 [data-v27-media-pending="true"] img {
+  opacity: 0.92;
+  transform: scale(1.035);
+}
+.v4 [data-v27-item-pending="true"] {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
 }
 
 /* 8. Absolute Pause-Motion & Reduced-Motion safety contract */
@@ -3788,12 +3808,20 @@
   animation-duration: 0.01ms !important;
   transition-duration: 0.01ms !important;
 }
-.v4.is-paused [data-p5-parallax="true"] {
+.v4.is-paused .v27-line,
+.v4.is-paused [data-v27-follower="pending"],
+.v4.is-paused [data-v27-item-pending="true"],
+.v4.is-paused [data-v27-media-pending="true"] img {
+  opacity: 1 !important;
   transform: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .v4 [data-p5-parallax="true"],
+  .v4 .v27-line,
+  .v4 [data-v27-follower="pending"],
+  .v4 [data-v27-item-pending="true"],
+  .v4 [data-v27-media-pending="true"] img,
   .v4 .v22-dew-drawer {
+    opacity: 1 !important;
     transform: none !important;
   }
 }
@@ -3802,17 +3830,7 @@
    V26 — PHASE 6: SITEWIDE QA, MOBILE DERMA DEW, LINE-BY-LINE MOTION & POLISH
    ========================================================================== */
 
-/* 1. Line-by-line heading mask wrappers (transient during scroll reveal, cleanly restored after) */
-.v4 .v26-line-mask {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-.v4 .v26-line-inner {
-  display: block;
-  will-change: transform, opacity;
-}
+/* 1. (Superseded by V27 pre-entry .v27-line-clip / .v27-line rules above) */
 
 /* 2. Non-obstructing Derma Dew Concierge:
       - Sticky header droplet trigger on mobile/tablet (<=1024px) & landscape (<=540px height)
