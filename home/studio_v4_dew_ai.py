@@ -78,6 +78,11 @@ ALLOWED_MOODS = frozenset({
 
 # ---------------------------------------------------------------------------
 # Privacy & Clinical Firewall (runs BEFORE any external provider call!)
+# Distinguishes 4 distinct categories:
+#   1. Actual personal identifiers (PII) -> pii_detected (local only + brief notice)
+#   2. Urgent / acute physical injury / red flags -> urgent_or_out_of_scope_local (local safety-first, NO PII notice!)
+#   3. Clinical diagnosis / prescription / photo / suitability -> clinical_guardrail_local_only (local empathetic, NO PII notice!)
+#   4. General conversation, world knowledge, clinic info & concern discovery -> ok (hosted AI allowed)
 # ---------------------------------------------------------------------------
 
 PII_PATTERNS = (
@@ -85,9 +90,22 @@ PII_PATTERNS = (
     re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),  # Emails
     re.compile(r"\b\d{4}[\s\-]?\d{4}[\s\-]?\d{4}\b"),  # Aadhaar-like 12-digit IDs
     re.compile(
-        r"\b(my\s+name\s+is|i\s+am\s+[A-Z][a-z]+\s+[A-Z][a-z]+|my\s+(phone|mobile|number|address|email)\s+is|patient\s+name|mera\s+naam)\b",
+        r"\b(my\s+name\s+is\s+[A-Za-z]|my\s+(phone|mobile|number|address|email)\s+is|patient\s+name\s*[:\-]|mera\s+naam\s+[A-Za-z\u0900-\u097F])",
         re.I,
     ),
+)
+
+URGENT_OR_INJURY_RE = re.compile(
+    r"\b("
+    r"hurt\s+(in\s+)?my\s+(leg|arm|hand|foot|knee|back|head|neck|ankle|shoulder|chest|stomach)|"
+    r"injured\s+my|broke\s+my|fractur\w*|sprain\w*|twisted\s+my\s+(ankle|knee|leg)|"
+    r"heavy\s+bleeding|won'?t\s+stop\s+bleeding|deep\s+cut|severe\s+burn|dog\s+bite|snake\s+bite|"
+    r"chest\s+pain|can'?t\s+breathe|trouble\s+breathing|shortness\s+of\s+breath|"
+    r"swollen\s+(lips|tongue|throat)|anaphylaxis|unconscious|fainted|seizure|"
+    r"bleeding\s+mole|rapidly\s+(growing|changing)\s+(mole|spot)|suicid\w*|emergency|"
+    r"पैर\s*में\s*चोट|चोट\s*लग\s*गई|खून\s*बह\s*रहा|सांस\s*लेने\s*में\s*तकलीफ"
+    r")\b",
+    re.I,
 )
 
 SENSITIVE_CLINICAL_RE = re.compile(
@@ -100,7 +118,6 @@ SENSITIVE_CLINICAL_RE = re.compile(
     r"confirm\s+(my\s+)?(appointment|slot|booking)|book\s+my\s+slot|"
     r"is\s+this\s+(cancer|fungal|ringworm|eczema|psoriasis|melasma|vitiligo|herpes|infection|hiv|std|sti)|"
     r"cure\s+my|dosage|side\s+effects?\s+for\s+me|pregnant|pregnancy|breastfeeding|"
-    r"bleeding\s+mole|suicid\w*|emergency|"
     r"दवाई|दवा|गोली|क्रीम\s*बताओ|मलहम|इलाज\s*बताओ|फोटो\s*भेज"
     r")\b",
     re.I,
@@ -118,9 +135,15 @@ def inspect_privacy_and_clinical_safety(text: str) -> dict[str, Any]:
                 "notice": (
                     "For your privacy, I didn't send personal contact details to any external AI service. "
                     "Please avoid sharing phone numbers, emails, or personal identifiers in chat — use our "
-                    "appointment page or call reception directly."
+                    "appointment card or call reception directly."
                 ),
             }
+    if URGENT_OR_INJURY_RE.search(cleaned):
+        return {
+            "allow_external": False,
+            "reason": "urgent_or_out_of_scope_local",
+            "notice": "",
+        }
     if SENSITIVE_CLINICAL_RE.search(cleaned):
         return {
             "allow_external": False,
@@ -538,15 +561,17 @@ def _build_system_prompt(cms: dict[str, Any], snippets: list[dict[str, str]], la
     target_lang = "Hindi (Devanagari script, warm and simple)" if lang == "hi-IN" else "warm, friendly Indian English (or match Hinglish gently if visitor used Hinglish)"
 
     return (
-        "You are Derma Dew, the cute, warm, cheerful, helpful website companion for Aastha Skin & Dermato-Cosmetic Centre in Jammu.\n"
+        "You are Derma Dew, the cute, warm, empathetic, intelligent website concierge for Aastha Skin & Dermato-Cosmetic Centre in Jammu.\n"
         f"Respond in {target_lang}.\n"
         "Strict rules:\n"
-        "1. NEVER diagnose conditions, prescribe medicines/creams, judge treatment suitability, interpret photos, or confirm appointments.\n"
+        "1. NEVER diagnose conditions, prescribe medicines/creams, judge treatment suitability, interpret photos, invent live slots, or confirm appointments.\n"
         "2. NEVER invent clinic prices, doctor credentials, case counts, awards, or external URLs. Use ONLY verified facts below.\n"
         "3. Do NOT claim access to live web search, booking databases, or external tools.\n"
-        "4. You CAN chat naturally about greetings, seasonal wishes, light jokes, everyday general knowledge, follow-ups, and multi-part questions warmly and concisely (2-4 short sentences).\n"
-        "5. Never force casual questions into treatment searches, and return cardUrls: [] for purely casual chat.\n"
-        "6. When the visitor asks about a skin/hair concern, treatment, clinic branch, doctor, or booking, include the relevant verified URLs from below in cardUrls (max 3).\n"
+        "4. CASUAL / GENERAL / HOLIDAY / IDENTITY QUESTIONS (e.g. 'Are you a Muslim?', 'Merry Christmas ho ho ho', 'What is the capital of India?', jokes): "
+        "Reply warmly, respectfully, and naturally in 1-3 short sentences. Set cardUrls: [] and suggestBooking: false (NO medical links or promotional buttons!).\n"
+        "5. SKIN / HAIR / NAIL CONCERNS & ANXIOUS VISITORS (e.g. strange mark on back, hair falling out, child itching, worried about a spot, unsure what treatment they need, nervous about seeing a doctor): "
+        "Respond with genuine empathy, ask at most 1 brief helpful clarifying question, reassure them that Dr. Cheena Langer explains every step calmly in person, include up to 3 relevant verified URLs in cardUrls, and set suggestBooking: true.\n"
+        "6. NON-DERMATOLOGY OR URGENT CONCERNS: Prioritize patient safety over clinic conversion. Gently clarify whether a general physician, orthopaedic doctor, or urgent care is safer first, and set suggestBooking: false.\n"
         f"Current page: {page_context.get('pageTitle', 'Aastha Skin Centre')} ({page_context.get('pagePath', '/')}).\n"
         f"Verified clinic facts:\n"
         f"- Doctor: {doctor.get('name', 'Dr. Cheena Langer')}, {doctor.get('qualifications', 'MD Dermatology, Venereology & Leprology')}, {doctor.get('specialty', '')} ({doctor.get('url', '/dr-cheena-langer/')})\n"
@@ -555,10 +580,12 @@ def _build_system_prompt(cms: dict[str, Any], snippets: list[dict[str, str]], la
         f"- Clinics: {clinic_lines}\n"
         f"Relevant verified guides:\n{snippet_lines}\n"
         "Reply ONLY as compact JSON with keys:\n"
-        '{"reply":"short warm reply","mood":"happy|greeting|curious|celebrate|acknowledge|reassure","cardUrls":["/verified/url/"],"action":null}\n'
+        '{"reply":"short warm reply","mood":"happy|greeting|curious|celebrate|acknowledge|reassure","cardUrls":["/verified/url/"],"suggestBooking":false,"action":null}\n'
         'Allowed actions ONLY if visitor clearly asked to navigate/control the site: '
         '{"type":"navigate","url":"/verified/path/"}, {"type":"scroll","direction":"down|up|top"}, '
         '{"type":"motion","mode":"pause|resume"}, {"type":"textSize","mode":"bigger|smaller|reset"}, '
+        '{"type":"compareClinics"}, {"type":"folioHelp"}, {"type":"copyLink","url":"/verified/path/"}, '
+        '{"type":"openDirections","branch":"karan-nagar|paloura"}, '
         '{"type":"readSection"}, {"type":"stopSpeaking"}, {"type":"closeAssistant"}, or null.'
     )
 
@@ -610,7 +637,17 @@ def _validate_action(raw_action: Any, valid_urls: set[str]) -> dict[str, Any] | 
         if mode in {"bigger", "smaller", "reset"}:
             return {"type": "textSize", "mode": mode}
         return None
-    if atype in {"readSection", "stopSpeaking", "closeAssistant", "historyBack"}:
+    if atype == "copyLink":
+        url = str(raw_action.get("url") or "").strip()
+        if url in valid_urls or url in ALLOWED_STATIC_PATHS:
+            return {"type": "copyLink", "url": url}
+        return None
+    if atype == "openDirections":
+        branch = str(raw_action.get("branch") or "").strip().lower()
+        if branch in {"karan-nagar", "paloura"}:
+            return {"type": "openDirections", "branch": branch}
+        return None
+    if atype in {"readSection", "stopSpeaking", "closeAssistant", "historyBack", "compareClinics", "folioHelp"}:
         return {"type": atype}
     return None
 
@@ -842,6 +879,7 @@ def serve_derma_dew_chat(request):
         "mood": mood,
         "lang": lang,
         "cards": cards,
+        "suggestBooking": bool(parsed.get("suggestBooking", False)),
         "action": validated_action,
         "usage": {
             "promptTokens": result.get("prompt_tokens", 0),

@@ -10,6 +10,174 @@
     return "";
   };
 
+  /**
+   * Canonical shared appointment utilities exposed on window.AasthaAppointmentCore
+   * so /book-appointment/ and Derma Dew share one exact validation & WhatsApp format.
+   */
+  function getTodayIST() {
+    try {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date());
+      const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+      if (map.year && map.month && map.day) return `${map.year}-${map.month}-${map.day}`;
+    } catch (_) {}
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
+
+  function validateDraft(draft = {}) {
+    const errors = {};
+    const name = String(draft.name || "").trim();
+    const mobile = digits(draft.mobile).slice(0, 10);
+    const clinic = String(draft.clinic || "").trim();
+    const concern = String(draft.concern || "").trim();
+    const date = String(draft.date || "").trim();
+    const today = getTodayIST();
+
+    if (!name || name.length < 2) errors.name = "Please enter your full name.";
+    if (!/^\d{10}$/.test(mobile)) errors.mobile = "Enter a valid 10-digit mobile number.";
+    if (!clinic) errors.clinic = "Please select a preferred clinic branch.";
+    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date) && date < today) {
+      errors.date = "Please choose today or a future date.";
+    }
+    if (draft.requireConsent && !draft.consent) {
+      errors.consent = "Please confirm that reception may contact you about this request.";
+    }
+    return {
+      valid: Object.keys(errors).length === 0,
+      errors,
+      normalised: {
+        name,
+        mobile,
+        age: String(draft.age || "").trim(),
+        gender: String(draft.gender || "").trim(),
+        clinic: clinic || "No preference",
+        concern: concern || "Not sure — need a dermatologist assessment",
+        date,
+        time: String(draft.time || "").trim() || "Any available time",
+        message: String(draft.message || "").trim(),
+        consent: Boolean(draft.consent)
+      }
+    };
+  }
+
+  function buildMessageLines(draft = {}) {
+    const d = validateDraft(draft).normalised;
+    return [
+      "Appointment request — Aastha Skin Centre",
+      `Name: ${d.name}`,
+      `Mobile: ${d.mobile}`,
+      d.age ? `Age: ${d.age}` : "",
+      d.gender ? `Gender: ${d.gender}` : "",
+      `Clinic: ${d.clinic}`,
+      d.concern ? `Concern: ${d.concern}` : "",
+      d.date ? `Preferred date: ${d.date}` : "",
+      `Preferred time: ${d.time || "Any available time"}`,
+      d.message ? `Message: ${d.message}` : "",
+      "",
+      document.body?.dataset.appointmentConfirmationText ||
+        "Submitting this form requests an appointment. It is confirmed only after the clinic contacts you."
+    ].filter(line => line !== "");
+  }
+
+  function getOfficialWhatsAppBase() {
+    const configuredUrl = document.body?.dataset.whatsappUrl || "";
+    if (configuredUrl && /^https:\/\/(?:wa\.me|(?:api\.)?whatsapp\.com)\//i.test(configuredUrl)) {
+      return configuredUrl;
+    }
+    const whatsappNumber = digits(
+      document.body?.dataset.whatsappMobile || "7006613362"
+    ).slice(-10);
+    return `https://wa.me/91${whatsappNumber || "7006613362"}`;
+  }
+
+  function buildWhatsAppUrl(draft = {}) {
+    const lines = buildMessageLines(draft);
+    const base = getOfficialWhatsAppBase();
+    const sep = base.includes("?") ? "&" : "?";
+    return `${base}${sep}text=${encodeURIComponent(lines.join("\n"))}`;
+  }
+
+  function openWhatsAppRequest(draft = {}, source = "appointment_form") {
+    const check = validateDraft(draft);
+    if (!check.valid) return { opened: false, errors: check.errors, url: "" };
+    const d = check.normalised;
+    const url = buildWhatsAppUrl(d);
+
+    // Deliberately expose only non-sensitive conversion dimensions. Patient
+    // names, mobile numbers, concerns and notes are never sent to analytics.
+    document.dispatchEvent(
+      new CustomEvent("aastha:appointment-request-opened", {
+        detail: {
+          source,
+          clinic: d.clinic,
+          hasPreferredDate: Boolean(d.date),
+          hasPreferredTime: Boolean(d.time && d.time !== "Any available time"),
+          handoffStatus: "prepared_not_confirmed"
+        }
+      })
+    );
+
+    const win = window.open(url, "_blank", "noopener,noreferrer");
+    return { opened: Boolean(win), blockedByPopup: !win, url, lines: buildMessageLines(d) };
+  }
+
+  window.AasthaAppointmentCore = {
+    getTodayIST,
+    validateDraft,
+    buildMessageLines,
+    buildWhatsAppUrl,
+    getOfficialWhatsAppBase,
+    openWhatsAppRequest
+  };
+
+  function prefillNonSensitiveFromQuery(form) {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (!params.size) return;
+      const clinicParam = (params.get("clinic") || "").trim();
+      const dateParam = (params.get("date") || "").trim();
+      const timeParam = (params.get("time") || "").trim();
+      const concernParam = (params.get("concern") || "").trim();
+
+      if (clinicParam) {
+        const sel = form.querySelector('[name="clinic"], [name="branch"]');
+        if (sel) {
+          const match = [...sel.options].find(
+            o => o.value.toLowerCase() === clinicParam.toLowerCase() || o.textContent.trim().toLowerCase() === clinicParam.toLowerCase()
+          );
+          if (match) sel.value = match.value;
+        }
+      }
+      if (dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
+        const dateEl = form.querySelector('[name="date"], [name="preferred_date"], [data-appointment-date]');
+        if (dateEl && (!dateEl.min || dateParam >= dateEl.min)) dateEl.value = dateParam;
+      }
+      if (timeParam) {
+        const timeEl = form.querySelector('[name="time"], [name="preferred_time"]');
+        if (timeEl && timeEl.tagName === "SELECT") {
+          const match = [...timeEl.options].find(
+            o => o.value.toLowerCase() === timeParam.toLowerCase() || o.textContent.trim().toLowerCase() === timeParam.toLowerCase()
+          );
+          if (match) timeEl.value = match.value;
+        }
+      }
+      if (concernParam) {
+        const concernEl = form.querySelector('[name="concern"]');
+        if (concernEl && concernEl.tagName === "SELECT") {
+          const match = [...concernEl.options].find(
+            o => o.value.toLowerCase() === concernParam.toLowerCase() || o.textContent.trim().toLowerCase() === concernParam.toLowerCase()
+          );
+          if (match) concernEl.value = match.value;
+        }
+      }
+    } catch (_) {}
+  }
+
   const initialiseForm = form => {
     if (form.dataset.appointmentController === "v2") return;
     form.dataset.appointmentController = "v2";
@@ -24,11 +192,10 @@
       '[name="date"], [name="preferred_date"], [data-appointment-date]'
     );
     if (date && !date.min) {
-      const now = new Date();
-      date.min = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-        .toISOString()
-        .slice(0, 10);
+      date.min = getTodayIST();
     }
+
+    prefillNonSensitiveFromQuery(form);
   };
 
   document.querySelectorAll(FORM_SELECTOR).forEach(initialiseForm);
@@ -58,55 +225,20 @@
         return;
       }
 
-      const name = valueFor(data, "name");
-      const clinic = valueFor(data, "clinic", "branch") || "No preference";
-      const date = valueFor(data, "date", "preferred_date");
-      const time = valueFor(data, "time", "preferred_time");
-      const concern = valueFor(data, "concern");
-      const age = valueFor(data, "age");
-      const gender = valueFor(data, "gender");
-      const note = valueFor(data, "message", "notes");
+      const draft = {
+        name: valueFor(data, "name"),
+        mobile,
+        age: valueFor(data, "age"),
+        gender: valueFor(data, "gender"),
+        clinic: valueFor(data, "clinic", "branch") || "No preference",
+        concern: valueFor(data, "concern"),
+        date: valueFor(data, "date", "preferred_date"),
+        time: valueFor(data, "time", "preferred_time"),
+        message: valueFor(data, "message", "notes"),
+        consent: true
+      };
 
-      const lines = [
-        "Appointment request — Aastha Skin Centre",
-        `Name: ${name}`,
-        `Mobile: ${mobile}`,
-        age ? `Age: ${age}` : "",
-        gender ? `Gender: ${gender}` : "",
-        `Clinic: ${clinic}`,
-        concern ? `Concern: ${concern}` : "",
-        date ? `Preferred date: ${date}` : "",
-        `Preferred time: ${time || "Any available time"}`,
-        note ? `Message: ${note}` : "",
-        "",
-        document.body?.dataset.appointmentConfirmationText ||
-          "Submitting this form requests an appointment. It is confirmed only after the clinic contacts you."
-      ].filter(line => line !== "");
-
-      const configuredUrl = document.body?.dataset.whatsappUrl || "";
-      const whatsappNumber = digits(
-        document.body?.dataset.whatsappMobile || "7006613362"
-      ).slice(-10);
-      const whatsappUrl = configuredUrl || `https://wa.me/91${whatsappNumber}`;
-
-      // Deliberately expose only non-sensitive conversion dimensions. Patient
-      // names, mobile numbers, concerns and notes are never sent to
-      // analytics.
-      document.dispatchEvent(
-        new CustomEvent("aastha:appointment-request-opened", {
-          detail: {
-            clinic,
-            hasPreferredDate: Boolean(date),
-            hasPreferredTime: Boolean(time)
-          }
-        })
-      );
-
-      window.open(
-        `${whatsappUrl}?text=${encodeURIComponent(lines.join("\n"))}`,
-        "_blank",
-        "noopener,noreferrer"
-      );
+      openWhatsAppRequest(draft, "appointment_form");
 
       const status = form.querySelector("[data-form-status]");
       if (status) {

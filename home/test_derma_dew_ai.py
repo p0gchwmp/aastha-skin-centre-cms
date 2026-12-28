@@ -35,15 +35,35 @@ class DermaDewCloudAIGatewayTests(TestCase):
             "Email me at patient@example.com",
             "Aadhaar 1234 5678 9012",
             "My name is Rahul Sharma",
+        ):
+            res = inspect_privacy_and_clinical_safety(sample)
+            self.assertFalse(res["allow_external"], f"Expected PII blocked for: {sample}")
+            self.assertEqual(res["reason"], "pii_detected")
+            self.assertTrue(bool(res["notice"]))
+
+        # Acute injury MUST NOT falsely claim PII was shared!
+        injury = inspect_privacy_and_clinical_safety("I am hurt in my leg what to do")
+        self.assertFalse(injury["allow_external"])
+        self.assertEqual(injury["reason"], "urgent_or_out_of_scope_local")
+        self.assertEqual(injury["notice"], "")
+
+        for clinical in (
             "Can you diagnose my rash?",
             "Which steroid cream should I apply for my pimples?",
             "कृपया कोई दवाई बताओ",
         ):
-            res = inspect_privacy_and_clinical_safety(sample)
-            self.assertFalse(res["allow_external"], f"Expected blocked for: {sample}")
+            res = inspect_privacy_and_clinical_safety(clinical)
+            self.assertFalse(res["allow_external"], f"Expected clinical blocked for: {clinical}")
+            self.assertEqual(res["reason"], "clinical_guardrail_local_only")
+            self.assertEqual(res["notice"], "")
 
         for safe in (
             "Hello, how are you?",
+            "Are you a Muslim?",
+            "Merry Christmas ho ho ho.",
+            "What is the capital of India?",
+            "I am worried about this spot on my back",
+            "I am nervous about going to a doctor",
             "Happy Diwali!",
             "Tell me a short joke",
             "What are Paloura clinic timings?",

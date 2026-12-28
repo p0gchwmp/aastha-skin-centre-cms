@@ -16,6 +16,11 @@ import {
   editDistance,
   fuzzyWordMatch,
 } from './studio-v4-dew-nlp.js';
+import { createBookingStateMachine, extractConcern } from './studio-v4-dew-booking.js';
+import { trackDewEvent } from './studio-v4-dew-analytics.js';
+
+const URGENT_OR_INJURY_RE =
+  /\b(hurt\s+(in\s+)?my\s+(leg|arm|hand|foot|knee|back|head|neck|ankle|shoulder|chest|stomach)|injured\s+my|broke\s+my|fractur\w*|sprain\w*|twisted\s+my\s+(ankle|knee|leg)|heavy\s+bleeding|won'?t\s+stop\s+bleeding|deep\s+cut|severe\s+burn|dog\s+bite|snake\s+bite|chest\s+pain|can'?t\s+breathe|trouble\s+breathing|shortness\s+of\s+breath|swollen\s+(lips|tongue|throat)|anaphylaxis|unconscious|fainted|seizure|bleeding\s+mole|rapidly\s+(growing|changing)\s+(mole|spot)|suicid\w*|emergency|पैर\s*में\s*चोट|चोट\s*लग\s*गई|खून\s*बह\s*रहा|सांस\s*लेने\s*में\s*तकलीफ)\b/i;
 
 const CLINICAL_GUARDRAIL_RE =
   /\b(diagnos\w*|prescrib\w*|medicine|medicines|tablet|tablets|capsule|antibiotic|steroid|dawai|dawa|goli|malham|ilaj\s+batao|cream\s+(should|can|for\s+my)|ointment\s+for|what\s+should\s+i\s+(use|apply|take)|which\s+(laser|peel|treatment|cream|shampoo|serum)\s+is\s+best\s+for\s+me|best\s+for\s+my|am\s+i\s+(a\s+candidate|suitable)|suitab\w*|can\s+i\s+send\s+(a\s+)?(photo|pic|picture|image)|upload\s+(a\s+)?(photo|pic|image)|send\s+photo|look\s+at\s+my\s+(photo|skin|rash)|confirm\s+(my\s+)?(appointment|slot|booking)|book\s+my\s+slot|is\s+this\s+(cancer|fungal|ringworm|eczema|psoriasis|melasma|vitiligo|herpes|infection)|cure\s+my|dosage|side\s+effects?\s+for\s+me)\b/i;
@@ -803,19 +808,43 @@ function detectConversationalIntent(normLower, history, isHi) {
     };
   }
 
-  // Seasonal wishes (only intercept standalone wishes; if combined with a clinic question, fall through with a festive prefix!)
+  // Seasonal wishes (only intercept standalone wishes; keep reply warm & free of irrelevant medical CTAs!)
   if (/\b(happy\s+(diwali|holi|eid|christmas|new\s+year|navratri|lohri|baisakhi|rakhi|dussehra|birthday|weekend)|merry\s+christmas|festive\s+wishes|diwali\s+mubarak|eid\s+mubarak|shubh\s+diwali)\b/i.test(normLower) && !/\b(fee|fees|cost|consultation|timing|clinic|paloura|karan|acne|hair|melasma|book|appointment)\b/i.test(normLower)) {
+    const isChristmas = /christmas/i.test(normLower);
     return {
       mood: 'celebrate',
       lang: isHi ? 'hi-IN' : 'en-IN',
+      isCasual: true,
       text: isHi
-        ? 'आपको और आपके परिवार को ढेर सारी शुभकामनाएँ! आशा है आपका दिन खुशियों से भरा रहे। बताइए, मैं आज आस्था स्किन सेंटर पर आपकी क्या मदद करूँ?'
-        : 'Warmest festive wishes to you and your family! Wishing you brightness, health, and happy skin. How can I help you explore Aastha today?',
-      followUps: [
-        { label: 'Jammu clinic hours', intent: 'clinics' },
-        { label: 'Skin Journal', intent: 'journal' },
-        { label: 'Browse skin concerns', intent: 'concerns' },
-      ],
+        ? 'आपको और आपके परिवार को ढेर सारी शुभकामनाएँ! आशा है आपका दिन खुशियों से भरा रहे।'
+        : isChristmas
+          ? 'Merry Christmas! Ho ho ho — wishing you a joyful, cozy holiday season! Let me know anytime if you need anything.'
+          : 'Warmest festive wishes to you and your family! Wishing you brightness, joy, and good health.',
+      followUps: [],
+    };
+  }
+
+  // Religion / personal identity questions (warm, inclusive, zero medical CTAs)
+  if (/\b(are\s+you\s+(a\s+)?(muslim|hindu|christian|sikh|jewish|buddhist|religious)|what\s+is\s+your\s+religion|which\s+religion)\b/i.test(normLower)) {
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      isCasual: true,
+      text: isHi
+        ? 'हाहा, मेरा कोई धर्म नहीं है — मैं डर्मा ड्यू हूँ, आस्था स्किन सेंटर का छोटा सा डिजिटल दोस्त! यहाँ हर पृष्ठभूमि के सभी लोगों का दिल से स्वागत है। बताइए, आज मैं आपकी क्या मदद करूँ?'
+        : "Haha, I don't have a religion — I'm Derma Dew, a friendly little digital droplet here to help everyone visiting Aastha Skin Centre! People of every background are warmly welcomed here. How can I help you today?",
+      followUps: [],
+    };
+  }
+
+  // Simple general knowledge fallback (e.g., "What is the capital of India?" when cloud AI is offline/quota-capped)
+  if (/\bcapital\s+of\s+india\b/i.test(normLower)) {
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      isCasual: true,
+      text: isHi ? 'भारत की राजधानी नई दिल्ली (New Delhi) है!' : 'The capital of India is New Delhi!',
+      followUps: [],
     };
   }
 
@@ -1530,15 +1559,268 @@ function handleStructuredIntent(intent, context, index, isHi = false) {
   }
 }
 
-const CLIENT_PII_RE = /\b(?:\+?91[\s\-]?)?[6-9]\d{9}\b|\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b|\b\d{4}[\s\-]?\d{4}[\s\-]?\d{4}\b/i;
+function handleUrgentOrOutOfScope(rawText, isHi) {
+  const low = String(rawText || '').toLowerCase();
+  if (!URGENT_OR_INJURY_RE.test(low)) return null;
+
+  const isEmergencyRedFlag = /\b(chest\s+pain|can'?t\s+breathe|trouble\s+breathing|shortness\s+of\s+breath|swollen\s+(lips|tongue|throat)|anaphylaxis|unconscious|fainted|seizure|heavy\s+bleeding|won'?t\s+stop\s+bleeding|suicid\w*|emergency|खून\s*बह\s*रहा|सांस\s*लेने\s*में\s*तकलीफ)\b/i.test(low);
+  const isLimbOrPhysicalInjury = /\b(hurt\s+(in\s+)?my\s+(leg|arm|hand|foot|knee|back|head|neck|ankle|shoulder)|injured|broke|fractur|sprain|twisted|deep\s+cut|severe\s+burn|dog\s+bite|snake\s+bite|पैर\s*में\s*चोट|चोट\s*लग\s*गई)\b/i.test(low);
+  const isBleedingMole = /\b(bleeding\s+mole|rapidly\s+(growing|changing)\s+(mole|spot))\b/i.test(low);
+
+  if (isEmergencyRedFlag) {
+    return {
+      mood: 'reassure',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? 'यह सुनकर चिंता हुई — कृपया देरी न करें। ऐसे लक्षणों के लिए तुरंत नज़दीकी अस्पताल या इमरजेंसी मेडिकल सेवा (108 / 112) से संपर्क करें। आपकी सुरक्षा सबसे पहले है।'
+        : "That sounds urgent — please don't wait for a routine clinic booking. Please seek immediate medical attention at the nearest hospital emergency department or call local emergency services (108 / 112) right away.",
+      guardrail: {
+        title: isHi ? 'तुरंत चिकित्सीय सहायता लें' : 'Seek immediate medical care',
+        body: isHi
+          ? 'डर्मा ड्यू आपातकालीन जांच नहीं कर सकता। कृपया नज़दीकी अस्पताल या 108 / 112 पर संपर्क करें।'
+          : 'Derma Dew cannot assess emergencies. Please go to the nearest emergency hospital or call 108 / 112 immediately.',
+        actions: [],
+      },
+      followUps: [],
+    };
+  }
+
+  if (isLimbOrPhysicalInjury) {
+    return {
+      mood: 'reassure',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? 'मुझे सुनकर दुख हुआ कि आपके पैर/शरीर में चोट लगी है — उम्मीद है दर्द ज़्यादा न हो। मैं त्वचा क्लिनिक का वेबसाइट सहायक हूँ, इसलिए चोट का आकलन नहीं कर सकता। यदि गिरने, मोच, सूजन, गहरे घाव या तेज़ दर्द की समस्या है, तो कृपया तुरंत जनरल फ़िज़ीशियन, ऑर्थोपेडिक डॉक्टर या नज़दीकी क्लिनिक को दिखाएँ। अगर यह केवल त्वचा की सतही खरोंच या रैश है और कोई आपात स्थिति नहीं है, तो मैं आपको हमारे त्वचा गाइड दिखा सकता हूँ।'
+        : "I'm sorry to hear you're hurt — I hope it isn't too painful. Because I'm a dermatology website assistant, I can't assess physical injuries. If you have swelling, a sprain, deep cut, trouble putting weight on your leg, or strong pain, please see a general physician, orthopaedic doctor, or urgent care clinic promptly. Is this an injury to the bone/muscle, or a minor surface skin graze or rash?",
+      guardrail: {
+        title: isHi ? 'पहले सही डॉक्टर को दिखाएँ' : 'Safety-first medical guidance',
+        body: isHi
+          ? 'चोट, मोच, सूजन या गहरे घाव के लिए जनरल डॉक्टर, ऑर्थोपेडिक विशेषज्ञ या इमरजेंसी केयर सही विकल्प है। त्वचा की सतही समस्या के लिए ही त्वचा विशेषज्ञ से मिलें।'
+          : 'For sprains, falls, deep cuts, or leg pain, a general physician, orthopaedic doctor, or urgent care clinic is the safest first step — rather than waiting for a routine dermatology visit.',
+        actions: [],
+      },
+      followUps: [
+        { label: "It's a surface skin rash or graze", query: 'I have a surface skin rash or irritation' },
+        { label: 'General skin concerns', intent: 'concerns' },
+      ],
+    };
+  }
+
+  if (isBleedingMole) {
+    return {
+      mood: 'reassure',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: isHi
+        ? 'किसी भी तेजी से बदलते या खून बहने वाले तिल/निशान की जल्द से जल्द त्वचा विशेषज्ञ द्वारा प्रत्यक्ष जांच कराना ज़रूरी है। कृपया आस्था रिसेप्शन पर कॉल करें ताकि वे जल्द परामर्श के बारे में मार्गदर्शन दे सकें।'
+        : "A mole or spot that is bleeding or changing rapidly should be examined promptly in person by a dermatologist. I can't assess spots online, so please call Aastha's reception directly for guidance on being seen promptly (or visit urgent care if there is heavy bleeding).",
+      guardrail: {
+        title: 'Prompt in-person examination recommended',
+        body: 'Changing or bleeding moles should be evaluated promptly by a qualified dermatologist rather than relying on online information.',
+        actions: [
+          { label: 'Call reception (70066 13362)', url: 'tel:+917006613362', primary: true },
+        ],
+      },
+      followUps: [{ label: 'Jammu clinic timings', intent: 'clinics' }],
+    };
+  }
+
+  return null;
+}
+
+function handleEmpatheticDermatologyConcern(rawText, index, isHi) {
+  const low = String(rawText || '').toLowerCase();
+
+  // Nervous about seeing a doctor / unsure what treatment they need
+  if (/\b(nervous|scared|anxious|afraid|shy|embarrassed)\s+(about\s+)?(going\s+to\s+a\s+doctor|seeing\s+a\s+doctor|visiting|dermatologist|clinic)\b/i.test(low)) {
+    return {
+      mood: 'reassure',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      suggestBooking: true,
+      text:
+        "It's completely normal to feel nervous before seeing a doctor — many patients feel the exact same way at first. At Aastha Skin Centre, Dr. Cheena Langer starts with a calm, unhurried conversation and examination, explains what she sees in plain language, and never rushes you into any procedure. Would you like to read about Dr. Langer first, or prepare a simple consultation request whenever you feel ready?",
+      cards: [
+        { badge: 'Doctor', title: 'Meet Dr. Cheena Langer', meta: 'MD Dermatology, Venereology & Leprology', url: '/dr-cheena-langer/' },
+      ],
+      followUps: [
+        { label: 'Prepare an appointment request', query: 'Prepare my appointment request' },
+        { label: 'Consultation fee & what to expect', intent: 'policy' },
+      ],
+    };
+  }
+
+  if (/\b(don'?t\s+know\s+what\s+treatment|not\s+sure\s+what\s+treatment|unsure\s+what\s+i\s+need|confused\s+about\s+treatment)\b/i.test(low)) {
+    return {
+      mood: 'reassure',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      suggestBooking: true,
+      text:
+        "You don't need to figure out the treatment name beforehand — that's what a dermatologist consultation is for! If you tell me in everyday words what you're noticing (like hair shedding, dark patches, pimples, or itching), I can share the clearest Aastha guides, or help you prepare an appointment request with Dr. Cheena Langer.",
+      cards: [
+        { badge: 'Directory', title: 'Browse by what you notice (8 concern areas)', meta: 'Plain-language guide to skin, hair & nail concerns', url: '/conditions/' },
+      ],
+      followUps: [
+        { label: 'Prepare an appointment request', query: 'Prepare my appointment request' },
+        { label: 'Consultation fee (₹500)', intent: 'policy' },
+      ],
+    };
+  }
+
+  // Strange mark / worried about a spot
+  if (/\b((strange|weird|new|unusual|dark|red)\s+(mark|spot|patch)|worried\s+about\s+(this|a|my)\s+(spot|mark|mole|patch|rash))\b/i.test(low)) {
+    const spotGuides = (index?.treatments || [])
+      .filter(t => /mole|pigmentation|vitiligo|fungal|eczema/i.test(`${t.slug} ${t.shortTitle}`))
+      .slice(0, 3)
+      .map(t => ({ badge: 'Guide', title: t.shortTitle, meta: cleanSummary(t.summary, t.group), url: t.url }));
+    return {
+      mood: 'reassure',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      suggestBooking: true,
+      text:
+        "It's completely understandable to feel concerned when you notice an unfamiliar mark or spot on your skin. I can't diagnose what it is, and having a dermatologist examine it in person is the safest way to get peace of mind. How long have you noticed it, and has it been itching or changing? If you'd like, I can help you prepare a consultation request with Dr. Cheena Langer.",
+      cards: spotGuides,
+      followUps: [
+        { label: 'Prepare an appointment request', query: 'Prepare my appointment request for Wart, mole or skin growth' },
+        { label: 'Jammu clinic timings', intent: 'clinics' },
+      ],
+    };
+  }
+
+  // Child's skin itching
+  if (/\b(child'?s?|kid'?s?|baby'?s?|son'?s?|daughter'?s?)\s+skin\b/i.test(low)) {
+    const childGuides = (index?.treatments || [])
+      .filter(t => /paediatric|eczema|allergy|fungal/i.test(`${t.slug} ${t.shortTitle}`))
+      .slice(0, 3)
+      .map(t => ({ badge: 'Guide', title: t.shortTitle, meta: cleanSummary(t.summary, t.group), url: t.url }));
+    return {
+      mood: 'reassure',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      suggestBooking: true,
+      text:
+        "It's always stressful when a child is uncomfortable with itchy skin. Children's skin can react to dryness, allergies, eczema, or mild infections — and an in-person assessment with Dr. Cheena Langer helps find gentle, age-appropriate care (if there is fever, spreading swelling, or breathing trouble, please see a paediatrician or urgent care right away). How long has the itching been bothering them?",
+      cards: childGuides,
+      followUps: [
+        { label: 'Prepare an appointment request', query: 'Prepare my appointment request for Allergy, eczema or itching' },
+        { label: 'Jammu clinic timings', intent: 'clinics' },
+      ],
+    };
+  }
+
+  // Hair keeps falling out
+  if (/\b(hair\s+keeps\s+falling|losing\s+a\s+lot\s+of\s+hair|hair\s+is\s+falling\s+out)\b/i.test(low)) {
+    const hairGuides = (index?.treatments || [])
+      .filter(t => /hair-fall|prp|alopecia/i.test(`${t.slug} ${t.shortTitle}`))
+      .slice(0, 3)
+      .map(t => ({ badge: 'Guide', title: t.shortTitle, meta: cleanSummary(t.summary, t.group), url: t.url }));
+    return {
+      mood: 'reassure',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      suggestBooking: true,
+      text:
+        "Persistent hair fall can feel really worrying, and you're definitely not alone. Shedding can have several everyday or medical triggers, which is why Dr. Cheena Langer checks scalp health and history carefully before suggesting a plan. Roughly how long have you noticed increased hair fall? You can read our published Hair Fall guide below, or I can prepare an appointment request for you.",
+      cards: hairGuides,
+      followUps: [
+        { label: 'Prepare an appointment request', query: 'Prepare my appointment request for Hair fall or scalp concern' },
+        { label: 'Consultation fee & follow-up', intent: 'policy' },
+      ],
+    };
+  }
+
+  return null;
+}
+
+function detectOperatorAction(rawText, index, isHi) {
+  const norm = normaliseMultilingualText(rawText).toLowerCase();
+
+  // Compare clinics side-by-side
+  if (/\b(compare\s+(both\s+)?(jammu\s+)?(clinics?|branches?)|difference\s+between\s+karan|karan\s+nagar\s+vs\s+paloura)\b/i.test(norm) && index?.clinics?.length) {
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: 'Here is a side-by-side comparison of both Aastha Skin Centre Jammu branches from our published clinic schedule (confirm same-day doctor availability with reception before travelling):',
+      clinics: index.clinics,
+      reception: index.reception,
+      followUps: [
+        { label: 'Prepare an appointment request', query: 'Prepare my appointment request' },
+        { label: 'Consultation fees & 10-day follow-up', intent: 'policy' },
+      ],
+    };
+  }
+
+  // Open clinic Google Maps directions
+  if (/\b(open|show|get)\s+(google\s+maps?\s+)?directions?\s+(to\s+|for\s+)?(paloura|palora|karan\s*nagar|amphalla|amphala)\b/i.test(norm)) {
+    const isPaloura = /paloura|palora/i.test(norm);
+    const branchKey = isPaloura ? 'paloura' : 'karan-nagar';
+    const label = isPaloura ? 'Paloura Chowk' : 'Karan Nagar / Amphalla';
+    const clinic = (index?.clinics || []).find(c => (isPaloura ? /paloura/i.test(c.slug || c.name) : /karan/i.test(c.slug || c.name)));
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: `Opening Google Maps directions to our ${label} clinic! If your browser blocked the new tab, use the direct Directions button below.`,
+      action: { type: 'openDirections', branch: branchKey },
+      clinics: clinic ? [clinic] : index?.clinics,
+      reception: index?.reception,
+    };
+  }
+
+  // Help with Clinical Folio / consultation reading checklist
+  if (/\b(clinical\s+folio|reading[\s-]point\s+checklist|consultation\s+checklist|folio\s+help|help\s+with\s+(the\s+)?checklist)\b/i.test(norm)) {
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: 'Each treatment guide includes a Clinical Folio where you can tick reading points and copy your own shortlist of consultation questions! If you are on a treatment guide, I can jump right to it now — otherwise pick any treatment guide to try it.',
+      action: { type: 'folioHelp' },
+      cards: [{ badge: 'Directory', title: 'Browse all 52 treatment guides', meta: 'Each guide includes a Clinical Folio checklist', url: '/treatments/' }],
+    };
+  }
+
+  // Copy an approved educational link
+  if (/\bcopy\s+(the\s+)?([a-z\s]+?)\s*(guide\s+|article\s+|page\s+)?link\b/i.test(norm)) {
+    const m = norm.match(/\bcopy\s+(the\s+)?([a-z\s]+?)\s*(guide\s+|article\s+|page\s+)?link\b/i);
+    const topic = (m?.[2] || '').trim();
+    const match = (index?.treatments || []).find(t => `${t.shortTitle} ${t.slug}`.toLowerCase().includes(topic)) ||
+      (index?.journal || []).find(j => j.title.toLowerCase().includes(topic));
+    if (match) {
+      return {
+        mood: 'celebrate',
+        lang: isHi ? 'hi-IN' : 'en-IN',
+        text: `Copied the verified Aastha link for “${match.shortTitle || match.title}” to your clipboard!`,
+        action: { type: 'copyLink', url: match.url },
+        cards: [{ badge: 'Copied link', title: match.shortTitle || match.title, meta: match.url, url: match.url }],
+      };
+    }
+  }
+
+  // Search for specific Skin Journal articles
+  if (/\b(search|find)\s+(skin\s+journal\s+)?articles?\s+(about|on|for)\s+(.+)/i.test(norm)) {
+    const term = norm.match(/\b(?:about|on|for)\s+(.+)/i)?.[1]?.trim() || '';
+    const hits = (index?.journal || []).filter(j => `${j.title} ${j.summary}`.toLowerCase().includes(term.toLowerCase())).slice(0, 4);
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      text: hits.length
+        ? `Here are Skin Journal articles matching “${term}”:`
+        : `I didn't find an exact Skin Journal title for “${term}”, so here's the full site search plus our Skin Journal directory:`,
+      cards: hits.length
+        ? hits.map(j => ({ badge: 'Journal', title: j.title, meta: j.summary, url: j.url }))
+        : [
+            { badge: 'Search', title: `Search Aastha for “${term}”`, meta: 'Open Wagtail search', url: `/search/?query=${encodeURIComponent(term)}` },
+            { badge: 'Journal', title: 'Open The Skin Journal', meta: 'Browse all 10 published articles', url: '/blog/' },
+          ],
+    };
+  }
+
+  return null;
+}
+
+const CLIENT_PII_RE = /\b(?:\+?91[\s\-]?)?[6-9]\d{9}\b|\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b|\b\d{4}[\s\-]?\d{4}[\s\-]?\d{4}\b|\b(my\s+name\s+is\s+[A-Za-z]|my\s+(phone|mobile|number|address|email)\s+is|mera\s+naam\s+[A-Za-z\u0900-\u097F])/i;
 
 /**
- * Multi-provider engine with Hosted Free Cloud AI (/ __derma-dew/chat/) + unconditional
- * local deterministic Wagtail CMS fallback.
+ * Multi-provider engine with Hosted Free Cloud AI (/ __derma-dew/chat/) +
+ * dedicated local deterministic booking state machine + unconditional Wagtail CMS fallback.
  *
- * - Never sends PII or sensitive clinical/diagnosis queries to any external AI provider.
- * - Keeps fast local commands (scroll, pause motion, text size, stop speaking, close, repeat) instant.
- * - Falls back seamlessly to DeterministicCmsProvider on missing credentials, quota exhaustion, or network errors.
+ * - Personal booking details & PII NEVER leave the device.
+ * - Acute injuries / urgent red flags receive calm local safety-first guidance (no false PII notice!).
+ * - Casual questions stay natural without forced medical CTAs.
  */
 export function createDewEngine({
   fetchIndex,
@@ -1551,6 +1833,9 @@ export function createDewEngine({
   let lastMeta = { provider: provider.name || 'deterministic', fallbackReason: '', externalTransmitted: false };
   const sessionId = `dew-${Math.random().toString(36).slice(2, 10)}`;
   const history = [];
+  const bookingMachine = createBookingStateMachine({
+    onAnalytics: (eventName, params) => trackDewEvent(eventName, params),
+  });
 
   async function ensureIndex() {
     if (cachedIndex) return cachedIndex;
@@ -1568,14 +1853,19 @@ export function createDewEngine({
 
   async function tryHostedCloudAI({ query, context, lang }) {
     if (!enableHosted || !chatUrl || !query) return null;
-    // Client-side PII & clinical privacy barrier: NEVER transmit identifiable or sensitive medical questions!
+    // 1. Client-side PII barrier (ONLY actual personal identifiers!)
     if (CLIENT_PII_RE.test(query)) {
       lastMeta = {
         provider: 'deterministic-cms-privacy-local',
         fallbackReason: 'pii_blocked_locally',
         externalTransmitted: false,
-        privacyNotice: 'For your privacy, I kept your personal contact details off external AI services. Please avoid sharing phone numbers or emails in chat.',
+        privacyNotice: 'For your privacy, I kept your personal contact details off external AI services. Please avoid sharing phone numbers or emails in open chat.',
       };
+      return null;
+    }
+    // 2. Urgent physical injury / clinical guardrail barrier (local safety-first, NO false PII notice!)
+    if (URGENT_OR_INJURY_RE.test(query)) {
+      lastMeta = { provider: 'deterministic-cms-safety-local', fallbackReason: 'urgent_or_out_of_scope_local', externalTransmitted: false, privacyNotice: '' };
       return null;
     }
     if (CLINICAL_GUARDRAIL_RE.test(query)) {
@@ -1625,19 +1915,42 @@ export function createDewEngine({
         externalTransmitted: true,
         usage: data.usage || null,
       };
+      const cards = Array.isArray(data.cards) ? data.cards : [];
+      const suggestBooking = Boolean(data.suggestBooking);
+      const followUps = [];
+      if (suggestBooking) {
+        const inferredConcern = extractConcern(query);
+        followUps.push({
+          label: 'Prepare appointment request',
+          query: inferredConcern ? `Prepare my appointment request for ${inferredConcern}` : 'Prepare my appointment request',
+        });
+        followUps.push({ label: 'Jammu clinic timings', intent: 'clinics' });
+      } else if (cards.length > 0) {
+        followUps.push({ label: 'Consultation fee (₹500)', intent: 'policy' });
+        followUps.push({ label: 'Prepare appointment request', query: 'Prepare my appointment request' });
+      }
+      // Strictly NO irrelevant medical CTAs on casual replies (e.g. "Merry Christmas", "Capital of India", "Are you a Muslim?")
+      if (bookingMachine.hasActiveDraft() && !followUps.some(f => /appointment/i.test(f.label))) {
+        followUps.push({ label: 'Resume appointment draft', query: 'Prepare that message for me' });
+      }
+
+      if (suggestBooking) {
+        trackDewEvent('dew_consultation_interest', {
+          page_family: context.pageFamily || 'home',
+          source: 'hosted_ai_empathy',
+        });
+      }
+
       return {
         mood: data.mood || 'happy',
         lang: data.lang || lang,
         text: data.reply,
-        cards: Array.isArray(data.cards) ? data.cards : [],
+        cards,
+        suggestBooking,
         action: data.action || null,
         provider: data.provider,
         model: data.model,
-        followUps: [
-          { label: 'Jammu clinics & hours', intent: 'clinics' },
-          { label: 'Consultation fees', intent: 'policy' },
-          { label: 'Browse skin concerns', intent: 'concerns' },
-        ],
+        followUps,
       };
     } catch {
       lastMeta = { provider: 'deterministic-cms', fallbackReason: 'network_or_timeout', externalTransmitted: false };
@@ -1652,20 +1965,67 @@ export function createDewEngine({
     getCachedIndex: () => cachedIndex,
     getLastMeta: () => ({ ...lastMeta }),
     getHistory: () => [...history],
+    getBookingSnapshot: () => bookingMachine.getSnapshot(),
+    hasActiveBookingDraft: () => bookingMachine.hasActiveDraft(),
+    updateBookingField: patch => bookingMachine.updateField(patch),
+    startBookingDraft: opts => bookingMachine.startFromContext(opts),
+    cancelBookingDraft: () => bookingMachine.cancel(),
     reset() {
       history.length = 0;
+      bookingMachine.cancel();
     },
 
-    async ask({ query = '', intent = '', label = '', context = {}, lang = 'en-IN', confidence = 1 }) {
+    async ask({ query = '', intent = '', label = '', context = {}, lang = 'en-IN', confidence = 1, fromVoice = false }) {
       const index = await ensureIndex();
       const userText = label || query;
       if (userText) {
         history.push({ role: 'user', text: userText });
       }
 
-      // Fast deterministic local path for structured chip intents, low-confidence speech,
-      // direct local UI commands (scroll/textSize/pause/close/stop), and repeat/recall.
       const trimmed = String(query || '').trim();
+      const isHi = lang === 'hi-IN' || /[\u0900-\u097F]/.test(trimmed);
+
+      // 0. Urgent physical injury / red-flag check FIRST (safety always precedes clinic conversion!)
+      if (trimmed && !intent) {
+        const urgentResp = handleUrgentOrOutOfScope(trimmed, isHi);
+        if (urgentResp) {
+          lastMeta = { provider: 'deterministic-cms-safety-local', fallbackReason: 'urgent_or_out_of_scope_local', externalTransmitted: false, privacyNotice: '' };
+          history.push({ role: 'dew', text: urgentResp.text });
+          return urgentResp;
+        }
+      }
+
+      // 1. Dedicated Deterministic Booking State Machine (STRICTLY LOCAL — personal booking data never leaves device!)
+      if (trimmed && !intent) {
+        const bookingResp = bookingMachine.handleUtterance(trimmed, {
+          lang,
+          inputMode: fromVoice ? 'voice' : 'chat',
+          fromVoice,
+        });
+        if (bookingResp) {
+          lastMeta = {
+            provider: 'deterministic-booking-state-machine',
+            fallbackReason: 'booking_local_only',
+            externalTransmitted: false,
+            privacyNotice: '',
+          };
+          history.push({ role: 'dew', text: bookingResp.text });
+          return bookingResp;
+        }
+      }
+
+      // 2. Allowlisted local website operator actions (compare clinics, directions, folio help, copy link, article search)
+      if (trimmed && !intent) {
+        const opResp = detectOperatorAction(trimmed, index, isHi);
+        if (opResp) {
+          lastMeta = { provider: 'deterministic-operator-action', fallbackReason: 'local_operator_action', externalTransmitted: false, privacyNotice: '' };
+          history.push({ role: 'dew', text: opResp.text });
+          return opResp;
+        }
+      }
+
+      // 3. Fast deterministic local path for structured chip intents, low-confidence speech,
+      // direct local UI commands (scroll/textSize/pause/close/stop), and repeat/recall.
       const normLower = normaliseMultilingualText(trimmed).toLowerCase();
       const isDirectLocalControl =
         !!intent ||
@@ -1680,20 +2040,37 @@ export function createDewEngine({
       }
 
       if (!response) {
-        response = await provider.respond({
-          query,
-          intent,
-          history,
-          context,
-          index,
-          lang,
-          confidence,
-        });
+        // Check empathetic vague dermatology expressions before generic search
+        const empathetic = !intent && trimmed ? handleEmpatheticDermatologyConcern(trimmed, index, isHi) : null;
+        if (empathetic) {
+          response = empathetic;
+          trackDewEvent('dew_consultation_interest', {
+            page_family: context.pageFamily || 'home',
+            source: 'local_empathy',
+          });
+        } else {
+          response = await provider.respond({
+            query,
+            intent,
+            history,
+            context,
+            index,
+            lang,
+            confidence,
+          });
+        }
         if (lastMeta.privacyNotice && !response.guardrail) {
           response = {
             ...response,
             mood: 'reassure',
             text: `${lastMeta.privacyNotice} ${response.text}`,
+          };
+        }
+        if (bookingMachine.hasActiveDraft() && !response.appointmentCard && !response.isCasual) {
+          const existingFups = Array.isArray(response.followUps) ? response.followUps : [];
+          response = {
+            ...response,
+            followUps: [{ label: 'Resume appointment draft', query: 'Prepare that message for me' }, ...existingFups].slice(0, 4),
           };
         }
       }

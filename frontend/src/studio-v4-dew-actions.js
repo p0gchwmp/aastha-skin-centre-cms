@@ -26,9 +26,31 @@ const TEXT_SCALES = [1, 1.12, 1.24];
 
 export function isSafeInternalPath(url, cmsIndex = null) {
   if (typeof url !== 'string') return false;
-  const clean = url.split('#')[0].split('?')[0];
-  if (!/^\/[a-z0-9\-\/]*$/i.test(clean)) return false;
-  if (ALLOWED_STATIC_PATHS.has(clean)) return true;
+  const trimmed = url.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) return false;
+  const withoutHash = trimmed.split('#')[0];
+  const [cleanPath, queryStr = ''] = withoutHash.split('?');
+  if (!/^\/[a-z0-9\-\/]*$/i.test(cleanPath)) return false;
+
+  // If query params exist, allow ONLY safe non-sensitive params on /book-appointment/ or /search/
+  if (queryStr) {
+    if (cleanPath === '/book-appointment/') {
+      const allowedParams = new Set(['clinic', 'date', 'time', 'concern']);
+      const params = new URLSearchParams(queryStr);
+      for (const k of params.keys()) {
+        if (!allowedParams.has(k)) return false;
+      }
+    } else if (cleanPath === '/search/') {
+      const params = new URLSearchParams(queryStr);
+      for (const k of params.keys()) {
+        if (k !== 'query' && k !== 'q') return false;
+      }
+    } else {
+      return false;
+    }
+  }
+
+  if (ALLOWED_STATIC_PATHS.has(cleanPath)) return true;
   if (!cmsIndex) return false;
   const pool = [
     ...(cmsIndex.treatments || []),
@@ -36,7 +58,7 @@ export function isSafeInternalPath(url, cmsIndex = null) {
     ...(cmsIndex.journal || []),
     ...(cmsIndex.clinics || []),
   ];
-  return pool.some(item => item && item.url === clean);
+  return pool.some(item => item && item.url === cleanPath);
 }
 
 /**
@@ -84,7 +106,8 @@ export function createDewActionExecutor({ root, voice, onClose, onTextScaleChang
       if (!action || !action.type) return { executed: false };
 
       switch (action.type) {
-        case 'navigate': {
+        case 'navigate':
+        case 'prefillBookingForm': {
           if (!isSafeInternalPath(action.url, cmsIndex)) {
             return { executed: false, reason: 'disallowed-path' };
           }
@@ -94,6 +117,56 @@ export function createDewActionExecutor({ root, voice, onClose, onTextScaleChang
             window.location.assign(action.url);
           }, action.delayMs || 650);
           return { executed: true, target: action.url };
+        }
+
+        case 'navigateSection': {
+          const anchor = String(action.anchor || '').replace(/^#/, '');
+          if (!/^[a-z0-9\-_]+$/i.test(anchor)) return { executed: false, reason: 'invalid-anchor' };
+          const targetEl = document.getElementById(anchor);
+          if (!targetEl) return { executed: false, reason: 'missing-section' };
+          setTimeout(() => {
+            onClose?.();
+            targetEl.scrollIntoView({ behavior: moving ? 'smooth' : 'auto', block: 'start' });
+          }, 260);
+          return { executed: true, anchor };
+        }
+
+        case 'folioHelp': {
+          const folioEl = document.querySelector('#guide-preparation, [data-v7-folio]');
+          if (!folioEl) return { executed: false, reason: 'no-folio-on-page' };
+          setTimeout(() => {
+            onClose?.();
+            folioEl.scrollIntoView({ behavior: moving ? 'smooth' : 'auto', block: 'start' });
+            const openBtn = folioEl.querySelector('[data-folio-open], [data-v7-open]');
+            if (openBtn && openBtn.getAttribute('aria-expanded') === 'false') {
+              openBtn.click();
+            }
+          }, 260);
+          return { executed: true };
+        }
+
+        case 'copyLink': {
+          if (!isSafeInternalPath(action.url, cmsIndex)) {
+            return { executed: false, reason: 'disallowed-copy-url' };
+          }
+          const fullUrl = new URL(action.url, window.location.origin).href;
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(fullUrl).catch(() => {});
+          }
+          return { executed: true, copiedUrl: fullUrl };
+        }
+
+        case 'openDirections': {
+          const branchSlug = String(action.branch || '').toLowerCase();
+          const clinic = (cmsIndex?.clinics || []).find(c =>
+            branchSlug.includes('paloura') ? /paloura/i.test(c.slug || c.name) : /karan/i.test(c.slug || c.name)
+          );
+          const mapsUrl = clinic?.mapsUrl || '';
+          if (!mapsUrl || !/^https:\/\/(?:maps\.app\.goo\.gl|maps\.google\.|www\.google\.[^/]+\/maps)/i.test(mapsUrl)) {
+            return { executed: false, reason: 'unverified-maps-url' };
+          }
+          const win = window.open(mapsUrl, '_blank', 'noopener,noreferrer');
+          return { executed: Boolean(win), blockedByPopup: !win, mapsUrl };
         }
 
         case 'scroll': {

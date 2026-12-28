@@ -1,0 +1,869 @@
+/**
+ * Derma Dew — Dedicated Deterministic Appointment State Machine (Phase 6.6)
+ *
+ * - Runs strictly locally in browser session memory; NEVER forwards personal booking
+ *   information (name, mobile, medical notes) to any hosted AI provider.
+ * - Reuses the canonical window.AasthaAppointmentCore validator & WhatsApp message
+ *   builder from appointment-form-controller.js (zero duplicate booking logic).
+ * - Parses relative dates & times in Asia/Kolkata (IST, UTC+05:30).
+ * - Validates requested times against verified Wagtail clinic & doctor schedules:
+ *     * Public clinic hours (both branches): 10:00 AM–8:00 PM
+ *     * Karan Nagar / Amphalla (Dr. Cheena Langer): 11:00 AM–3:00 PM
+ *     * Paloura Chowk (Dr. Cheena Langer): 6:00 PM–8:00 PM
+ * - Never invents live slots or claims an appointment is confirmed.
+ */
+
+import { normaliseMultilingualText } from './studio-v4-dew-nlp.js';
+
+export const CANONICAL_CONCERNS = [
+  'Acne or pimples',
+  'Acne scars',
+  'Pigmentation or melasma',
+  'Hair fall or scalp concern',
+  'Fungal infection',
+  'Allergy, eczema or itching',
+  'Psoriasis',
+  'Vitiligo',
+  'Nail concern',
+  'Wart, mole or skin growth',
+  'Laser hair reduction',
+  'Aesthetic consultation',
+  'Hair-transplant consultation',
+  'Follow-up consultation',
+  'Not sure — need a dermatologist assessment',
+  'Other',
+];
+
+export const CLINIC_SCHEDULES = {
+  'Karan Nagar': {
+    label: 'Karan Nagar',
+    clinicOpenMin: 10 * 60, // 10:00 AM
+    clinicCloseMin: 20 * 60, // 8:00 PM
+    doctorStartMin: 11 * 60, // 11:00 AM
+    doctorEndMin: 15 * 60, // 3:00 PM
+    doctorWindowLabel: '11:00 AM–3:00 PM',
+    clinicHoursLabel: '10:00 AM–8:00 PM',
+    suggestedTimes: ['11:30 AM', '12:30 PM', '2:00 PM'],
+  },
+  'Paloura Chowk': {
+    label: 'Paloura Chowk',
+    clinicOpenMin: 10 * 60,
+    clinicCloseMin: 20 * 60,
+    doctorStartMin: 18 * 60, // 6:00 PM
+    doctorEndMin: 20 * 60, // 8:00 PM
+    doctorWindowLabel: '6:00 PM–8:00 PM',
+    clinicHoursLabel: '10:00 AM–8:00 PM',
+    suggestedTimes: ['6:00 PM', '6:30 PM', '7:00 PM'],
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Asia/Kolkata (IST) Date & Time Helpers
+// ---------------------------------------------------------------------------
+
+export function getNowIST(nowDate = new Date()) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(nowDate);
+    const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+    const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    return {
+      year: Number(map.year),
+      month: Number(map.month),
+      day: Number(map.day),
+      weekday: weekdayNames.indexOf(map.weekday),
+      hour: Number(map.hour) % 24,
+      minute: Number(map.minute),
+      isoDate: `${map.year}-${map.month}-${map.day}`,
+    };
+  } catch (_) {
+    const utcMs = nowDate.getTime() + 330 * 60000;
+    const d = new Date(utcMs);
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    return {
+      year: y,
+      month: d.getUTCMonth() + 1,
+      day: d.getUTCDate(),
+      weekday: d.getUTCDay(),
+      hour: d.getUTCHours(),
+      minute: d.getUTCMinutes(),
+      isoDate: `${y}-${m}-${day}`,
+    };
+  }
+}
+
+export function addDaysToIST(baseIsoDate, deltaDays) {
+  const [y, m, d] = baseIsoDate.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+  const yy = dt.getUTCFullYear();
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getUTCDate()).padStart(2, '0');
+  return `${yy}-${mm}-${dd}`;
+}
+
+export function formatReadableDateIST(isoDate) {
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '';
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'UTC',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(dt);
+}
+
+export function formatMinutes12h(totalMins) {
+  if (typeof totalMins !== 'number' || Number.isNaN(totalMins)) return '';
+  const h24 = Math.floor(totalMins / 60) % 24;
+  const m = totalMins % 60;
+  const suffix = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h12}:${String(m).padStart(2, '0')} ${suffix}`;
+}
+
+const WEEKDAY_MAP = {
+  sunday: 0, sun: 0, ravivar: 0, itwar: 0,
+  monday: 1, mon: 1, somvar: 1,
+  tuesday: 2, tue: 2, tues: 2, mangalvar: 2,
+  wednesday: 3, wed: 3, budhvar: 3,
+  thursday: 4, thu: 4, thurs: 4, guruvar: 4,
+  friday: 5, fri: 5, shukravar: 5,
+  saturday: 6, sat: 6, shanivar: 6,
+};
+
+const MONTH_MAP = {
+  jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3,
+  apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7,
+  aug: 8, august: 8, sep: 9, sept: 9, september: 9,
+  oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12,
+};
+
+export function parseRelativeDateIST(text, nowDate = new Date()) {
+  const ist = getNowIST(nowDate);
+  const low = String(text || '').toLowerCase();
+
+  if (/\b(day\s+after\s+tomorrow|parso|परसों)\b/i.test(low)) {
+    return { isoDate: addDaysToIST(ist.isoDate, 2), label: 'day after tomorrow' };
+  }
+  if (/\b(tomorrow|tmrw|tmr|kal|कल)\b/i.test(low)) {
+    return { isoDate: addDaysToIST(ist.isoDate, 1), label: 'tomorrow' };
+  }
+  if (/\b(today|tonight|this\s+evening|this\s+afternoon|this\s+morning|aaj|आज)\b/i.test(low)) {
+    return { isoDate: ist.isoDate, label: 'today' };
+  }
+
+  // ISO YYYY-MM-DD
+  const isoMatch = low.match(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/);
+  if (isoMatch) {
+    const iso = `${isoMatch[1]}-${String(isoMatch[2]).padStart(2, '0')}-${String(isoMatch[3]).padStart(2, '0')}`;
+    return { isoDate: iso, label: iso };
+  }
+
+  // DD/MM/YYYY or DD-MM-YYYY
+  const dmyMatch = low.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
+  if (dmyMatch) {
+    const iso = `${dmyMatch[3]}-${String(dmyMatch[2]).padStart(2, '0')}-${String(dmyMatch[1]).padStart(2, '0')}`;
+    return { isoDate: iso, label: iso };
+  }
+
+  // "29 Dec" / "Dec 29" / "29th December"
+  const dmText = low.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/i);
+  const mdText = low.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?\b/i);
+  if (dmText || mdText) {
+    const day = Number(dmText ? dmText[1] : mdText[2]);
+    const monKey = (dmText ? dmText[2] : mdText[1]).toLowerCase();
+    const month = MONTH_MAP[monKey];
+    if (month && day >= 1 && day <= 31) {
+      let year = ist.year;
+      let candidate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      if (candidate < ist.isoDate) {
+        year += 1;
+        candidate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      }
+      return { isoDate: candidate, label: formatReadableDateIST(candidate) };
+    }
+  }
+
+  // "next Sunday", "this Friday", "on Monday"
+  const wdMatch = low.match(/\b(next|this|coming|on)?\s*(sunday|sun|monday|mon|tuesday|tues?|wednesday|wed|thursday|thurs?|friday|fri|saturday|sat|ravivar|somvar|mangalvar|budhvar|guruvar|shukravar|shanivar)\b/i);
+  if (wdMatch) {
+    const modifier = (wdMatch[1] || '').toLowerCase();
+    const targetDay = WEEKDAY_MAP[wdMatch[2].toLowerCase()];
+    if (typeof targetDay === 'number') {
+      let diff = (targetDay - ist.weekday + 7) % 7;
+      if (diff === 0) diff = 7;
+      if (modifier === 'next' && diff <= 2) diff += 7;
+      return { isoDate: addDaysToIST(ist.isoDate, diff), label: `${modifier ? modifier + ' ' : ''}${wdMatch[2]}` };
+    }
+  }
+
+  return null;
+}
+
+export function parseTimeExpression(text) {
+  const low = String(text || '').toLowerCase();
+
+  // Explicit 12h time like "7 AM", "7:30 pm", "6pm", "11:15 a.m."
+  const m12 = low.match(/\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*(a\.?\s*m\.?|p\.?\s*m\.?)\b/i);
+  if (m12) {
+    let h = Number(m12[1]);
+    const min = Number(m12[2] || 0);
+    const isPm = m12[3].toLowerCase().startsWith('p');
+    if (isPm && h !== 12) h += 12;
+    if (!isPm && h === 12) h = 0;
+    const total = h * 60 + min;
+    return { minutes: total, display: formatMinutes12h(total), bucket: total < 12 * 60 ? 'Morning' : total < 17 * 60 ? 'Afternoon' : 'Evening' };
+  }
+
+  // Explicit 24h time like "18:30" or "07:00"
+  const m24 = low.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+  if (m24) {
+    const h = Number(m24[1]);
+    const min = Number(m24[2]);
+    const total = h * 60 + min;
+    return { minutes: total, display: formatMinutes12h(total), bucket: total < 12 * 60 ? 'Morning' : total < 17 * 60 ? 'Afternoon' : 'Evening' };
+  }
+
+  // Hindi/Hinglish "7 baje subah / shaam"
+  const hindiTime = low.match(/\b(1[0-2]|0?[1-9])\s*(?:baje|बजे)\s*(subah|morning|dopahar|afternoon|shaam|sham|evening|raat|night)?/i);
+  if (hindiTime) {
+    let h = Number(hindiTime[1]);
+    const part = (hindiTime[2] || '').toLowerCase();
+    if (/shaam|sham|evening|raat|night/.test(part) && h < 12) h += 12;
+    else if (/dopahar|afternoon/.test(part) && h < 7) h += 12;
+    const total = h * 60;
+    return { minutes: total, display: formatMinutes12h(total), bucket: total < 12 * 60 ? 'Morning' : total < 17 * 60 ? 'Afternoon' : 'Evening' };
+  }
+
+  // Broad periods
+  if (/\b(this\s+)?evening\b|\bshaam\b|\bsham\b|शाम/i.test(low)) {
+    return { minutes: 18 * 60 + 30, display: 'Evening (6:00 PM–8:00 PM)', bucket: 'Evening', isBroad: true };
+  }
+  if (/\b(this\s+)?afternoon\b|\bdopahar\b|दोपहर/i.test(low)) {
+    return { minutes: 13 * 60, display: 'Afternoon (12:00 PM–3:00 PM)', bucket: 'Afternoon', isBroad: true };
+  }
+  if (/\b(this\s+)?morning\b|\bsubah\b|सुबह/i.test(low)) {
+    return { minutes: 11 * 60 + 30, display: 'Morning (11:00 AM–12:00 PM)', bucket: 'Morning', isBroad: true };
+  }
+  if (/\bany\s+(available\s+)?time\b/i.test(low)) {
+    return { minutes: null, display: 'Any available time', bucket: 'Any available time', isBroad: true };
+  }
+  return null;
+}
+
+export function extractBranch(text) {
+  const low = normaliseMultilingualText(text).toLowerCase();
+  if (/\b(paloura|palora|top\s+paloura)\b/i.test(low)) return 'Paloura Chowk';
+  if (/\b(karan\s*nagar|amphalla|amphala)\b/i.test(low)) return 'Karan Nagar';
+  if (/\b(either\s+branch|no\s+preference|any\s+branch|whichever)\b/i.test(low)) return 'No preference';
+  return '';
+}
+
+export function extractConcern(text) {
+  const low = normaliseMultilingualText(text).toLowerCase();
+  const rules = [
+    [/\bacne\s+scar|scar|gaddhe|pits\b/i, 'Acne scars'],
+    [/\bacne|pimple|muhase|breakout\b/i, 'Acne or pimples'],
+    [/\bmelasma|melazma|pigment|jhaiya|dark\s+spots|freckles\b/i, 'Pigmentation or melasma'],
+    [/\bhair\s*transplant|ganjapan\b/i, 'Hair-transplant consultation'],
+    [/\bhair\s*fall|hairfall|baal|scalp|dandruff|alopecia|thinning\b/i, 'Hair fall or scalp concern'],
+    [/\bfungal|ringworm|daad\b/i, 'Fungal infection'],
+    [/\beczema|allergy|itch|khujli|rash|hives|urticaria\b/i, 'Allergy, eczema or itching'],
+    [/\bpsoriasis\b/i, 'Psoriasis'],
+    [/\bvitiligo|safed\s+daag\b/i, 'Vitiligo'],
+    [/\bnail|toenail\b/i, 'Nail concern'],
+    [/\bwart|mole|skin\s+tag|spot\s+on|mark\s+on|growth|massa\b/i, 'Wart, mole or skin growth'],
+    [/\blaser\s*hair|unwanted\s*hair\b/i, 'Laser hair reduction'],
+    [/\bhydrafacial|botox|filler|hifu|peel|anti[\s-]?age|glow|aesthetic\b/i, 'Aesthetic consultation'],
+    [/\bfollow[\s-]?up\b/i, 'Follow-up consultation'],
+    [/\bnot\s+sure|don'?t\s+know\s+what\s+treatment|general\s+check\b/i, 'Not sure — need a dermatologist assessment'],
+  ];
+  for (const [re, label] of rules) {
+    if (re.test(low)) return label;
+  }
+  return '';
+}
+
+export function extractPersonalFieldsFromBookingReply(text) {
+  const result = {};
+  const raw = String(text || '').trim();
+  const phoneMatch = raw.match(/(?:\+?91[\s\-]?)?([6-9]\d{9})\b/);
+  if (phoneMatch) result.mobile = phoneMatch[1];
+
+  const nameMatch = raw.match(/(?:my\s+name\s+is|name\s*[:\-]\s*|i'?m\s+|i\s+am\s+|mera\s+naam\s+)([A-Za-z][A-Za-z\s.'-]{1,36})/i);
+  if (nameMatch) {
+    const candidate = nameMatch[1]
+      .replace(/\b(and|my|phone|mobile|number|is|at|for|in|tomorrow|today|paloura|karan|hurt|worried|nervous|looking|calling|booking|requesting)\b.*$/i, '')
+      .trim();
+    if (candidate.length >= 2 && !/\d/.test(candidate)) {
+      result.name = candidate;
+    }
+  } else if (phoneMatch) {
+    // Handles compact replies like "Aarav Sharma, 9876543210"
+    const before = raw.slice(0, phoneMatch.index).replace(/[,;\-:|]+$/g, '').trim();
+    if (/^[A-Za-z]+(?:\s+[A-Za-z.'-]+){0,3}$/.test(before) && before.length >= 2 && !/^(call|phone|mobile|number|my|book|hi|hello|please)$/i.test(before)) {
+      result.name = before;
+    }
+  }
+  return result;
+}
+
+// ---------------------------------------------------------------------------
+// Schedule Validation Against Verified Wagtail Clinic & Doctor Timings
+// ---------------------------------------------------------------------------
+
+export function validateSchedule(branch, parsedTime) {
+  if (!parsedTime || parsedTime.minutes == null) {
+    return { status: 'ok', message: '', suggestedBranch: '', suggestedOptions: [] };
+  }
+  const mins = parsedTime.minutes;
+  const timeLabel = parsedTime.display;
+
+  // Outside overall clinic hours (10:00 AM–8:00 PM)
+  if (mins < 10 * 60 || mins > 20 * 60) {
+    return {
+      status: 'outside_clinic_hours',
+      timeLabel,
+      message:
+        `${timeLabel} is outside Aastha's published clinic hours (10:00 AM–8:00 PM). ` +
+        `Dr. Cheena Langer's published consultation slots are 11:00 AM–3:00 PM at Karan Nagar / Amphalla and 6:00 PM–8:00 PM at Paloura Chowk. ` +
+        `Note that published hours do not confirm live availability — reception confirms every slot.`,
+      suggestedOptions: [
+        { label: 'Karan Nagar · 11:30 AM', branch: 'Karan Nagar', time: '11:30 AM' },
+        { label: 'Karan Nagar · 2:00 PM', branch: 'Karan Nagar', time: '2:00 PM' },
+        { label: 'Paloura Chowk · 6:30 PM', branch: 'Paloura Chowk', time: '6:30 PM' },
+        { label: 'Paloura Chowk · 7:00 PM', branch: 'Paloura Chowk', time: '7:00 PM' },
+      ],
+    };
+  }
+
+  const inKaranDoctor = mins >= 11 * 60 && mins <= 15 * 60;
+  const inPalouraDoctor = mins >= 18 * 60 && mins <= 20 * 60;
+
+  if (branch === 'Karan Nagar' && !inKaranDoctor) {
+    return {
+      status: 'outside_branch_doctor_hours',
+      timeLabel,
+      suggestedBranch: inPalouraDoctor ? 'Paloura Chowk' : '',
+      message: inPalouraDoctor
+        ? `${timeLabel} is outside Dr. Cheena Langer's published Karan Nagar slot (11:00 AM–3:00 PM), though she consults at Paloura Chowk from 6:00 PM–8:00 PM. Would you like to switch to Paloura Chowk at ${timeLabel}, or choose a Karan Nagar time between 11:00 AM and 3:00 PM?`
+        : `${timeLabel} is outside Dr. Cheena Langer's published Karan Nagar consultation window (11:00 AM–3:00 PM). Please pick a time between 11:00 AM–3:00 PM for Karan Nagar, or 6:00 PM–8:00 PM for Paloura Chowk.`,
+      suggestedOptions: [
+        ...(inPalouraDoctor ? [{ label: `Switch to Paloura · ${timeLabel}`, branch: 'Paloura Chowk', time: timeLabel }] : []),
+        { label: 'Karan Nagar · 11:30 AM', branch: 'Karan Nagar', time: '11:30 AM' },
+        { label: 'Karan Nagar · 2:00 PM', branch: 'Karan Nagar', time: '2:00 PM' },
+      ],
+    };
+  }
+
+  if (branch === 'Paloura Chowk' && !inPalouraDoctor) {
+    return {
+      status: 'outside_branch_doctor_hours',
+      timeLabel,
+      suggestedBranch: inKaranDoctor ? 'Karan Nagar' : '',
+      message: inKaranDoctor
+        ? `${timeLabel} is outside Dr. Cheena Langer's published Paloura Chowk slot (6:00 PM–8:00 PM), though she consults at Karan Nagar / Amphalla from 11:00 AM–3:00 PM. Would you like to switch to Karan Nagar at ${timeLabel}, or pick a Paloura evening time between 6:00 PM and 8:00 PM?`
+        : `${timeLabel} is outside Dr. Cheena Langer's published Paloura Chowk consultation window (6:00 PM–8:00 PM). Please pick an evening time (6:00 PM–8:00 PM) for Paloura, or 11:00 AM–3:00 PM for Karan Nagar.`,
+      suggestedOptions: [
+        ...(inKaranDoctor ? [{ label: `Switch to Karan Nagar · ${timeLabel}`, branch: 'Karan Nagar', time: timeLabel }] : []),
+        { label: 'Paloura Chowk · 6:00 PM', branch: 'Paloura Chowk', time: '6:00 PM' },
+        { label: 'Paloura Chowk · 7:00 PM', branch: 'Paloura Chowk', time: '7:00 PM' },
+      ],
+    };
+  }
+
+  // No branch yet, but time is inside one doctor's window or in the 3 PM–6 PM gap
+  if (!inKaranDoctor && !inPalouraDoctor) {
+    return {
+      status: 'outside_doctor_hours',
+      timeLabel,
+      message:
+        `Both clinics are open from 10:00 AM–8:00 PM, but ${timeLabel} falls outside Dr. Cheena Langer's published consultation windows ` +
+        `(Karan Nagar: 11:00 AM–3:00 PM; Paloura Chowk: 6:00 PM–8:00 PM). Would you like to choose one of those windows?`,
+      suggestedOptions: [
+        { label: 'Karan Nagar · 2:00 PM', branch: 'Karan Nagar', time: '2:00 PM' },
+        { label: 'Paloura Chowk · 6:00 PM', branch: 'Paloura Chowk', time: '6:00 PM' },
+        { label: 'Paloura Chowk · 7:00 PM', branch: 'Paloura Chowk', time: '7:00 PM' },
+      ],
+    };
+  }
+
+  return {
+    status: 'ok',
+    timeLabel,
+    inferredBranch: !branch ? (inPalouraDoctor ? 'Paloura Chowk' : 'Karan Nagar') : '',
+    message: '',
+    suggestedOptions: [],
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Shared Core Bridge (reuses window.AasthaAppointmentCore)
+// ---------------------------------------------------------------------------
+
+export function getSharedAppointmentCore() {
+  if (typeof window !== 'undefined' && window.AasthaAppointmentCore) {
+    return window.AasthaAppointmentCore;
+  }
+  // Identical fallback if script order differs in a test harness
+  return {
+    getTodayIST: () => getNowIST().isoDate,
+    validateDraft: (draft = {}) => {
+      const errors = {};
+      const name = String(draft.name || '').trim();
+      const mobile = String(draft.mobile || '').replace(/\D/g, '').slice(0, 10);
+      const clinic = String(draft.clinic || '').trim();
+      if (!name || name.length < 2) errors.name = 'Please enter your full name.';
+      if (!/^\d{10}$/.test(mobile)) errors.mobile = 'Enter a valid 10-digit mobile number.';
+      if (!clinic) errors.clinic = 'Please select a preferred clinic branch.';
+      if (draft.requireConsent && !draft.consent) errors.consent = 'Please confirm consent.';
+      return {
+        valid: Object.keys(errors).length === 0,
+        errors,
+        normalised: {
+          name,
+          mobile,
+          clinic: clinic || 'No preference',
+          concern: String(draft.concern || '').trim() || 'Not sure — need a dermatologist assessment',
+          date: String(draft.date || '').trim(),
+          time: String(draft.time || '').trim() || 'Any available time',
+          message: String(draft.message || '').trim(),
+          consent: Boolean(draft.consent),
+        },
+      };
+    },
+    buildMessageLines: (draft = {}) => [
+      'Appointment request — Aastha Skin Centre',
+      `Name: ${draft.name || ''}`,
+      `Mobile: ${draft.mobile || ''}`,
+      `Clinic: ${draft.clinic || 'No preference'}`,
+      draft.concern ? `Concern: ${draft.concern}` : '',
+      draft.date ? `Preferred date: ${draft.date}` : '',
+      `Preferred time: ${draft.time || 'Any available time'}`,
+      '',
+      'Submitting this form requests an appointment. It is confirmed only after the clinic contacts you.',
+    ].filter(Boolean),
+    buildWhatsAppUrl: (draft = {}) => {
+      const lines = [
+        'Appointment request — Aastha Skin Centre',
+        `Name: ${draft.name || ''}`,
+        `Mobile: ${draft.mobile || ''}`,
+        `Clinic: ${draft.clinic || 'No preference'}`,
+        draft.concern ? `Concern: ${draft.concern}` : '',
+        draft.date ? `Preferred date: ${draft.date}` : '',
+        `Preferred time: ${draft.time || 'Any available time'}`,
+        '',
+        'Submitting this form requests an appointment. It is confirmed only after the clinic contacts you.',
+      ].filter(Boolean);
+      return `https://wa.me/917006613362?text=${encodeURIComponent(lines.join('\n'))}`;
+    },
+    openWhatsAppRequest: (draft = {}) => {
+      const lines = [
+        'Appointment request — Aastha Skin Centre',
+        `Name: ${draft.name || ''}`,
+        `Mobile: ${draft.mobile || ''}`,
+        `Clinic: ${draft.clinic || 'No preference'}`,
+        draft.concern ? `Concern: ${draft.concern}` : '',
+        draft.date ? `Preferred date: ${draft.date}` : '',
+        `Preferred time: ${draft.time || 'Any available time'}`,
+        '',
+        'Submitting this form requests an appointment. It is confirmed only after the clinic contacts you.',
+      ].filter(Boolean);
+      const url = `https://wa.me/917006613362?text=${encodeURIComponent(lines.join('\n'))}`;
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
+      return { opened: Boolean(win), blockedByPopup: !win, url, lines };
+    },
+  };
+}
+
+export function buildPrefilledBookingPageUrl(draft = {}) {
+  const params = new URLSearchParams();
+  // STRICT PRIVACY: ONLY non-sensitive fields in URL query string (NEVER name, phone, or notes!)
+  if (draft.clinic) params.set('clinic', draft.clinic);
+  if (draft.date && /^\d{4}-\d{2}-\d{2}$/.test(draft.date)) params.set('date', draft.date);
+  if (draft.time) {
+    const low = draft.time.toLowerCase();
+    if (/morning|1[01]:|10\s*am|11\s*am/.test(low)) params.set('time', 'Morning');
+    else if (/afternoon|12:|1:|2:|3:|12\s*pm|1\s*pm|2\s*pm/.test(low)) params.set('time', 'Afternoon');
+    else if (/evening|6:|7:|8:|6\s*pm|7\s*pm/.test(low)) params.set('time', 'Evening');
+    else params.set('time', 'Any available time');
+  }
+  if (draft.concern && CANONICAL_CONCERNS.includes(draft.concern)) {
+    params.set('concern', draft.concern);
+  }
+  const qs = params.toString();
+  return qs ? `/book-appointment/?${qs}` : '/book-appointment/';
+}
+
+// ---------------------------------------------------------------------------
+// Deterministic Booking State Machine
+// ---------------------------------------------------------------------------
+
+const BOOKING_START_RE =
+  /\b(book\s+(me\s+)?(an?\s+)?(appointment|consultation|visit|slot)|schedule\s+(an?\s+)?(appointment|consultation|visit)|make\s+(an?\s+)?appointment|request\s+(an?\s+)?(appointment|consultation)|prepare\s+(my\s+|the\s+|that\s+)?(appointment\s+)?(message|request)|appointment\s+(tomorrow|today|next|for\s+me|in\s+paloura|at\s+karan|at\s+\d)|set\s+up\s+(an?\s+)?appointment|अपॉइंटमेंट\s*(बुक|लेना|बनाओ|तैयार))\b/i;
+
+const PREPARE_CONTINUE_RE =
+  /\b(prepare\s+(that|the|my|this)?\s*(appointment\s+)?(message|request|draft)(\s+for\s+me)?|continue\s+(my\s+|the\s+)?(booking|appointment|request|draft)|resume\s+(my\s+|the\s+)?(booking|appointment|draft)|draft\s+(that|the|my)\s*(message|request)|write\s+(that|the|my)\s*(whatsapp\s+)?message)\b/i;
+
+const EDIT_BOOKING_RE =
+  /\b(make\s+it\s+\d|change\s+(the\s+)?(branch|clinic|date|time|slot|concern)|switch\s+(to\s+)?(paloura|karan\s*nagar)|instead\b|move\s+it\s+to|update\s+(my\s+)?(appointment|request|booking|time|date|branch))\b/i;
+
+const READ_BOOKING_RE =
+  /\b(read\s+(my\s+|the\s+)?(appointment|booking)\s*(request|summary|message|details)?(\s+aloud)?|what'?s\s+in\s+my\s+(appointment|request|draft))\b/i;
+
+const CANCEL_BOOKING_RE =
+  /\b(cancel\s+(my\s+|the\s+)?(appointment|booking|request|draft)|start\s+over\s+(booking|appointment)|never\s*mind|discard\s+(the\s+)?(request|draft)|stop\s+booking)\b/i;
+
+const SEND_WHATSAPP_RE =
+  /\b(send\s+(it|the\s+message|my\s+request)(\s+for\s+me)?(\s+on\s+whatsapp)?|open\s+whatsapp(\s+now)?|continue\s+to\s+whatsapp|confirm\s+and\s+open\s+whatsapp|yes[,\s]+(send|open)\s+(it|whatsapp))\b/i;
+
+export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
+  let state = 'idle'; // 'idle' | 'collecting' | 'review'
+  let draft = createEmptyDraft();
+  let lastScheduleCheck = { status: 'ok', message: '', suggestedOptions: [] };
+  let wasStartedTracked = false;
+  let wasCompletedTracked = false;
+
+  function createEmptyDraft() {
+    return {
+      name: '',
+      mobile: '',
+      clinic: '',
+      date: '',
+      time: '',
+      timeMinutes: null,
+      concern: '',
+      message: '',
+      consent: false,
+    };
+  }
+
+  function hasActiveDraft() {
+    return state !== 'idle';
+  }
+
+  function getSnapshot() {
+    const core = getSharedAppointmentCore();
+    const check = core.validateDraft({ ...draft, requireConsent: false });
+    const scheduleOk = lastScheduleCheck.status === 'ok';
+    const readyForWhatsApp = check.valid && scheduleOk;
+    return {
+      state,
+      draft: { ...draft },
+      readableDate: formatReadableDateIST(draft.date),
+      scheduleCheck: { ...lastScheduleCheck },
+      validation: check,
+      readyForWhatsApp,
+      previewLines: core.buildMessageLines(draft),
+      whatsappUrl: readyForWhatsApp ? core.buildWhatsAppUrl({ ...draft, consent: true }) : '',
+      prefilledFormUrl: buildPrefilledBookingPageUrl(draft),
+    };
+  }
+
+  function updateField(patch = {}) {
+    const prevReady = getSnapshot().readyForWhatsApp;
+    Object.assign(draft, patch);
+    if (patch.time !== undefined) {
+      const parsed = parseTimeExpression(patch.time);
+      draft.timeMinutes = parsed ? parsed.minutes : null;
+      lastScheduleCheck = validateSchedule(draft.clinic, parsed);
+    } else if (patch.clinic !== undefined && draft.time) {
+      const parsed = parseTimeExpression(draft.time);
+      lastScheduleCheck = validateSchedule(draft.clinic, parsed);
+    }
+    if (state === 'idle' && (draft.clinic || draft.date || draft.time || draft.name || draft.mobile)) {
+      state = 'collecting';
+    }
+    const snap = getSnapshot();
+    if (snap.readyForWhatsApp) {
+      state = 'review';
+      if (!prevReady && !wasCompletedTracked) {
+        wasCompletedTracked = true;
+        onAnalytics('dew_appointment_draft_completed', {
+          clinic_branch: draft.clinic,
+          has_preferred_date: Boolean(draft.date),
+          has_preferred_time: Boolean(draft.time && draft.time !== 'Any available time'),
+        });
+      }
+    }
+    return snap;
+  }
+
+  function cancel() {
+    state = 'idle';
+    draft = createEmptyDraft();
+    lastScheduleCheck = { status: 'ok', message: '', suggestedOptions: [] };
+    wasStartedTracked = false;
+    wasCompletedTracked = false;
+  }
+
+  function startFromContext({ concern = '', clinic = '', inputMode = 'chat' } = {}) {
+    if (state === 'idle') {
+      state = 'collecting';
+      if (concern && !draft.concern) draft.concern = concern;
+      if (clinic && !draft.clinic) draft.clinic = clinic;
+      if (!wasStartedTracked) {
+        wasStartedTracked = true;
+        onAnalytics('dew_appointment_draft_started', {
+          clinic_branch: draft.clinic || 'not_selected',
+          input_mode: inputMode,
+        });
+      }
+    }
+    return getSnapshot();
+  }
+
+  function buildMissingSummary() {
+    const missing = [];
+    if (!draft.clinic) missing.push('preferred Jammu branch (Karan Nagar or Paloura Chowk)');
+    if (lastScheduleCheck.status !== 'ok') missing.push('a time within published consultation hours');
+    else if (!draft.time) missing.push('preferred timing');
+    if (!draft.name) missing.push('your full name');
+    if (!/^\d{10}$/.test(String(draft.mobile || '').replace(/\D/g, ''))) missing.push('your 10-digit mobile number');
+    return missing;
+  }
+
+  /**
+   * Processes a user utterance against the deterministic local booking state machine.
+   * Returns a full Derma Dew response object if handled by the booking workflow,
+   * OR returns `null` if the visitor asked an unrelated question (preserving the draft!).
+   */
+  function handleUtterance(rawText, { lang = 'en-IN', inputMode = 'chat', fromVoice = false, nowDate = new Date() } = {}) {
+    const text = String(rawText || '').trim();
+    if (!text) return null;
+    const isHi = lang === 'hi-IN' || /[\u0900-\u097F]/.test(text);
+
+    // 1. Cancel active request
+    if (hasActiveDraft() && CANCEL_BOOKING_RE.test(text)) {
+      cancel();
+      return {
+        mood: 'acknowledge',
+        lang: isHi ? 'hi-IN' : 'en-IN',
+        localBookingOnly: true,
+        text: isHi
+          ? 'ठीक है, मैंने आपका अपॉइंटमेंट अनुरोध ड्राफ्ट रद्द कर दिया है। अगर बाद में फिर से तैयार करना हो तो बस बताइए!'
+          : "No problem — I've cancelled your appointment request draft. Just let me know whenever you'd like to prepare one again!",
+        followUps: [
+          { label: 'Jammu clinic timings', intent: 'clinics' },
+          { label: 'Browse skin concerns', intent: 'concerns' },
+        ],
+      };
+    }
+
+    // 2. Read current appointment request aloud
+    if (hasActiveDraft() && READ_BOOKING_RE.test(text)) {
+      const snap = getSnapshot();
+      const d = snap.draft;
+      const summary = [
+        `Here is your current appointment request draft for Aastha Skin Centre (not yet confirmed):`,
+        d.name ? `Name: ${d.name}.` : 'Name: not entered yet.',
+        d.mobile ? `Mobile: ${d.mobile}.` : 'Mobile number: not entered yet.',
+        d.clinic ? `Clinic branch: ${d.clinic}.` : 'Clinic branch: not chosen yet.',
+        d.date ? `Preferred date: ${formatReadableDateIST(d.date)}.` : 'Preferred date: not chosen yet.',
+        d.time ? `Preferred time: ${d.time}.` : 'Preferred time: any available time.',
+        d.concern ? `Reason: ${d.concern}.` : '',
+        'Reception confirms every appointment after you send the message in WhatsApp.',
+      ].filter(Boolean).join(' ');
+      return {
+        mood: 'acknowledge',
+        lang: 'en-IN',
+        localBookingOnly: true,
+        speakAgain: true,
+        text: summary,
+        appointmentCard: snap,
+      };
+    }
+
+    // 3. Explicit WhatsApp handoff ("Send it for me" / "Continue to WhatsApp")
+    if (hasActiveDraft() && SEND_WHATSAPP_RE.test(text)) {
+      const snap = getSnapshot();
+      if (!snap.readyForWhatsApp) {
+        const missing = buildMissingSummary();
+        return {
+          mood: 'curious',
+          lang: isHi ? 'hi-IN' : 'en-IN',
+          localBookingOnly: true,
+          text:
+            `Before opening WhatsApp, we just need ${missing.join(' and ')}. ` +
+            `You can fill or edit them directly in the card below — everything stays private on your device and is never sent to cloud AI.`,
+          appointmentCard: { ...snap, editing: true },
+        };
+      }
+      return {
+        mood: 'celebrate',
+        lang: isHi ? 'hi-IN' : 'en-IN',
+        localBookingOnly: true,
+        text:
+          "Your appointment request message is ready! Please tap “Continue to WhatsApp” below to open Aastha's official WhatsApp chat, review the prefilled message, and tap Send in WhatsApp. Opening WhatsApp does not automatically send the message — reception will confirm your branch, date, and time once you send it.",
+        appointmentCard: { ...snap, highlightWhatsApp: true, attemptOpenWhatsApp: !fromVoice },
+      };
+    }
+
+    // 4. Detect whether this message starts, continues, or edits a booking draft
+    const isStart = BOOKING_START_RE.test(text);
+    const isPrepareContinue = PREPARE_CONTINUE_RE.test(text);
+    const isEdit = hasActiveDraft() && EDIT_BOOKING_RE.test(text);
+
+    // Detect inline answers while collecting (e.g., user replies "Paloura at 6:30 PM", "Aarav Sharma 9876543210", "tomorrow", "make it 6 PM")
+    const parsedDate = parseRelativeDateIST(text, nowDate);
+    const parsedTime = parseTimeExpression(text);
+    const parsedBranch = extractBranch(text);
+    const parsedConcern = extractConcern(text);
+    const parsedPersonal = extractPersonalFieldsFromBookingReply(text);
+
+    const looksLikeBookingSlotReply =
+      hasActiveDraft() &&
+      !isStart &&
+      !/\b(capital|muslim|christian|hindu|christmas|diwali|holi|joke|weather|hurt|pain|bleed|diagnos|prescrib|fee|cost|500|follow[\s-]?up|dr\.?\s*cheena|publication|journal|scroll|pause|bigger)\b/i.test(text) &&
+      (Boolean(parsedDate) || Boolean(parsedTime) || Boolean(parsedBranch) || Boolean(parsedPersonal.name) || Boolean(parsedPersonal.mobile));
+
+    if (!isStart && !isPrepareContinue && !isEdit && !looksLikeBookingSlotReply) {
+      // Unrelated question — DO NOT consume it; preserve existing draft for later!
+      return null;
+    }
+
+    // Transition into booking workflow
+    if (state === 'idle') {
+      state = 'collecting';
+      if (!wasStartedTracked) {
+        wasStartedTracked = true;
+        onAnalytics('dew_appointment_draft_started', {
+          clinic_branch: parsedBranch || draft.clinic || 'not_selected',
+          input_mode: fromVoice ? 'voice' : inputMode,
+        });
+      }
+    }
+
+    // Merge ONLY newly supplied fields (never ask visitor to repeat what they already gave!)
+    if (parsedBranch) draft.clinic = parsedBranch;
+    if (parsedDate) draft.date = parsedDate.isoDate;
+    if (parsedConcern) draft.concern = parsedConcern;
+    if (parsedPersonal.name) draft.name = parsedPersonal.name;
+    if (parsedPersonal.mobile) draft.mobile = parsedPersonal.mobile;
+
+    if (parsedTime) {
+      draft.time = parsedTime.display;
+      draft.timeMinutes = parsedTime.minutes;
+      lastScheduleCheck = validateSchedule(draft.clinic, parsedTime);
+      // If branch wasn't specified and time uniquely matches one doctor's window, suggest it cleanly
+      if (!draft.clinic && lastScheduleCheck.status === 'ok' && lastScheduleCheck.inferredBranch) {
+        draft.clinic = lastScheduleCheck.inferredBranch;
+      }
+    } else if (parsedBranch && draft.time) {
+      const existingTime = parseTimeExpression(draft.time);
+      lastScheduleCheck = validateSchedule(draft.clinic, existingTime);
+    }
+
+    const snap = getSnapshot();
+
+    if (snap.readyForWhatsApp) {
+      state = 'review';
+      if (!wasCompletedTracked) {
+        wasCompletedTracked = true;
+        onAnalytics('dew_appointment_draft_completed', {
+          clinic_branch: draft.clinic,
+          has_preferred_date: Boolean(draft.date),
+          has_preferred_time: Boolean(draft.time && draft.time !== 'Any available time'),
+        });
+      }
+      return {
+        mood: 'celebrate',
+        lang: isHi ? 'hi-IN' : 'en-IN',
+        localBookingOnly: true,
+        text: isHi
+          ? `आपका अपॉइंटमेंट अनुरोध तैयार है (${draft.clinic}${snap.readableDate ? `, ${snap.readableDate}` : ''}${draft.time ? `, ${draft.time}` : ''})। कृपया नीचे समीक्षा करें और WhatsApp पर भेजने के लिए “Continue to WhatsApp” दबाएँ — रिसेप्शन समय की पुष्टि करेगा।`
+          : `Your appointment request draft is ready for ${draft.clinic}${snap.readableDate ? ` on ${snap.readableDate}` : ''}${draft.time ? ` at ${draft.time}` : ''}! Please review the card below (you can edit anything or say “make it 6 PM instead”), then tap “Continue to WhatsApp” to review and send it to reception.`,
+        appointmentCard: snap,
+        followUps: [
+          { label: 'Read my appointment request', query: 'read my appointment request' },
+          { label: 'Cancel request', query: 'cancel my appointment request' },
+        ],
+      };
+    }
+
+    // Schedule conflict (e.g. "tomorrow at 7 AM" or "7 PM at Karan Nagar")
+    if (lastScheduleCheck.status !== 'ok') {
+      const keptBits = [];
+      if (snap.readableDate) keptBits.push(`Date noted: ${snap.readableDate}`);
+      if (draft.clinic) keptBits.push(`Branch: ${draft.clinic}`);
+      const keptPrefix = keptBits.length ? `I've saved what you shared (${keptBits.join(' · ')}). ` : '';
+      const msg = isPrepareContinue
+        ? `I'd love to prepare your WhatsApp appointment request${snap.readableDate ? ` for ${snap.readableDate}` : ''}! Since ${lastScheduleCheck.timeLabel || draft.time} is outside Dr. Cheena Langer's published consultation slots, please choose one of the published timings below (Karan Nagar 11:00 AM–3:00 PM or Paloura Chowk 6:00 PM–8:00 PM) and add your name and 10-digit mobile number in the card below — reception will confirm availability once you send it.`
+        : `${keptPrefix}${lastScheduleCheck.message}`;
+      return {
+        mood: 'curious',
+        lang: isHi ? 'hi-IN' : 'en-IN',
+        localBookingOnly: true,
+        text: msg,
+        appointmentCard: { ...snap, editing: true },
+        followUps: (lastScheduleCheck.suggestedOptions || []).map(opt => ({
+          label: opt.label,
+          query: `Change branch to ${opt.branch} and make it ${opt.time}`,
+        })),
+      };
+    }
+
+    // Valid partial draft — ask ONLY for missing required fields!
+    const capturedBits = [];
+    if (draft.clinic) capturedBits.push(draft.clinic);
+    if (snap.readableDate) capturedBits.push(snap.readableDate);
+    if (draft.time) capturedBits.push(draft.time);
+    if (draft.concern) capturedBits.push(draft.concern);
+    if (draft.name) capturedBits.push(`Name: ${draft.name}`);
+    if (draft.mobile) capturedBits.push(`Mobile: ${draft.mobile}`);
+
+    const missing = buildMissingSummary();
+    const intro = isPrepareContinue
+      ? "I've got your appointment request draft open right here!"
+      : capturedBits.length
+        ? `I've started your appointment request with ${capturedBits.join(' · ')}.`
+        : "I'd be happy to prepare your appointment request for Aastha Skin Centre!";
+
+    const askLine = missing.length
+      ? ` Please fill in ${missing.join(' and ')} in the card below (or tell me here) — your personal details stay strictly private on your device and are never sent to external AI. Remember, this prepares a request for reception to confirm.`
+      : ' Please review the request card below and tap Continue to WhatsApp when ready.';
+
+    const quickChoices = [];
+    if (!draft.clinic) {
+      quickChoices.push({ label: 'Karan Nagar (11 AM–3 PM)', query: 'Change branch to Karan Nagar' });
+      quickChoices.push({ label: 'Paloura Chowk (6 PM–8 PM)', query: 'Change branch to Paloura Chowk' });
+    }
+    if (!draft.time && draft.clinic === 'Paloura Chowk') {
+      quickChoices.push({ label: 'Make it 6:30 PM', query: 'Make it 6:30 PM' });
+      quickChoices.push({ label: 'Make it 7:00 PM', query: 'Make it 7:00 PM' });
+    } else if (!draft.time && draft.clinic === 'Karan Nagar') {
+      quickChoices.push({ label: 'Make it 11:30 AM', query: 'Make it 11:30 AM' });
+      quickChoices.push({ label: 'Make it 2:00 PM', query: 'Make it 2:00 PM' });
+    }
+
+    return {
+      mood: 'happy',
+      lang: isHi ? 'hi-IN' : 'en-IN',
+      localBookingOnly: true,
+      text: `${intro}${askLine}`,
+      appointmentCard: { ...snap, editing: true },
+      followUps: quickChoices.slice(0, 3),
+    };
+  }
+
+  return {
+    getSnapshot,
+    hasActiveDraft,
+    updateField,
+    startFromContext,
+    cancel,
+    handleUtterance,
+  };
+}

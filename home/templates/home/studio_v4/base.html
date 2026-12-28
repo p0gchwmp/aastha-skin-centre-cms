@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% load static studio_v4_creative studio_v4_cinematic %}
 {% block body_class %}flagship-preview studio-preview{% endblock %}
-{% block extra_js %}{% if complete_family == 'booking' %}<script src="{% static 'js/appointment-form-controller.js' %}" defer></script>{% endif %}<script src="{% static 'ui/studio-v4.js' %}" type="module"></script>{% if studio_v4_premium %}{% if complete_family == 'doctor' or complete_family == 'journal' or complete_family == 'article' or complete_family == 'directory' or complete_family == 'treatment' %}<script src="{% static 'ui/studio-v4-premium.js' %}" type="module"></script>{% endif %}{% endif %}{% endblock %}
+{% block extra_js %}{% v4_character_enabled as dew_enabled %}{% if complete_family == 'booking' or dew_enabled %}<script src="{% static 'js/appointment-form-controller.js' %}" defer></script>{% endif %}<script src="{% static 'ui/studio-v4.js' %}" type="module"></script>{% if studio_v4_premium %}{% if complete_family == 'doctor' or complete_family == 'journal' or complete_family == 'article' or complete_family == 'directory' or complete_family == 'treatment' %}<script src="{% static 'ui/studio-v4-premium.js' %}" type="module"></script>{% endif %}{% endif %}{% endblock %}
 {% block public_styles %}{% endblock %}{% block public_scripts %}<script src="{% static 'js/analytics-events.js' %}" defer></script>{% endblock %}
 {% block extra_head %}{% include "home/studio_v4/assets.html" %}{% endblock %}
 {% block site_header %}{% endblock %}{% block site_footer %}{% endblock %}

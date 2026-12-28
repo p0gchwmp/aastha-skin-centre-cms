@@ -123,10 +123,17 @@
   document.addEventListener("aastha:appointment-request-opened", event => {
     const detail = event.detail || {};
     track("generate_lead", {
-      lead_source: "appointment_form",
+      lead_source: detail.source || "appointment_form",
       clinic_branch: normaliseBranch(detail.clinic),
       has_preferred_date: Boolean(detail.hasPreferredDate),
-      has_preferred_time: Boolean(detail.hasPreferredTime)
+      has_preferred_time: Boolean(detail.hasPreferredTime),
+      handoff_status: "prepared_not_confirmed"
     });
+  });
+
+  document.addEventListener("aastha:dew-analytics", event => {
+    const detail = event.detail || {};
+    if (!detail.event || !detail.params) return;
+    track(detail.event, detail.params);
   });
 })();
