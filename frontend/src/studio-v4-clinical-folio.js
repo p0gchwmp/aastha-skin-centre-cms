@@ -39,8 +39,8 @@ export function mountClinicalFolio(host, root, canMove) {
   function fitTitle() {
     title.style.removeProperty('font-size');
     let size = parseFloat(getComputedStyle(title).fontSize);
-    while (size > 18 && (title.scrollWidth > title.clientWidth || title.offsetTop + title.offsetHeight > monograph.offsetTop - 6)) {
-      size = Math.max(18, size - .5); title.style.fontSize = size + 'px';
+    while (size > 16 && (title.scrollWidth > title.clientWidth || title.offsetTop + title.offsetHeight > monograph.offsetTop - 8)) {
+      size = Math.max(16, size - .5); title.style.fontSize = size + 'px';
     }
   }
   function paintBook() {
@@ -64,7 +64,8 @@ export function mountClinicalFolio(host, root, canMove) {
     stopBook(); bookTarget = target;
     turn.setAttribute('aria-pressed', String(target === 1));
     turn.textContent = target ? 'Close jacket' : 'Open jacket';
-    const done = () => { bookTween = undefined; status.textContent = target ? 'Jacket open · reading points stay beside it' : 'Jacket closed · reading points stay beside it'; };
+    status.textContent = target ? 'Jacket open · consultation policy visible' : 'Jacket closed · open to view consultation policy';
+    const done = () => { bookTween = undefined; status.textContent = target ? 'Jacket open · consultation policy visible' : 'Jacket closed · open to view consultation policy'; };
     const duration = premium ? clamp(.24 + Math.abs(target - book.p) * .30 - Math.abs(velocity) * .09, .22, .5) : .42;
     if (animate && canMove() && gsap) bookTween = gsap.to(book, { p: target, duration, ease: 'power3.out', onUpdate: paintBook, onComplete: done });
     else { book.p = target; paintBook(); done(); }

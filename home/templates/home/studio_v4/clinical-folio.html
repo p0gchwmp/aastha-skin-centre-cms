@@ -39,11 +39,15 @@
         <p class="v7-points-instruction">Choose headings from the published guide to discuss during consultation.</p>
         <div class="v7-points-content" data-folio-points-content>
           {% for item in complete_article.toc|slice:':6' %}<div class="v7-reading-point"><label><input type="checkbox" value="{{ item.title }}" autocomplete="off"><span>{{ item.title }}</span></label><a href="#{{ item.anchor }}" aria-label="Read {{ item.title }}">Read</a></div>{% endfor %}
-          <p role="status" data-v3-points-status>No reading points selected.</p>
-          <button type="button" data-v3-copy-points hidden>Copy selected reading points</button>
+          <div class="v24-points-footer">
+            <p role="status" data-v3-points-status>No reading points selected.</p>
+            <div class="v24-points-actions">
+              <button type="button" data-v3-copy-points hidden>Copy selected reading points</button>
+              <a class="st-text-link v7-folio-read-guide" href="#{{ complete_article.toc.0.anchor }}"><span>Return to the published guide</span>{% include "home/studio_v4/icon.html" with icon="chapter-prev" %}</a>
+            </div>
+          </div>
         </div>
       </section>
-      <a class="st-text-link v7-folio-read-guide" href="#{{ complete_article.toc.0.anchor }}">Return to the published guide {% include "home/studio_v4/icon.html" with icon="chapter-prev" %}</a>
     </div>
   </div>
   <dialog class="v7-reading-sheet" data-folio-sheet aria-labelledby="folio-sheet-title" aria-describedby="folio-sheet-intro">

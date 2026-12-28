@@ -2831,14 +2831,84 @@
   }
 }
 
-/* Ensure burgundy reading-close ("Read alongside.") maintains AAA ivory contrast on all articles */
-.v4 .v4-reading-close,
-.v4 .v4-reading-close :is(h2, h3, h3 a, p, a:not(.st-button)) {
-  color: #fbf7ef;
+/* Component-specific surface & contrast tokens for reading-close variants */
+/* 1. Burgundy Reading Room shelf on Journal articles (.v11-related) */
+.v4 .v4-reading-close.v11-related {
+  --v24-close-surface: #712b44;
+  --v24-close-ink: #fbf7ef;
+  --v24-close-muted: #f0dfe4;
+  background: var(--v24-close-surface);
+  color: var(--v24-close-ink);
 }
-.v4 .v4-reading-close .v4-reading-next,
-.v4 .v4-reading-close .v4-reading-next :is(h3, p, a:not(.st-button)) {
-  color: var(--v21-charcoal);
+.v4 .v4-reading-close.v11-related :is(h2, h3, h3 a, p, a:not(.st-button), svg) {
+  color: var(--v24-close-ink);
+}
+.v4 .v4-reading-close.v11-related .v11-related-source {
+  color: var(--v24-close-muted);
+}
+
+/* 2. Pale sage "Continue reading" band on Treatment & Concern guides (:not(.v11-related)) */
+.v4 .v4-reading-close:not(.v11-related) {
+  --v24-close-surface: #e6ebe2;
+  --v24-close-ink: #18231f;
+  --v24-close-muted: #394741;
+  --v24-close-rule: #b8c5b6;
+  background: var(--v24-close-surface);
+  color: var(--v24-close-ink);
+}
+.v4 .v4-reading-close:not(.v11-related) > header,
+.v4 .v4-reading-close:not(.v11-related) > header :is(h2, p),
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-shelf,
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-shelf :is(h3, h3 a, p, a, svg) {
+  color: var(--v24-close-ink);
+}
+.v4 .v4-reading-close:not(.v11-related) > header > p,
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-shelf article p {
+  color: var(--v24-close-muted);
+}
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-shelf > article {
+  border-top-color: var(--v24-close-rule);
+}
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-shelf h3 a:hover,
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-shelf h3 a:focus-visible {
+  color: var(--v21-burgundy);
+}
+
+/* 3. Dark forest-green consultation panel inside Treatment & Concern reading-close */
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-next {
+  --v24-next-surface: #173a32;
+  --v24-next-ink: #fbf7ef;
+  --v24-next-muted: #dbe5de;
+  background: var(--v24-next-surface);
+  color: var(--v24-next-ink);
+  border-radius: 3px;
+}
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-next :is(h3, p, a:not(.st-button), .st-text-link, svg) {
+  color: var(--v24-next-ink);
+}
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-next p {
+  color: var(--v24-next-muted);
+}
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-next .st-text-link {
+  border-bottom-color: rgba(251, 247, 239, 0.55);
+}
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-next .st-text-link:hover,
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-next .st-text-link:focus-visible {
+  border-bottom-color: var(--v24-next-ink);
+}
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-next .st-button {
+  background: #fbf7ef;
+  border-color: #fbf7ef;
+  color: #173a32 !important;
+}
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-next .st-button svg {
+  color: #173a32;
+}
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-next .st-button:hover,
+.v4 .v4-reading-close:not(.v11-related) .v4-reading-next .st-button:focus-visible {
+  background: #efe4d4;
+  border-color: #efe4d4;
+  color: #102a24 !important;
 }
 .v4 .v23-collection .v14-collection-sequence {
   display: flex;
@@ -3091,5 +3161,437 @@
   .v4 .v4-reading-cover .v4-reading-intro .v4-read-start {
     min-height: 48px;
     padding: 13px 22px;
+  }
+}
+
+/* ==========================================================================
+   V24 — Phase 4.3 Component Precision & Final Visual Polish
+   1. Homepage Atlas: active-panel-driven balanced height, zero hidden bloat
+   2. Tactile Folio: AAA book-cover contrast, aligned header, cohesive desk
+   3. Shared micro-polish: icon alignment, FAB clearance, responsive safety
+   ========================================================================== */
+
+/* 1. Homepage Atlas (#skin-atlas): remove hidden-panel height inflation & normalize tall portraits */
+.v4 .v6-atlas.is-ready .v4-atlas-pages {
+  display: block;
+}
+.v4 .v6-atlas.is-ready .v4-atlas-leaf[hidden] {
+  display: none !important;
+}
+.v4 .v6-atlas .v4-atlas-leaf {
+  min-height: 470px;
+  align-items: stretch;
+}
+.v4 .v6-atlas .v4-atlas-leaf > .v5-editorial {
+  min-height: 470px;
+  max-height: 500px;
+  height: 100%;
+  overflow: hidden;
+  align-self: stretch;
+}
+.v4 .v6-atlas .v4-atlas-leaf > .v5-editorial img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 470px;
+  max-height: 500px;
+  object-fit: cover;
+}
+.v4 .v6-atlas .v4-atlas-reading {
+  min-height: 470px;
+  padding: clamp(24px, 2.8vw, 40px);
+}
+.v4 .v6-atlas .v6-atlas-status {
+  margin: 14px 0 0;
+  min-height: 22px;
+}
+.v4 .v6-atlas > .st-note {
+  margin: 6px 0 0;
+}
+@media (max-width: 1100px) {
+  .v4 .v6-atlas .v4-atlas-leaf,
+  .v4 .v6-atlas .v4-atlas-leaf > .v5-editorial,
+  .v4 .v6-atlas .v4-atlas-leaf > .v5-editorial img,
+  .v4 .v6-atlas .v4-atlas-reading {
+    min-height: 420px;
+    max-height: 460px;
+  }
+}
+@media (max-width: 700px) {
+  .v4 .v6-atlas .v4-atlas-leaf,
+  .v4 .v6-atlas .v4-atlas-reading {
+    min-height: 0;
+    max-height: none;
+  }
+  .v4 .v6-atlas .v4-atlas-leaf > .v5-editorial,
+  .v4 .v6-atlas .v4-atlas-leaf > .v5-editorial img {
+    min-height: 0;
+    height: 270px;
+    max-height: 270px;
+  }
+}
+
+/* 2. Before your consultation & Tactile Folio (#guide-preparation) */
+.v4 .v18-guide-folio .v7-folio {
+  --folio-cover-fg: #fbf7ef;
+  --folio-cover-muted: #e9e2d8;
+  --folio-cover-rule: rgba(251, 247, 239, 0.34);
+  margin: 0 0 clamp(32px, 4.5vw, 56px);
+  border: 1px solid var(--v21-rule);
+  border-radius: 3px;
+  background: var(--v21-card);
+  overflow: hidden;
+}
+.v4 .v18-guide-folio .v7-folio-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 14px clamp(20px, 3vw, 40px);
+  margin: 0;
+  padding: clamp(24px, 3vw, 34px) clamp(20px, 3vw, 34px) clamp(18px, 2.2vw, 24px);
+  background: var(--v21-alabaster);
+  border-bottom: 1px solid var(--v21-rule);
+}
+.v4 .v18-guide-folio .v7-folio-heading h2 {
+  font: 600 clamp(1.85rem, 3vw, 2.7rem)/1.06 var(--st-display);
+  letter-spacing: -.035em;
+  color: var(--v21-charcoal);
+  margin: 0;
+}
+.v4 .v18-guide-folio .v7-folio-heading > p {
+  font-size: .95rem;
+  line-height: 1.58;
+  color: var(--v21-ink-muted);
+  margin: 0;
+  max-width: 44ch;
+}
+.v4 .v7-folio .v7-folio-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  align-items: stretch;
+  border: 0;
+  background: var(--v21-card);
+}
+.v4 .v7-folio .v7-jacket-well {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-self: stretch;
+  min-width: 0;
+  border-inline-end: 1px solid var(--v21-rule);
+  background: var(--folio-well);
+}
+.v4 .v7-folio .v7-paper-stage {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  height: 416px;
+  flex: 1 0 auto;
+  display: block;
+  overflow: hidden;
+}
+.v4 .v7-folio .v7-paper-stack,
+.v4 .v7-folio .v7-paper-inside,
+.v4 .v7-folio .v7-jacket {
+  top: 26px;
+  height: 364px;
+}
+
+/* AAA contrast on EVERY dark book-cover colour (wine, sienna, charcoal, forest, slate navy, plum) */
+.v4 .v7-folio .v7-jacket-front {
+  color: var(--folio-cover-fg);
+}
+.v4 .v7-folio .v7-jacket-front :is(h3, .v7-monograph, .v7-jacket-imprint, .v7-jacket-imprint span) {
+  color: var(--folio-cover-fg) !important;
+}
+.v4 .v7-folio .v7-jacket-front .v7-monograph {
+  color: var(--folio-cover-muted) !important;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  font-size: .68rem;
+}
+.v4 .v7-folio .v7-jacket-front h3 {
+  margin-top: 18px;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.v4 .v7-folio .v7-jacket-front .v7-monograph-mark {
+  color: var(--folio-cover-fg);
+  opacity: .24;
+  bottom: 80px;
+}
+.v4 .v7-folio .v7-jacket-front .v7-jacket-imprint {
+  border-top-color: var(--folio-cover-rule);
+  bottom: 20px;
+}
+.v4 .v7-folio .v7-jacket-front .v7-jacket-imprint span {
+  color: var(--folio-cover-muted) !important;
+}
+.v4 .v7-folio .v7-jacket-back,
+.v4 .v7-folio .v7-jacket-back span {
+  color: var(--v21-charcoal);
+}
+.v4 .v7-folio .v7-paper-inside,
+.v4 .v7-folio .v7-paper-inside :is(h3, p, strong) {
+  color: var(--v21-charcoal);
+}
+.v4 .v7-folio .v7-paper-reference {
+  color: var(--v21-burgundy);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.v4 .v7-folio .v7-drag-tab {
+  background: #fffdf9;
+  color: var(--v21-charcoal);
+  border-color: var(--v21-rule-strong);
+}
+.v4 .v7-folio .v7-drag-tab:hover,
+.v4 .v7-folio .v7-drag-tab:focus-visible {
+  background: var(--v21-burgundy);
+  border-color: var(--v21-burgundy);
+  color: #fffaf3;
+}
+
+/* Integrated Jacket Footer & Explore the Folio Paper disclosure */
+.v4 .v7-folio .v7-jacket-footer {
+  min-height: 0;
+  border-top: 1px solid var(--v21-rule);
+  background: rgba(255, 253, 249, 0.62);
+}
+.v4 .v7-folio .v7-jacket-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 14px 24px;
+  min-height: 0;
+}
+.v4 .v7-folio .v7-jacket-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 124px;
+  padding: 9px 18px;
+  border: 1px solid var(--v21-charcoal);
+  border-radius: 3px;
+  background: var(--v21-card);
+  color: var(--v21-charcoal);
+  font: 650 .86rem/1.2 var(--st-body);
+  cursor: pointer;
+}
+.v4 .v7-folio .v7-jacket-controls button:hover,
+.v4 .v7-folio .v7-jacket-controls button:focus-visible {
+  background: var(--v21-charcoal);
+  color: #fffaf3;
+}
+.v4 .v7-folio .v7-jacket-controls span {
+  max-width: 30ch;
+  font-size: .78rem;
+  line-height: 1.45;
+  color: var(--v21-ink-muted);
+}
+.v4 .v7-folio .v12-material {
+  margin-top: 0;
+  padding: 0 24px;
+  border-top: 1px solid var(--v21-rule);
+  background: rgba(255, 253, 249, 0.36);
+}
+.v4 .v7-folio .v12-material summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 50px;
+  padding: 10px 0;
+  font-size: .92rem;
+  font-weight: 600;
+  color: var(--v21-charcoal);
+  cursor: pointer;
+}
+.v4 .v7-folio .v12-material summary > svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: var(--v21-burgundy);
+}
+.v4 .v7-folio .v12-material[open] {
+  padding-bottom: 16px;
+}
+
+/* Right Column: Your reading points — crisp rows, aligned Read links & grouped action footer */
+.v4 .v7-folio .v7-folio-reading {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(22px, 2.8vw, 32px) clamp(20px, 2.8vw, 32px) clamp(28px, 3.2vw, 36px);
+  background: var(--v21-card);
+  color: var(--v21-charcoal);
+}
+.v4 .v7-folio .v7-reading-reference {
+  font: 700 .74rem/1.4 var(--st-body);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--v21-burgundy);
+  margin: 0 0 10px;
+}
+.v4 .v7-folio .v7-reading-points h3 {
+  font: 600 clamp(1.35rem, 1.9vw, 1.65rem)/1.14 var(--st-display);
+  letter-spacing: -.025em;
+  color: var(--v21-charcoal);
+  margin: 0 0 8px;
+}
+.v4 .v7-folio .v7-points-instruction {
+  font-size: .88rem;
+  line-height: 1.55;
+  color: var(--v21-ink-muted);
+  margin: 0 0 16px;
+}
+.v4 .v7-folio .v7-reading-point {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid #e7e0d3;
+}
+.v4 .v7-folio .v7-reading-point label {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 0;
+  font-size: .9rem;
+  line-height: 1.48;
+  color: var(--v21-charcoal);
+}
+.v4 .v7-folio .v7-reading-point input {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+.v4 .v7-folio .v7-reading-point a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--v21-burgundy);
+  text-underline-offset: 3px;
+}
+.v4 .v7-folio .v7-reading-point a:hover,
+.v4 .v7-folio .v7-reading-point a:focus-visible {
+  color: var(--v21-charcoal);
+}
+.v4 .v7-folio .v24-points-footer {
+  margin-top: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--v21-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.v4 .v7-folio .v24-points-footer > p[data-v3-points-status] {
+  margin: 0;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--v21-ink-muted);
+}
+.v4 .v7-folio .v24-points-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.v4 .v7-folio .v24-points-actions [data-v3-copy-points]:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1px solid var(--v21-charcoal);
+  border-radius: 3px;
+  background: var(--v21-alabaster);
+  color: var(--v21-charcoal);
+  font: 650 .84rem/1.2 var(--st-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.v4 .v7-folio .v24-points-actions [data-v3-copy-points]:hover,
+.v4 .v7-folio .v24-points-actions [data-v3-copy-points]:focus-visible {
+  background: var(--v21-charcoal);
+  color: #fffaf3;
+}
+.v4 .v7-folio .v7-folio-read-guide {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  min-height: 44px;
+  font-size: .86rem;
+  font-weight: 650;
+  color: var(--v21-charcoal);
+  border-bottom: 1.5px solid var(--v21-charcoal);
+}
+.v4 .v7-folio .v7-folio-read-guide svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  display: block;
+}
+.v4 .v7-folio .v7-sheet-launch {
+  display: none;
+}
+@media (max-width: 700px) {
+  .v4 .v7-folio .v7-sheet-launch:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 16px;
+    margin: 0 0 18px;
+    border: 1px solid var(--v21-burgundy);
+    border-radius: 3px;
+    background: var(--v21-alabaster);
+    color: var(--v21-charcoal);
+    font: 650 .88rem/1.2 var(--st-body);
+    text-decoration: none;
+  }
+}
+@media (max-width: 1100px) {
+  .v4 .v18-guide-folio .v7-folio-heading,
+  .v4 .v7-folio .v7-folio-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .v4 .v7-folio .v7-jacket-well {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--v21-rule);
+  }
+}
+@media (max-width: 700px) {
+  .v4 .v18-guide-folio .v7-folio-heading {
+    padding: 20px 18px 16px;
+    gap: 10px;
+  }
+  .v4 .v7-folio .v7-paper-stage {
+    height: 380px;
+  }
+  .v4 .v7-folio .v7-paper-stack,
+  .v4 .v7-folio .v7-paper-inside,
+  .v4 .v7-folio .v7-jacket {
+    height: 324px;
+    top: 24px;
+  }
+  .v4 .v7-folio .v7-jacket-controls {
+    padding: 12px 18px;
+  }
+  .v4 .v7-folio .v12-material {
+    padding: 0 18px;
+  }
+  .v4 .v7-folio .v7-folio-reading {
+    padding: 22px 18px 30px;
   }
 }
