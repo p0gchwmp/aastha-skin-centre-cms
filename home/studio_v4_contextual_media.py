@@ -511,6 +511,14 @@ GUIDE_PHOTO_MAP = {
     "xanthelasma-removal": "xanthelasma-eyelid",
     "ingrown-toenail-nail-surgery": "nail-foot-care",
     "corn-removal-treatment": "corn-foot-clinical",
+    # Skin Journal Featured Articles (accurate subject matching on /blog/ & homepage #skin-journal)
+    "oily-skin-and-acne": "acne-cheek-macro",
+    "post-acne-dark-marks": "pigmentation-face",
+    "post-acne-red-marks": "acne-scars-clinical",
+    "melasma-triggers-and-sun-protection": "melasma-cheek-clinical",
+    "laser-hair-reduction-what-to-expect": "laser-handpiece",
+    "hair-fall-causes-and-when-to-see-a-dermatologist": "hair-fall-comb",
+    "fungal-infections-and-steroid-creams": "fungal-tinea-arm",
 }
 
 

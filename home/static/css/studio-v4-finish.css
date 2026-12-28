@@ -3797,3 +3797,289 @@
     transform: none !important;
   }
 }
+
+/* ==========================================================================
+   V26 — PHASE 6: SITEWIDE QA, MOBILE DERMA DEW, LINE-BY-LINE MOTION & POLISH
+   ========================================================================== */
+
+/* 1. Line-by-line heading mask wrappers (transient during scroll reveal, cleanly restored after) */
+.v4 .v26-line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.v4 .v26-line-inner {
+  display: block;
+  will-change: transform, opacity;
+}
+
+/* 2. Non-obstructing Derma Dew Concierge:
+      - Sticky header droplet trigger on mobile/tablet (<=1024px) & landscape (<=540px height)
+      - ZERO floating FAB on mobile, tablet, or landscape
+      - On wide desktop (>=1025px), FAB smoothly appears ONLY after scrolling past the utility strip */
+.v4 .v26-header-dew {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(251, 247, 239, 0.36);
+  background: rgba(251, 247, 239, 0.08);
+  color: #fbf7ef;
+  cursor: pointer;
+  flex: 0 0 42px;
+  transition: background-color 160ms var(--motion-ease-tactile), border-color 160ms var(--motion-ease-tactile);
+}
+.v4 .v26-header-dew:hover,
+.v4 .v26-header-dew:focus-visible {
+  background: rgba(251, 247, 239, 0.18);
+  border-color: #f3c6cb;
+  outline-color: #f7cfcd;
+}
+.v4 .v26-header-dew svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+@media (max-width: 1024px), (max-height: 540px) {
+  .v4 .v26-header-dew {
+    display: inline-flex;
+  }
+  .v4 .v22-dew-fab {
+    display: none !important;
+  }
+}
+@media (max-width: 420px) {
+  .v4 .v15-masthead .st-header-actions {
+    gap: 8px;
+  }
+  .v4 .v15-masthead .v11-search-entry,
+  .v4 .v26-header-dew {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+  }
+}
+@media (max-width: 360px) {
+  .v4 .v15-masthead .v15-masthead-row {
+    gap: 8px;
+  }
+  .v4 .v15-masthead .v13-brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+  .v4 .v15-masthead .v13-brand-type {
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+  .v4 .v15-masthead .v13-brand-type small {
+    display: none;
+  }
+  .v4 .v15-masthead .st-header-actions {
+    gap: 6px;
+  }
+  .v4 .v15-masthead .v11-search-entry,
+  .v4 .v26-header-dew {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+}
+@media (min-width: 1025px) and (min-height: 541px) {
+  .v4 .v22-dew-fab {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 12px, 0);
+    transition:
+      opacity 220ms var(--motion-ease-editorial),
+      transform 240ms var(--motion-ease-editorial),
+      background-color 160ms var(--motion-ease-tactile),
+      border-color 160ms var(--motion-ease-tactile);
+  }
+  .v4[data-p6-scrolled="true"] .v22-dew-fab,
+  .v4 .v22-dew-fab:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 3. Derma Dew non-clipping wrapped tabs + refined search + landscape / virtual-keyboard resilience */
+.v4 .v22-dew-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  overflow-x: visible;
+  margin-top: 8px;
+  padding-bottom: 4px;
+}
+.v4 .v22-dew-tab {
+  min-height: 34px;
+  padding: 6px 2px;
+  font-size: .79rem;
+}
+.v4 .v22-dew-search input {
+  font-size: .92rem;
+}
+.v4 .v22-dew-drawer {
+  max-height: calc(var(--dew-vvh, 100dvh));
+}
+@media (max-width: 768px) {
+  .v4 .v22-dew-drawer {
+    max-height: min(calc(var(--dew-vvh, 100dvh) - 10px), 740px);
+  }
+  .v4 .v22-dew-header {
+    padding: 16px 18px 12px;
+  }
+  .v4 .v22-dew-controls {
+    padding: 10px 18px 0;
+  }
+  .v4 .v22-dew-body {
+    padding: 14px 18px 18px;
+  }
+  .v4 .v22-dew-footer {
+    padding: 12px 18px 14px;
+  }
+}
+@media (max-height: 560px) {
+  .v4 .v22-dew-drawer {
+    top: 0;
+    bottom: 0;
+    max-height: calc(var(--dew-vvh, 100dvh));
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .v4 .v22-dew-header {
+    padding: 10px 16px 8px;
+    flex: 0 0 auto;
+  }
+  .v4 .v22-dew-emblem {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+  .v4 .v22-dew-emblem svg {
+    width: 22px;
+    height: 22px;
+  }
+  .v4 .v22-dew-title-group .v21-dew-sub {
+    display: none;
+  }
+  .v4 .v22-dew-controls {
+    padding: 6px 16px 0;
+    flex: 0 0 auto;
+  }
+  .v4 .v22-dew-search {
+    min-height: 38px;
+  }
+  .v4 .v22-dew-tabs {
+    margin-top: 4px;
+    gap: 0 12px;
+  }
+  .v4 .v22-dew-tab {
+    min-height: 30px;
+    padding: 4px 2px;
+    font-size: .76rem;
+  }
+  .v4 .v22-dew-body {
+    padding: 10px 16px 12px;
+    min-height: 150px;
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+  .v4 .v22-dew-footer {
+    padding: 10px 16px 12px;
+    flex: 0 0 auto;
+  }
+  .v4 .v22-dew-footer .v21-dew-guardrail {
+    margin-bottom: 8px;
+    font-size: .72rem;
+    line-height: 1.38;
+  }
+}
+
+/* 4. Editorial Derma Dew concierge card on /book-appointment/ (replaces glossy cartoon mascot) */
+.v4 .v26-booking-concierge {
+  padding: 18px 20px;
+  margin: 0 0 22px;
+  border: 1px solid var(--v21-rule);
+  border-top: 3px solid var(--v21-burgundy);
+  border-radius: 3px;
+  background: var(--v21-alabaster);
+}
+.v4 .v26-booking-concierge--mobile {
+  display: none;
+}
+@media (max-width: 960px) {
+  .v4 .v26-booking-concierge--mobile {
+    display: block;
+    margin: 14px 0 18px;
+  }
+  .v4 .v26-booking-concierge--rail {
+    display: none;
+  }
+}
+.v4 .v26-booking-concierge-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.v4 .v26-booking-concierge-head strong {
+  display: block;
+  font: 700 1.02rem/1.25 var(--st-display);
+  color: var(--v21-charcoal);
+}
+.v4 .v26-booking-concierge > p {
+  margin: 0 0 12px;
+  font-size: .88rem;
+  line-height: 1.55;
+  color: var(--v21-ink-muted);
+}
+.v4 .v26-booking-concierge-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--v21-burgundy);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+/* 5. Tablet masthead balance (768px-1080px): prevent truncated 2-item nav & 4-line brand wrap */
+@media (max-width: 1080px) {
+  .v4 .v15-masthead .st-desktop-nav {
+    display: none !important;
+  }
+  .v4 .v15-masthead .st-brand {
+    max-width: none;
+  }
+  .v4 .v15-masthead .st-brand span {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 480px) {
+  .v4 .v15-masthead .st-brand span {
+    white-space: normal;
+  }
+}
+
+/* 6. Mobile Homepage Atlas label rhythm — keep "Pigmentation" on one clean line at 390px */
+@media (max-width: 520px) {
+  .v4 .v4-atlas-index a {
+    grid-template-columns: 16px minmax(0, 1fr) 14px;
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .v4 .v4-atlas-index .v4-atlas-label {
+    font-size: .86rem;
+    line-height: 1.25;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+}

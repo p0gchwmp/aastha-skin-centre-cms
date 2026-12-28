@@ -22,6 +22,7 @@ export function mountEditorialChoreography(root, canMove) {
   const mobile = matchMedia('(max-width: 700px)');
   const fineDesktop = matchMedia('(min-width: 1101px) and (hover: hover) and (pointer: fine)');
   const activeAnimations = new Set();
+  const activeRestores = new Set();
   const revealed = new WeakSet();
   let observer = null;
   let parallaxRaf = 0;
@@ -35,11 +36,19 @@ export function mountEditorialChoreography(root, canMove) {
     return anim;
   };
 
+  const restoreAllSplits = () => {
+    for (const restore of [...activeRestores]) {
+      try { restore(); } catch {}
+    }
+    activeRestores.clear();
+  };
+
   const stopAll = () => {
     for (const a of activeAnimations) {
       try { a.cancel(); } catch {}
     }
     activeAnimations.clear();
+    restoreAllSplits();
     if (parallaxRaf) {
       cancelAnimationFrame(parallaxRaf);
       parallaxRaf = 0;
@@ -49,12 +58,14 @@ export function mountEditorialChoreography(root, canMove) {
 
   const dist = (desktopPx, mobilePx) => (mobile.matches ? mobilePx : desktopPx);
 
-  // 1. Masthead scroll elevation (lightweight passive scroll observer)
+  // 1. Masthead scroll elevation + scrolled desktop concierge threshold
   const masthead = root.querySelector('.v15-masthead, header.st-masthead, .st-header');
   let mastRaf = 0;
   const updateMasthead = () => {
     mastRaf = 0;
-    if (masthead) masthead.dataset.mastheadScrolled = window.scrollY > 18 ? 'true' : 'false';
+    const sy = window.scrollY;
+    if (masthead) masthead.dataset.mastheadScrolled = sy > 18 ? 'true' : 'false';
+    root.dataset.p6Scrolled = sy > 120 ? 'true' : 'false';
   };
   const queueMasthead = () => {
     if (!mastRaf) mastRaf = requestAnimationFrame(updateMasthead);
@@ -98,20 +109,106 @@ export function mountEditorialChoreography(root, canMove) {
     '.v18-home-journal-more',
     '.v17-journal-archive',
     '.v4-reading-close.v11-related .v11-related-spread',
+    '.v4-physician-work .v20-work-list',
+    '.v4-scope-grid',
   ].join(', ');
+
+  // Measure actual visual wrapped lines using Range.getClientRects() without mutating layout permanently.
+  function measureVisualLines(el) {
+    if (el.childNodes.length !== 1 || el.firstChild.nodeType !== Node.TEXT_NODE) return null;
+    const textNode = el.firstChild;
+    const raw = textNode.textContent || '';
+    if (!raw.trim() || raw.length > 140) return null;
+    const tokens = [];
+    const re = /\S+\s*/g;
+    let match;
+    while ((match = re.exec(raw)) !== null) {
+      tokens.push({ text: match[0], start: match.index, end: match.index + match[0].length });
+    }
+    if (tokens.length < 2) return null;
+    const range = document.createRange();
+    const lines = [];
+    let currentTop = null;
+    let bucket = '';
+    for (const tok of tokens) {
+      range.setStart(textNode, tok.start);
+      range.setEnd(textNode, tok.end);
+      const rect = range.getBoundingClientRect();
+      if (!rect || rect.height === 0) continue;
+      const band = Math.round(rect.top / 5);
+      if (currentTop === null || Math.abs(band - currentTop) <= 1) {
+        bucket += tok.text;
+        if (currentTop === null) currentTop = band;
+      } else {
+        if (bucket.trim()) lines.push(bucket.trimEnd());
+        bucket = tok.text;
+        currentTop = band;
+      }
+    }
+    if (bucket.trim()) lines.push(bucket.trimEnd());
+    return lines.length >= 2 && lines.length <= 4 ? { raw, lines } : null;
+  }
 
   function animateHeading(el) {
     if (!canMove() || revealed.has(el)) return;
     revealed.add(el);
     el.dataset.p5Reveal = 'done';
-    const dy = dist(16, 9);
-    track(el.animate(
-      [
-        { opacity: 0.01, transform: `translate3d(0, ${dy}px, 0)`, clipPath: 'inset(0 0 18% 0)' },
-        { opacity: 1, transform: 'translate3d(0, 0, 0)', clipPath: 'inset(0 0 0% 0)' },
-      ],
-      { duration: mobile.matches ? 420 : 620, easing: EASE_EDITORIAL }
-    ));
+
+    const split = measureVisualLines(el);
+    if (split) {
+      const original = split.raw;
+      const hadAriaLabel = el.hasAttribute('aria-label');
+      if (!hadAriaLabel) el.setAttribute('aria-label', original.trim());
+      el.textContent = '';
+      const inners = split.lines.map(lineText => {
+        const mask = document.createElement('span');
+        mask.className = 'v26-line-mask';
+        mask.setAttribute('aria-hidden', 'true');
+        const inner = document.createElement('span');
+        inner.className = 'v26-line-inner';
+        inner.textContent = lineText;
+        mask.append(inner);
+        el.append(mask);
+        return inner;
+      });
+      let restored = false;
+      const restore = () => {
+        if (restored) return;
+        restored = true;
+        activeRestores.delete(restore);
+        if (el.isConnected) {
+          el.textContent = original;
+          if (!hadAriaLabel) el.removeAttribute('aria-label');
+        }
+      };
+      activeRestores.add(restore);
+      const lineDur = mobile.matches ? 420 : 580;
+      const lineStagger = mobile.matches ? 60 : 80;
+      const anims = inners.map((inner, idx) => track(inner.animate(
+        [
+          { opacity: 0.01, transform: 'translate3d(0, 108%, 0)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+        ],
+        { duration: lineDur, delay: idx * lineStagger, easing: EASE_EDITORIAL, fill: 'backwards' }
+      )));
+      const lastAnim = anims[anims.length - 1];
+      if (lastAnim) {
+        lastAnim.addEventListener('finish', restore, { once: true });
+        lastAnim.addEventListener('cancel', restore, { once: true });
+      } else {
+        restore();
+      }
+      el.dataset.p6LineReveal = String(split.lines.length);
+    } else {
+      const dy = dist(16, 9);
+      track(el.animate(
+        [
+          { opacity: 0.01, transform: `translate3d(0, ${dy}px, 0)`, clipPath: 'inset(0 0 18% 0)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)', clipPath: 'inset(0 0 0% 0)' },
+        ],
+        { duration: mobile.matches ? 420 : 620, easing: EASE_EDITORIAL }
+      ));
+    }
 
     // Coordinate adjacent intro copy & action link right after the heading
     const parent = el.closest('header, .st-section-intro, .v7-folio-heading, .v21-close-grid, .v22-faq-grid, .st-doctor-copy');
@@ -124,7 +221,7 @@ export function mountEditorialChoreography(root, canMove) {
             { opacity: 0.01, transform: `translate3d(0, ${dist(12, 6)}px, 0)` },
             { opacity: 1, transform: 'translate3d(0, 0, 0)' },
           ],
-          { duration: mobile.matches ? 360 : 500, delay: 75 + idx * 60, easing: EASE_EDITORIAL, fill: 'backwards' }
+          { duration: mobile.matches ? 360 : 500, delay: 90 + idx * 60, easing: EASE_EDITORIAL, fill: 'backwards' }
         ));
       });
     }
@@ -197,8 +294,15 @@ export function mountEditorialChoreography(root, canMove) {
 
     observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
         const el = entry.target;
+        // Fast-scroll protection: if user already scrolled past this element, mark done immediately without reverse-scroll pop
+        if (!entry.isIntersecting) {
+          if (entry.boundingClientRect.bottom < 0) {
+            revealed.add(el);
+            observer?.unobserve(el);
+          }
+          continue;
+        }
         const kind = targets.get(el);
         observer?.unobserve(el);
         if (!canMove()) continue;
@@ -206,7 +310,7 @@ export function mountEditorialChoreography(root, canMove) {
         else if (kind === 'image') animateImageFrame(el);
         else if (kind === 'stagger') animateStaggerContainer(el);
       }
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
 
     for (const el of targets.keys()) observer.observe(el);
   }
@@ -297,6 +401,26 @@ export function mountEditorialChoreography(root, canMove) {
   root.addEventListener('studio:motion', onMotionChange, { signal });
   reduced.addEventListener('change', onMotionChange, { signal });
   fineDesktop.addEventListener('change', () => { if (!fineDesktop.matches) stopAll(); }, { signal });
+
+  // Resilience for direct anchor navigation, bfcache back/forward, resize, and keyboard focus during animation
+  window.addEventListener('hashchange', () => {
+    stopAll();
+    updateMasthead();
+  }, { signal });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) {
+      stopAll();
+      updateMasthead();
+    }
+  }, { signal });
+  window.addEventListener('resize', restoreAllSplits, { passive: true, signal });
+  root.addEventListener('focusin', () => {
+    if (activeAnimations.size) {
+      for (const a of [...activeAnimations]) {
+        try { a.finish(); } catch {}
+      }
+    }
+  }, { passive: true, signal });
 
   window.addEventListener('pagehide', e => {
     if (!e.persisted) {

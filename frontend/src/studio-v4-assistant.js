@@ -123,7 +123,7 @@ export function mountDermaDewAssistant(root) {
   if (!host || host.dataset.dewMounted) return;
   host.dataset.dewMounted = 'true';
 
-  const openTriggers = [...host.querySelectorAll('[data-dew-open]')];
+  const openTriggers = [...root.querySelectorAll('[data-dew-open]')];
   const closeBtn = host.querySelector('[data-dew-close]');
   const backdrop = host.querySelector('[data-dew-backdrop]');
   const sheet = host.querySelector('[data-dew-sheet]');
@@ -296,13 +296,12 @@ export function mountDermaDewAssistant(root) {
     return {
       line: 'Ask or browse by concern, treatment, doctor profile, Jammu clinics, or visit policy.',
       chips: [
-        { id: 'context', label: 'For this page' },
+        { id: 'context', label: 'This page' },
         { id: 'concerns', label: 'Concerns' },
         { id: 'treatments', label: 'Treatments' },
-        { id: 'clinics', label: 'Jammu clinics' },
+        { id: 'clinics', label: 'Clinics' },
         { id: 'policy', label: 'Fees & policy' },
         { id: 'doctor', label: 'Dr. Langer' },
-        { id: 'journal', label: 'Skin journal' },
       ],
     };
   }
@@ -699,11 +698,25 @@ export function mountDermaDewAssistant(root) {
     animateResultsReveal();
   }
 
+  // Keep mobile sheet comfortably sized when the on-screen virtual keyboard opens
+  const syncVisualViewport = () => {
+    const vv = window.visualViewport;
+    if (vv && sheet && !sheet.hidden) {
+      sheet.style.setProperty('--dew-vvh', `${Math.round(vv.height)}px`);
+    } else if (sheet) {
+      sheet.style.removeProperty('--dew-vvh');
+    }
+  };
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncVisualViewport);
+  }
+
   async function openSheet(trigger) {
     lastTrigger = trigger || document.activeElement;
     openTriggers.forEach(btn => btn.setAttribute('aria-expanded', 'true'));
     backdrop.hidden = false;
     sheet.hidden = false;
+    syncVisualViewport();
     requestAnimationFrame(() => {
       backdrop.classList.add('is-open');
       sheet.classList.add('is-open');
@@ -754,6 +767,24 @@ export function mountDermaDewAssistant(root) {
     clearBtn.hidden = true;
     const data = await ensureIndex();
     renderView(chip.dataset.dewChip, data);
+  });
+
+  chipsWrap.addEventListener('keydown', async event => {
+    const tabs = [...chipsWrap.querySelectorAll('[data-dew-chip]')];
+    const idx = tabs.indexOf(event.target);
+    if (idx < 0) return;
+    let next = -1;
+    if (event.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+    else if (event.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = tabs.length - 1;
+    if (next < 0) return;
+    event.preventDefault();
+    tabs[next].focus();
+    input.value = '';
+    clearBtn.hidden = true;
+    const data = await ensureIndex();
+    renderView(tabs[next].dataset.dewChip, data);
   });
 
   form.addEventListener('submit', async event => {

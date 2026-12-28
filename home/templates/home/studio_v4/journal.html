@@ -24,8 +24,8 @@
         {% if pih_typography and story.slug == "post-acne-dark-marks" %}
           <a class="v23-journal-art-link" href="{{ story_url }}" aria-label="Read {{ story.title|studio_short }}">{% include "home/studio_v4/pih-plate.html" %}</a>
         {% elif cinematic_review %}
-          {% v4_topic story as story_topic %}{% v5_editorial story_topic.key as editorial %}
-          <a class="v23-journal-art-link" href="{{ story_url }}" aria-label="Read {{ story.title|studio_short }}">{% include "home/studio_v4/editorial-image.html" with editorial_loading=studio_v4_premium|yesno:'lazy,eager,eager' editorial_sizes='(max-width: 700px) 90vw, 48vw' %}</a>
+          {% v4_topic story as story_topic %}{% v5_guide_photo story story_topic.key as editorial %}
+          <a class="v23-journal-art-link" href="{{ story_url }}" aria-label="Read {{ story.title|studio_short }}">{% include "home/studio_v4/editorial-image.html" with editorial_loading='eager' editorial_priority='high' editorial_sizes='(max-width: 700px) 90vw, 48vw' %}</a>
         {% else %}
           <figure class="v4-journal-window">
             <div>

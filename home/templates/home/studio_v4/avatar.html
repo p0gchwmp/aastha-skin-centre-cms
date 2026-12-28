@@ -1,5 +1,16 @@
-{% if avatar_variant == 'bloom' %}
-  {% include "home/studio_v4/avatar-stage.html" with avatar_name="Barrier Bloom" body="bloom" body_path="images/studio-v4-avatar/bloom.webp" ink="#492e34" blush="#b26454" fin="#a76050" face_y="-3" eye_rx="6.5" eye_ry="5.9" %}
-{% else %}
-  {% include "home/studio_v4/avatar-stage.html" with avatar_name="Derma Dew" body="dew" body_path="images/studio-v4-avatar/dew.webp" ink="#214c3d" blush="#a8665d" fin="#739b83" face_y="4.5" eye_rx="5.9" eye_ry="7.3" %}
-{% endif %}
+<div class="v26-booking-concierge v26-booking-concierge--{{ avatar_key }}">
+  <div class="v26-booking-concierge-head">
+    <span class="v22-dew-emblem" aria-hidden="true">
+      <svg viewBox="0 0 36 36" width="28" height="28" focusable="false">
+        <path d="M18 4.5C18 4.5 9.2 14.8 9.2 21.4C9.2 26.4 13.1 30.5 18 30.5C22.9 30.5 26.8 26.4 26.8 21.4C26.8 14.8 18 4.5 18 4.5Z" fill="#ece4d7" stroke="#173b32" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M14.2 21.2C14.4 24 16.1 25.8 18.4 26.1" fill="none" stroke="#6a253d" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <div>
+      <p class="v21-dew-kicker">Aastha Website Concierge</p>
+      <strong>Need help before requesting?</strong>
+    </div>
+  </div>
+  <p>Check consultation fees, clinic timings, or published treatment guides with Derma Dew without leaving this page.</p>
+  <button type="button" class="st-text-link v26-booking-concierge-btn" data-dew-open aria-haspopup="dialog" aria-expanded="false" aria-controls="derma-dew-dialog">Open Derma Dew concierge{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
+</div>
