@@ -2,11 +2,10 @@
 {% v4_guide as guide %}{% v4_character_enabled as character_enabled %}
 {% if character_enabled %}
 <div class="v21-dew-utility">
-  <button type="button" id="aastha-guide" class="v4-guide-trigger v22-dew-bar-trigger" data-dew-open aria-haspopup="dialog" aria-expanded="false" aria-controls="derma-dew-dialog">
-    <svg class="v22-dew-motif" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
-      <path d="M12 2.8C12 2.8 5.8 10.1 5.8 14.7C5.8 18.2 8.6 21 12 21C15.4 21 18.2 18.2 18.2 14.7C18.2 10.1 12 2.8 12 2.8Z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
-      <path d="M9.4 14.6C9.5 16.5 10.7 17.7 12.2 17.9" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
-    </svg>
+  <button type="button" id="aastha-guide" class="v4-guide-trigger v22-dew-bar-trigger v29-dew-bar-trigger" data-dew-open aria-haspopup="dialog" aria-expanded="false" aria-controls="derma-dew-dialog">
+    <span class="v29-dew-mini-avatar" aria-hidden="true">
+      {% include "home/studio_v4/dew-character.html" with dew_id="bar" dew_size=22 dew_compact=True %}
+    </span>
     <span>Ask Derma Dew</span>
   </button>
 </div>

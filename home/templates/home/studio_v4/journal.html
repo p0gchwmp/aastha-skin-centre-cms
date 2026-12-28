@@ -10,6 +10,7 @@
     </div>
   </div>
 </header>
+{% include "home/studio_v4/dew-companion.html" with companion_id="journal" companion_prompt="Looking for something interesting to read?" companion_sub="Ask about any skin or hair topic and I’ll suggest articles from The Skin Journal." companion_intent="journal" companion_cta="Suggest a read" %}
 <section class="v4-journal-rack st-wrap" id="journal-index" data-v4-journal-index data-v4-scene="J02" aria-label="Published articles">
   {% for story in complete_journal %}
     {% pageurl story as story_url %}

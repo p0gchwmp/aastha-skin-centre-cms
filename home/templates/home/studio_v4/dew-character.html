@@ -1,0 +1,75 @@
+{# Reusable Frosted Celadon Glass Derma Dew Character Rig (inline SVG, 0 KB raster) #}
+<svg class="dew-rig{% if dew_compact %} dew-rig--compact{% endif %}{% if dew_interactive %} dew-rig--interactive{% endif %}" viewBox="0 0 100 100" width="{{ dew_size|default:48 }}" height="{{ dew_size|default:48 }}" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="dew-{{ dew_id|default:'main' }}-body" cx="56%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#edf5eb"/>
+      <stop offset="48%" stop-color="#c3d7c4"/>
+      <stop offset="84%" stop-color="#85a58e"/>
+      <stop offset="100%" stop-color="#5a7c66"/>
+    </radialGradient>
+    <radialGradient id="dew-{{ dew_id|default:'main' }}-base" cx="50%" cy="94%" r="36%">
+      <stop offset="0%" stop-color="#bf7c89" stop-opacity="0.46"/>
+      <stop offset="100%" stop-color="#bf7c89" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dew-{{ dew_id|default:'main' }}-sheen" x1="24%" y1="10%" x2="74%" y2="54%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.7"/>
+      <stop offset="56%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  {% if not dew_compact %}
+  <g class="dew-sparkles" data-dew-sparkles aria-hidden="true">
+    <path d="M 82 22 L 83.6 26.4 L 88 28 L 83.6 29.6 L 82 34 L 80.4 29.6 L 76 28 L 80.4 26.4 Z" fill="#c9975b"/>
+    <circle cx="72" cy="18" r="1.9" fill="#d9b27c"/>
+    <circle cx="90" cy="39" r="1.5" fill="#7a324b" opacity="0.7"/>
+  </g>
+  <g class="dew-thoughts" data-dew-thoughts aria-hidden="true">
+    <circle cx="78" cy="32" r="2.2" fill="#6b8f77" opacity="0.72"/>
+    <circle cx="84" cy="24" r="3.1" fill="#89ab93" opacity="0.65"/>
+    <circle cx="91" cy="15" r="4.0" fill="#b7ceb9" opacity="0.55"/>
+  </g>
+  {% endif %}
+  <g class="dew-sway" data-dew-sway>
+    <g class="dew-body" data-dew-body>
+      {% if not dew_compact %}
+      <g class="dew-wave" data-dew-wave aria-hidden="true">
+        <path d="M 19 72 Q 9 68 7 58" fill="none" stroke="#85a88e" stroke-width="5.2" stroke-linecap="round"/>
+        <path d="M 19 72 Q 9 68 7 58" fill="none" stroke="#dceadd" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+      </g>
+      {% endif %}
+      <path d="M 19 6 C 35 6 54 19 66 36 C 72 44 82 47 84 55 C 86 62 84 67 85 73 C 86 85 74 96 52 96 C 27 96 11 85 11 67 C 11 50 22 39 27 28 C 31 19 29 11 19 6 Z" fill="url(#dew-{{ dew_id|default:'main' }}-body)" stroke="#4c6b59" stroke-width="1.05" stroke-opacity="0.46"/>
+      <path d="M 19 6 C 35 6 54 19 66 36 C 72 44 82 47 84 55 C 86 62 84 67 85 73 C 86 85 74 96 52 96 C 27 96 11 85 11 67 C 11 50 22 39 27 28 C 31 19 29 11 19 6 Z" fill="url(#dew-{{ dew_id|default:'main' }}-base)"/>
+      <path d="M 32 14 C 46 20 59 31 66 43 C 61 37 50 27 35 19 Z" fill="url(#dew-{{ dew_id|default:'main' }}-sheen)"/>
+      <path d="M 18 67 C 19 80 28 89 44 92 C 30 88 23 79 21 66 Z" fill="#ffffff" fill-opacity="0.24"/>
+      <g class="dew-face" data-dew-face transform="translate(0 2)">
+        <path data-dew-brow-l d="M34.5 51.5 Q40 48.8 45.5 50.8" fill="none" stroke="#183b32" stroke-width="1.35" stroke-linecap="round" opacity="0.78"/>
+        <path data-dew-brow-r d="M54.5 50.8 Q60 48.8 65.5 51.5" fill="none" stroke="#183b32" stroke-width="1.35" stroke-linecap="round" opacity="0.78"/>
+        <g class="dew-eyes-open" data-dew-eyes-open>
+          <g class="dew-eye dew-eye--l" data-dew-eye-l>
+            <g class="dew-pupil" data-dew-pupil-l>
+              <ellipse cx="40" cy="60.5" rx="3.7" ry="4.5" fill="#16382f"/>
+              <circle cx="38.5" cy="58.6" r="1.25" fill="#fffdf8"/>
+              <circle cx="41.4" cy="62.2" r="0.58" fill="#e8f3e6" opacity="0.85"/>
+            </g>
+          </g>
+          <g class="dew-eye dew-eye--r" data-dew-eye-r>
+            <g class="dew-pupil" data-dew-pupil-r>
+              <ellipse cx="60" cy="60.5" rx="3.7" ry="4.5" fill="#16382f"/>
+              <circle cx="58.5" cy="58.6" r="1.25" fill="#fffdf8"/>
+              <circle cx="61.4" cy="62.2" r="0.58" fill="#e8f3e6" opacity="0.85"/>
+            </g>
+          </g>
+        </g>
+        <g class="dew-eyes-happy" data-dew-eyes-happy aria-hidden="true">
+          <path d="M35.5 61 Q40 55.8 44.5 61" fill="none" stroke="#16382f" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M55.5 61 Q60 55.8 64.5 61" fill="none" stroke="#16382f" stroke-width="2.1" stroke-linecap="round"/>
+        </g>
+        <g class="dew-cheeks" data-dew-cheeks>
+          <ellipse cx="31.5" cy="66.8" rx="3.9" ry="1.6" fill="#ba6474"/>
+          <ellipse cx="68.5" cy="66.8" rx="3.9" ry="1.6" fill="#ba6474"/>
+        </g>
+        <path data-dew-mouth d="M44.2 69.5 Q50 73.0 55.8 69.5" fill="none" stroke="#16382f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+  </g>
+</svg>

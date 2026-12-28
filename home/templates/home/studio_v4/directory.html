@@ -26,6 +26,11 @@
       {% endif %}
     </div>
   </header>
+  {% if page.index_kind == 'conditions' %}
+    {% include "home/studio_v4/dew-companion.html" with companion_id="dir" companion_prompt="Not sure where to start? Let’s explore together." companion_sub="Describe what you’re noticing and I’ll point to the matching guides." companion_intent="concerns" companion_cta="Explore with Dew" %}
+  {% else %}
+    {% include "home/studio_v4/dew-companion.html" with companion_id="dir" companion_prompt="Not sure where to start? Let’s explore together." companion_sub="Compare our 52 published guides, ask about fees, or jump to a concern." companion_intent="treatments" companion_cta="Explore with Dew" %}
+  {% endif %}
   {% if complete_groups %}
     {% if cinematic_review %}{% v5_directory_lead complete_groups as opening_guide %}{% else %}{% v4_directory_lead complete_groups page.index_kind request.GET.concern as opening_guide %}{% endif %}
     <div class="v4-catalogue-spread st-wrap" data-v4-directory-spread>

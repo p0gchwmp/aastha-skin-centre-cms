@@ -1,88 +1,14 @@
 /**
- * Sitewide Context-Aware Derma Dew Assistant (Local Deterministic Wagtail CMS Guide)
+ * Sitewide Conversational Derma Dew Companion (Phase 6.2)
  *
- * - Uses the existing approved-for-private-review Derma Dew character & SVG face rig.
- * - Deterministic local search over verified published Wagtail CMS data (/__derma-dew/index.json).
- * - Zero paid AI APIs, zero external transmission, zero storage of user queries/notes.
- * - Strict clinical guardrails: never diagnoses, prescribes, assesses suitability, accepts photos,
- *   or confirms appointments; directs clinical questions to published guides & reception/booking.
+ * - Expressive Frosted Celadon Glass character rig (10 lightweight states + playful tap reactions).
+ * - Modular CMS-backed conversational engine (future-LLM-ready provider contract, zero paid APIs).
+ * - Persistent desktop floating companion + dedicated mobile dock slot + dismissible page companions.
+ * - Strict clinical, privacy, reduced-motion, Pause-motion, and WCAG 2.1 AA accessibility safeguards.
  */
 
-const CLINICAL_GUARDRAIL_RE = /\b(diagnos\w*|prescrib\w*|medicine|tablet|capsule|antibiotic|steroid|cream\s+(should|can|for\s+my)|ointment\s+for|what\s+should\s+i\s+(use|apply|take)|which\s+(laser|peel|treatment|cream)\s+is\s+best\s+for\s+me|best\s+for\s+my|am\s+i\s+(a\s+candidate|suitable)|suitab\w*|can\s+i\s+send\s+(a\s+)?(photo|pic|image)|upload\s+(photo|pic|image)|confirm\s+(my\s+)?(appointment|slot|booking)|book\s+my\s+slot|is\s+this\s+(cancer|fungal|ringworm|eczema|psoriasis|melasma|vitiligo)|cure\s+my|dosage|side\s+effects?\s+for\s+me)\b/i;
-
-const SYNONYMS = {
-  pimple: ['acne', 'papules', 'pustules', 'blackheads', 'whiteheads'],
-  pimples: ['acne', 'papules', 'pustules'],
-  zit: ['acne'],
-  zits: ['acne'],
-  breakout: ['acne'],
-  breakouts: ['acne'],
-  jhaiya: ['melasma', 'pigmentation'],
-  spots: ['pigmentation', 'freckles', 'sun damage', 'melasma'],
-  marks: ['acne scar', 'post-acne', 'pigmentation'],
-  pits: ['acne scar', 'mnrf', 'fractional co2'],
-  balding: ['hair fall', 'hair transplant', 'alopecia'],
-  thinning: ['hair fall', 'prp', 'gfc'],
-  shedding: ['hair fall'],
-  dad: ['fungal', 'ringworm'],
-  daad: ['fungal', 'ringworm'],
-  ringworm: ['fungal'],
-  khujli: ['itching', 'eczema', 'scabies', 'allergy', 'fungal'],
-  itch: ['itching', 'eczema', 'allergy', 'urticaria', 'scabies'],
-  itchy: ['itching', 'eczema', 'dandruff', 'scabies'],
-  botox: ['botulinum toxin', 'dermal fillers'],
-  filler: ['dermal fillers', 'botulinum toxin'],
-  fillers: ['dermal fillers', 'botulinum toxin'],
-  wrinkles: ['botulinum toxin', 'hifu', 'rf skin tightening'],
-  sagging: ['hifu', 'rf skin tightening'],
-  tightening: ['hifu', 'rf skin tightening'],
-  ultrasound: ['hifu'],
-  facial: ['hydrafacial', 'medifacial', 'chemical peel'],
-  glow: ['hydrafacial', 'chemical peel', 'q-switched'],
-  child: ['paediatric', 'children'],
-  children: ['paediatric'],
-  baby: ['paediatric'],
-  kid: ['paediatric'],
-  kids: ['paediatric'],
-  nail: ['ingrown toenail', 'nail surgery'],
-  toenail: ['ingrown toenail'],
-  foot: ['corn', 'ingrown toenail', 'fungal'],
-  fee: ['policy', 'consultation', '500'],
-  fees: ['policy', 'consultation', '500'],
-  cost: ['policy', 'consultation', '500'],
-  charges: ['policy', 'consultation', '500'],
-  price: ['policy', 'consultation', '500'],
-  followup: ['policy', 'follow-up', '10 days'],
-  timings: ['clinic', 'hours', 'karan nagar', 'paloura'],
-  timing: ['clinic', 'hours', 'karan nagar', 'paloura'],
-  hours: ['clinic', 'karan nagar', 'paloura'],
-  open: ['clinic', 'hours'],
-  address: ['clinic', 'karan nagar', 'paloura', 'directions'],
-  location: ['clinic', 'karan nagar', 'paloura'],
-  locations: ['clinic', 'karan nagar', 'paloura'],
-  directions: ['clinic', 'karan nagar', 'paloura'],
-  map: ['clinic', 'karan nagar', 'paloura'],
-  amphalla: ['karan nagar'],
-  doctor: ['dr cheena langer', 'physician'],
-  dermatologist: ['dr cheena langer', 'physician'],
-  cheena: ['dr cheena langer'],
-  langer: ['dr cheena langer'],
-  publications: ['dr cheena langer', 'selected work'],
-  book: ['appointment', 'request', 'whatsapp', 'reception'],
-  appointment: ['booking', 'request', 'policy', 'whatsapp'],
-  whatsapp: ['booking', 'reception'],
-  phone: ['reception', 'call'],
-  contact: ['reception', 'call'],
-};
-
-const MOODS = {
-  idle: [1.2, -0.4, -0.8, 0, 0],
-  search: [2.8, -1.6, -2.6, 1.8, 0.4],
-  guides: [3.0, -0.3, 2.0, 0.4, 1.8],
-  clinics: [2.9, 1.1, 3.2, 1.5, 1.0],
-  visit: [1.6, 2.0, -1.4, 1.8, 2.2],
-  guardrail: [0.2, 0.8, 0, 1.2, 1.2],
-};
+import { mountDewRig } from './studio-v4-dew-rig.js';
+import { createDewEngine, buildOpeningMessage } from './studio-v4-dew-engine.js';
 
 function esc(value) {
   return String(value || '')
@@ -90,23 +16,6 @@ function esc(value) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-}
-
-const GROUP_LABELS = {
-  acne: 'Acne & scar care',
-  pigment: 'Pigmentation & sun care',
-  hair: 'Hair & scalp care',
-  laser: 'Laser & light dermatology',
-  aesthetic: 'Aesthetic dermatology',
-  medical: 'Medical dermatology',
-};
-
-function cleanSummary(summary, group) {
-  const text = String(summary || '').trim();
-  if (!text || /^Dermatologist-led assessment and personalised care for /i.test(text)) {
-    return GROUP_LABELS[group] || 'Published dermatology guide';
-  }
-  return text;
 }
 
 function getPageChapters() {
@@ -118,6 +27,19 @@ function getPageChapters() {
     .slice(0, 8);
 }
 
+const MOOD_CAPTIONS = {
+  idle: 'Here to help',
+  greeting: 'Happy to see you!',
+  curious: 'Thinking with you',
+  listening: 'Listening…',
+  thinking: 'Checking clinic guides…',
+  happy: 'Found something helpful',
+  celebrate: 'Yay — right here!',
+  acknowledge: 'Got it',
+  reassure: 'Calm guidance',
+  sleepy: 'Resting quietly…',
+};
+
 export function mountDermaDewAssistant(root) {
   const host = root.querySelector('[data-derma-assistant]');
   if (!host || host.dataset.dewMounted) return;
@@ -127,14 +49,16 @@ export function mountDermaDewAssistant(root) {
   const closeBtn = host.querySelector('[data-dew-close]');
   const backdrop = host.querySelector('[data-dew-backdrop]');
   const sheet = host.querySelector('[data-dew-sheet]');
-  const portrait = host.querySelector('[data-dew-portrait]');
-  const contextLine = host.querySelector('[data-dew-context-line]');
+  const stagePortrait = host.querySelector('[data-dew-stage-portrait]');
+  const moodBadge = host.querySelector('[data-dew-mood-badge]');
+  const quipBar = host.querySelector('[data-dew-quip]');
+  const backBtn = host.querySelector('[data-dew-back]');
+  const resetBtn = host.querySelector('[data-dew-reset]');
+  const threadWrap = host.querySelector('[data-dew-thread]');
+  const bodyEl = host.querySelector('[data-dew-body]');
   const form = host.querySelector('[data-dew-form]');
   const input = host.querySelector('[data-dew-input]');
-  const clearBtn = host.querySelector('[data-dew-clear]');
-  const chipsWrap = host.querySelector('[data-dew-chips]');
-  const resultsWrap = host.querySelector('[data-dew-results]');
-  const bodyEl = host.querySelector('[data-dew-body]');
+  const quickNav = host.querySelector('[data-dew-quick-nav]');
 
   const pageFamily = host.dataset.pageFamily || 'home';
   const pagePath = host.dataset.pagePath || location.pathname;
@@ -142,560 +66,371 @@ export function mountDermaDewAssistant(root) {
   const pageSlug = host.dataset.pageSlug || '';
   const clinicSlug = host.dataset.clinicSlug || '';
   const indexUrl = host.dataset.indexUrl || '/__derma-dew/index.json';
-  const liveChapters = getPageChapters();
+
+  const context = {
+    pageFamily,
+    pagePath,
+    pageTitle,
+    pageSlug,
+    clinicSlug,
+    is404: document.querySelector('.v4-missing') !== null,
+    isSearch: pagePath.startsWith('/search'),
+    chapters: getPageChapters(),
+    hasFolio: document.querySelector('#guide-preparation, [data-v7-folio]') !== null,
+  };
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const moving = () => !reduced.matches && !root.classList.contains('is-paused');
 
-  let indexData = null;
-  let loadingPromise = null;
+  const engine = createDewEngine({
+    fetchIndex: () =>
+      fetch(indexUrl, { credentials: 'same-origin' }).then(r => {
+        if (!r.ok) throw new Error('Index unavailable');
+        return r.json();
+      }),
+  });
+
+  // 1. Mount expressive Frosted Celadon Glass rigs across page placements
+  let quipTimer = 0;
+  function showQuip(text) {
+    if (!quipBar) return;
+    quipBar.textContent = text;
+    quipBar.hidden = false;
+    clearTimeout(quipTimer);
+    quipTimer = setTimeout(() => {
+      if (quipBar) quipBar.hidden = true;
+    }, 4200);
+  }
+
+  function setMoodLabel(stateName) {
+    if (moodBadge) {
+      moodBadge.textContent = MOOD_CAPTIONS[stateName] || MOOD_CAPTIONS.idle;
+    }
+  }
+
+  const drawerRig = mountDewRig(stagePortrait, {
+    canMove: moving,
+    enableSleepy: true,
+    onPlayfulTap: (quip, state) => {
+      setMoodLabel(state);
+      showQuip(quip);
+    },
+  });
+
+  // Keyboard support for playful character portrait tap
+  if (stagePortrait && drawerRig) {
+    stagePortrait.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        drawerRig.triggerPlayfulTap();
+      }
+    });
+  }
+
+  // Mount live character on desktop floating launcher
+  const fabEl = host.querySelector('.v22-dew-fab');
+  const fabRig = fabEl ? mountDewRig(fabEl, { canMove: moving, enableSleepy: false }) : null;
+  if (fabEl && fabRig) {
+    fabEl.addEventListener('mouseenter', () => {
+      if (sheet.hidden) fabRig.setState('greeting', { autoReturnMs: 1800 });
+    });
+    fabEl.addEventListener('focus', () => {
+      if (sheet.hidden) fabRig.setState('curious', { autoReturnMs: 1500 });
+    });
+  }
+
+  // Mount live character on contextual page companions & wire dismiss
+  const companionRigs = [];
+  root.querySelectorAll('[data-dew-companion]').forEach(banner => {
+    const rigWrap = banner.querySelector('[data-dew-companion-rig]');
+    const rig = rigWrap
+      ? mountDewRig(rigWrap, {
+          canMove: moving,
+          enableSleepy: false,
+          onPlayfulTap: () => {
+            // Tapping the inline companion smiles/waves warmly
+          },
+        })
+      : null;
+    if (rig) {
+      companionRigs.push(rig);
+      banner.addEventListener('mouseenter', () => rig.setState('greeting', { autoReturnMs: 1700 }));
+    }
+    const dismissBtn = banner.querySelector('[data-dew-dismiss]');
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', () => {
+        banner.hidden = true;
+      });
+    }
+  });
+
+  // Mount live character on booking companion(s) and react gently to appointment form activity
+  const bookingRigs = [];
+  root.querySelectorAll('[data-dew-booking-rig]').forEach(el => {
+    const rig = mountDewRig(el, { canMove: moving, enableSleepy: false });
+    if (rig) bookingRigs.push(rig);
+  });
+  const bookingForm = root.querySelector('[data-appointment-form]');
+  if (bookingForm && bookingRigs.length) {
+    bookingForm.addEventListener('focusin', () => {
+      bookingRigs.forEach(r => r.setState('listening', { autoReturnMs: 2600 }));
+    });
+    bookingForm.addEventListener('change', event => {
+      const target = event.target;
+      if (target && (target.name === 'preferred_clinic' || target.type === 'checkbox')) {
+        bookingRigs.forEach(r => r.setState(target.checked ? 'happy' : 'acknowledge', { autoReturnMs: 2000 }));
+      }
+    });
+  }
+
+  // Keep character expressions calm when Pause motion is toggled
+  const pauseBtn = root.querySelector('[data-st-pause]');
+  if (pauseBtn) {
+    pauseBtn.addEventListener('click', () => {
+      setTimeout(() => {
+        if (!moving()) {
+          drawerRig?.setState('idle');
+          fabRig?.setState('idle');
+        }
+        syncMotionToggleButtons();
+      }, 20);
+    });
+  }
+
+  // 2. Conversation state & rich editorial rendering
+  let turns = []; // Array of { type: 'user'|'dew', text?, response? }
   let lastTrigger = null;
-  let face = null;
-  let blinkTimer = 0;
-  let activeView = 'context';
+  let thinkingTimer = 0;
 
-  function pose(moodKey = 'idle') {
-    if (!portrait) return;
-    const [x, y, lean, left, right] = MOODS[moodKey] || MOODS.idle;
-    portrait.dataset.guidePose = moodKey;
-    portrait.style.setProperty('--guide-x', x + 'px');
-    portrait.style.setProperty('--guide-y', y + 'px');
-    portrait.style.setProperty('--guide-lean', lean + 'deg');
-    if (!face) return;
-    face.querySelector('[data-brow-left]')?.setAttribute('d', `M34 50 Q40 ${46 - left} 46 ${49 - left}`);
-    face.querySelector('[data-brow-right]')?.setAttribute('d', `M54 ${49 - right} Q60 ${46 - right} 66 50`);
-    face.querySelector('[data-mouth]')?.setAttribute(
-      'd',
-      moodKey === 'visit'
-        ? 'M43 67 Q50 70 57 67 Q50 75 43 67Z'
-        : 'M43 68 Q50 69.5 57 68 Q50 70.8 43 68Z'
-    );
-    if (moving()) {
-      clearTimeout(blinkTimer);
-      portrait.classList.add('is-blinking');
-      blinkTimer = setTimeout(() => portrait.classList.remove('is-blinking'), 110);
-    }
-  }
-
-  function activateRig() {
-    if (!portrait || face) return;
-    const tpl = host.querySelector('[data-dew-rig]');
-    if (!tpl) return;
-    face = tpl.content.firstElementChild.cloneNode(true);
-    const img = face.querySelector('image');
-    if (img) img.addEventListener('load', () => { portrait.dataset.rigReady = ''; }, { once: true });
-    portrait.append(face);
-    portrait.dataset.rigReady = '';
-    pose('idle');
-  }
-
-  async function ensureIndex() {
-    if (indexData) return indexData;
-    if (!loadingPromise) {
-      loadingPromise = fetch(indexUrl, { credentials: 'same-origin' })
-        .then(r => {
-          if (!r.ok) throw new Error('Index unavailable');
-          return r.json();
-        })
-        .then(data => {
-          indexData = data;
-          return data;
-        })
-        .catch(() => null);
-    }
-    return loadingPromise;
-  }
-
-  function buildContextConfig() {
-    const is404 = document.querySelector('.v4-missing') !== null;
-    const isSearch = pagePath.startsWith('/search');
-    if (is404) {
-      return {
-        line: 'Page not found — let me help you reach the right Aastha guide or clinic.',
-        chips: [
-          { id: 'context', label: 'Find a page' },
-          { id: 'concerns', label: 'Patient concerns' },
-          { id: 'treatments', label: 'Treatments' },
-          { id: 'clinics', label: 'Jammu clinics' },
-          { id: 'policy', label: 'Fees & booking' },
-        ],
-      };
-    }
-    if (isSearch) {
-      return {
-        line: 'Instant guide finder across all 52 treatments, 8 concern areas, clinics & journal.',
-        chips: [
-          { id: 'context', label: 'Browse top topics' },
-          { id: 'concerns', label: 'Concerns' },
-          { id: 'treatments', label: 'Treatments' },
-          { id: 'journal', label: 'Skin journal' },
-          { id: 'clinics', label: 'Jammu clinics' },
-        ],
-      };
-    }
-    if ((pageFamily === 'treatment' || pageFamily === 'article') && liveChapters.length) {
-      return {
-        line: `Reading "${pageTitle}" — jump to a chapter or explore related care.`,
-        chips: [
-          { id: 'context', label: 'On this page' },
-          { id: 'related', label: 'Related guides' },
-          { id: 'policy', label: 'Consultation policy' },
-          { id: 'clinics', label: 'Jammu clinics' },
-          { id: 'doctor', label: 'Dr. Cheena Langer' },
-        ],
-      };
-    }
-    if (pageFamily === 'doctor') {
-      return {
-        line: 'Dr. Cheena Langer — credentials, publications, clinical focus & clinic hours.',
-        chips: [
-          { id: 'context', label: 'Profile shortcuts' },
-          { id: 'doctor', label: 'Publications & talks' },
-          { id: 'clinics', label: 'Consultation hours' },
-          { id: 'policy', label: 'Consultation fee' },
-          { id: 'treatments', label: 'Treatments' },
-        ],
-      };
-    }
-    if (pageFamily === 'locations' || pageFamily === 'location' || clinicSlug) {
-      return {
-        line: clinicSlug
-          ? `Visiting ${clinicSlug === 'karan-nagar' ? 'Karan Nagar / Amphalla' : 'Paloura Chowk'} — directions, hours & checklist.`
-          : 'Compare Jammu branches, directions, consultation hours & arrival prep.',
-        chips: [
-          { id: 'context', label: 'Visit shortcuts' },
-          { id: 'clinics', label: 'Directions & hours' },
-          { id: 'policy', label: 'Fee & follow-up' },
-          { id: 'booking', label: 'Prepare request' },
-          { id: 'doctor', label: 'Dr. Cheena Langer' },
-        ],
-      };
-    }
-    if (pageFamily === 'booking' || pageFamily === 'contact') {
-      return {
-        line: 'Appointment preparation, consultation fee, and consent-controlled WhatsApp request.',
-        chips: [
-          { id: 'context', label: 'Booking guide' },
-          { id: 'policy', label: 'Fee & 10-day follow-up' },
-          { id: 'clinics', label: 'Branch hours' },
-          { id: 'concerns', label: 'Browse concerns' },
-        ],
-      };
-    }
-    if (pageFamily === 'journal') {
-      return {
-        line: 'The Skin Journal — practical dermatology reading and linked treatment guides.',
-        chips: [
-          { id: 'context', label: 'Journal articles' },
-          { id: 'concerns', label: 'Patient concerns' },
-          { id: 'treatments', label: 'Treatment guides' },
-          { id: 'doctor', label: 'Author profile' },
-        ],
-      };
-    }
-    return {
-      line: 'Ask or browse by concern, treatment, doctor profile, Jammu clinics, or visit policy.',
-      chips: [
-        { id: 'context', label: 'This page' },
-        { id: 'concerns', label: 'Concerns' },
-        { id: 'treatments', label: 'Treatments' },
-        { id: 'clinics', label: 'Clinics' },
-        { id: 'policy', label: 'Fees & policy' },
-        { id: 'doctor', label: 'Dr. Langer' },
-      ],
-    };
-  }
-
-  function renderChips(selectedId) {
-    const { line, chips } = buildContextConfig();
-    if (contextLine) contextLine.textContent = line;
-    chipsWrap.innerHTML = chips
-      .slice(0, 6)
-      .map(
-        c =>
-          `<button type="button" role="tab" class="v22-dew-tab" data-dew-chip="${esc(c.id)}" aria-selected="${
-            c.id === selectedId ? 'true' : 'false'
-          }">${esc(c.label)}</button>`
-      )
-      .join('');
-  }
-
-  function cardList(items) {
-    return `<ul class="v21-dew-list">${items
+  function renderCardsHtml(cards) {
+    if (!cards || !cards.length) return '';
+    return `<ul class="v29-dew-cards">${cards
       .map(
         it =>
-          `<li><a class="v21-dew-item" href="${esc(it.url)}"${it.external ? ' target="_blank" rel="noopener"' : ''}${
+          `<li><a class="v29-dew-card-link" href="${esc(it.url)}"${it.external ? ' target="_blank" rel="noopener"' : ''}${
             it.inPage ? ' data-dew-inpage' : ''
-          }><span class="v21-dew-item-copy"><strong>${esc(it.title)}</strong>${
-            it.meta ? `<small>${esc(it.meta)}</small>` : ''
-          }</span><span class="v21-dew-arrow" aria-hidden="true">&rarr;</span></a></li>`
+          }><span class="v29-dew-card-body">${
+            it.badge ? `<span class="v29-dew-badge">${esc(it.badge)}</span>` : ''
+          }<strong>${esc(it.title)}</strong>${it.meta ? `<small>${esc(it.meta)}</small>` : ''}</span><span class="v29-dew-arrow" aria-hidden="true">&rarr;</span></a></li>`
       )
       .join('')}</ul>`;
   }
 
-  function renderPolicyBlock(data) {
-    const p = data.policy;
-    const r = data.reception;
+  function renderPolicyHtml(policy, reception) {
+    if (!policy) return '';
     return `
-      <div class="v21-dew-card">
+      <div class="v29-dew-info-card">
         <h3>Consultation fee &amp; follow-up policy</h3>
-        <ul class="v21-dew-facts">
-          <li><strong>Consultation fee:</strong> ${esc(p.fee)}</li>
-          <li><strong>Follow-up included:</strong> ${esc(p.followUp)}</li>
-          <li><strong>Confirmation:</strong> ${esc(p.confirmation)}</li>
-          <li><strong>What to bring:</strong> ${esc(p.preparation)}</li>
+        <ul class="v29-dew-facts">
+          <li><strong>Fee:</strong> ${esc(policy.fee)}</li>
+          <li><strong>Follow-up:</strong> ${esc(policy.followUp)}</li>
+          <li><strong>Confirmation:</strong> ${esc(policy.confirmation)}</li>
+          <li><strong>What to bring:</strong> ${esc(policy.preparation)}</li>
         </ul>
-        <div class="v21-dew-inline-actions">
-          <a class="v21-dew-pill" href="${esc(r.bookingUrl)}">Prepare appointment request</a>
-          <a class="v21-dew-pill v21-dew-pill--ghost" href="${esc(r.telHref)}">Call ${esc(r.primaryMobile)}</a>
-        </div>
+        ${
+          reception
+            ? `<div class="v29-dew-actions">
+                <a class="v21-dew-pill" href="${esc(reception.bookingUrl)}">Prepare appointment request</a>
+                <a class="v21-dew-pill v21-dew-pill--ghost" href="${esc(reception.telHref)}">Call ${esc(reception.primaryMobile)}</a>
+               </div>`
+            : ''
+        }
       </div>`;
   }
 
-  function renderClinicsBlock(data) {
-    const r = data.reception;
+  function renderClinicsHtml(clinics, reception) {
+    if (!clinics || !clinics.length) return '';
     return `
-      <div class="v21-dew-section">
-        <h3>Jammu clinics &amp; hours</h3>
-        <div class="v21-dew-clinics">
-          ${data.clinics
-            .map(
-              c => `
-            <article class="v21-dew-clinic">
-              <h4><a href="${esc(c.url)}">${esc(c.name)}</a></h4>
-              <p class="v21-dew-addr">${esc(c.address)}</p>
-              <p class="v21-dew-hours"><span>Clinic: ${esc(c.clinicHours)}</span> · <span>Dr. Langer: ${esc(c.doctorHours)}</span></p>
-              <div class="v21-dew-inline-actions">
-                ${c.mapsUrl ? `<a class="v21-dew-pill" href="${esc(c.mapsUrl)}" target="_blank" rel="noopener">Google Maps directions</a>` : ''}
-                <a class="v21-dew-pill v21-dew-pill--ghost" href="${esc(c.url)}">Branch details</a>
-              </div>
-            </article>`
-            )
-            .join('')}
-        </div>
-        <p class="v21-dew-note">Reception: <a href="${esc(r.telHref)}">${esc(r.primaryMobile)}</a> / ${esc(r.secondaryMobile)} · <a href="${esc(r.whatsappUrl)}" target="_blank" rel="noopener">WhatsApp reception</a></p>
+      <div class="v29-dew-clinics">
+        ${clinics
+          .map(
+            c => `
+          <article class="v29-dew-clinic">
+            <h4><a href="${esc(c.url)}">${esc(c.name)}</a></h4>
+            <p class="v29-dew-addr">${esc(c.address)}</p>
+            <p class="v29-dew-hours"><span>Clinic: ${esc(c.clinicHours)}</span> · <span>Dr. Langer: ${esc(c.doctorHours)}</span></p>
+            <div class="v29-dew-actions">
+              ${c.mapsUrl ? `<a class="v21-dew-pill" href="${esc(c.mapsUrl)}" target="_blank" rel="noopener">Directions</a>` : ''}
+              <a class="v21-dew-pill v21-dew-pill--ghost" href="${esc(c.url)}">Branch page</a>
+            </div>
+          </article>`
+          )
+          .join('')}
+        ${
+          reception
+            ? `<p class="v29-dew-note">Reception: <a href="${esc(reception.telHref)}">${esc(reception.primaryMobile)}</a> / ${esc(
+                reception.secondaryMobile
+              )} · <a href="${esc(reception.whatsappUrl)}" target="_blank" rel="noopener">WhatsApp</a></p>`
+            : ''
+        }
       </div>`;
   }
 
-  function renderDoctorBlock(data) {
-    const d = data.doctor;
-    const pubs = (d.publications || []).map(w => ({
+  function renderDoctorHtml(doctor) {
+    if (!doctor) return '';
+    const pubs = (doctor.publications || []).map(w => ({
+      badge: w.date || 'Work',
       title: w.title,
-      meta: `${w.date} · ${w.label}`,
+      meta: w.label || w.publisher || '',
       url: w.url,
       external: /^https?:/i.test(w.url || ''),
     }));
     return `
-      <div class="v21-dew-card">
-        <h3>${esc(d.name)}</h3>
-        <p class="v21-dew-lead"><strong>${esc(d.qualifications)}</strong> — ${esc(d.specialty)}</p>
-        ${d.shortBio ? `<p class="v21-dew-copy">${esc(d.shortBio)}</p>` : ''}
-        <div class="v21-dew-inline-actions">
-          <a class="v21-dew-pill" href="${esc(d.url)}">Open full profile</a>
+      <div class="v29-dew-info-card">
+        <h3>${esc(doctor.name)}</h3>
+        <p class="v29-dew-lead"><strong>${esc(doctor.qualifications)}</strong> — ${esc(doctor.specialty)}</p>
+        ${doctor.shortBio ? `<p class="v29-dew-copy">${esc(doctor.shortBio)}</p>` : ''}
+        <div class="v29-dew-actions">
+          <a class="v21-dew-pill" href="${esc(doctor.url)}">Full profile</a>
           <a class="v21-dew-pill v21-dew-pill--ghost" href="/book-appointment/">Request consultation</a>
         </div>
       </div>
-      ${pubs.length ? `<div class="v21-dew-section"><h3>Selected publications &amp; talks</h3>${cardList(pubs)}</div>` : ''}`;
+      ${pubs.length ? renderCardsHtml(pubs) : ''}`;
   }
 
-  function renderContextView(data) {
-    const is404 = document.querySelector('.v4-missing') !== null;
-    if (is404) {
-      pose('search');
-      resultsWrap.innerHTML = `
-        <div class="v21-dew-card">
-          <h3>Let’s get you back on track</h3>
-          <p class="v21-dew-copy">Type any skin, hair or clinic topic above, or choose a main section below.</p>
+  function renderGuardrailHtml(guardrail) {
+    if (!guardrail) return '';
+    return `
+      <div class="v29-dew-guardrail-card" role="note">
+        <h3>${esc(guardrail.title)}</h3>
+        <p>${esc(guardrail.body)}</p>
+        <div class="v29-dew-actions">
+          ${(guardrail.actions || [])
+            .map(
+              a =>
+                `<a class="v21-dew-pill${a.primary ? '' : ' v21-dew-pill--ghost'}" href="${esc(a.url)}">${esc(a.label)}</a>`
+            )
+            .join('')}
         </div>
-        <div class="v21-dew-section">
-          <h3>Main sections</h3>
-          ${cardList([
-            { title: 'Patient concerns (8 areas)', meta: 'Browse by what you notice', url: '/conditions/' },
-            { title: 'All 52 treatment guides', meta: 'Medical, laser, hair, aesthetic & surgical', url: '/treatments/' },
-            { title: 'Meet Dr. Cheena Langer', meta: 'Qualifications, clinical focus & publications', url: '/dr-cheena-langer/' },
-            { title: 'Jammu clinics & directions', meta: 'Karan Nagar / Amphalla & Paloura', url: '/locations/' },
-            { title: 'Request an appointment', meta: 'Prepare a request for reception confirmation', url: '/book-appointment/' },
-          ])}
-        </div>`;
-      return;
-    }
-
-    if ((pageFamily === 'treatment' || pageFamily === 'article') && liveChapters.length) {
-      pose('guides');
-      const chapterItems = liveChapters.map((c, idx) => ({
-        title: `${String(idx + 1).padStart(2, '0')} · ${c.title}`,
-        meta: 'Jump to section on this page',
-        url: `#${c.anchor}`,
-        inPage: true,
-      }));
-      resultsWrap.innerHTML = `
-        <div class="v21-dew-section">
-          <h3>Chapters on this page</h3>
-          ${cardList(chapterItems)}
-        </div>
-        ${renderPolicyBlock(data)}`;
-      return;
-    }
-
-    if (pageFamily === 'doctor') {
-      pose('visit');
-      resultsWrap.innerHTML = `
-        <div class="v21-dew-section">
-          <h3>Jump on Dr. Langer’s profile</h3>
-          ${cardList([
-            { title: 'Clinical focus', meta: 'Medical, laser, hair & procedural care', url: '#clinical-focus', inPage: true },
-            { title: 'Selected work & publications', meta: 'Clinical reports, lectures & articles', url: '#selected-work', inPage: true },
-            { title: 'Meet in Jammu', meta: 'Karan Nagar & Paloura consultation slots', url: '#jammu-clinics', inPage: true },
-            { title: 'Common questions', meta: 'Consultation & clinic guidance', url: '#visit-questions', inPage: true },
-          ])}
-        </div>
-        ${renderPolicyBlock(data)}`;
-      return;
-    }
-
-    if (pageFamily === 'locations' || pageFamily === 'location' || clinicSlug) {
-      pose('clinics');
-      resultsWrap.innerHTML = `
-        ${renderClinicsBlock(data)}
-        ${renderPolicyBlock(data)}`;
-      return;
-    }
-
-    if (pageFamily === 'booking' || pageFamily === 'contact') {
-      pose('visit');
-      resultsWrap.innerHTML = `
-        ${renderPolicyBlock(data)}
-        <div class="v21-dew-card">
-          <h3>How the WhatsApp request works</h3>
-          <p class="v21-dew-copy">Use the on-page appointment form to choose your branch and consent to open a prefilled WhatsApp message. You review and send it yourself, and reception confirms availability. Derma Dew never stores your consultation details.</p>
-        </div>
-        ${renderClinicsBlock(data)}`;
-      return;
-    }
-
-    if (pageFamily === 'journal') {
-      pose('guides');
-      resultsWrap.innerHTML = `
-        <div class="v21-dew-section">
-          <h3>Published Skin Journal articles</h3>
-          ${cardList(data.journal.map(j => ({ title: j.title, meta: j.summary, url: j.url })))}
-        </div>`;
-      return;
-    }
-
-    pose('idle');
-    const featuredTreatments = data.treatments
-      .filter(t => ['acne-treatment', 'hair-fall-treatment', 'melasma-treatment', 'laser-hair-reduction', 'hydrafacial-medifacial', 'paediatric-dermatology'].includes(t.slug))
-      .map(t => ({ title: t.shortTitle, meta: cleanSummary(t.summary, t.group), url: t.url }));
-    resultsWrap.innerHTML = `
-      <div class="v21-dew-section">
-        <h3>Popular starting points</h3>
-        ${cardList([
-          { title: 'Start with a concern', meta: 'Browse 8 patient-concern areas', url: '/conditions/' },
-          { title: 'Explore 52 treatment guides', meta: 'Medical, laser, hair, aesthetic & surgical care', url: '/treatments/' },
-          { title: 'Meet Dr. Cheena Langer', meta: 'MD Dermatology · Laser & hair-transplant specialist', url: '/dr-cheena-langer/' },
-          { title: 'Compare Jammu clinics', meta: 'Karan Nagar / Amphalla & Paloura timings & maps', url: '/locations/' },
-        ])}
-      </div>
-      <div class="v21-dew-section">
-        <h3>Frequently opened guides</h3>
-        ${cardList(featuredTreatments)}
       </div>`;
   }
 
-  function renderView(viewId, data) {
-    activeView = viewId;
-    renderChips(viewId);
-    if (!data) {
-      resultsWrap.innerHTML = `<p class="v21-dew-copy">Unable to load site guide index right now. You can browse <a href="/conditions/">Patient concerns</a> or <a href="/treatments/">Treatments</a> directly.</p>`;
-      return;
+  function renderAccessibilityControlHtml() {
+    const isPaused = root.classList.contains('is-paused');
+    return `
+      <div class="v29-dew-info-card">
+        <h3>Website comfort controls</h3>
+        <p class="v29-dew-copy">Toggle animations across the site right now without leaving this page.</p>
+        <div class="v29-dew-actions">
+          <button type="button" class="v21-dew-pill" data-dew-toggle-motion aria-pressed="${isPaused ? 'true' : 'false'}">
+            ${isPaused ? 'Resume site motion' : 'Pause site motion'}
+          </button>
+          <a class="v21-dew-pill v21-dew-pill--ghost" href="#main-content" data-dew-inpage>Skip to main content</a>
+        </div>
+      </div>`;
+  }
+
+  function syncMotionToggleButtons() {
+    const isPaused = root.classList.contains('is-paused');
+    threadWrap?.querySelectorAll('[data-dew-toggle-motion]').forEach(btn => {
+      btn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
+      btn.textContent = isPaused ? 'Resume site motion' : 'Pause site motion';
+    });
+  }
+
+  function syncNavControls() {
+    const hasConversation = turns.length > 1;
+    if (backBtn) backBtn.hidden = !hasConversation;
+    if (resetBtn) resetBtn.hidden = !hasConversation;
+  }
+
+  function renderThread({ scrollToLatest = true } = {}) {
+    if (!threadWrap) return;
+    threadWrap.innerHTML = turns
+      .map((turn, idx) => {
+        const isLast = idx === turns.length - 1;
+        if (turn.type === 'user') {
+          return `<div class="v29-msg v29-msg--user"><p>${esc(turn.text)}</p></div>`;
+        }
+        const r = turn.response || {};
+        const followUpsHtml =
+          isLast && r.followUps && r.followUps.length
+            ? `<div class="v29-dew-followups" role="group" aria-label="Suggested next steps">
+                ${r.followUps
+                  .map(
+                    f =>
+                      `<button type="button" class="v29-dew-chip" ${
+                        f.intent ? `data-dew-intent="${esc(f.intent)}"` : ''
+                      } ${f.query ? `data-dew-query="${esc(f.query)}"` : ''}>${esc(f.label)}</button>`
+                  )
+                  .join('')}
+              </div>`
+            : '';
+
+        return `
+          <div class="v29-msg v29-msg--dew${r.mood === 'reassure' ? ' v29-msg--reassure' : ''}">
+            <div class="v29-dew-bubble">
+              <p class="v29-dew-reply-text">${esc(r.text)}</p>
+              ${renderGuardrailHtml(r.guardrail)}
+              ${renderPolicyHtml(r.policy, r.reception)}
+              ${renderClinicsHtml(r.clinics, r.reception)}
+              ${renderDoctorHtml(r.doctor)}
+              ${r.accessibilityToggle ? renderAccessibilityControlHtml() : ''}
+              ${renderCardsHtml(r.cards)}
+            </div>
+            ${followUpsHtml}
+          </div>`;
+      })
+      .join('');
+
+    syncNavControls();
+
+    const latestEl = threadWrap.lastElementChild;
+    if (latestEl && moving()) {
+      latestEl.animate(
+        [
+          { opacity: 0.01, transform: 'translate3d(0, 8px, 0)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+        ],
+        { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
+      );
     }
-    if (viewId === 'context') {
-      renderContextView(data);
-    } else if (viewId === 'concerns') {
-      pose('search');
-      resultsWrap.innerHTML = `<div class="v21-dew-section"><h3>Patient concern areas (8)</h3>${cardList(
-        data.concerns.map(c => ({ title: c.title, meta: c.summary, url: c.url }))
-      )}</div>`;
-    } else if (viewId === 'treatments') {
-      pose('guides');
-      const featuredSlugs = [
-        'acne-treatment', 'acne-scar-treatment', 'melasma-treatment', 'hair-fall-treatment',
-        'prp-gfc-hair-treatment', 'laser-hair-reduction', 'botulinum-toxin-dermal-fillers',
-        'hifu-treatment', 'hydrafacial-medifacial', 'fungal-infection-treatment', 'paediatric-dermatology',
-      ];
-      const picks = data.treatments.filter(t => featuredSlugs.includes(t.slug));
-      resultsWrap.innerHTML = `
-        <div class="v21-dew-section">
-          <h3>Key treatment guides (${data.treatments.length} total)</h3>
-          ${cardList(picks.map(t => ({ title: t.shortTitle, meta: cleanSummary(t.summary, t.group), url: t.url })))}
-          <p class="v21-dew-note"><a href="/treatments/">Open the full 52-guide treatment directory &rarr;</a></p>
-        </div>`;
-    } else if (viewId === 'related') {
-      pose('guides');
-      const current = data.treatments.find(t => t.slug === pageSlug);
-      const related = data.treatments
-        .filter(t => t.slug !== pageSlug && (!current || t.group === current.group))
-        .slice(0, 6);
-      resultsWrap.innerHTML = `
-        <div class="v21-dew-section">
-          <h3>Related published guides</h3>
-          ${cardList(related.map(t => ({ title: t.shortTitle, meta: cleanSummary(t.summary, t.group), url: t.url })))}
-        </div>`;
-    } else if (viewId === 'clinics') {
-      pose('clinics');
-      resultsWrap.innerHTML = renderClinicsBlock(data);
-    } else if (viewId === 'policy' || viewId === 'booking') {
-      pose('visit');
-      resultsWrap.innerHTML = renderPolicyBlock(data);
-    } else if (viewId === 'doctor') {
-      pose('visit');
-      resultsWrap.innerHTML = renderDoctorBlock(data);
-    } else if (viewId === 'journal') {
-      pose('guides');
-      resultsWrap.innerHTML = `<div class="v21-dew-section"><h3>The Skin Journal (${data.journal.length} articles)</h3>${cardList(
-        data.journal.map(j => ({ title: j.title, meta: j.summary, url: j.url }))
-      )}</div>`;
-    }
-    bodyEl.scrollTop = 0;
-    if (moving()) {
-      const rows = [...resultsWrap.querySelectorAll('.v21-dew-item, .v21-dew-card, .v21-dew-clinic')].slice(0, 8);
-      rows.forEach((row, idx) => {
-        row.animate(
-          [{ opacity: 0.01, transform: 'translate3d(0, 6px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }],
-          { duration: 210, delay: idx * 22, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
-        );
+
+    if (scrollToLatest && bodyEl && latestEl) {
+      requestAnimationFrame(() => {
+        latestEl.scrollIntoView({ block: 'start', behavior: moving() ? 'smooth' : 'auto' });
       });
     }
   }
 
-  function runDeterministicSearch(rawQuery, data) {
-    const query = rawQuery.trim();
-    if (!query) {
-      renderView(activeView || 'context', data);
-      return;
-    }
-    const lower = query.toLowerCase();
-    const rawTokens = lower.split(/[^a-z0-9₹]+/).filter(t => t.length >= 2);
-    const expanded = new Set(rawTokens);
-    for (const tok of rawTokens) {
-      for (const syn of SYNONYMS[tok] || []) {
-        syn.split(/\s+/).forEach(w => expanded.add(w.toLowerCase()));
-      }
-    }
-    const tokens = [...expanded];
-
-    const isGuardrail = CLINICAL_GUARDRAIL_RE.test(query);
-
-    const scoreText = (title, bodyText) => {
-      const tLow = title.toLowerCase();
-      const bLow = bodyText.toLowerCase();
-      let score = 0;
-      if (tLow.includes(lower)) score += 30;
-      for (const tok of rawTokens) {
-        if (tLow.includes(tok)) score += 12;
-        else if (bLow.includes(tok)) score += 5;
-      }
-      for (const tok of tokens) {
-        if (tLow.includes(tok)) score += 6;
-        else if (bLow.includes(tok)) score += 2;
-      }
-      return score;
-    };
-
-    const matchedTreatments = data.treatments
-      .map(t => ({
-        item: t,
-        score: scoreText(t.title + ' ' + t.shortTitle, t.summary + ' ' + (t.chapters || []).map(c => c.title).join(' ')),
-      }))
-      .filter(x => x.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 6);
-
-    const matchedConcerns = data.concerns
-      .map(c => ({ item: c, score: scoreText(c.title, c.summary + ' ' + c.keywords) }))
-      .filter(x => x.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 4);
-
-    const matchedJournal = data.journal
-      .map(j => ({ item: j, score: scoreText(j.title, j.summary) }))
-      .filter(x => x.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 3);
-
-    const wantsPolicy = /\b(fee|fees|cost|charge|charges|500|follow|policy|appointment|book|booking|whatsapp|prepare|bring)\b/i.test(lower);
-    const wantsClinics = /\b(clinic|clinics|jammu|karan|amphalla|paloura|address|direction|directions|map|timing|timings|hours|open|phone|call|reception|contact)\b/i.test(lower);
-    const wantsDoctor = /\b(doctor|dr|cheena|langer|dermatologist|qualification|degree|publication|publications|talk|lecture|work)\b/i.test(lower);
-
-    let html = '';
-
-    if (isGuardrail) {
-      pose('guardrail');
-      html += `
-        <div class="v21-dew-guardrail-box" role="note">
-          <h3>Clinical questions need an in-person assessment</h3>
-          <p>Derma Dew is a website guide and cannot diagnose conditions, prescribe medicines, recommend whether a procedure is right for you, accept clinical photographs, or confirm an appointment.</p>
-          <p>Read the relevant published guide below to prepare your questions, then contact reception or request a consultation with Dr. Cheena Langer.</p>
-          <div class="v21-dew-inline-actions">
-            <a class="v21-dew-pill" href="/book-appointment/">Request a consultation</a>
-            <a class="v21-dew-pill v21-dew-pill--ghost" href="${esc(data.reception.telHref)}">Call reception</a>
-          </div>
-        </div>`;
-    } else {
-      pose(wantsClinics ? 'clinics' : wantsPolicy ? 'visit' : 'search');
-    }
-
-    if (wantsPolicy) html += renderPolicyBlock(data);
-    if (wantsClinics) html += renderClinicsBlock(data);
-    if (wantsDoctor) html += renderDoctorBlock(data);
-
-    if (matchedTreatments.length) {
-      html += `<div class="v21-dew-section"><h3>Published treatment guides (${matchedTreatments.length})</h3>${cardList(
-        matchedTreatments.map(({ item }) => ({
-          title: item.shortTitle,
-          meta: cleanSummary(item.summary, item.group),
-          url: item.url,
-        }))
-      )}</div>`;
-    }
-    if (matchedConcerns.length) {
-      html += `<div class="v21-dew-section"><h3>Concern areas</h3>${cardList(
-        matchedConcerns.map(({ item }) => ({ title: item.title, meta: item.summary, url: item.url }))
-      )}</div>`;
-    }
-    if (matchedJournal.length) {
-      html += `<div class="v21-dew-section"><h3>Skin Journal</h3>${cardList(
-        matchedJournal.map(({ item }) => ({ title: item.title, meta: item.summary, url: item.url }))
-      )}</div>`;
-    }
-
-    if (!html) {
-      html = `
-        <div class="v21-dew-card">
-          <h3>No exact match for “${esc(query)}”</h3>
-          <p class="v21-dew-copy">Try simpler terms like <em>acne</em>, <em>hair fall</em>, <em>melasma</em>, <em>laser</em>, <em>HIFU</em>, <em>fees</em>, or <em>Jammu clinics</em>, or search the full site.</p>
-          <div class="v21-dew-inline-actions">
-            <a class="v21-dew-pill" href="/search/?query=${encodeURIComponent(query)}">Open full site search</a>
-            <a class="v21-dew-pill v21-dew-pill--ghost" href="/conditions/">Browse concerns</a>
-          </div>
-        </div>`;
-    }
-
-  function animateResultsReveal() {
-    if (!moving()) return;
-    const rows = [...resultsWrap.querySelectorAll('.v21-dew-item, .v21-dew-card, .v21-dew-clinic, .v21-dew-guardrail-box')].slice(0, 8);
-    rows.forEach((row, idx) => {
-      row.animate(
-        [{ opacity: 0.01, transform: 'translate3d(0, 6px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }],
-        { duration: 220, delay: idx * 24, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
-      );
-    });
+  function initOpeningConversation() {
+    engine.reset();
+    const opening = buildOpeningMessage(context);
+    turns = [{ type: 'dew', response: opening }];
+    renderThread({ scrollToLatest: false });
+    if (bodyEl) bodyEl.scrollTop = 0;
+    drawerRig?.setState(opening.mood || 'greeting', { autoReturnMs: 2200 });
+    setMoodLabel(opening.mood || 'greeting');
   }
 
-    resultsWrap.innerHTML = html;
-    bodyEl.scrollTop = 0;
-    animateResultsReveal();
+  async function submitConversation({ query = '', intent = '', label = '' }) {
+    const userDisplay = label || query.trim();
+    if (!userDisplay && !intent) return;
+
+    if (quipBar) quipBar.hidden = true;
+    drawerRig?.wake();
+    drawerRig?.setState('thinking');
+    setMoodLabel('thinking');
+
+    if (userDisplay) {
+      turns.push({ type: 'user', text: userDisplay });
+      renderThread({ scrollToLatest: true });
+    }
+
+    // Brief natural beat when motion is enabled so the character visibly thinks before replying (zero lag)
+    clearTimeout(thinkingTimer);
+    const minBeat = moving() ? 160 : 0;
+    const [response] = await Promise.all([
+      engine.ask({ query, intent, label: userDisplay, context }),
+      minBeat ? new Promise(resolve => { thinkingTimer = setTimeout(resolve, minBeat); }) : Promise.resolve(),
+    ]);
+
+    turns.push({ type: 'dew', response });
+    renderThread({ scrollToLatest: true });
+
+    const mood = response.mood || 'happy';
+    drawerRig?.setState(mood, { autoReturnMs: mood === 'reassure' ? 0 : 2800 });
+    setMoodLabel(mood);
   }
 
   // Keep mobile sheet comfortably sized when the on-screen virtual keyboard opens
@@ -711,7 +446,9 @@ export function mountDermaDewAssistant(root) {
     window.visualViewport.addEventListener('resize', syncVisualViewport);
   }
 
-  async function openSheet(trigger) {
+  let suppressFocusMood = false;
+
+  async function openSheet(trigger, presetIntent = '') {
     lastTrigger = trigger || document.activeElement;
     openTriggers.forEach(btn => btn.setAttribute('aria-expanded', 'true'));
     backdrop.hidden = false;
@@ -721,13 +458,32 @@ export function mountDermaDewAssistant(root) {
       backdrop.classList.add('is-open');
       sheet.classList.add('is-open');
     });
-    activateRig();
-    renderChips(activeView);
-    resultsWrap.innerHTML = `<p class="v21-dew-loading">Loading published clinic guide…</p>`;
-    input.focus({ preventScroll: true });
-    const data = await ensureIndex();
-    if (input.value.trim()) runDeterministicSearch(input.value, data);
-    else renderView(activeView, data);
+
+    if (!turns.length) {
+      initOpeningConversation();
+    } else {
+      drawerRig?.wake();
+      drawerRig?.setState('greeting', { autoReturnMs: 1800 });
+      setMoodLabel('greeting');
+    }
+
+    if (presetIntent) {
+      const intentLabels = {
+        concerns: 'Explore patient concerns',
+        treatments: 'Show treatment guides',
+        clinics: 'Find a Jammu clinic',
+        policy: 'Check consultation fees & follow-up',
+        booking: 'Help me prepare my visit',
+        journal: 'Suggest something to read',
+        doctor: 'Tell me about Dr. Cheena Langer',
+        chapters: 'Show chapters on this page',
+      };
+      await submitConversation({ intent: presetIntent, label: intentLabels[presetIntent] || '' });
+    }
+
+    suppressFocusMood = true;
+    input?.focus({ preventScroll: true });
+    setTimeout(() => { suppressFocusMood = false; }, 120);
   }
 
   function closeSheet() {
@@ -744,14 +500,35 @@ export function mountDermaDewAssistant(root) {
     else finish();
   }
 
+  // Wire all open triggers (FAB, utility bar, mobile dock, booking companion, contextual banners)
   openTriggers.forEach(btn => {
     btn.addEventListener('click', () => {
-      if (sheet.hidden) openSheet(btn);
+      const preset = btn.dataset.dewIntent || '';
+      if (sheet.hidden || preset) openSheet(btn, preset);
       else closeSheet();
     });
   });
-  closeBtn.addEventListener('click', closeSheet);
-  backdrop.addEventListener('click', closeSheet);
+
+  closeBtn?.addEventListener('click', closeSheet);
+  backdrop?.addEventListener('click', closeSheet);
+
+  backBtn?.addEventListener('click', () => {
+    if (turns.length <= 1) return;
+    // Step back one full Q&A pair
+    if (turns.length >= 3 && turns[turns.length - 1].type === 'dew' && turns[turns.length - 2].type === 'user') {
+      turns = turns.slice(0, -2);
+    } else {
+      turns = turns.slice(0, -1);
+    }
+    renderThread({ scrollToLatest: true });
+    drawerRig?.setState('acknowledge', { autoReturnMs: 1400 });
+    setMoodLabel('acknowledge');
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    initOpeningConversation();
+    input?.focus({ preventScroll: true });
+  });
 
   sheet.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
@@ -760,57 +537,86 @@ export function mountDermaDewAssistant(root) {
     }
   });
 
-  chipsWrap.addEventListener('click', async event => {
-    const chip = event.target.closest('[data-dew-chip]');
-    if (!chip) return;
-    input.value = '';
-    clearBtn.hidden = true;
-    const data = await ensureIndex();
-    renderView(chip.dataset.dewChip, data);
+  // Quick topic bar at top of drawer
+  quickNav?.addEventListener('click', event => {
+    const btn = event.target.closest('[data-dew-intent]');
+    if (!btn) return;
+    submitConversation({ intent: btn.dataset.dewIntent, label: btn.textContent.trim() });
   });
 
-  chipsWrap.addEventListener('keydown', async event => {
-    const tabs = [...chipsWrap.querySelectorAll('[data-dew-chip]')];
-    const idx = tabs.indexOf(event.target);
-    if (idx < 0) return;
-    let next = -1;
-    if (event.key === 'ArrowRight') next = (idx + 1) % tabs.length;
-    else if (event.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
-    else if (event.key === 'Home') next = 0;
-    else if (event.key === 'End') next = tabs.length - 1;
-    if (next < 0) return;
-    event.preventDefault();
-    tabs[next].focus();
-    input.value = '';
-    clearBtn.hidden = true;
-    const data = await ensureIndex();
-    renderView(tabs[next].dataset.dewChip, data);
-  });
+  // Thread interactions: follow-up chips, in-page chapter links, and inline Pause motion toggle
+  threadWrap?.addEventListener('click', event => {
+    const chip = event.target.closest('.v29-dew-chip');
+    if (chip) {
+      submitConversation({
+        intent: chip.dataset.dewIntent || '',
+        query: chip.dataset.dewQuery || '',
+        label: chip.textContent.trim(),
+      });
+      return;
+    }
 
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const data = await ensureIndex();
-    if (data) runDeterministicSearch(input.value, data);
-  });
+    const motionBtn = event.target.closest('[data-dew-toggle-motion]');
+    if (motionBtn) {
+      const sitePauseBtn = root.querySelector('[data-st-pause]');
+      if (sitePauseBtn) {
+        sitePauseBtn.click();
+      } else {
+        root.classList.toggle('is-paused');
+      }
+      setTimeout(syncMotionToggleButtons, 30);
+      return;
+    }
 
-  input.addEventListener('input', async () => {
-    clearBtn.hidden = !input.value.trim();
-    const data = await ensureIndex();
-    if (data) runDeterministicSearch(input.value, data);
-  });
-
-  clearBtn.addEventListener('click', async () => {
-    input.value = '';
-    clearBtn.hidden = true;
-    input.focus();
-    const data = await ensureIndex();
-    renderView(activeView, data);
-  });
-
-  resultsWrap.addEventListener('click', event => {
-    const inPageLink = event.target.closest('a[data-dew-inpage]');
-    if (inPageLink) {
+    const inPage = event.target.closest('a[data-dew-inpage]');
+    if (inPage) {
+      const targetId = (inPage.getAttribute('href') || '').replace(/^#/, '');
+      const targetEl = targetId ? document.getElementById(targetId) : null;
       closeSheet();
+      if (targetEl) {
+        event.preventDefault();
+        setTimeout(() => {
+          targetEl.scrollIntoView({ behavior: moving() ? 'smooth' : 'auto', block: 'start' });
+        }, 250);
+      }
     }
   });
+
+  // Conversational composer input & submit
+  input?.addEventListener('focus', () => {
+    drawerRig?.wake();
+    if (!suppressFocusMood) {
+      drawerRig?.setState('listening');
+      setMoodLabel('listening');
+    }
+  });
+
+  input?.addEventListener('input', () => {
+    drawerRig?.wake();
+    if (input.value.trim()) {
+      drawerRig?.setState('listening');
+      setMoodLabel('listening');
+    } else {
+      drawerRig?.setState('idle');
+      setMoodLabel('idle');
+    }
+  });
+
+  form?.addEventListener('submit', event => {
+    event.preventDefault();
+    const val = input.value.trim();
+    if (!val) return;
+    input.value = '';
+    submitConversation({ query: val, label: val });
+  });
+
+  // Expose lightweight debug/test hook for verification scripts without leaking private data
+  host._dewApi = {
+    open: (intent = '') => openSheet(fabEl || openTriggers[0], intent),
+    close: closeSheet,
+    setState: s => drawerRig?.setState(s),
+    getState: () => drawerRig?.getState() || 'idle',
+    tap: () => drawerRig?.triggerPlayfulTap(),
+    providerName: engine.providerName,
+  };
 }
