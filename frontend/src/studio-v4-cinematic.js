@@ -7,12 +7,17 @@ export async function mountCinematicCollection(scene, root, canMove) {
   const sheets = [...scene.querySelectorAll('[data-folio-sheet]')];
   const grid = stage.querySelector('.st-folio-sheets');
   const sheetIndex = scene.querySelector('[data-sheet-index]');
-  const sheetButtons = [...(sheetIndex?.querySelectorAll('[data-sheet-target]') || [])];
+  const deckChips = scene.querySelector('[data-v23-deck-chips]');
+  const sheetButtons = [...scene.querySelectorAll('[data-sheet-target]')];
   const sequence = scene.querySelector('[data-collection-sequence]');
   const phases = [...(sequence?.querySelectorAll('[data-collection-phase]') || [])];
+  const deckNav = sequence?.querySelector('[data-v23-deck-nav]');
+  const deckPrev = deckNav?.querySelector('[data-v23-deck-prev]');
+  const deckNext = deckNav?.querySelector('[data-v23-deck-next]');
+  const deckStatus = deckNav?.querySelector('[data-v23-deck-status]');
   const events = new AbortController();
   const { signal } = events;
-  const listen = (target, event, fn, options={}) => target?.addEventListener(event, fn, {...options,signal});
+  const listen = (target, event, fn, options = {}) => target?.addEventListener(event, fn, { ...options, signal });
   const premium = Boolean(scene.closest('[data-premium-work="home"]'));
   const control = scene.querySelector('[data-folio-spread]');
   const label = control.querySelector('span');
@@ -30,7 +35,38 @@ export async function mountCinematicCollection(scene, root, canMove) {
   let disposed = false;
   let railTarget, railTimer, phaseIndex = -1;
   let railIndex = 0;
-  const focusInSheet = () => sheets.some(sheet => sheet.contains(document.activeElement));
+  let activeDeckIndex = 0;
+  let currentGathered = 0;
+  let currentProgress = 0;
+  let swipeStartX = null;
+  let swipeStartY = null;
+  let pointerDownOnBackground = false;
+
+  const isDeckStacked = () => desktop.matches && !paused && canMove() && currentGathered > 0.25;
+  const sheetTitle = index => sheets[index]?.querySelector('h3 a span')?.textContent.trim()
+    || sheets[index]?.querySelector('.v4-sheet-index span:last-child')?.textContent.trim() || '';
+
+  function updateDeckUI() {
+    const stacked = isDeckStacked();
+    scene.classList.toggle('is-deck-stacked', stacked);
+    if (deckNav) deckNav.hidden = !stacked;
+    if (deckChips) deckChips.hidden = !stacked;
+    if (sheetIndex) sheetIndex.hidden = !mobile.matches;
+    if (deckStatus) {
+      deckStatus.textContent = `${activeDeckIndex + 1} of ${sheets.length} · ${sheetTitle(activeDeckIndex)}`;
+    }
+    sheets.forEach((sheet, idx) => {
+      const isActive = stacked && idx === activeDeckIndex;
+      sheet.dataset.deckActive = isActive ? 'true' : 'false';
+    });
+    if (stacked) {
+      sheetButtons.forEach(button => {
+        const idx = Number(button.dataset.sheetTarget);
+        if (idx === activeDeckIndex) button.setAttribute('aria-current', 'true');
+        else button.removeAttribute('aria-current');
+      });
+    }
+  }
 
   function indicatePhase(progress) {
     const index = progress < .22 ? 0 : progress < .72 ? 1 : 2;
@@ -42,34 +78,73 @@ export async function mountCinematicCollection(scene, root, canMove) {
   }
 
   function flat() {
-    if (gsap) gsap.set(sheets, { clearProps: 'transform' });
+    currentGathered = 0;
+    if (gsap) gsap.set(sheets, { clearProps: 'transform,zIndex' });
     if (premium) scene.style.removeProperty('--folio-depth');
+    updateDeckUI();
   }
 
-  function pose(progress) {
+  function pose(progress, animateDeck = false) {
+    currentProgress = progress;
     indicatePhase(progress);
-    if (paused || !canMove() || focusInSheet()) {
+    if (paused || !canMove() || !gsap || !geometry.length) {
       flat();
       return;
     }
     if (premium) scene.style.setProperty('--folio-depth', String(Math.sin(progress * Math.PI)));
     const gather = Math.min(1, progress / .43);
+    let maxGathered = 0;
+    const total = sheets.length;
+
     for (const [index, sheet] of sheets.entries()) {
       const stack = geometry[index];
-      // The upper row clears first, so the lower row can fan back into place.
+      // Upper row clears slightly earlier as cards unfold back into the 3x2 grid.
       const release = premium ? .43 + (index < 3 ? index : index + 2) * .014 : .43;
       const settle = Math.max(0, Math.min(1, (progress - release) / (1 - release)));
       const gathered = Math.sin(gather * Math.PI / 2) * (1 - settle * settle * (3 - 2 * settle));
-      const descent = index < 3 ? 42 + index * 26 : 104 + index * 16;
+      if (gathered > maxGathered) maxGathered = gathered;
+
+      // Gentle vertical stagger at progress=0 so ALL 6 cards stay visible & clickable in viewport.
+      const descent = index < 3 ? 12 + index * 9 : 22 + (index - 3) * 8;
       const arrival = (1 - gather) ** 1.35 * descent;
-      gsap.set(sheet, {
-        x: stack.x * gathered,
-        y: stack.y * gathered + arrival * (1 - settle),
-        rotation: (index - 2.5) * 3.8 * gathered,
-        ...(premium ? { rotationX: (index % 2 ? -1 : 1) * gathered * 8, z: gathered * index * 9 } : {}),
-        scale: 1 + .035 * gathered,
-        zIndex: index + 1,
-      });
+
+      // Relative position in the interactive deck (0 = front/active card).
+      const rel = (index - activeDeckIndex + total) % total;
+      const isFront = rel === 0;
+      const fanSlot = isFront ? 0 : (rel <= 2 ? rel : rel - total); // -3, -2, -1, 0, +1, +2
+      const fanX = fanSlot * 42;
+      const fanY = Math.abs(fanSlot) * 10 - (isFront ? 8 : 0);
+      const fanRot = isFront ? 0 : fanSlot * 4.2;
+      const zIdx = isFront ? 25 : (18 - Math.abs(fanSlot) * 3);
+
+      const props = {
+        x: (stack.cx + fanX) * gathered,
+        y: (stack.cy + fanY) * gathered + arrival * (1 - settle),
+        rotation: fanRot * gathered,
+        ...(premium ? { rotationX: isFront ? 0 : (fanSlot > 0 ? -4 : 4) * gathered, z: isFront ? gathered * 36 : gathered * (14 - Math.abs(fanSlot) * 4) } : {}),
+        scale: 1 + (isFront ? .05 : -.02 * Math.abs(fanSlot)) * gathered,
+        zIndex: gathered > 0.08 ? zIdx : index + 1,
+      };
+      if (animateDeck) {
+        gsap.to(sheet, { ...props, duration: .34, ease: 'power3.out', overwrite: 'auto' });
+      } else {
+        gsap.set(sheet, props);
+      }
+    }
+    currentGathered = maxGathered;
+    updateDeckUI();
+  }
+
+  function selectDeckCard(nextIndex, focusLink = false) {
+    const wrapped = (nextIndex + sheets.length) % sheets.length;
+    activeDeckIndex = wrapped;
+    if (isDeckStacked()) {
+      pose(currentProgress, true);
+    } else if (mobile.matches) {
+      selectSheet(wrapped);
+    }
+    if (focusLink) {
+      sheets[wrapped]?.querySelector('.v4-sheet-link')?.focus({ preventScroll: true });
     }
   }
 
@@ -78,14 +153,14 @@ export async function mountCinematicCollection(scene, root, canMove) {
     trigger = undefined;
     flat();
     scene.classList.remove('is-cinematic-active');
-    // A locally paused collection is a normal, readable grid: do not leave a
-    // long, empty sticky scroll stage, and keep the resume control available.
     const available = desktop.matches && canMove() && !!gsap;
     const active = available && !paused;
     control.hidden = !available;
     controls.hidden = !mobile.matches;
     if (sheetIndex) sheetIndex.hidden = !mobile.matches;
+    if (deckChips) deckChips.hidden = true;
     if (sequence) sequence.hidden = !active;
+    if (deckNav) deckNav.hidden = true;
     phaseIndex = -1;
     control.setAttribute('aria-pressed', String(paused));
     label.textContent = paused ? 'Use interactive view' : 'Show flat grid';
@@ -93,31 +168,31 @@ export async function mountCinematicCollection(scene, root, canMove) {
 
     scene.classList.add('is-cinematic-active');
     const bounds = grid.getBoundingClientRect();
-    geometry = sheets.map((sheet, index) => {
+    geometry = sheets.map(sheet => {
       const rect = sheet.getBoundingClientRect();
       return {
-        x: bounds.width / 2 - (rect.left - bounds.left) - rect.width / 2 + (index - 2.5) * 17,
-        y: bounds.height / 2 - (rect.top - bounds.top) - rect.height / 2 + (index - 2.5) * 10,
+        cx: bounds.width / 2 - (rect.left - bounds.left) - rect.width / 2,
+        cy: bounds.height / 2 - (rect.top - bounds.top) - rect.height / 2,
       };
     });
     trigger = ScrollTrigger.create({
       trigger: region,
       start: 'top 100px',
       end: 'bottom bottom',
-      onUpdate: self => pose(self.progress),
+      onUpdate: self => pose(self.progress, false),
       invalidateOnRefresh: true,
     });
-    pose(trigger.progress);
+    pose(trigger.progress, false);
   }
 
   function renderRail(index) {
     railIndex = index;
-    const title = sheets[index]?.querySelector('.v4-sheet-index span:last-child')?.textContent.trim();
+    const title = sheetTitle(index);
     status.textContent = (index + 1) + ' of ' + sheets.length + ' guides' + (title ? ' · ' + title : '');
     previous.disabled = index === 0;
     next.disabled = index === sheets.length - 1;
-    sheetButtons.forEach((button,i) => {
-      if (i === index) button.setAttribute('aria-current','true');
+    sheetButtons.forEach((button, i) => {
+      if (i === index) button.setAttribute('aria-current', 'true');
       else button.removeAttribute('aria-current');
     });
   }
@@ -129,7 +204,7 @@ export async function mountCinematicCollection(scene, root, canMove) {
     return sheets.reduce((best, sheet, index) => {
       const rect = sheet.getBoundingClientRect(), other = sheets[best].getBoundingClientRect();
       return Math.abs(rect.left + rect.width / 2 - center) < Math.abs(other.left + other.width / 2 - center) ? index : best;
-    },0);
+    }, 0);
   }
 
   function finishRail() {
@@ -154,39 +229,111 @@ export async function mountCinematicCollection(scene, root, canMove) {
     const rect = sheets[index].getBoundingClientRect(), regionRect = region.getBoundingClientRect();
     const left = Math.max(0, Math.min(region.scrollWidth - region.clientWidth,
       region.scrollLeft + rect.left + rect.width / 2 - regionRect.left - region.clientWidth / 2));
-    region.scrollTo({left, behavior: canMove() ? 'smooth' : 'instant'});
+    region.scrollTo({ left, behavior: canMove() ? 'smooth' : 'instant' });
     railTimer = setTimeout(finishRail, 650);
   }
+
+  // Click handling on stacked deck: clicking a peeking background card brings it smoothly to the front;
+  // clicking the front card (image, title, or arrow) or ANY card in opening/expanded views navigates immediately!
+  sheets.forEach((sheet, idx) => {
+    listen(sheet, 'pointerdown', () => {
+      pointerDownOnBackground = isDeckStacked() && idx !== activeDeckIndex;
+    }, { passive: true });
+    listen(sheet, 'click', event => {
+      if (!isDeckStacked()) { pointerDownOnBackground = false; return; }
+      if (idx !== activeDeckIndex || pointerDownOnBackground) {
+        pointerDownOnBackground = false;
+        event.preventDefault();
+        selectDeckCard(idx, true);
+      }
+    });
+  });
+
+  // Keyboard ArrowLeft / ArrowRight / Home / End on the stage when stacked
+  listen(grid, 'keydown', event => {
+    if (!isDeckStacked()) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      selectDeckCard(activeDeckIndex + 1, true);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      selectDeckCard(activeDeckIndex - 1, true);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      selectDeckCard(0, true);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      selectDeckCard(sheets.length - 1, true);
+    }
+  });
+
+  // Touch / pointer swipe support on stacked deck
+  listen(grid, 'pointerdown', event => {
+    if (!isDeckStacked()) return;
+    swipeStartX = event.clientX;
+    swipeStartY = event.clientY;
+  }, { passive: true });
+  listen(grid, 'pointerup', event => {
+    if (swipeStartX === null || !isDeckStacked()) { swipeStartX = null; return; }
+    const dx = event.clientX - swipeStartX;
+    const dy = event.clientY - swipeStartY;
+    swipeStartX = null;
+    swipeStartY = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      selectDeckCard(activeDeckIndex + (dx < 0 ? 1 : -1), false);
+    }
+  }, { passive: true });
 
   listen(control, 'click', () => { paused = !paused; sync(); });
   listen(previous, 'click', () => selectSheet((railTarget ?? railIndex) - 1));
   listen(next, 'click', () => selectSheet((railTarget ?? railIndex) + 1));
-  sheetButtons.forEach((button, index) => listen(button, 'click', () => selectSheet(index)));
-  listen(sheetIndex,'keydown',event=>{
-    const index=sheetButtons.indexOf(event.target);
-    if(index<0)return;
-    const target=event.key==='Home'?0:event.key==='End'?sheetButtons.length-1:
-      event.key==='ArrowRight'?Math.min(sheetButtons.length-1,index+1):event.key==='ArrowLeft'?Math.max(0,index-1):-1;
-    if(target<0)return;
-    event.preventDefault();sheetButtons[target].focus({preventScroll:true});selectSheet(target);
-  });
-  phases.forEach(button => listen(button,'click',event=>{
-    if (!trigger || !canMove() || paused) return;
-    const value=Number(button.dataset.collectionPhase);
-    // A real ScrollTrigger position, not an imitation or a second animation.
-    window.scrollTo({top:Math.round(trigger.start+(trigger.end-trigger.start)*value),behavior:event.detail===0?'instant':'smooth'});
+  listen(deckPrev, 'click', () => selectDeckCard(activeDeckIndex - 1, false));
+  listen(deckNext, 'click', () => selectDeckCard(activeDeckIndex + 1, false));
+
+  sheetButtons.forEach(button => listen(button, 'click', () => {
+    const index = Number(button.dataset.sheetTarget);
+    if (isDeckStacked()) selectDeckCard(index, false);
+    else selectSheet(index);
   }));
+  [sheetIndex, deckChips].forEach(nav => listen(nav, 'keydown', event => {
+    const navButtons = [...(nav?.querySelectorAll('[data-sheet-target]') || [])];
+    const index = navButtons.indexOf(event.target);
+    if (index < 0) return;
+    const target = event.key === 'Home' ? 0 : event.key === 'End' ? navButtons.length - 1
+      : event.key === 'ArrowRight' ? Math.min(navButtons.length - 1, index + 1)
+      : event.key === 'ArrowLeft' ? Math.max(0, index - 1) : -1;
+    if (target < 0) return;
+    event.preventDefault();
+    navButtons[target].focus({ preventScroll: true });
+    if (isDeckStacked()) selectDeckCard(target, false);
+    else selectSheet(target);
+  }));
+
+  phases.forEach(button => listen(button, 'click', event => {
+    if (!trigger || !canMove() || paused) return;
+    const value = Number(button.dataset.collectionPhase);
+    window.scrollTo({ top: Math.round(trigger.start + (trigger.end - trigger.start) * value), behavior: event.detail === 0 ? 'instant' : 'smooth' });
+  }));
+
   listen(region, 'scroll', updateRail, { passive: true });
-  listen(region, 'scrollend', finishRail, {passive:true});
-  listen(region, 'pointerdown', finishRail, {passive:true});
-  listen(region, 'wheel', finishRail, {passive:true});
-  listen(region, 'focusin', () => { if (focusInSheet()) flat(); });
-  listen(region, 'focusout', event => {
-    if (!sheets.some(sheet=>sheet.contains(event.relatedTarget)) && trigger) requestAnimationFrame(()=>trigger && pose(trigger.progress));
+  listen(region, 'scrollend', finishRail, { passive: true });
+  listen(region, 'pointerdown', finishRail, { passive: true });
+  listen(region, 'wheel', finishRail, { passive: true });
+
+  // When keyboard user tabs into any card in the stack, bring that exact card to the front instead of destroying the deck!
+  listen(grid, 'focusin', event => {
+    if (pointerDownOnBackground) return;
+    const sheet = event.target.closest('[data-folio-sheet]');
+    if (!sheet) return;
+    const idx = sheets.indexOf(sheet);
+    if (idx >= 0 && isDeckStacked() && idx !== activeDeckIndex) {
+      activeDeckIndex = idx;
+      pose(currentProgress, true);
+    }
   });
+
   const reconcile = async () => {
     if (desktop.matches && canMove() && !gsap && !disposed) {
-      // Touch rails and reduced-motion visitors never need the desktop scroll engine.
       engine ||= Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
       try {
         const [core, plugin] = await engine;
@@ -195,7 +342,6 @@ export async function mountCinematicCollection(scene, root, canMove) {
         ScrollTrigger = plugin.ScrollTrigger;
         gsap.registerPlugin(ScrollTrigger);
       } catch {
-        // Published links and the static image-led layout remain available on a loading failure.
         engine = undefined;
       }
     }
@@ -203,7 +349,13 @@ export async function mountCinematicCollection(scene, root, canMove) {
     sync();
     updateRail();
   };
-  listen(root, 'studio:motion', () => { if (!canMove()) { finishRail(); region.scrollTo({left:region.scrollLeft,behavior:'instant'}); } reconcile(); });
+  listen(root, 'studio:motion', () => {
+    if (!canMove()) {
+      finishRail();
+      region.scrollTo({ left: region.scrollLeft, behavior: 'instant' });
+    }
+    reconcile();
+  });
   listen(desktop, 'change', reconcile);
   listen(mobile, 'change', reconcile);
   listen(reduced, 'change', reconcile);

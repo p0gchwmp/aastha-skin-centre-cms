@@ -1,5 +1,5 @@
 {% load wagtailcore_tags studio_v4_cinematic %}{% v5_cinematic as cinematic_review %}
-<section id="treatment-collection" class="st-collection v4-collection v22-collection{% if cinematic_review %} v5-collection{% endif %}" data-st-folio{% if cinematic_review %} data-cinematic-collection{% endif %} data-v4-interface="treatment-folio-v1" data-st-scene data-v4-scene="H05">
+<section id="treatment-collection" class="st-collection v4-collection v22-collection v23-collection{% if cinematic_review %} v5-collection{% endif %}" data-st-folio{% if cinematic_review %} data-cinematic-collection{% endif %} data-v4-interface="treatment-folio-v1" data-st-scene data-v4-scene="H05">
   <div class="st-wrap">
     <header class="st-section-intro">
       <div>
@@ -20,25 +20,36 @@
         {% for sheet in content.folios %}<button type="button" data-sheet-target="{{ forloop.counter0 }}" aria-label="{{ sheet.label }}: {{ sheet.title }}" aria-controls="treatment-sheet-{{ sheet.key }}">{{ sheet.label }}</button>{% endfor %}
       </nav>
     {% endif %}
-    <div class="st-folio-scroll"><div class="st-folio-stage"><div class="st-folio-sheets">
+    <div class="st-folio-scroll"><div class="st-folio-stage">
+    {% if cinematic_review %}
+      <nav class="v23-desktop-deck-chips" aria-label="Browse stacked treatment pathways" data-v23-deck-chips hidden>
+        {% for sheet in content.folios %}<button type="button" data-sheet-target="{{ forloop.counter0 }}" aria-label="{{ sheet.label }}: {{ sheet.title }}" aria-controls="treatment-sheet-{{ sheet.key }}">{{ sheet.label }}</button>{% endfor %}
+      </nav>
+    {% endif %}
+    <div class="st-folio-sheets">
       {% for sheet in content.folios %}
-        <article class="st-folio-sheet v4-sheet v4-subject--{{ sheet.key }}" id="treatment-sheet-{{ sheet.key }}" data-folio-sheet data-v4-sheet-key="{{ sheet.key }}">
+        <article class="st-folio-sheet v4-sheet v4-subject--{{ sheet.key }}" id="treatment-sheet-{{ sheet.key }}" data-folio-sheet data-v4-sheet-key="{{ sheet.key }}" data-sheet-index-num="{{ forloop.counter0 }}">
           <div class="v4-sheet-index"><span>{{ sheet.label }}</span></div>
           {% if cinematic_review %}
             {% v5_guide_photo sheet.page sheet.key as editorial %}
             {% if editorial %}{% include "home/studio_v4/editorial-image.html" with editorial_sizes='(max-width: 700px) 86vw, (max-width: 1100px) 44vw, 30vw' %}
             {% else %}{% include "home/studio_v4/scenes/subject-plate.html" with key=sheet.key label=sheet.label number=forloop.counter %}{% endif %}
           {% else %}<span class="v4-sheet-device" aria-hidden="true">{% include "home/studio_v4/icon.html" with icon=sheet.key %}</span>{% endif %}
-          <h3><a href="{% pageurl sheet.page %}"><span>{{ sheet.title }}</span>{% include "home/studio_v4/icon.html" with icon='arrow-northeast' %}</a></h3>
+          <h3><a class="v4-sheet-link" href="{% pageurl sheet.page %}"><span>{{ sheet.title }}</span>{% include "home/studio_v4/icon.html" with icon='arrow-northeast' %}</a></h3>
         </article>
       {% endfor %}
     </div>
       {% if cinematic_review %}
         <nav class="v14-collection-sequence" data-collection-sequence aria-label="Pathway view layout" hidden>
           <span class="v14-sequence-caption">Browse layout</span>
+          <div class="v23-deck-nav" data-v23-deck-nav hidden>
+            <button type="button" class="v23-deck-btn" data-v23-deck-prev aria-label="Previous stacked card">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
+            <span class="v23-deck-status" data-v23-deck-status role="status" aria-live="polite">1 of 6 · Acne Treatment</span>
+            <button type="button" class="v23-deck-btn" data-v23-deck-next aria-label="Next stacked card">{% include "home/studio_v4/icon.html" with icon='arrow' %}</button>
+          </div>
           <div class="v14-sequence-steps">
-            <button type="button" data-collection-phase="0" aria-pressed="false">Stacked</button>
-            <button type="button" data-collection-phase="0.43" aria-pressed="false">Compact</button>
+            <button type="button" data-collection-phase="0" aria-pressed="false">Opening</button>
+            <button type="button" data-collection-phase="0.43" aria-pressed="false">Stacked</button>
             <button type="button" data-collection-phase="1" aria-pressed="false">All six guides</button>
           </div>
         </nav>

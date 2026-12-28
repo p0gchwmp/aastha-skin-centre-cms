@@ -8,7 +8,9 @@
     {% if page.introduction %}<p class="st-lede">{{ page.introduction }}</p>{% endif %}
     {% if topic.is_article %}
       {% if page.author and page.author.live %}<p class="v4-reading-byline">By <a href="/dr-cheena-langer/">{{ page.author.name }}</a></p>{% endif %}
-      <a class="st-text-link v4-read-start" href="#published-guide">Read the article{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</a>
+      <div class="st-actions v23-article-actions">
+        <a class="st-text-link v4-read-start" href="#published-guide"><span>Read the article</span>{% include "home/studio_v4/icon.html" with icon='journal-fold' %}</a>
+      </div>
     {% else %}
       <p class="st-note">Diagnosis and treatment suitability require individual assessment.</p>
       <div class="st-actions">

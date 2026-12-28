@@ -10,7 +10,7 @@
           <p>{{ story.introduction|studio_sentence }}</p>
         </div>
         {% v4_topic story as story_topic %}{% v5_editorial story_topic.key as editorial %}
-        {% include "home/studio_v4/editorial-image.html" with editorial_sizes="(max-width: 700px) 86vw, 31vw" %}
+        {% if editorial %}<a class="v23-journal-art-link" href="{% pageurl story %}" aria-label="Read {{ story.title|studio_short }}">{% include "home/studio_v4/editorial-image.html" with editorial_sizes="(max-width: 700px) 86vw, 31vw" %}</a>{% endif %}
       </article>
     {% endwith %}
     <ol class="v18-home-journal-more">

@@ -2245,12 +2245,12 @@
   object-fit: cover;
 }
 /* Art-directed focal points for each of the 6 treatment pathway cards */
-.v4 .v22-collection .v4-subject--acne .v5-editorial img { object-position: 50% 18% !important; }
-.v4 .v22-collection .v4-subject--pigment .v5-editorial img { object-position: 50% 20% !important; }
-.v4 .v22-collection .v4-subject--hair .v5-editorial img { object-position: 50% 44% !important; }
-.v4 .v22-collection .v4-subject--medical .v5-editorial img { object-position: 50% 54% !important; }
+.v4 .v22-collection .v4-subject--acne .v5-editorial img { object-position: 50% 50% !important; }
+.v4 .v22-collection .v4-subject--pigment .v5-editorial img { object-position: 50% 24% !important; }
+.v4 .v22-collection .v4-subject--hair .v5-editorial img { object-position: 50% 46% !important; }
+.v4 .v22-collection .v4-subject--medical .v5-editorial img { object-position: 50% 50% !important; }
 .v4 .v22-collection .v4-subject--laser .v5-editorial img { object-position: 50% 42% !important; }
-.v4 .v22-collection .v4-subject--aesthetic .v5-editorial img { object-position: 50% 26% !important; }
+.v4 .v22-collection .v4-subject--aesthetic .v5-editorial img { object-position: 50% 30% !important; }
 
 .v4 .v22-collection .v4-sheet h3,
 .v4 .v22-collection.is-cinematic-active .v4-sheet h3 {
@@ -2744,4 +2744,352 @@
 .v4 .v8-discovery-window img[src*="/edu-"] {
   object-fit: contain;
   background: #f5efe5;
+}
+
+/* ==========================================================================
+   V23 — Phase 4.2 Final Navigation & Layout Corrections
+   1. Interactive Treatment Collection (all 3 stages clickable & browsable)
+   2. Skin Journal Featured Article (no empty space below artwork, clickable)
+   3. Read the Article CTA (natural vertical spacing, padding, aligned icon)
+   ========================================================================== */
+
+/* 1. Treatment Collection: full-card clickable stretched link + deck navigation */
+.v4 .v23-collection .v4-sheet {
+  position: relative;
+  cursor: pointer;
+  transition: box-shadow 220ms var(--st-ease), border-color 220ms var(--st-ease);
+}
+.v4 .v23-collection .v4-sheet:hover,
+.v4 .v23-collection .v4-sheet:focus-within {
+  border-color: var(--v21-burgundy);
+  box-shadow: 0 16px 34px #1e23221f;
+}
+.v4 .v23-collection .v4-sheet .v4-sheet-link {
+  position: static;
+}
+.v4 .v23-collection .v4-sheet .v4-sheet-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+.v4 .v23-collection .v4-sheet .v4-sheet-link:focus-visible {
+  outline: 2px solid var(--v21-burgundy);
+  outline-offset: -3px;
+}
+.v4 .v23-collection .v4-sheet > .v5-editorial,
+.v4 .v23-collection .v4-sheet > .v5-editorial img,
+.v4 .v23-collection .v4-sheet .v4-sheet-index {
+  pointer-events: none;
+}
+.v4 .v23-collection.is-deck-stacked .v4-sheet[data-deck-active="true"] {
+  border-color: var(--v21-burgundy);
+  box-shadow: 0 24px 52px #1a1b1a2e;
+}
+.v4 .v23-collection.is-deck-stacked .v4-sheet[data-deck-active="false"]:hover {
+  border-color: var(--v21-charcoal);
+}
+.v4 .v23-collection .v23-desktop-deck-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 6px;
+  position: relative;
+  z-index: 30;
+}
+.v4 .v23-collection .v23-desktop-deck-chips[hidden] {
+  display: none !important;
+}
+.v4 .v23-collection .v23-desktop-deck-chips button {
+  min-height: 36px;
+  padding: 6px 13px;
+  border: 1px solid var(--v21-rule);
+  border-radius: 3px;
+  background: var(--v21-card);
+  color: var(--v21-charcoal);
+  font: 600 .8rem/1.2 var(--st-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.v4 .v23-collection .v23-desktop-deck-chips button[aria-current="true"] {
+  background: var(--v21-charcoal);
+  border-color: var(--v21-charcoal);
+  color: #fffaf3;
+  box-shadow: inset 0 -3px var(--v21-burgundy);
+}
+.v4 #treatment-collection.v23-collection.is-deck-stacked .st-folio-stage {
+  top: 78px;
+  padding-block: 4px 6px;
+}
+.v4 #treatment-collection.v23-collection.is-deck-stacked .v14-collection-sequence {
+  margin-top: 4px;
+}
+@media (max-width: 1100px) {
+  .v4 .v23-collection .v23-desktop-deck-chips {
+    display: none !important;
+  }
+}
+
+/* Ensure burgundy reading-close ("Read alongside.") maintains AAA ivory contrast on all articles */
+.v4 .v4-reading-close,
+.v4 .v4-reading-close :is(h2, h3, h3 a, p, a:not(.st-button)) {
+  color: #fbf7ef;
+}
+.v4 .v4-reading-close .v4-reading-next,
+.v4 .v4-reading-close .v4-reading-next :is(h3, p, a:not(.st-button)) {
+  color: var(--v21-charcoal);
+}
+.v4 .v23-collection .v14-collection-sequence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 6px 14px;
+  max-width: min(100%, 1040px);
+  margin-inline: auto;
+  position: relative;
+  z-index: 30;
+}
+.v4 .v23-collection .v23-deck-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline: auto;
+}
+.v4 .v23-collection .v23-deck-nav[hidden] {
+  display: none !important;
+}
+.v4 .v23-collection .v23-deck-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--v21-rule-strong);
+  border-radius: 999px;
+  background: var(--v21-alabaster);
+  color: var(--v21-charcoal);
+  cursor: pointer;
+  padding: 0;
+}
+.v4 .v23-collection .v23-deck-btn:hover,
+.v4 .v23-collection .v23-deck-btn:focus-visible {
+  background: var(--v21-burgundy);
+  border-color: var(--v21-burgundy);
+  color: #fffaf3;
+}
+.v4 .v23-collection .v23-deck-btn svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+.v4 .v23-collection [data-v23-deck-prev] svg {
+  transform: rotate(180deg);
+}
+.v4 .v23-collection .v23-deck-status {
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--v21-charcoal);
+  min-width: 170px;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v4 .v23-collection .v4-sheet {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* 2. Skin Journal Featured Article — eliminate empty box below artwork & make artwork clickable */
+.v4 .v4-reading-cover.v5-reading-cover:has([data-page-artwork]) .v21-reading-grid {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  align-items: center;
+  gap: clamp(24px, 4.5vw, 56px);
+}
+.v4 .v4-reading-cover.v5-reading-cover:has([data-page-artwork=oily-acne]) .v4-reading-intro {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+}
+.v4 .v4-reading-cover.v5-reading-cover:has([data-page-artwork=oily-acne]) .v10-art-study--oily-acne {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+}
+.v4 .v4-reading-cover .v21-reading-grid > figure.v10-art-study {
+  margin: 0;
+  background: transparent;
+  border: 1px solid var(--v21-rule);
+  overflow: hidden;
+  align-self: center;
+}
+.v4 .v4-reading-cover .v21-reading-grid > figure.v10-art-study .v23-art-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+.v4 .v4-reading-cover .v21-reading-grid > figure.v10-art-study .v23-art-link:focus-visible {
+  outline: 2px solid var(--v21-burgundy);
+  outline-offset: -2px;
+}
+.v4 .v4-reading-cover .v21-reading-grid > figure.v10-art-study .v10-art-window {
+  aspect-ratio: 4 / 3;
+  height: auto;
+  min-height: 0;
+  background: transparent;
+  overflow: hidden;
+}
+.v4 .v4-reading-cover .v21-reading-grid > figure.v10-art-study .v10-art-window picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.v4 .v4-reading-cover .v21-reading-grid > figure.v10-art-study .v10-art-window img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: none;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.v4 .v4-reading-cover .v21-reading-grid > figure.v10-art-study--eruptions .v10-art-window {
+  aspect-ratio: 3 / 2;
+}
+.v4 .v4-reading-cover .v21-reading-grid > figure.v10-art-study--eruptions .v10-art-window img {
+  aspect-ratio: 3 / 2;
+}
+.v4 .v4-reading-cover .v21-reading-grid > figure.v10-art-study--co2 .v10-art-window {
+  aspect-ratio: 4 / 5;
+  max-width: 440px;
+}
+.v4 .v4-reading-cover .v21-reading-grid > figure.v10-art-study--co2 .v10-art-window img {
+  aspect-ratio: 4 / 5;
+}
+@media (max-width: 900px) {
+  .v4 .v4-reading-cover.v5-reading-cover:has([data-page-artwork]) .v21-reading-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .v4 .v4-reading-cover.v5-reading-cover:has([data-page-artwork=oily-acne]) .v4-reading-intro,
+  .v4 .v4-reading-cover.v5-reading-cover:has([data-page-artwork=oily-acne]) .v10-art-study--oily-acne {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+/* Also eliminate dead beige letterbox space & make featured artwork clickable on /blog/ & homepage #skin-journal */
+.v4 .v23-journal-art-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+  overflow: hidden;
+}
+.v4 .v23-journal-art-link:focus-visible {
+  outline: 2px solid var(--v21-burgundy);
+  outline-offset: -2px;
+}
+.v4 .v4-journal-lead {
+  align-items: stretch;
+}
+.v4 .v4-journal-lead .v23-journal-art-link > .v5-editorial {
+  height: 100%;
+  margin: 0;
+}
+.v4 .v4-journal-lead .v23-journal-art-link > .v5-editorial img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.v4 .v18-home-journal-lead .v23-journal-art-link {
+  align-self: stretch;
+  display: flex;
+}
+.v4 .v18-home-journal-lead .v23-journal-art-link > .v5-editorial {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  display: block;
+}
+.v4 .v18-home-journal-lead .v23-journal-art-link > .v5-editorial img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: transparent;
+}
+
+/* 3. Read the Article / Read the Guide CTA — natural vertical flow, generous padding, aligned icon */
+.v4 .v4-reading-cover .v4-reading-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+.v4 .v4-reading-cover .v4-reading-intro .st-lede {
+  margin: 0 0 18px;
+}
+.v4 .v4-reading-cover .v4-reading-intro .v4-reading-byline {
+  margin: 0 0 22px;
+  font-size: .92rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--v21-charcoal);
+}
+.v4 .v4-reading-cover .v4-reading-intro .v4-reading-byline a {
+  text-underline-offset: 3px;
+}
+.v4 .v4-reading-cover .v4-reading-intro .v23-article-actions,
+.v4 .v4-reading-cover .v4-reading-intro .st-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin: 4px 0 0;
+}
+.v4 .v4-reading-cover .v4-reading-intro .v4-read-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 12px 22px;
+  border: 1px solid var(--v21-burgundy);
+  border-radius: 3px;
+  background: var(--v21-burgundy);
+  color: #fffaf3;
+  font-size: .94rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  margin: 0;
+}
+.v4 .v4-reading-cover .v4-reading-intro .v4-read-start:hover,
+.v4 .v4-reading-cover .v4-reading-intro .v4-read-start:focus-visible {
+  background: var(--v21-burgundy-hover);
+  border-color: var(--v21-burgundy-hover);
+  color: #fffaf3;
+}
+.v4 .v4-reading-cover .v4-reading-intro .v4-read-start svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  display: block;
+}
+@media (max-width: 700px) {
+  .v4 .v4-reading-cover .v4-reading-intro .v4-reading-byline {
+    margin: 0 0 18px;
+  }
+  .v4 .v4-reading-cover .v4-reading-intro .v4-read-start {
+    min-height: 48px;
+    padding: 13px 22px;
+  }
 }
