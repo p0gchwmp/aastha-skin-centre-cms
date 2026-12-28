@@ -52,7 +52,8 @@ export function mountClinicalFolio(host, root, canMove) {
     const verso = pose * (mobile.matches ? 108 : 154) > 90;
     tab.style.transform = `translateZ(${verso ? -4 : 4}px) rotateY(${verso ? 180 : 0}deg)`;
     curl.style.transform = `translateZ(3px) rotateY(${-bend * 22}deg)`;
-    if (premium) jacket.style.setProperty('--paper-bend', bend.toFixed(3));
+    jacket.style.setProperty('--paper-bend', bend.toFixed(3));
+    host.style.setProperty('--paper-progress', clamp(book.p, 0, 1).toFixed(3));
   }
   function paintSheet() { dialog.style.transform = `translate3d(0,${sheet.y}px,0)`; }
   async function load() {
@@ -213,6 +214,34 @@ export function mountClinicalFolio(host, root, canMove) {
   listen(window, 'resize', reconcile);
   listen(window, 'pagehide', event => { if (event.persisted) reconcile(); else destroy(); });
   listen(window, 'pageshow', event => { if (event.persisted) reconcile(); });
+  // Tactile feedback for reading-point checkboxes and smooth target pulse on Read / Return links
+  const syncCheckedRows = () => {
+    notes.querySelectorAll('.v7-reading-point').forEach(row => {
+      const cb = row.querySelector('input[type="checkbox"]');
+      row.dataset.checked = cb?.checked ? 'true' : 'false';
+    });
+  };
+  listen(notes, 'change', event => {
+    syncCheckedRows();
+    const row = event.target.closest?.('.v7-reading-point');
+    if (row && canMove()) {
+      row.animate([{ backgroundColor: 'rgba(104, 34, 58, 0.08)' }, { backgroundColor: 'transparent' }], { duration: 420, easing: 'cubic-bezier(0.22,1,0.36,1)' });
+    }
+  });
+  listen(host, 'click', event => {
+    const jump = event.target.closest('.v7-reading-point a[href^="#"], .v7-folio-read-guide[href^="#"]');
+    if (!jump) return;
+    const id = decodeURIComponent(jump.hash.slice(1));
+    const targetEl = document.getElementById(id);
+    if (targetEl) {
+      targetEl.classList.remove('is-p5-target-pulse');
+      void targetEl.offsetWidth;
+      targetEl.classList.add('is-p5-target-pulse');
+      setTimeout(() => targetEl.classList.remove('is-p5-target-pulse'), 1400);
+    }
+  });
+  syncCheckedRows();
+
   const observer = new IntersectionObserver(entries => { nearby = entries.some(e => e.isIntersecting); if (nearby) load(); }, { rootMargin: '180px' });
   observer.observe(host);
   host.classList.add('is-folio-ready');

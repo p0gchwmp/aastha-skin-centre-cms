@@ -2825,6 +2825,28 @@
 .v4 #treatment-collection.v23-collection.is-deck-stacked .v14-collection-sequence {
   margin-top: 4px;
 }
+@media (min-width: 1101px) and (max-height: 790px) {
+  .v4 #treatment-collection.v23-collection .st-folio-stage {
+    top: 66px;
+    padding-block: 2px 4px;
+  }
+  .v4 #treatment-collection.v23-collection .v23-desktop-deck-chips {
+    margin-bottom: 4px;
+  }
+  .v4 #treatment-collection.v23-collection .v23-desktop-deck-chips button {
+    min-height: 32px;
+    padding: 4px 11px;
+  }
+  .v4 #treatment-collection.v23-collection .st-folio-sheets {
+    gap: 10px 14px;
+  }
+  .v4 #treatment-collection.v23-collection .v4-sheet > .v5-editorial img {
+    max-height: 172px;
+  }
+  .v4 #treatment-collection.v23-collection .v4-sheet h3 a {
+    padding: 8px 12px;
+  }
+}
 @media (max-width: 1100px) {
   .v4 .v23-collection .v23-desktop-deck-chips {
     display: none !important;
@@ -3593,5 +3615,185 @@
   }
   .v4 .v7-folio .v7-folio-reading {
     padding: 22px 18px 30px;
+  }
+}
+
+/* ==========================================================================
+   V25 — Phase 5 Editorial Motion System, Choreography & Microinteractions
+   Calm, restrained, GPU-composited motion that serves comprehension.
+   ========================================================================== */
+:root {
+  --motion-ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-tactile: cubic-bezier(0.2, 0.85, 0.3, 1);
+  --motion-dur-micro: 180ms;
+  --motion-dur-ui: 260ms;
+  --motion-dur-reveal: 540ms;
+  --motion-dur-editorial: 680ms;
+}
+
+/* 1. Masthead subtle scroll elevation */
+.v4 [data-masthead-scrolled="true"] {
+  box-shadow: 0 8px 24px rgba(17, 36, 29, 0.14);
+  transition: box-shadow var(--motion-dur-ui) var(--motion-ease-editorial);
+}
+
+/* 2. Consistent tactile hover, active press & arrow micro-glide */
+.v4 :is(.st-button, .v4-read-start, .v21-dew-pill, .v21-dew-launcher, .v23-deck-btn, .v7-jacket-controls button) {
+  transition:
+    background-color var(--motion-dur-micro) var(--motion-ease-tactile),
+    border-color var(--motion-dur-micro) var(--motion-ease-tactile),
+    color var(--motion-dur-micro) var(--motion-ease-tactile),
+    transform var(--motion-dur-micro) var(--motion-ease-tactile),
+    box-shadow var(--motion-dur-ui) var(--motion-ease-editorial);
+}
+@media (hover: hover) and (pointer: fine) {
+  .v4 :is(.st-button, .v4-read-start, .v21-dew-launcher):hover {
+    transform: translateY(-1px);
+  }
+  .v4 :is(.st-button, .v4-read-start, .v21-dew-launcher, .v23-deck-btn):active {
+    transform: translateY(0) scale(0.985);
+  }
+  .v4 :is(.st-button, .st-text-link, .v4-atlas-reading nav a, .v17-directory-entries h3 a, .v4-reading-shelf h3 a, .v21-dew-item) svg {
+    transition: transform var(--motion-dur-micro) var(--motion-ease-tactile);
+  }
+  .v4 :is(.st-button, .st-text-link, .v4-atlas-reading nav a, .v17-directory-entries h3 a, .v4-reading-shelf h3 a):hover svg {
+    transform: translateX(3px);
+  }
+  .v4 .v23-collection .v4-sheet .v5-editorial img {
+    transition: transform 520ms var(--motion-ease-editorial);
+  }
+  .v4 .v23-collection .v4-sheet:hover .v5-editorial img {
+    transform: scale(1.032);
+  }
+  .v4 .v23-collection .v4-sheet h3 a svg {
+    transition: transform var(--motion-dur-micro) var(--motion-ease-tactile);
+  }
+  .v4 .v23-collection .v4-sheet:hover h3 a svg {
+    transform: translate(3px, -3px);
+  }
+  .v4 .v23-journal-art-link img {
+    transition: transform 560ms var(--motion-ease-editorial);
+  }
+  .v4 .v23-journal-art-link:hover img {
+    transform: scale(1.028);
+  }
+}
+
+/* 3. Atlas navigation & active state glide */
+.v4 .v6-atlas .v4-atlas-index > a {
+  transition:
+    background-color var(--motion-dur-micro) var(--motion-ease-tactile),
+    border-color var(--motion-dur-micro) var(--motion-ease-tactile),
+    color var(--motion-dur-micro) var(--motion-ease-tactile);
+}
+.v4 .v6-atlas .v4-atlas-index > a > svg:last-child {
+  transition: transform var(--motion-dur-micro) var(--motion-ease-tactile);
+}
+.v4 .v6-atlas .v4-atlas-index > a:hover > svg:last-child,
+.v4 .v6-atlas .v4-atlas-index > a[aria-expanded="true"] > svg:last-child {
+  transform: translate(2px, -2px);
+}
+
+/* 4. Tactile Folio dynamic bend depth, checked row accent & jump target pulse */
+.v4 .v7-folio .v7-jacket-front {
+  box-shadow:
+    calc(4px + var(--paper-bend, 0) * 14px)
+    calc(8px + var(--paper-bend, 0) * 12px)
+    calc(15px + var(--paper-bend, 0) * 18px)
+    rgba(24, 22, 19, calc(0.2 + var(--paper-bend, 0) * 0.14)),
+    inset 10px 0 14px -10px #0009;
+}
+.v4 .v7-folio .v7-reading-point {
+  transition: background-color var(--motion-dur-ui) var(--motion-ease-editorial);
+}
+.v4 .v7-folio .v7-reading-point[data-checked="true"] {
+  background: rgba(104, 34, 58, 0.045);
+}
+.v4 .is-p5-target-pulse {
+  animation: p5TargetPulse 1.3s var(--motion-ease-editorial);
+}
+@keyframes p5TargetPulse {
+  0% { box-shadow: -4px 0 0 0 var(--v21-burgundy); background: rgba(104, 34, 58, 0.08); }
+  100% { box-shadow: -4px 0 0 0 transparent; background: transparent; }
+}
+
+/* 5. Derma Dew Concierge editorial drawer/sheet entrance & exit */
+.v4 .v21-dew-backdrop {
+  transition: opacity 240ms var(--motion-ease-editorial);
+}
+.v4 .v22-dew-drawer {
+  transition:
+    opacity 260ms var(--motion-ease-editorial),
+    transform 300ms var(--motion-ease-editorial);
+  transform: translate3d(24px, 0, 0);
+}
+.v4 .v22-dew-drawer.is-open {
+  transform: translate3d(0, 0, 0);
+}
+@media (max-width: 700px) {
+  .v4 .v22-dew-drawer {
+    transform: translate3d(0, 26px, 0);
+  }
+  .v4 .v22-dew-drawer.is-open {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 6. Booking step progress & readiness feedback */
+.v4 .v18-booking-steps li {
+  transition:
+    background-color var(--motion-dur-ui) var(--motion-ease-editorial),
+    border-color var(--motion-dur-ui) var(--motion-ease-editorial),
+    color var(--motion-dur-ui) var(--motion-ease-editorial);
+}
+.v4 .v18-booking-steps li[data-step-state="active"] {
+  border-color: var(--v21-burgundy);
+  font-weight: 700;
+  color: var(--v21-burgundy);
+}
+.v4 .v18-booking-steps li[data-step-state="done"] {
+  border-color: #214a3b;
+  color: #1c3f32;
+  font-weight: 700;
+}
+.v4 .v4-request-readiness {
+  transition: background-color var(--motion-dur-ui) var(--motion-ease-editorial), border-color var(--motion-dur-ui) var(--motion-ease-editorial);
+}
+.v4 .v4-request-readiness[data-ready] {
+  border-color: #214a3b;
+  background: #eaf1ec;
+}
+.v4 .v4-request-branch a {
+  transition: transform var(--motion-dur-micro) var(--motion-ease-tactile), border-color var(--motion-dur-micro) var(--motion-ease-tactile), background-color var(--motion-dur-micro) var(--motion-ease-tactile);
+}
+@media (hover: hover) and (pointer: fine) {
+  .v4 .v4-request-branch a:hover {
+    transform: translateY(-1px);
+    border-color: var(--v21-burgundy);
+  }
+}
+
+/* 7. Restrained desktop-only scroll depth parallax */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .v4 [data-p5-parallax="true"] {
+    transform: translate3d(0, var(--p5-py, 0px), 0);
+    will-change: transform;
+  }
+}
+
+/* 8. Absolute Pause-Motion & Reduced-Motion safety contract */
+.v4.is-paused *,
+.v4.is-paused *::before,
+.v4.is-paused *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+.v4.is-paused [data-p5-parallax="true"] {
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v4 [data-p5-parallax="true"],
+  .v4 .v22-dew-drawer {
+    transform: none !important;
   }
 }

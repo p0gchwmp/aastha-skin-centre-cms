@@ -267,11 +267,21 @@ export async function mountCinematicCollection(scene, root, canMove) {
     }
   });
 
-  // Touch / pointer swipe support on stacked deck
+  // Touch / pointer swipe with tactile live drag offset on stacked deck
   listen(grid, 'pointerdown', event => {
     if (!isDeckStacked()) return;
     swipeStartX = event.clientX;
     swipeStartY = event.clientY;
+  }, { passive: true });
+  listen(grid, 'pointermove', event => {
+    if (swipeStartX === null || !isDeckStacked() || !gsap) return;
+    const dx = event.clientX - swipeStartX;
+    const dy = event.clientY - swipeStartY;
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+      const front = sheets[activeDeckIndex];
+      const clamped = Math.max(-72, Math.min(72, dx * 0.45));
+      if (front) gsap.set(front, { x: (geometry[activeDeckIndex]?.cx || 0) * currentGathered + clamped, rotation: clamped * 0.08 });
+    }
   }, { passive: true });
   listen(grid, 'pointerup', event => {
     if (swipeStartX === null || !isDeckStacked()) { swipeStartX = null; return; }
@@ -281,6 +291,8 @@ export async function mountCinematicCollection(scene, root, canMove) {
     swipeStartY = null;
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
       selectDeckCard(activeDeckIndex + (dx < 0 ? 1 : -1), false);
+    } else if (Math.abs(dx) > 10) {
+      pose(currentProgress, true);
     }
   }, { passive: true });
 

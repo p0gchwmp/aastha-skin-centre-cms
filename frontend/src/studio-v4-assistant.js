@@ -559,6 +559,15 @@ export function mountDermaDewAssistant(root) {
       )}</div>`;
     }
     bodyEl.scrollTop = 0;
+    if (moving()) {
+      const rows = [...resultsWrap.querySelectorAll('.v21-dew-item, .v21-dew-card, .v21-dew-clinic')].slice(0, 8);
+      rows.forEach((row, idx) => {
+        row.animate(
+          [{ opacity: 0.01, transform: 'translate3d(0, 6px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }],
+          { duration: 210, delay: idx * 22, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
+        );
+      });
+    }
   }
 
   function runDeterministicSearch(rawQuery, data) {
@@ -674,8 +683,20 @@ export function mountDermaDewAssistant(root) {
         </div>`;
     }
 
+  function animateResultsReveal() {
+    if (!moving()) return;
+    const rows = [...resultsWrap.querySelectorAll('.v21-dew-item, .v21-dew-card, .v21-dew-clinic, .v21-dew-guardrail-box')].slice(0, 8);
+    rows.forEach((row, idx) => {
+      row.animate(
+        [{ opacity: 0.01, transform: 'translate3d(0, 6px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }],
+        { duration: 220, delay: idx * 24, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
+      );
+    });
+  }
+
     resultsWrap.innerHTML = html;
     bodyEl.scrollTop = 0;
+    animateResultsReveal();
   }
 
   async function openSheet(trigger) {
@@ -706,7 +727,7 @@ export function mountDermaDewAssistant(root) {
       sheet.hidden = true;
       if (lastTrigger && lastTrigger.isConnected) lastTrigger.focus({ preventScroll: true });
     };
-    if (moving()) setTimeout(finish, 180);
+    if (moving()) setTimeout(finish, 240);
     else finish();
   }
 

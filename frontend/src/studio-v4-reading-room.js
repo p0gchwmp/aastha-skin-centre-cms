@@ -24,7 +24,12 @@ export function mountReadingRoom(host,root,canMove){
   const r=article.getBoundingClientRect(),dock=document.querySelector('.st-mobile-contact'),dockHeight=dock&&getComputedStyle(dock).display!=='none'?dock.getBoundingClientRect().height:0;
   const start=r.top+scrollY-offset,end=r.bottom+scrollY-(innerHeight-dockHeight-24);
   value=clamp((scrollY-start)/Math.max(1,end-start));progress.value=value*100;
-  current.textContent=links[active].textContent.replace(/^\s*\d+\s*/,'').trim();count.textContent=`Section ${active+1} of ${headings.length}`;
+  const nextLabel=links[active].textContent.replace(/^\s*\d+\s*/,'').trim();
+  if(current.textContent!==nextLabel){
+   current.textContent=nextLabel;
+   if(canMove())current.animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'});
+  }
+  count.textContent=`Section ${active+1} of ${headings.length}`;
   links.forEach((a,i)=>{if(i===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
   prev.disabled=active===0;next.disabled=active===headings.length-1;
  };
@@ -36,6 +41,10 @@ export function mountReadingRoom(host,root,canMove){
   const url=new URL(location.href);url.hash=heading.id;
   if(writeHistory&&url.hash!==location.hash)history.pushState(history.state,'',url.pathname+url.search+url.hash);
   heading.focus({preventScroll:true});
+  heading.classList.remove('is-p5-target-pulse');
+  void heading.offsetWidth;
+  heading.classList.add('is-p5-target-pulse');
+  setTimeout(()=>heading.classList.remove('is-p5-target-pulse'),1300);
   window.scrollTo({top:Math.max(0,heading.getBoundingClientRect().top+scrollY-offset),behavior:smooth&&canMove()?'smooth':'instant'});
   targetTimer=setTimeout(clearTarget,1000);queue();
  };

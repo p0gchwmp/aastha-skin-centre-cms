@@ -77,9 +77,6 @@ export function mountCareAtlas(atlas, motionRoot, canMove) {
     pending = undefined;
     atlas.removeAttribute('aria-busy');
     const next = panels.find(node => node.dataset.atlasPanel === key);
-    // Navigation never waits on a hidden lazy image or the animation library.
-    // The selected clinical destinations and state are committed immediately;
-    // the intentionally chosen plate can start loading while Flip runs.
     const image = next.querySelector('img');
     if (image && !image.complete) image.loading = 'eager';
     const writeLocation = () => {
@@ -94,29 +91,46 @@ export function mountCareAtlas(atlas, motionRoot, canMove) {
       return;
     }
     const previous = panels.find(node => node.dataset.atlasPanel === selected);
-    const move = animate && canMove() && gsap && previous;
-    // Kill without completing: record the current rendered geometry before retargeting.
+    const move = animate && canMove() && previous;
     animation?.kill();
     if (animation) interruptions++;
     animation = undefined;
-    const state = move ? Flip.getState(parts(previous), { simple: true }) : null;
     stop();
     apply(key);
     writeLocation();
     if (move) {
       starts++;
       atlas.classList.add('is-atlas-moving');
-      animation = Flip.from(state, {
-        targets: parts(next), scale: true, simple: true, absolute: false,
-        duration: .34, ease: 'power3.out', prune: true,
-        onComplete() {
-          if (ticket !== revision || disposed) return;
-          completions++;
-          animation = undefined;
-          restoreStyles();
-          atlas.classList.remove('is-atlas-moving');
-        },
-      });
+      const media = next.querySelector('.v5-editorial');
+      const mediaImg = media?.querySelector('img');
+      const reading = next.querySelector('.v4-atlas-reading');
+      const readingItems = reading ? [...reading.children] : [];
+      const done = () => {
+        if (ticket !== revision || disposed) return;
+        completions++;
+        animation = undefined;
+        restoreStyles();
+        atlas.classList.remove('is-atlas-moving');
+      };
+      if (gsap) {
+        const tl = gsap.timeline({ onComplete: done });
+        if (media) {
+          tl.fromTo(media, { opacity: 0.72, clipPath: 'inset(0 0 6% 0)' }, { opacity: 1, clipPath: 'inset(0 0 0% 0)', duration: 0.42, ease: 'power3.out', clearProps: 'opacity,clipPath' }, 0);
+        }
+        if (mediaImg) {
+          tl.fromTo(mediaImg, { scale: 1.045 }, { scale: 1, duration: 0.52, ease: 'power3.out', clearProps: 'transform' }, 0);
+        }
+        if (readingItems.length) {
+          tl.fromTo(readingItems, { opacity: 0.01, y: 10 }, { opacity: 1, y: 0, duration: 0.38, stagger: 0.045, ease: 'power3.out', clearProps: 'opacity,transform' }, 0.04);
+        }
+        animation = tl;
+      } else {
+        const anims = [];
+        if (media) anims.push(media.animate([{ opacity: 0.72, clipPath: 'inset(0 0 6% 0)' }, { opacity: 1, clipPath: 'inset(0 0 0% 0)' }], { duration: 360, easing: 'cubic-bezier(0.22,1,0.36,1)' }));
+        if (reading) anims.push(reading.animate([{ opacity: 0.01, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 340, easing: 'cubic-bezier(0.22,1,0.36,1)' }));
+        animation = { kill: () => anims.forEach(a => a.cancel()), isActive: () => anims.some(a => a.playState === 'running') };
+        Promise.all(anims.map(a => a.finished.catch(() => {}))).then(done);
+      }
     }
   }
   function settle() {
