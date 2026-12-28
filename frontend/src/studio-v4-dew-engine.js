@@ -1249,6 +1249,11 @@ export const DeterministicCmsProvider = {
         : lastTopic
           ? `A dermatologist consultation with Dr. Cheena Langer is ₹500 at either Jammu clinic (with one 10-day follow-up included). Specific ${lastTopic} options are discussed after in-person assessment:`
           : 'A dermatologist consultation with Dr. Cheena Langer is ₹500 at either Jammu clinic, and includes one follow-up consultation for the same concern within 10 days:';
+    } else if (wantsPolicy && !cards.length && !wantsClinics && !wantsDoctor && !wantsBooking) {
+      mood = 'acknowledge';
+      reply = isHi
+        ? 'परामर्श के लिए अपनी पुरानी प्रिस्क्रिप्शन, हाल की रिपोर्ट और जो क्रीम/दवाई आप अभी लगा रहे हैं उनकी जानकारी साथ लाएँ। शुल्क ₹500 है और उसी समस्या के लिए 10 दिनों में एक फॉलो-अप शामिल है:'
+        : 'For your consultation, bring any recent prescriptions, lab reports, and a note of current creams or skincare products you use. The consultation fee is ₹500 with one 10-day follow-up included — here is our full consultation policy:';
     } else if (wantsClinics && !cards.length) {
       mood = 'happy';
       if (mentionsPaloura && !mentionsKaran) {

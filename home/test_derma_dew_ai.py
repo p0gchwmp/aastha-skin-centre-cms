@@ -65,10 +65,20 @@ class DermaDewCloudAIGatewayTests(TestCase):
             self.assertFalse(ok)
             self.assertIn("budget_exhausted", reason)
 
-    def test_free_tier_model_allowlists_refuse_paid_models(self):
+    def test_free_tier_model_allowlists_refuse_paid_and_deprecated_models(self):
         cf = CloudflareWorkersAIProvider()
-        with mock.patch.dict(os.environ, {"DEW_CF_MODEL": "@cf/paid/unauthorized-huge-model"}):
-            self.assertEqual(cf.model_id(), "@cf/openai/gpt-oss-20b")
+        for disallowed in (
+            "@cf/paid/unauthorized-huge-model",
+            "@cf/meta/llama-3.2-1b-instruct",
+            "@cf/meta/llama-3.2-3b-instruct",
+            "@cf/meta/llama-3.1-8b-instruct-fp8-fast",
+            "@cf/meta/llama-3.1-8b-instruct-fp8",
+        ):
+            with mock.patch.dict(os.environ, {"DEW_CF_MODEL": disallowed}):
+                self.assertEqual(cf.model_id(), "@cf/openai/gpt-oss-20b")
+
+        with mock.patch.dict(os.environ, {"DEW_CF_MODEL": "@cf/google/gemma-4-26b-a4b-it"}):
+            self.assertEqual(cf.model_id(), "@cf/google/gemma-4-26b-a4b-it")
 
         or_p = OpenRouterFreeProvider()
         with mock.patch.dict(
@@ -82,6 +92,28 @@ class DermaDewCloudAIGatewayTests(TestCase):
         ):
             self.assertFalse(or_p.is_configured())
             self.assertTrue(or_p.model_id().endswith(":free"))
+
+    def test_chat_endpoint_falls_back_gracefully_on_quota_exhaustion(self):
+        with override_settings(STUDIO_V4_DERMA_DEW=True, STUDIO_V4_RELEASE=True):
+            with mock.patch.dict(
+                os.environ,
+                {
+                    "CLOUDFLARE_ACCOUNT_ID": "test-acct-123",
+                    "CLOUDFLARE_API_TOKEN": "test-tok-456",
+                    "DEW_DAILY_REQUEST_LIMIT": "0",
+                },
+            ):
+                resp = self.client.post(
+                    "/__derma-dew/chat/",
+                    data=json.dumps({"query": "Hello there!", "lang": "en-IN"}),
+                    content_type="application/json",
+                )
+                self.assertEqual(resp.status_code, 200)
+                data = resp.json()
+                self.assertTrue(data["fallbackToLocal"])
+                self.assertEqual(data["reason"], "daily_request_budget_exhausted")
+                self.assertFalse(data["externalTransmitted"])
+                self.assertEqual(data["provider"], "deterministic-cms-budget-fallback")
 
     def test_server_side_action_allowlist_rejects_arbitrary_actions(self):
         valid_urls = {"/", "/locations/paloura/", "/treatments/acne-treatment/"}

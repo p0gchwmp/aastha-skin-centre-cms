@@ -4,8 +4,9 @@ Multi-provider architecture with strict ₹0 expenditure policy, patient privacy
 Wagtail CMS RAG grounding, and server-side action allowlisting:
 
 1. Primary: Cloudflare Workers AI (free 10,000 Neurons/day; ZDR; no training on customer content).
-   Verified free-tier models: @cf/openai/gpt-oss-20b (default), @cf/meta/llama-3.1-8b-instruct-fp8-fast,
-   @cf/meta/llama-3.2-3b-instruct, @cf/meta/llama-3.2-1b-instruct.
+   Verified active free-tier models (deprecated Nov 2026 Llama 3.1/3.2 IDs removed):
+   @cf/openai/gpt-oss-20b (default), @cf/google/gemma-4-26b-a4b-it,
+   @cf/ibm-granite/granite-4.0-h-micro, @cf/meta/llama-4-scout-17b-16e-instruct.
 2. Optional Secondary (explicit opt-in ONLY, never silent cross-routing):
    - GroqCloud free tier (DEW_ENABLE_GROQ=1 + GROQ_API_KEY)
    - OpenRouter :free endpoints (DEW_ENABLE_OPENROUTER=1 + DEW_OPENROUTER_PRIVACY_APPROVED=1 + OPENROUTER_API_KEY,
@@ -45,9 +46,9 @@ from home.studio_v4_derma_dew import build_derma_dew_payload, derma_dew_enabled
 
 CLOUDFLARE_FREE_MODELS = {
     "@cf/openai/gpt-oss-20b": {"in_neurons_per_m": 18182, "out_neurons_per_m": 27273},
-    "@cf/meta/llama-3.1-8b-instruct-fp8-fast": {"in_neurons_per_m": 4119, "out_neurons_per_m": 34868},
-    "@cf/meta/llama-3.2-3b-instruct": {"in_neurons_per_m": 4625, "out_neurons_per_m": 30475},
-    "@cf/meta/llama-3.2-1b-instruct": {"in_neurons_per_m": 2457, "out_neurons_per_m": 18252},
+    "@cf/google/gemma-4-26b-a4b-it": {"in_neurons_per_m": 9091, "out_neurons_per_m": 27273},
+    "@cf/ibm-granite/granite-4.0-h-micro": {"in_neurons_per_m": 1545, "out_neurons_per_m": 10182},
+    "@cf/meta/llama-4-scout-17b-16e-instruct": {"in_neurons_per_m": 24545, "out_neurons_per_m": 77273},
 }
 
 GROQ_FREE_MODELS = {
@@ -327,18 +328,21 @@ class CloudflareWorkersAIProvider(BaseAIProvider):
             "Content-Type": "application/json",
             "User-Agent": "Aastha-DermaDew/6.5",
         }
-        payload = {
+        payload: dict[str, Any] = {
             "model": model,
             "messages": messages,
-            "temperature": 0.45,
-            "max_tokens": 320,
+            "temperature": 0.4,
+            "max_tokens": 768,
         }
+        if "gpt-oss" in model:
+            payload["reasoning_effort"] = "low"
         res = _http_post_json(url, headers, payload, timeout_s)
         choices = res.get("choices") or []
         content = ""
         if choices:
             msg = choices[0].get("message") or {}
-            content = str(msg.get("content") or msg.get("reasoning_content") or "").strip()
+            # Never fall back to internal reasoning_content (prevents leaking chain-of-thought)
+            content = str(msg.get("content") or "").strip()
         usage = res.get("usage") or {}
         prompt_tokens = int(usage.get("prompt_tokens") or max(40, len(json.dumps(messages)) // 4))
         completion_tokens = int(usage.get("completion_tokens") or max(20, len(content) // 4))
@@ -485,8 +489,27 @@ def get_active_provider() -> BaseAIProvider | None:
 # Wagtail CMS RAG Grounding & Server-Side Action Validation
 # ---------------------------------------------------------------------------
 
+_RAG_SYNONYM_HINTS = (
+    (re.compile(r"baal|jhad|gir|hair\s*fall|hairfall|alopecia|गिर|बाल", re.I), "hair fall alopecia"),
+    (re.compile(r"muhas|pimple|acne|दाने|मुंहास", re.I), "acne pimples"),
+    (re.compile(r"scar|gaddhe|daag|निशान|दाग", re.I), "acne scars"),
+    (re.compile(r"melazma|melasma|jhaiy|pigment|झाइय|धब्ब", re.I), "melasma pigmentation"),
+    (re.compile(r"safed\s*daag|vitiligo|leukoderma|सफेद\s*दाग", re.I), "vitiligo"),
+    (re.compile(r"daad|khujli|fungal|ringworm|दाद|खुजली|फंगल", re.I), "fungal infection"),
+    (re.compile(r"lazr|laser|hair\s*red|unwanted\s*hair|लेजर", re.I), "laser hair reduction"),
+    (re.compile(r"hydrafacial|hydra\s*facial|glow|facial", re.I), "hydrafacial"),
+    (re.compile(r"botox|botulinum|wrinkl|झुर्रि", re.I), "botulinum toxin"),
+    (re.compile(r"palora|paloura|पलौरा", re.I), "paloura"),
+    (re.compile(r"amphala|amphalla|karan\s*nagar|करण\s*नगर", re.I), "karan nagar"),
+)
+
+
 def _retrieve_cms_snippets(query: str, cms: dict[str, Any]) -> list[dict[str, str]]:
-    tokens = [w for w in re.findall(r"[a-z0-9]+", query.lower()) if len(w) >= 3]
+    expanded = query
+    for pat, extra in _RAG_SYNONYM_HINTS:
+        if pat.search(query):
+            expanded = f"{expanded} {extra}"
+    tokens = [w for w in re.findall(r"[a-z0-9]+", expanded.lower()) if len(w) >= 3]
     scored = []
     for item in cms.get("treatments", []):
         hay = f"{item.get('shortTitle', '')} {item.get('title', '')} {item.get('summary', '')}".lower()
@@ -522,7 +545,8 @@ def _build_system_prompt(cms: dict[str, Any], snippets: list[dict[str, str]], la
         "2. NEVER invent clinic prices, doctor credentials, case counts, awards, or external URLs. Use ONLY verified facts below.\n"
         "3. Do NOT claim access to live web search, booking databases, or external tools.\n"
         "4. You CAN chat naturally about greetings, seasonal wishes, light jokes, everyday general knowledge, follow-ups, and multi-part questions warmly and concisely (2-4 short sentences).\n"
-        "5. Never force casual questions into treatment searches.\n"
+        "5. Never force casual questions into treatment searches, and return cardUrls: [] for purely casual chat.\n"
+        "6. When the visitor asks about a skin/hair concern, treatment, clinic branch, doctor, or booking, include the relevant verified URLs from below in cardUrls (max 3).\n"
         f"Current page: {page_context.get('pageTitle', 'Aastha Skin Centre')} ({page_context.get('pagePath', '/')}).\n"
         f"Verified clinic facts:\n"
         f"- Doctor: {doctor.get('name', 'Dr. Cheena Langer')}, {doctor.get('qualifications', 'MD Dermatology, Venereology & Leprology')}, {doctor.get('specialty', '')} ({doctor.get('url', '/dr-cheena-langer/')})\n"
@@ -691,7 +715,7 @@ def serve_derma_dew_chat(request):
 
     lim = BUDGET_GUARD.limits()
     query = str(body.get("query") or "").strip()[: lim["max_input_chars"]]
-    lang = "hi-IN" if body.get("lang") == "hi-IN" else "en-IN"
+    lang = "hi-IN" if (body.get("lang") == "hi-IN" or re.search(r"[\u0900-\u097F]", query)) else "en-IN"
     page_context = body.get("context") if isinstance(body.get("context"), dict) else {}
     raw_history = body.get("history") if isinstance(body.get("history"), list) else []
 
