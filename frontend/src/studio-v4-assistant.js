@@ -1126,6 +1126,7 @@ export function mountDermaDewAssistant(root) {
       });
 
       const res = core.openWhatsAppRequest(check.normalised, 'derma_dew_concierge');
+      if (res.debounced) return;
       if (statusEl) {
         statusEl.hidden = false;
         statusEl.innerHTML = res.opened

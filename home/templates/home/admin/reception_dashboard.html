@@ -1,92 +1,154 @@
 {% extends "wagtailadmin/base.html" %}
 {% block titletag %}Reception appointment requests{% endblock %}
+{% block extra_css %}
+  {{ block.super }}
+  <style>
+    .rx-shell { padding: 20px; max-width: 1380px; display: grid; gap: 16px; }
+    .rx-banner { background: #faf7f1; border: 1px solid #d7cfc2; border-radius: 12px; padding: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+    .rx-kicker { margin: 0 0 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #6a253d; font-weight: 700; }
+    .rx-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+    .rx-kpi { background: #fff; border: 1px solid #d7cfc2; border-radius: 10px; padding: 12px 14px; }
+    .rx-kpi small { display: block; color: #545c59; font-size: 12px; }
+    .rx-kpi strong { font-size: 24px; font-weight: 700; color: #1c2220; }
+    .rx-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .rx-tab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid #c9bfb0; background: #fff; color: #1c2220; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .rx-tab.is-active { background: #173b32; border-color: #173b32; color: #fff; }
+    .rx-filters { background: #fff; border: 1px solid #d7cfc2; border-radius: 10px; padding: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+    .rx-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #3d4442; }
+    .rx-filters input, .rx-filters select { min-height: 36px; padding: 6px 8px; border: 1px solid #c7beb0; border-radius: 6px; width: 100%; box-sizing: border-box; }
+    .rx-filter-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .rx-card { background: #fff; border: 1px solid #d7cfc2; border-radius: 12px; padding: 16px; display: grid; gap: 10px; }
+    .rx-card-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .rx-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .rx-badge--pending, .rx-badge--reviewed { background: #f8ece5; color: #7e2f16; border: 1px solid #e2baa6; }
+    .rx-badge--confirmed, .rx-badge--completed { background: #e8f3ec; color: #154537; border: 1px solid #b5d1bf; }
+    .rx-badge--rescheduled { background: #eef1f8; color: #243b6b; border: 1px solid #c0cce6; }
+    .rx-badge--cancelled { background: #f1efec; color: #525856; border: 1px solid #cfc9bf; }
+    .rx-badge--dup { background: #fff2d6; color: #6e4500; border: 1px solid #e3c27d; }
+    .rx-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 14px; font-size: 13px; background: #faf7f1; border-radius: 8px; padding: 10px 12px; }
+    .rx-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; align-items: end; padding-top: 10px; border-top: 1px solid #ece7de; }
+    .rx-actions label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #3d4442; }
+    .rx-actions input, .rx-actions select { min-height: 36px; padding: 6px 8px; border: 1px solid #c7beb0; border-radius: 6px; width: 100%; box-sizing: border-box; }
+    @media (max-width: 768px) {
+      .rx-shell { padding: 12px; }
+      .rx-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+{% endblock %}
 {% block content %}
   {% include "wagtailadmin/shared/header.html" with title="Reception appointment requests" icon="date" %}
-  <main style="padding:24px;max-width:1380px;display:grid;gap:18px;">
-    <section style="background:#faf7f1;border:1px solid #d7cfc2;border-radius:12px;padding:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
+  <main class="rx-shell">
+    <section class="rx-banner">
       <div>
-        <p style="margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6a253d;font-weight:700;">PRIVATE STAFF DASHBOARD · NOT AN EMR</p>
-        <h2 style="margin:0 0 4px;">Appointment requests &amp; confirmation desk</h2>
+        <p class="rx-kicker">PRIVATE STAFF DESK · {{ branch_scope_label|upper }} · NOT AN EMR</p>
+        <h2 style="margin:0 0 4px;">Appointment requests &amp; staff confirmation desk</h2>
         <p style="margin:0;color:#414846;font-size:13px;">
-          Public DB capture gate: <strong>{% if capture_enabled %}ENABLED (Local/Staging QA){% else %}OFF (WhatsApp handoff only — production safe){% endif %}</strong>.
-          WhatsApp handoffs never confirm appointments automatically; staff must verify and confirm every slot.
+          Public DB capture gate: <strong>{% if capture_enabled %}ENABLED (Isolated QA){% else %}OFF (WhatsApp handoff only — production safe){% endif %}</strong>.
+          WhatsApp handoffs are <em>prepared requests</em>, never confirmed visits; reception confirms every slot.
         </p>
       </div>
       {% if can_purge %}
         <form method="post">
           {% csrf_token %}
           <input type="hidden" name="action" value="purge_expired">
-          <button type="submit" class="button button-secondary">Purge expired requests ({{ counts.expired }})</button>
+          <button type="submit" class="button button-secondary">Purge expired ({{ counts.expired }})</button>
         </form>
       {% endif %}
     </section>
 
-    <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
-      <div style="background:#fff;border:1px solid #d7cfc2;border-radius:10px;padding:14px;"><small>Total requests</small><div style="font-size:26px;font-weight:700;">{{ counts.total }}</div></div>
-      <div style="background:#fff;border:1px solid #d7cfc2;border-radius:10px;padding:14px;"><small>Pending review</small><div style="font-size:26px;font-weight:700;color:#8a3a22;">{{ counts.pending }}</div></div>
-      <div style="background:#fff;border:1px solid #d7cfc2;border-radius:10px;padding:14px;"><small>Staff confirmed</small><div style="font-size:26px;font-weight:700;color:#17473a;">{{ counts.confirmed }}</div></div>
-      <div style="background:#fff;border:1px solid #d7cfc2;border-radius:10px;padding:14px;"><small>Karan Nagar</small><div style="font-size:26px;font-weight:700;">{{ counts.karan_nagar }}</div></div>
-      <div style="background:#fff;border:1px solid #d7cfc2;border-radius:10px;padding:14px;"><small>Paloura Chowk</small><div style="font-size:26px;font-weight:700;">{{ counts.paloura }}</div></div>
+    <section class="rx-kpis" aria-label="Reception request counters">
+      <div class="rx-kpi"><small>Pending confirmations</small><strong style="color:#8a3a22;">{{ counts.pending }}</strong></div>
+      <div class="rx-kpi"><small>Today's requests</small><strong>{{ counts.today }}</strong></div>
+      <div class="rx-kpi"><small>Upcoming active</small><strong>{{ counts.upcoming }}</strong></div>
+      <div class="rx-kpi"><small>Staff confirmed</small><strong style="color:#17473a;">{{ counts.confirmed }}</strong></div>
+      <div class="rx-kpi"><small>Karan Nagar</small><strong>{{ counts.karan_nagar }}</strong></div>
+      <div class="rx-kpi"><small>Paloura Chowk</small><strong>{{ counts.paloura }}</strong></div>
     </section>
 
-    <form method="get" style="background:#fff;border:1px solid #d7cfc2;border-radius:10px;padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:end;">
-      <label>Branch<br>
+    <nav class="rx-tabs" aria-label="Quick queue views">
+      <a class="rx-tab{% if filters.view == 'all' or not filters.view %} is-active{% endif %}" href="?view=all">All requests ({{ counts.total }})</a>
+      <a class="rx-tab{% if filters.view == 'pending' %} is-active{% endif %}" href="?view=pending">Pending confirmations ({{ counts.pending }})</a>
+      <a class="rx-tab{% if filters.view == 'today' %} is-active{% endif %}" href="?view=today">Today's requests ({{ counts.today }})</a>
+      <a class="rx-tab{% if filters.view == 'upcoming' %} is-active{% endif %}" href="?view=upcoming">Upcoming requests ({{ counts.upcoming }})</a>
+    </nav>
+
+    <form method="get" class="rx-filters">
+      <input type="hidden" name="view" value="{{ filters.view|default:'all' }}">
+      <label>Search ref / name / mobile
+        <input type="search" name="q" value="{{ filters.q }}" placeholder="AST-..., name, or digits">
+      </label>
+      <label>Branch
         <select name="branch">
           <option value="">All branches</option>
           {% for code, label in branch_choices %}<option value="{{ code }}"{% if filters.branch == code %} selected{% endif %}>{{ label }}</option>{% endfor %}
         </select>
       </label>
-      <label>Status<br>
+      <label>Status
         <select name="status">
           <option value="">All statuses</option>
           {% for code, label in status_choices %}<option value="{{ code }}"{% if filters.status == code %} selected{% endif %}>{{ label }}</option>{% endfor %}
         </select>
       </label>
-      <label>Preferred date<br><input type="date" name="date" value="{{ filters.date }}"></label>
-      <label>Doctor<br>
+      <label>Preferred date
+        <input type="date" name="date" value="{{ filters.date }}">
+      </label>
+      <label>Doctor
         <select name="doctor">
           <option value="">All doctors</option>
           {% for doc in doctors %}<option value="{{ doc.pk }}"{% if filters.doctor == doc.pk|stringformat:"s" %} selected{% endif %}>{{ doc.name }}</option>{% endfor %}
         </select>
       </label>
-      <button type="submit" class="button button-small">Filter</button>
-      <a href="{% url 'aastha_reception_dashboard' %}" class="button button-small button-secondary">Clear</a>
+      <div class="rx-filter-btns">
+        <button type="submit" class="button button-small">Apply filters</button>
+        <a href="{% url 'aastha_reception_dashboard' %}" class="button button-small button-secondary">Clear</a>
+      </div>
     </form>
 
     <section style="display:grid;gap:12px;">
       {% for item in requests_list %}
-        <article style="background:#fff;border:1px solid #d7cfc2;border-radius:12px;padding:16px;display:grid;gap:10px;">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;">
-            <div>
-              <strong>{{ item.reference_code }}</strong> ·
-              <span>{{ item.get_status_display }}</span> ·
-              <span>{{ item.get_branch_slug_display }}</span> ·
-              <span>{{ item.preferred_date|default:"Date flexible" }} · {{ item.preferred_time }}</span>
+        <article class="rx-card">
+          <div class="rx-card-top">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+              <strong>{{ item.reference_code }}</strong>
+              <span class="rx-badge rx-badge--{{ item.status }}">{{ item.get_status_display }}</span>
+              {% if item.has_duplicate_warning %}
+                <span class="rx-badge rx-badge--dup">Duplicate mobile warning (check active requests)</span>
+              {% endif %}
             </div>
-            <small style="color:#5c6360;">Source: {{ item.get_source_display }} · WhatsApp: {{ item.get_whatsapp_handoff_status_display }}</small>
+            <small style="color:#5c6360;">{{ item.get_branch_slug_display }} · {{ item.preferred_date|default:"Date flexible" }} · {{ item.preferred_time }}</small>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:18px;font-size:14px;">
-            <span><strong>Requester:</strong> {{ item.requester_name }}</span>
-            <span><strong>Mobile:</strong> {{ item.requester_mobile }}</span>
-            <span><strong>Concern category:</strong> {{ item.concern_category|default:"Not specified" }}</span>
-            <span><strong>Consent:</strong> {% if item.consent_recorded %}Recorded{% else %}Missing{% endif %}</span>
-            <span><strong>Retention expiry:</strong> {{ item.retention_expires_at|date:"Y-m-d" }}</span>
+
+          <div class="rx-meta">
+            <div><strong>Requester:</strong> {{ item.requester_name }}</div>
+            <div><strong>Mobile:</strong> {{ item.requester_mobile }}</div>
+            <div><strong>Concern:</strong> {{ item.concern_category|default:"Not specified" }}</div>
+            <div><strong>Source:</strong> {{ item.get_source_display }}</div>
+            <div><strong>WhatsApp:</strong> {{ item.get_whatsapp_handoff_status_display }}</div>
+            <div><strong>Consent:</strong> {% if item.consent_recorded %}Recorded{% else %}Missing{% endif %} · Expires {{ item.retention_expires_at|date:"Y-m-d" }}</div>
           </div>
 
           {% if can_manage %}
-            <form method="post" style="display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding-top:8px;border-top:1px solid #ece7de;">
+            <form method="post" class="rx-actions">
               {% csrf_token %}
               <input type="hidden" name="action" value="update_status">
               <input type="hidden" name="request_id" value="{{ item.pk }}">
-              <label>Status<br>
+              <label>Update status
                 <select name="status">
                   {% for code, label in status_choices %}<option value="{{ code }}"{% if item.status == code %} selected{% endif %}>{{ label }}</option>{% endfor %}
                 </select>
               </label>
-              <label>Date<br><input type="date" name="preferred_date" value="{{ item.preferred_date|date:'Y-m-d' }}"></label>
-              <label>Time<br><input type="text" name="preferred_time" value="{{ item.preferred_time }}" style="width:130px;"></label>
-              <label style="flex:1 1 220px;">Restricted staff notes<br><input type="text" name="staff_notes" value="{{ item.staff_notes }}" placeholder="Internal reception confirmation note"></label>
-              <button type="submit" class="button button-small">Save update</button>
+              <label>Date
+                <input type="date" name="preferred_date" value="{{ item.preferred_date|date:'Y-m-d' }}">
+              </label>
+              <label>Time
+                <input type="text" name="preferred_time" value="{{ item.preferred_time }}">
+              </label>
+              <label>Restricted staff notes
+                <input type="text" name="staff_notes" value="{{ item.staff_notes }}" placeholder="Internal callback / confirmation note">
+              </label>
+              <div>
+                <button type="submit" class="button button-small">Save update</button>
+              </div>
             </form>
           {% endif %}
 
@@ -102,7 +164,7 @@
           {% endif %}
         </article>
       {% empty %}
-        <p style="background:#fff;border:1px solid #d7cfc2;border-radius:10px;padding:18px;margin:0;">No appointment requests match the current filter.</p>
+        <p style="background:#fff;border:1px solid #d7cfc2;border-radius:10px;padding:18px;margin:0;">No appointment requests match the current queue or filter.</p>
       {% endfor %}
     </section>
   </main>

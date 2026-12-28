@@ -12,8 +12,8 @@
     <section class="insights-intro">
       <div>
         <span class="insights-kicker">AASTHA · STAFF ONLY</span>
-        <h2>Content health before vanity metrics.</h2>
-        <p>This view reports real CMS inventory now. Traffic, search and booking charts stay intentionally empty until their APIs are connected—no fabricated analytics.</p>
+        <h2>Content health &amp; privacy-safe clinic funnel.</h2>
+        <p>Live Wagtail CMS inventory paired with real, consent-gated, zero-PII aggregate metrics — no fabricated analytics, never storing patient names, numbers, or symptoms.</p>
       </div>
       <div class="insights-status">
         <span>Editorial v37</span>
@@ -29,6 +29,28 @@
     </section>
 
     <section class="insights-panels">
+      <article class="insights-panel insights-panel--wide">
+        <div class="panel-head">
+          <div>
+            <span class="insights-kicker">PRIVACY-SAFE FUNNEL (LAST {{ insights.windowDays }} DAYS)</span>
+            <h3>Interest &rarr; Draft &rarr; WhatsApp handoff &rarr; Reception confirmation</h3>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:12px;">
+          <div style="background:#faf7f1;border:1px solid #d7cfc2;border-radius:10px;padding:12px;"><small>1. Website &amp; guide interest</small><div style="font-size:24px;font-weight:700;">{{ insights.funnel.interest }}</div><small>Consent-gated aggregate</small></div>
+          <div style="background:#faf7f1;border:1px solid #d7cfc2;border-radius:10px;padding:12px;"><small>2. Drafts started / done</small><div style="font-size:24px;font-weight:700;">{{ insights.funnel.draftsStarted }} / {{ insights.funnel.draftsCompleted }}</div><small>On-device request prep</small></div>
+          <div style="background:#faf7f1;border:1px solid #d7cfc2;border-radius:10px;padding:12px;"><small>3. WhatsApp handoffs</small><div style="font-size:24px;font-weight:700;">{{ insights.funnel.whatsappHandoffs }}</div><small>Prepared only &mdash; NOT confirmed</small></div>
+          <div style="background:#faf7f1;border:1px solid #d7cfc2;border-radius:10px;padding:12px;"><small>4. Received requests</small><div style="font-size:24px;font-weight:700;">{{ insights.funnel.receivedRequests }}</div><small>Consent-recorded in desk</small></div>
+          <div style="background:#edf4ec;border:1px solid #b9cbb7;border-radius:10px;padding:12px;"><small>5. Staff-confirmed visits</small><div style="font-size:24px;font-weight:700;color:#17473a;">{{ insights.funnel.receptionConfirmed }}</div><small>Genuinely confirmed by staff</small></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px;font-size:13px;">
+          <div style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:12px;"><strong>Branch interest:</strong> Karan Nagar {{ insights.branches.karanNagar }} · Paloura Chowk {{ insights.branches.paloura }}</div>
+          <div style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:12px;"><strong>Derma Dew:</strong> {{ insights.assistant.opened }} opens · {{ insights.assistant.responsesSucceeded }} answered · {{ insights.assistant.unanswered }} unanswered{% if insights.assistant.successRatePct is not None %} ({{ insights.assistant.successRatePct }}%){% endif %}</div>
+          <div style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:12px;"><strong>Device mix:</strong> Desktop {{ insights.devices.desktop }} · Mobile {{ insights.devices.mobile }}</div>
+        </div>
+        <p style="margin-top:12px;font-size:12px;color:#555d5b;"><strong>Privacy guarantee:</strong> No names, mobile numbers, chat transcripts, symptoms, or medical concerns are ever stored in analytics or forwarded to third-party trackers. A WhatsApp handoff is never counted as a confirmed appointment.</p>
+      </article>
+
       <article class="insights-panel">
         <div class="panel-head">
           <div>
@@ -76,27 +98,6 @@
           <div><strong>{{ metrics.clinics }}</strong><span>active clinic locations</span></div>
           <div><strong>{{ metrics.reusable }}</strong><span>reusable sections</span></div>
         </div>
-      </article>
-
-      <article class="insights-panel insights-panel--wide">
-        <div class="panel-head">
-          <div>
-            <span class="insights-kicker">PRIVACY-SAFE FUNNEL (LAST {{ insights.windowDays }} DAYS)</span>
-            <h3>Interest &rarr; Draft &rarr; WhatsApp handoff &rarr; Reception confirmation</h3>
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:12px;">
-          <div style="background:#faf7f1;border:1px solid #d7cfc2;border-radius:10px;padding:12px;"><small>1. Interest &amp; guide reads</small><div style="font-size:24px;font-weight:700;">{{ insights.funnel.interest }}</div><small>Consent-gated aggregate</small></div>
-          <div style="background:#faf7f1;border:1px solid #d7cfc2;border-radius:10px;padding:12px;"><small>2. Drafts started / completed</small><div style="font-size:24px;font-weight:700;">{{ insights.funnel.draftsStarted }} / {{ insights.funnel.draftsCompleted }}</div><small>On-device request prep</small></div>
-          <div style="background:#faf7f1;border:1px solid #d7cfc2;border-radius:10px;padding:12px;"><small>3. WhatsApp handoffs</small><div style="font-size:24px;font-weight:700;">{{ insights.funnel.whatsappHandoffs }}</div><small>Prepared only &mdash; NOT confirmed</small></div>
-          <div style="background:#edf4ec;border:1px solid #b9cbb7;border-radius:10px;padding:12px;"><small>4. Staff-confirmed visits</small><div style="font-size:24px;font-weight:700;color:#17473a;">{{ insights.funnel.receptionConfirmed }}</div><small>Genuinely confirmed in Reception</small></div>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px;font-size:13px;">
-          <div style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:12px;"><strong>Branch interest:</strong> Karan Nagar {{ insights.branches.karanNagar }} · Paloura Chowk {{ insights.branches.paloura }}</div>
-          <div style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:12px;"><strong>Derma Dew:</strong> {{ insights.assistant.opened }} opens · {{ insights.assistant.responsesSucceeded }} answered · {{ insights.assistant.unanswered }} unanswered{% if insights.assistant.successRatePct is not None %} ({{ insights.assistant.successRatePct }}%){% endif %}</div>
-          <div style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:12px;"><strong>Device mix:</strong> Desktop {{ insights.devices.desktop }} · Mobile {{ insights.devices.mobile }}</div>
-        </div>
-        <p style="margin-top:12px;font-size:12px;color:#555d5b;"><strong>Privacy guarantee:</strong> No names, mobile numbers, chat transcripts, symptoms, or medical concerns are ever stored in analytics or forwarded to third-party trackers. A WhatsApp handoff is never counted as a confirmed appointment.</p>
       </article>
     </section>
   </main>

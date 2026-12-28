@@ -102,28 +102,70 @@
     return `${base}${sep}text=${encodeURIComponent(lines.join("\n"))}`;
   }
 
+  let _lastSubmitSignature = "";
+  let _lastSubmitTime = 0;
+
   function openWhatsAppRequest(draft = {}, source = "appointment_form") {
     const check = validateDraft(draft);
     if (!check.valid) return { opened: false, errors: check.errors, url: "" };
     const d = check.normalised;
     const url = buildWhatsAppUrl(d);
 
+    // Protect against rapid double-clicks opening duplicate WhatsApp tabs / duplicate submits
+    const sig = `${d.clinic}|${d.mobile}|${d.date}|${d.time}`;
+    const nowMs = Date.now();
+    if (sig === _lastSubmitSignature && nowMs - _lastSubmitTime < 2000) {
+      return { opened: false, debounced: true, url, lines: buildMessageLines(d) };
+    }
+    _lastSubmitSignature = sig;
+    _lastSubmitTime = nowMs;
+
     // Deliberately expose only non-sensitive conversion dimensions. Patient
     // names, mobile numbers, concerns and notes are never sent to analytics.
     document.dispatchEvent(
-      new CustomEvent("aastha:appointment-request-opened", {
-        detail: {
-          source,
+        new CustomEvent("aastha:appointment-request-opened", {
+          detail: {
+            source,
+            clinic: d.clinic,
+            hasPreferredDate: Boolean(d.date),
+            hasPreferredTime: Boolean(d.time && d.time !== "Any available time"),
+            handoffStatus: "prepared_not_confirmed"
+          }
+        })
+      );
+
+    // Optional gated reception intake (STRICTLY OFF by default unless server flag enabled!)
+    let receptionPromise = null;
+    if (document.body?.dataset.receptionCaptureEnabled === "true") {
+      receptionPromise = fetch("/__appointment-request/submit/", {
+        method: "POST",
+        credentials: "same-origin",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: d.name,
+          mobile: d.mobile,
           clinic: d.clinic,
-          hasPreferredDate: Boolean(d.date),
-          hasPreferredTime: Boolean(d.time && d.time !== "Any available time"),
-          handoffStatus: "prepared_not_confirmed"
-        }
+          date: d.date,
+          time: d.time,
+          concern: d.concern,
+          source: source === "derma_dew_concierge" ? "derma_dew" : "website_form",
+          whatsappPrepared: true,
+          consent: true
+        })
       })
-    );
+        .then(r => (r.ok ? r.json() : null))
+        .catch(() => null);
+    }
 
     const win = window.open(url, "_blank", "noopener,noreferrer");
-    return { opened: Boolean(win), blockedByPopup: !win, url, lines: buildMessageLines(d) };
+    return {
+      opened: Boolean(win),
+      blockedByPopup: !win,
+      url,
+      lines: buildMessageLines(d),
+      receptionPromise
+    };
   }
 
   window.AasthaAppointmentCore = {

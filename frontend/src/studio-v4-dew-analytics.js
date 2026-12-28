@@ -40,6 +40,19 @@ export function normaliseAnalyticsBranch(raw) {
   return 'other';
 }
 
+const _recentPings = new Map();
+
+export function hasAnalyticsConsent() {
+  if (typeof window !== 'undefined' && window.__aasthaAnalyticsConsentWithdrawn === true) return false;
+  return document.body?.dataset.analyticsEnabled === 'true';
+}
+
+export function setAnalyticsConsent(granted) {
+  if (typeof window !== 'undefined') {
+    window.__aasthaAnalyticsConsentWithdrawn = !granted;
+  }
+}
+
 export function trackDewEvent(eventName, rawPayload = {}) {
   if (!ALLOWED_EVENTS.has(eventName)) return null;
 
@@ -79,9 +92,30 @@ export function trackDewEvent(eventName, rawPayload = {}) {
 
   document.dispatchEvent(new CustomEvent('aastha:dew-analytics', { detail: record }));
 
-  // Consent-aware dispatch: only transmit to analytics when explicitly enabled on the page
-  if (document.body?.dataset.analyticsEnabled === 'true' && typeof window.aasthaTrack === 'function') {
-    window.aasthaTrack(eventName, clean);
+  // Consent-aware dispatch: only transmit when explicitly enabled & not withdrawn
+  if (hasAnalyticsConsent()) {
+    if (typeof window.aasthaTrack === 'function') {
+      window.aasthaTrack(eventName, clean);
+    }
+    const dim = clean.clinic_branch || clean.guide_category || clean.contact_method || clean.page_family || 'all';
+    const metricKey = eventName === 'dew_guide_opened' ? 'guide_opened' : eventName;
+    const dedupeKey = `${metricKey}:${dim}`;
+    const now = Date.now();
+    if (now - (_recentPings.get(dedupeKey) || 0) >= 1500) {
+      _recentPings.set(dedupeKey, now);
+      fetch('/__metrics/aggregate/', {
+        method: 'POST',
+        credentials: 'same-origin',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          metricKey,
+          dimension: dim,
+          consent: true,
+          dedupeToken: `${Math.floor(now / 1500)}`,
+        }),
+      }).catch(() => {});
+    }
   }
 
   return record;

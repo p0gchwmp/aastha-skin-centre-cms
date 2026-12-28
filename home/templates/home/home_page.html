@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static wagtailcore_tags wagtailimages_tags exact_pages editorial_v5 editorial_complete %}
+{% load static wagtailcore_tags wagtailimages_tags exact_pages editorial_v5 editorial_complete studio_v4_creative %}
 {% block title %}{% if complete_home_enabled %}{% complete_document_title %}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block body_class %}cms-home-page{% if flagship_preview_enabled or studio_v4_enabled %} flagship-preview{% elif editorial_v37_enabled and editorial_prototype == 'v5' %} v5-preview{% elif editorial_v37_enabled and editorial_prototype == 'v5-1' %} v5-preview v51-preview{% endif %}{% endblock %}
 {% block public_styles %}{% if not flagship_preview_enabled and not studio_v4_enabled %}{{ block.super }}{% endif %}{% endblock %}
@@ -114,6 +114,7 @@
 {% endblock %}
 {% block extra_js %}
   {% if studio_v4_enabled %}
+    {% v4_character_enabled as dew_enabled %}{% if dew_enabled %}<script src="{% static 'js/appointment-form-controller.js' %}" defer></script>{% endif %}
     <script src="{% static 'ui/studio-v4.js' %}" type="module"></script>
     {% if studio_v4_premium %}<script src="{% static 'ui/studio-v4-premium.js' %}" type="module"></script>{% endif %}
   {% elif studio_v3_enabled %}

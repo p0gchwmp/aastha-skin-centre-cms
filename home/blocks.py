@@ -232,7 +232,17 @@ class ButtonBlock(blocks.StructBlock):
         collapsed = True
 
 
-class HeroBlock(blocks.StructBlock):
+class VisibilityAwareStructBlock(blocks.StructBlock):
+    """Ensures any section block with layout.is_hidden=True renders empty publicly while staying editable."""
+
+    def render(self, value, context=None):
+        layout = value.get("layout") if hasattr(value, "get") else None
+        if layout and layout.get("is_hidden"):
+            return ""
+        return super().render(value, context=context)
+
+
+class HeroBlock(VisibilityAwareStructBlock):
     eyebrow = blocks.CharBlock(required=False, max_length=120)
     heading = blocks.CharBlock(max_length=180)
     introduction = blocks.TextBlock(required=False, max_length=500)
@@ -273,7 +283,7 @@ class HeroBlock(blocks.StructBlock):
         label_format = "Hero: {heading}"
 
 
-class RichTextSectionBlock(blocks.StructBlock):
+class RichTextSectionBlock(VisibilityAwareStructBlock):
     eyebrow = blocks.CharBlock(required=False, max_length=120)
     heading = blocks.CharBlock(required=False, max_length=220)
     body = SmartRichTextBlock(
@@ -316,7 +326,7 @@ class RichTextSectionBlock(blocks.StructBlock):
         label_format = "Text: {heading}"
 
 
-class SplitContentBlock(blocks.StructBlock):
+class SplitContentBlock(VisibilityAwareStructBlock):
     eyebrow = blocks.CharBlock(required=False, max_length=120)
     heading = blocks.CharBlock(max_length=220)
     body = SmartRichTextBlock(
@@ -364,7 +374,7 @@ class SplitContentBlock(blocks.StructBlock):
         label_format = "Split section: {heading}"
 
 
-class ImageSectionBlock(blocks.StructBlock):
+class ImageSectionBlock(VisibilityAwareStructBlock):
     image = ImageChooserBlock()
     alt_text = blocks.CharBlock(
         required=False,
@@ -401,7 +411,7 @@ class ImageSectionBlock(blocks.StructBlock):
         label = "Image"
 
 
-class VideoSectionBlock(blocks.StructBlock):
+class VideoSectionBlock(VisibilityAwareStructBlock):
     heading = blocks.CharBlock(required=False)
     video_url = EmbedBlock(
         help_text="Paste a YouTube, Vimeo or other supported video URL."
@@ -545,7 +555,7 @@ class FeatureItemBlock(blocks.StructBlock):
         label_format = "Feature: {heading}"
 
 
-class FeatureGridBlock(blocks.StructBlock):
+class FeatureGridBlock(VisibilityAwareStructBlock):
     eyebrow = blocks.CharBlock(required=False, max_length=120)
     heading = blocks.CharBlock(required=False, max_length=220)
     introduction = blocks.TextBlock(required=False, max_length=500)
@@ -575,7 +585,7 @@ class StatItemBlock(blocks.StructBlock):
         label_format = "{value} — {label}"
 
 
-class StatsBlock(blocks.StructBlock):
+class StatsBlock(VisibilityAwareStructBlock):
     heading = blocks.CharBlock(required=False, max_length=220)
     introduction = blocks.TextBlock(required=False, max_length=500)
     items = blocks.ListBlock(StatItemBlock(), min_num=1, max_num=6)
@@ -609,7 +619,7 @@ class ProcessStepBlock(blocks.StructBlock):
         label_format = "Step: {heading}"
 
 
-class ProcessBlock(blocks.StructBlock):
+class ProcessBlock(VisibilityAwareStructBlock):
     eyebrow = blocks.CharBlock(required=False, max_length=120)
     heading = blocks.CharBlock(required=False, max_length=220)
     introduction = blocks.TextBlock(required=False, max_length=500)
@@ -630,7 +640,7 @@ class ProcessBlock(blocks.StructBlock):
         label_format = "Process: {heading}"
 
 
-class ComparisonBlock(blocks.StructBlock):
+class ComparisonBlock(VisibilityAwareStructBlock):
     heading = blocks.CharBlock(required=False, max_length=220)
     introduction = blocks.TextBlock(required=False, max_length=500)
     first_image = ImageChooserBlock()
@@ -816,7 +826,7 @@ class DoctorListBlock(blocks.StructBlock):
         label_format = "Doctors: {heading}"
 
 
-class ClinicListBlock(blocks.StructBlock):
+class ClinicListBlock(VisibilityAwareStructBlock):
     heading = blocks.CharBlock(required=False)
     introduction = blocks.TextBlock(required=False, max_length=500)
     source = blocks.ChoiceBlock(
@@ -891,7 +901,7 @@ class PricingItemBlock(blocks.StructBlock):
         label_format = "Price: {label}"
 
 
-class PricingBlock(blocks.StructBlock):
+class PricingBlock(VisibilityAwareStructBlock):
     heading = blocks.CharBlock(required=False)
     items = blocks.ListBlock(PricingItemBlock(), min_num=1)
     note = blocks.TextBlock(required=False)
@@ -926,7 +936,7 @@ class AccordionItemBlock(blocks.StructBlock):
         label_format = "Item: {heading}"
 
 
-class AccordionBlock(blocks.StructBlock):
+class AccordionBlock(VisibilityAwareStructBlock):
     heading = blocks.CharBlock(required=False)
     items = blocks.ListBlock(AccordionItemBlock(), min_num=1)
     open_first = blocks.BooleanBlock(required=False, default=False)
@@ -939,7 +949,7 @@ class AccordionBlock(blocks.StructBlock):
         label_format = "Accordion: {heading}"
 
 
-class ReusableSectionBlock(blocks.StructBlock):
+class ReusableSectionBlock(VisibilityAwareStructBlock):
     section = SnippetChooserBlock("home.ReusableSection")
     layout = LayoutBlock()
 
@@ -958,7 +968,7 @@ class SpacerBlock(blocks.StructBlock):
         label = "Spacer"
 
 
-class AdvancedHTMLBlock(blocks.StructBlock):
+class AdvancedHTMLBlock(VisibilityAwareStructBlock):
     html = blocks.RawHTMLBlock(
         help_text=(
             "For trusted embed or legacy markup only. Prefer the visual "

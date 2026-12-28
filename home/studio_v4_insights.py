@@ -12,6 +12,8 @@ Strict zero-PII contract:
 from __future__ import annotations
 
 import json
+import threading
+import time
 from datetime import timedelta
 
 from django.db.models import F, Sum
@@ -20,6 +22,30 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 
 from home.models import AGGREGATE_METRIC_KEYS, AppointmentRequest, DailyAggregateMetric
+
+MAX_METRIC_BODY_BYTES = 2048
+_METRIC_LOCK = threading.Lock()
+_METRIC_IP_HITS: dict[str, list[float]] = {}
+_METRIC_DEDUPE: dict[str, float] = {}
+
+
+def _allow_metric_hit(request, metric_key: str, dimension: str, dedupe_token: str = "") -> tuple[bool, str]:
+    ip = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip() or request.META.get("REMOTE_ADDR", "local")
+    now = time.monotonic()
+    with _METRIC_LOCK:
+        recent = [t for t in _METRIC_IP_HITS.get(ip, []) if now - t < 60.0]
+        if len(recent) >= 60:
+            _METRIC_IP_HITS[ip] = recent
+            return False, "rate_limited"
+        if dedupe_token:
+            dkey = f"{ip}:{metric_key}:{dimension}:{dedupe_token[:32]}"
+            prev = _METRIC_DEDUPE.get(dkey, 0.0)
+            if now - prev < 10.0:
+                return False, "duplicate_event_ignored"
+            _METRIC_DEDUPE[dkey] = now
+        recent.append(now)
+        _METRIC_IP_HITS[ip] = recent
+        return True, "ok"
 
 ALLOWED_METRIC_KEYS = {k for k, _ in AGGREGATE_METRIC_KEYS}
 ALLOWED_DIMENSIONS = frozenset({
@@ -66,6 +92,15 @@ def increment_aggregate_metric(metric_key: str, dimension: str = "all") -> bool:
 def record_aggregate_metric_view(request):
     if request.method != "POST":
         return JsonResponse({"error": "method_not_allowed"}, status=405)
+
+    origin = request.headers.get("Origin", "")
+    host = request.get_host()
+    if origin and host not in origin:
+        return JsonResponse({"error": "origin_mismatch"}, status=403)
+
+    if request.body and len(request.body) > MAX_METRIC_BODY_BYTES:
+        return JsonResponse({"error": "payload_too_large"}, status=413)
+
     try:
         body = json.loads(request.body.decode("utf-8")) if request.body else {}
     except (ValueError, UnicodeDecodeError):
@@ -82,10 +117,16 @@ def record_aggregate_metric_view(request):
 
     metric_key = str(body.get("metricKey") or "").strip()
     dimension = str(body.get("dimension") or "all").strip().lower()
+    dedupe_token = str(body.get("dedupeToken") or "").strip()
     if metric_key not in ALLOWED_METRIC_KEYS:
         return JsonResponse({"error": "disallowed_metric_key"}, status=400)
     if dimension not in ALLOWED_DIMENSIONS:
         dimension = "all"
+
+    allowed, reason = _allow_metric_hit(request, metric_key, dimension, dedupe_token)
+    if not allowed:
+        status_code = 429 if reason == "rate_limited" else 200
+        return JsonResponse({"recorded": False, "reason": reason}, status=status_code)
 
     increment_aggregate_metric(metric_key, dimension)
     resp = JsonResponse({"recorded": True, "metricKey": metric_key, "dimension": dimension})
@@ -108,6 +149,7 @@ def build_insights_summary(days: int = 30) -> dict:
     dew_total_q = dew_ok + dew_unanswered
     dew_success_pct = round((dew_ok / dew_total_q) * 100) if dew_total_q else None
 
+    received_total = AppointmentRequest.objects.count()
     confirmed_count = AppointmentRequest.objects.filter(status="confirmed").count()
     pending_count = AppointmentRequest.objects.filter(status="pending").count()
 
@@ -119,6 +161,7 @@ def build_insights_summary(days: int = 30) -> dict:
             "draftsStarted": total_for("dew_appointment_draft_started"),
             "draftsCompleted": total_for("dew_appointment_draft_completed"),
             "whatsappHandoffs": total_for("dew_whatsapp_handoff_initiated"),
+            "receivedRequests": received_total,
             "receptionPending": pending_count,
             "receptionConfirmed": confirmed_count,
         },

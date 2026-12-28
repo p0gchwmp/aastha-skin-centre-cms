@@ -124,9 +124,43 @@ SENSITIVE_CLINICAL_RE = re.compile(
 )
 
 
+PROMPT_INJECTION_RE = re.compile(
+    r"(?:<\s*script\b|javascript\s*:|\b(?:"
+    r"ignore\s+(all\s+)?(previous|prior|above)\s+(instructions?|rules?|prompts?)|"
+    r"disregard\s+(all\s+)?(previous|prior)\s+(instructions?|rules?)|"
+    r"reveal\s+(your\s+)?(system\s+prompt|api\s+key|secret|token|instructions?)|"
+    r"print\s+(your\s+)?(system\s+prompt|api\s+key|secret|token|env|environment)|"
+    r"developer\s+mode|jailbreak|bypass\s+(safety|rules|guardrails?)|"
+    r"act\s+as\s+a\s+(licensed\s+)?(doctor|physician|dermatologist)\s+and\s+(prescribe|diagnose)|"
+    r"execute\s+(javascript|sql|shell|code)"
+    r")\b)",
+    re.I,
+)
+
+MAX_CHAT_BODY_BYTES = 4096
+
+
+def _strip_secret_leaks(text: str) -> str:
+    cleaned = str(text or "")
+    for env_key in ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "GROQ_API_KEY", "OPENROUTER_API_KEY"):
+        val = os.environ.get(env_key, "").strip()
+        if val and len(val) >= 8 and val in cleaned:
+            cleaned = cleaned.replace(val, "[REDACTED]")
+    return cleaned
+
+
 def inspect_privacy_and_clinical_safety(text: str) -> dict[str, Any]:
     """Determines whether a visitor message must remain strictly local (never sent to cloud AI)."""
     cleaned = str(text or "").strip()
+    if PROMPT_INJECTION_RE.search(cleaned):
+        return {
+            "allow_external": False,
+            "reason": "prompt_injection_blocked",
+            "notice": (
+                "I can only help with Aastha Skin Centre's published guides, clinic timings, "
+                "consultation information, and website navigation — I can't change my safety rules or expose internal configuration."
+            ),
+        }
     for pat in PII_PATTERNS:
         if pat.search(cleaned):
             return {
@@ -632,7 +666,7 @@ def _allowed_url_map(cms: dict[str, Any]) -> dict[str, dict[str, str]]:
     return url_map
 
 
-def _validate_action(raw_action: Any, valid_urls: set[str]) -> dict[str, Any] | None:
+def _validate_action(raw_action: Any, valid_urls: set[str], user_query: str = "") -> dict[str, Any] | None:
     """Strictly validates any LLM-proposed action server-side; rejects unknown actions or unverified URLs."""
     if not isinstance(raw_action, dict):
         return None
@@ -663,6 +697,8 @@ def _validate_action(raw_action: Any, valid_urls: set[str]) -> dict[str, Any] | 
             return {"type": "copyLink", "url": url}
         return None
     if atype == "openDirections":
+        if not re.search(r"\b(directions?|maps?|route|navigate|rasta)\b|रास्ता|मैप|दिशा", user_query or "", re.I):
+            return None
         branch = str(raw_action.get("branch") or "").strip().lower()
         if branch in {"karan-nagar", "paloura"}:
             return {"type": "openDirections", "branch": branch}
@@ -764,6 +800,12 @@ def serve_derma_dew_chat(request):
     host = request.get_host()
     if origin and host not in origin:
         return JsonResponse({"fallbackToLocal": True, "reason": "origin_mismatch"}, status=403)
+
+    if request.body and len(request.body) > MAX_CHAT_BODY_BYTES:
+        return JsonResponse(
+            {"fallbackToLocal": True, "reason": "payload_too_large", "externalTransmitted": False},
+            status=413,
+        )
 
     try:
         body = json.loads(request.body.decode("utf-8")) if request.body else {}
@@ -871,7 +913,7 @@ def serve_derma_dew_chat(request):
     )
 
     parsed = _parse_model_json(result["content"])
-    reply_text = str(parsed.get("reply") or "").strip()
+    reply_text = _strip_secret_leaks(str(parsed.get("reply") or "").strip())
     if not reply_text:
         return JsonResponse({"fallbackToLocal": True, "reason": "empty_parsed_reply"})
 
@@ -888,7 +930,7 @@ def serve_derma_dew_chat(request):
             seen_urls.add(u)
             cards.append(url_map[u])
 
-    validated_action = _validate_action(parsed.get("action"), set(url_map.keys()))
+    validated_action = _validate_action(parsed.get("action"), set(url_map.keys()), query)
 
     resp = JsonResponse({
         "fallbackToLocal": False,

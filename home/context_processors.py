@@ -98,4 +98,5 @@ def site_collections(request):
         # so the editorial frontend can be deployed and tested without changing
         # page data or publishing revisions in Wagtail.
         "editorial_v37_enabled": studio_v4_release_enabled() or _env_flag("AASTHA_EDITORIAL_V37", False),
+        "reception_capture_enabled": bool(getattr(settings, "AASTHA_ENABLE_RECEPTION_CAPTURE", False)),
     }

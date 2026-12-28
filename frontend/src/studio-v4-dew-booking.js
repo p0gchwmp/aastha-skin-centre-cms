@@ -443,6 +443,9 @@ export function validateSchedule(branch, parsedTime, cmsClinics = null) {
 // Shared Core Bridge (reuses window.AasthaAppointmentCore)
 // ---------------------------------------------------------------------------
 
+let _fallbackLastSig = '';
+let _fallbackLastTs = 0;
+
 export function getSharedAppointmentCore() {
   if (typeof window !== 'undefined' && window.AasthaAppointmentCore) {
     return window.AasthaAppointmentCore;
@@ -499,7 +502,7 @@ export function getSharedAppointmentCore() {
       ].filter(Boolean);
       return `https://wa.me/917006613362?text=${encodeURIComponent(lines.join('\n'))}`;
     },
-    openWhatsAppRequest: (draft = {}) => {
+    openWhatsAppRequest: (draft = {}, source = 'derma_dew_concierge') => {
       const lines = [
         'Appointment request — Aastha Skin Centre',
         `Name: ${draft.name || ''}`,
@@ -512,8 +515,37 @@ export function getSharedAppointmentCore() {
         'Submitting this form requests an appointment. It is confirmed only after the clinic contacts you.',
       ].filter(Boolean);
       const url = `https://wa.me/917006613362?text=${encodeURIComponent(lines.join('\n'))}`;
+      const sig = `${draft.clinic || ''}|${draft.mobile || ''}|${draft.date || ''}|${draft.time || ''}`;
+      const nowMs = Date.now();
+      if (sig === _fallbackLastSig && nowMs - _fallbackLastTs < 2000) {
+        return { opened: false, debounced: true, url, lines };
+      }
+      _fallbackLastSig = sig;
+      _fallbackLastTs = nowMs;
+      let receptionPromise = null;
+      if (typeof document !== 'undefined' && document.body?.dataset?.receptionCaptureEnabled === 'true') {
+        receptionPromise = fetch('/__appointment-request/submit/', {
+          method: 'POST',
+          credentials: 'same-origin',
+          keepalive: true,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: String(draft.name || '').trim(),
+            mobile: String(draft.mobile || '').replace(/\D/g, '').slice(0, 10),
+            clinic: String(draft.clinic || '').trim() || 'No preference',
+            date: String(draft.date || '').trim(),
+            time: String(draft.time || '').trim() || 'Any available time',
+            concern: String(draft.concern || '').trim() || 'Not sure — need a dermatologist assessment',
+            source: source === 'derma_dew_concierge' ? 'derma_dew' : 'website_form',
+            whatsappPrepared: true,
+            consent: true,
+          }),
+        })
+          .then(r => (r.ok ? r.json() : null))
+          .catch(() => null);
+      }
       const win = window.open(url, '_blank', 'noopener,noreferrer');
-      return { opened: Boolean(win), blockedByPopup: !win, url, lines };
+      return { opened: Boolean(win), blockedByPopup: !win, url, lines, receptionPromise };
     },
   };
 }
