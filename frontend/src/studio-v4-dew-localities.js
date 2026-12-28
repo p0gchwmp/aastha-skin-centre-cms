@@ -85,31 +85,184 @@ export function detectRegionalLanguage(rawText, currentLang = 'en-IN') {
 
 export function detectLanguageSwitchCommand(rawText) {
   const text = String(rawText || '').trim();
-  if (/\b(switch\s+to|change\s+(language\s+)?to|speak\s+in|talk\s+in|reply\s+in|use)\s+(dogri)\b|डोगरी\s*(में|च)\s*(बोलो|बात|दस्सो)/i.test(text)) {
+  if (
+    /\b(switch\s+to|change\s+(language\s+)?to|speak\s+(in\s+)?|talk\s+(in\s+)?|reply\s+(in\s+)?|use)\s+(dogri)\b|\bdogri\s+(vich|ch|mein|me|main|vch)\s+(gal|gall|baat|bat|bolo|karo)\b|\bdogri\s+(bolo|gal\s+karo|gall\s+karo)\b|डोगरी\s*(में|च)\s*(बोलो|बात|गल्ल|दस्सो)/i.test(
+      text
+    )
+  ) {
+    const useRoman = !DEVANAGARI_RE.test(text);
     return {
       lang: 'doi-IN',
-      reply: 'ज़रूर! हुन अस डोगरी च गल्ल करगे। तुस जम्मू क्लिनिक, इलाज गाइड, फीस जां अपॉइंटमेंट बारे पुच्छी सकदे ओ। (Switched to Dogri — you can write in Devanagari or Roman Dogri!)',
+      reply: useRoman
+        ? 'Zaroor ji! Hun as Dogri ch gall karge. Tus Jammu de clinic, chamdi jaan baalen di dikkat, fees (₹500) jaan Dr. Cheena Langer di appointment bare aaram kanne puchhi sakde o!'
+        : 'ज़रूर जी! हुन अस डोगरी च गल्ल करगे। तुस जम्मू दे क्लिनिक, त्वचा जां बालें दी परेशानी, फीस (₹500) जां डॉ. चीना लांगर दी अपॉइंटमेंट बारे आराम कन्नै पुच्छी सकदे ओ!',
     };
   }
-  if (/\b(switch\s+to|change\s+(language\s+)?to|speak\s+in|talk\s+in|reply\s+in|use)\s+(kashmiri|koshur|kashur)\b|کٲشُر\s*(منز|مَنٛز)\s*(ؤنِو|کتھ)/i.test(text)) {
+  if (
+    /\b(switch\s+to|change\s+(language\s+)?to|speak\s+(in\s+)?|talk\s+(in\s+)?|reply\s+(in\s+)?|use)\s+(kashmiri|koshur|kashur)\b|\b(kashmiri|koshur|kashur)\s+(manz|mein|me|vich)\s+(wan|wun|baat|gal|kath|karo|kariv)\b|کٲشُر\s*(منز|مَنٛز)\s*(ؤنِو|کتھ)/i.test(
+      text
+    )
+  ) {
+    const useRoman = !ARABIC_SCRIPT_RE.test(text);
     return {
       lang: 'ks-IN',
-      reply: 'ضرور! وۄنۍ کرو اسہِ کٲشُر منز کتھ۔ توہہِ ہٮ۪کو کلینک، علاج گائیڈ، فیس یا اپائنٹمنٹ بارس منز پرژھتھ۔ (Switched to Kashmiri — you can write in Kashmiri script or Roman Kashmiri!)',
+      reply: useRoman
+        ? 'Zaroor! Woni karo as Koshur manz kath. Tohi heko clinic, ilaaj guide, fees (₹500) ya Dr. Cheena Langer seth mulaqat baras manz prizhith.'
+        : 'ضرور! وۄنۍ کرو اسہِ کٲشُر منز کتھ۔ توہہِ ہٮ۪کو کلینک، علاج گائیڈ، فیس (₹500) یا ڈاکٹر چینا لانگر سۭتۍ ملاقات بارس منز پرژھتھ۔',
     };
   }
-  if (/\b(switch\s+to|change\s+(language\s+)?to|speak\s+in|talk\s+in|reply\s+in|use)\s+(hindi|हिन्दी|हिंदी)\b|(हिंदी|हिन्दी)\s*में\s*(बोलो|बात|बताओ)/i.test(text)) {
+  if (
+    /\b(switch\s+to|change\s+(language\s+)?to|speak\s+(in\s+)?|talk\s+(in\s+)?|reply\s+(in\s+)?|use)\s+(hindi|हिन्दी|हिंदी)\b|\bhindi\s+(mein|me|vich)\s+(baat|bolo|karo)\b|(हिंदी|हिन्दी)\s*में\s*(बोलो|बात|बताओ)/i.test(
+      text
+    )
+  ) {
     return {
       lang: 'hi-IN',
-      reply: 'बिल्कुल! अब हम हिन्दी में बात करेंगे। आप त्वचा/बाल की समस्या, क्लिनिक समय, फीस या अपॉइंटमेंट के बारे में पूछ सकते हैं।',
+      reply: 'बिल्कुल! अब हम हिन्दी में बात करेंगे। आप त्वचा/बाल की समस्या, क्लिनिक समय, फीस (₹500) या अपॉइंटमेंट के बारे में पूछ सकते हैं।',
     };
   }
-  if (/\b(switch\s+to|change\s+(language\s+)?to|speak\s+in|talk\s+in|reply\s+in|use)\s+(english|angrezi)\b|(अंग्रेज़ी|इंग्लिश)\s*में\s*(बोलो|बात)/i.test(text)) {
+  if (
+    /\b(switch\s+to|change\s+(language\s+)?to|speak\s+(in\s+)?|talk\s+(in\s+)?|reply\s+(in\s+)?|use)\s+(english|angrezi)\b|\benglish\s+(mein|me|vich)\s+(baat|bolo|karo)\b|(अंग्रेज़ी|इंग्लिश)\s*में\s*(बोलो|बात)/i.test(
+      text
+    )
+  ) {
     return {
       lang: 'en-IN',
       reply: "Sure! I've switched to Indian English. How can I help you explore Aastha Skin Centre today?",
     };
   }
   return null;
+}
+
+/**
+ * Extracts ANY place/locality/town/village/landmark for live online geocoding & road routing,
+ * covering Narwal, Rupnagar, Channi Himmat, Sidhra, Bari Brahmana, Samba, Kathua, Akhnoor,
+ * Udhampur, Rajouri, Poonch, and arbitrary J&K / India locations.
+ */
+export function extractLiveRoutingRequest(rawText, cmsIndex = null) {
+  const text = String(rawText || '').trim();
+  if (!text) return null;
+
+  const prefersEvening = /\b(evening|sham|shaam|6\s*pm|7\s*pm|8\s*pm|after\s*work)\b|शाम|شام/i.test(text);
+  const prefersDaytime = /\b(morning|afternoon|daytime|day\s*time|noon|11\s*am|12\s*pm|1\s*pm|2\s*pm|3\s*pm)\b|सुबह|दोपहर|सवेरे|صُبح/i.test(text);
+  const timingPreference = prefersEvening ? 'evening' : prefersDaytime ? 'daytime' : '';
+  const mode = /\b(walk|walking|on\s+foot|paidal)\b/i.test(text)
+    ? 'walking'
+    : /\b(cycl|bicycle|bike\s+ride)\b/i.test(text)
+      ? 'cycling'
+      : 'driving';
+
+  const wantsLocationHelp = CLINIC_LOCATION_INTENT_RE.test(text);
+  const wantsDirections = EXPLICIT_DIRECTIONS_RE.test(text);
+
+  // 1. Direct travel-origin extraction ("coming from Narwal", "from Bari Brahmana", "Narwal se aa raha", "near Samba")
+  const originFromPattern = extractUnknownOrigin(text);
+  if (originFromPattern && (wantsLocationHelp || wantsDirections || /\b(from|near|in|se\s+aa|तों\s+औ|پٮ۪ٹھ)\b/i.test(text))) {
+    return { place: originFromPattern, mode, timingPreference, wantsDirections };
+  }
+
+  // 2. Match known CMS locality aliases anywhere in a clinic/location query
+  const staticMatch = matchJammuLocality(text, cmsIndex);
+  if (staticMatch && staticMatch.status === 'matched') {
+    const cleanName = String(staticMatch.locality.name || '').split('/')[0].trim();
+    // For out-of-city grouped entry, pull exact town name mentioned by user (e.g. Kathua, Samba, Udhampur, Rajouri, Poonch)
+    let specificPlace = cleanName;
+    if (staticMatch.locality.branch === 'both') {
+      const low = text.toLowerCase();
+      const hitAlias = (staticMatch.locality.aliases || []).find(a => a.length >= 3 && low.includes(a.toLowerCase()));
+      if (hitAlias) specificPlace = hitAlias;
+    }
+    return { place: specificPlace, mode, timingPreference, wantsDirections, staticFallback: staticMatch };
+  }
+
+  // 3. Fallback extraction for "<Place> to clinic" or "<Place> which clinic"
+  const leadPlace = text.match(/^\s*([A-Za-z\u0900-\u097F\u0600-\u06FF][A-Za-z\u0900-\u097F\u0600-\u06FF\s]{2,32}?)\s+(?:to\s+(?:aastha|clinic|branch)|which\s+(?:clinic|branch)|se\s+konsa|ton\s+kehda|peth\s+kus)\b/i);
+  if (leadPlace && leadPlace[1]) {
+    const p = leadPlace[1].trim();
+    if (!/^(i\s+am|i|we|hello|hi|please|which|where|what)$/i.test(p)) {
+      return { place: p, mode, timingPreference, wantsDirections };
+    }
+  }
+
+  return null;
+}
+
+export function formatLiveRouteResponse(routeData, cmsIndex, lang = 'en-IN', rawText = '') {
+  const isHi = lang === 'hi-IN';
+  const isDoi = lang === 'doi-IN';
+  const isKs = lang === 'ks-IN';
+  const useLatinRegional = (isDoi || isKs) && !DEVANAGARI_RE.test(rawText) && !ARABIC_SCRIPT_RE.test(rawText);
+
+  const alts = routeData?.alternatives || [];
+  const recSlug = routeData?.recommendedBranch || '';
+  const rec = alts.find(a => a.slug === recSlug) || alts[0];
+  const other = alts.find(a => a.slug !== rec?.slug);
+  const placeLabel = routeData?.origin?.query || routeData?.origin?.displayName || 'your location';
+
+  const clinicsForCards = alts.map(a => ({
+    name: a.name,
+    slug: a.slug,
+    url: a.url,
+    address: a.address,
+    clinicHours: a.clinicHours,
+    doctorHours: a.doctorHours,
+    mapsUrl: a.directionsUrl || a.mapsUrl,
+    distanceKm: a.distanceKm,
+    durationMin: a.durationMin,
+    routeMode: routeData?.mode || 'driving',
+  }));
+
+  let text = '';
+  if (routeData?.routingMode === 'live_road_routing' && rec && rec.distanceKm != null) {
+    const recMetrics = `${rec.distanceKm} km (~${rec.durationMin} min ${routeData.mode === 'walking' ? 'walk' : routeData.mode === 'cycling' ? 'cycle' : 'drive'})`;
+    const otherMetrics = other && other.distanceKm != null ? `${other.distanceKm} km (~${other.durationMin} min)` : '';
+    const modeNote = routeData.timingNote ? ` ${routeData.timingNote}` : '';
+
+    if (isDoi) {
+      text = useLatinRegional
+        ? `${placeLabel} ton sarak raste mutabik ${rec.name} sabton nedde branch ae — lagbhag ${recMetrics}${otherMetrics ? ` (dujja branch ${other.name}: ${otherMetrics})` : ''}. Clinic 10:00 AM–8:00 PM khulla rehnda ae; Dr. Cheena Langer da consultation time ${rec.doctorHours} ae.${modeNote}`
+        : `${placeLabel} तों सड़क रस्ते मुताबिक ${rec.name} सबतों नेड़े क्लिनिक ऐ — लगभग ${recMetrics}${otherMetrics ? ` (दूजा क्लिनिक ${other.name}: ${otherMetrics})` : ''}। क्लिनिक 10:00 AM–8:00 PM खुल्ला रौंह्‌दा ऐ; डॉ. चीना लांगर दा समय ${rec.doctorHours} ऐ।${modeNote}`;
+    } else if (isKs) {
+      text = useLatinRegional
+        ? `${placeLabel} peth road route mutabik ${rec.name} sabav khota nazdeek clinic chhu — taqreeban ${recMetrics}${otherMetrics ? ` (byakh clinic ${other.name}: ${otherMetrics})` : ''}. Clinic 10:00 AM–8:00 PM khula rozaan chhu; Dr. Cheena Langer hund consultation waqt ${rec.doctorHours} chhu.${modeNote}`
+        : `${placeLabel} پٮ۪ٹھ سڑک راستہٕ مطابق ${rec.name} زیادہ نزدیک کلینک چھُ — تقریباً ${recMetrics}${otherMetrics ? ` (بیٚیہِ کلینک ${other.name}: ${otherMetrics})` : ''}۔ کلینک 10:00 AM–8:00 PM کھُلہٕ روزان چھُ؛ ڈاکٹر چینا لانگر ہُنٛد وقت ${rec.doctorHours} چھُ۔${modeNote}`;
+    } else if (isHi) {
+      text = `${placeLabel} से सड़क मार्ग के अनुसार ${rec.name} शाखा अधिक नज़दीक है — लगभग ${recMetrics}${otherMetrics ? ` (${other.name}: ${otherMetrics})` : ''}। क्लिनिक 10:00 AM–8:00 PM खुला रहता है, जबकि डॉ. चीना लांगर का परामर्श समय ${rec.doctorHours} है (यात्रा से पहले रिसेप्शन से पुष्टि करें)।${modeNote}`;
+    } else {
+      text =
+        `Based on live road routing from ${placeLabel}, ${rec.name} is the closer Aastha branch at ${recMetrics}` +
+        `${otherMetrics ? ` (compared with ${other.name} at ${otherMetrics})` : ''}. ` +
+        `Both clinics are open 10:00 AM–8:00 PM; Dr. Cheena Langer's consultation window at ${rec.name} is ${rec.doctorHours}` +
+        `${other ? ` and at ${other.name} is ${other.doctorHours}` : ''}.${modeNote}`;
+    }
+  } else {
+    text =
+      (routeData?.cmsNote ? `${routeData.cmsNote} ` : '') +
+      (routeData?.disclosure ||
+        `Live road routing is temporarily unavailable for “${placeLabel}”, so I won't guess distances. Here are verified Google Maps directions and published consultation hours for both Jammu branches.`);
+  }
+
+  return {
+    mood: 'happy',
+    lang,
+    text,
+    recommendedBranch: recSlug === 'paloura' || recSlug === 'karan-nagar' ? recSlug : '',
+    clinics: clinicsForCards,
+    routeMeta: {
+      routingMode: routeData?.routingMode || 'offline_cms_fallback',
+      originQuery: placeLabel,
+      originDisplay: routeData?.origin?.displayName || placeLabel,
+      mode: routeData?.mode || 'driving',
+      attribution: routeData?.attribution || '',
+      disclosure: routeData?.disclosure || '',
+    },
+    reception: cmsIndex?.reception,
+    followUps: [
+      { label: `Prepare appointment at ${rec?.name || 'Paloura Chowk'}`, query: `Prepare an appointment request at ${rec?.name || 'Paloura Chowk'}` },
+      { label: 'Switch to evening slot (Paloura)', query: 'I prefer an evening appointment' },
+      { label: 'Compare both Jammu clinics', query: 'Compare both Jammu clinics' },
+    ],
+  };
 }
 
 // ---------------------------------------------------------------------------

@@ -13,6 +13,12 @@ from home.studio_v4_cinematic import serve_candidate
 from home.studio_v4_contextual_media import serve_contextual_photo
 from home.studio_v4_derma_dew import serve_derma_dew_index
 from home.studio_v4_dew_ai import serve_derma_dew_chat, serve_derma_dew_health
+from home.studio_v4_routing import serve_derma_dew_route_clinic
+from home.studio_v4_speech import (
+    serve_derma_dew_speech_asr,
+    serve_derma_dew_speech_capabilities,
+    serve_derma_dew_speech_tts,
+)
 from home.studio_v4_insights import record_aggregate_metric_view
 from home.studio_v4_reception import submit_appointment_request
 from home.studio_v4_visual_pilots import serve as serve_visual_pilot
@@ -47,6 +53,10 @@ urlpatterns = [
     path("__derma-dew/index.json", serve_derma_dew_index),
     path("__derma-dew/chat/", serve_derma_dew_chat),
     path("__derma-dew/health/", serve_derma_dew_health),
+    path("__derma-dew/route-clinic/", serve_derma_dew_route_clinic),
+    path("__derma-dew/speech/capabilities/", serve_derma_dew_speech_capabilities),
+    path("__derma-dew/speech/asr/", serve_derma_dew_speech_asr),
+    path("__derma-dew/speech/tts/", serve_derma_dew_speech_tts),
     path("__appointment-request/submit/", submit_appointment_request),
     path("__metrics/aggregate/", record_aggregate_metric_view),
     path("healthz/", home_views.healthz, name="healthz"),

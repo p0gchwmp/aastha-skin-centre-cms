@@ -96,6 +96,102 @@ export function cleanTextForSpeech(text) {
     .trim();
 }
 
+export function diagnoseVoiceError(errCode, langCode = 'en-IN') {
+  const isHi = String(langCode || '').toLowerCase().startsWith('hi');
+  const isDoi = String(langCode || '').toLowerCase().startsWith('doi');
+  const isKs = String(langCode || '').toLowerCase().startsWith('ks');
+  const langLabel = isDoi ? 'Dogri' : isKs ? 'Kashmiri' : isHi ? 'Hindi' : 'English';
+
+  switch (errCode) {
+    case 'not-allowed':
+    case 'service-not-allowed':
+    case 'permission-denied':
+      return {
+        code: 'permission-denied',
+        canRetry: false,
+        message: isHi
+          ? 'माइक्रोफ़ोन की अनुमति अवरुद्ध है। ब्राउज़र के पैडलॉक आइकन से अनुमति दें या नीचे टाइप करें।'
+          : 'Microphone permission is blocked in your browser. Allow mic access in site settings, or type below.',
+      };
+    case 'permission-granted-ready':
+      return {
+        code: 'permission-granted-ready',
+        canRetry: true,
+        message: 'Browser microphone permission is already enabled — tap Allow above once to start voice input for this session.',
+      };
+    case 'audio-capture':
+    case 'missing-microphone':
+      return {
+        code: 'missing-microphone',
+        canRetry: true,
+        message: isHi
+          ? 'इस डिवाइस पर कोई माइक्रोफ़ोन नहीं मिला। कृपया माइक जोड़ें या नीचे टाइप करें।'
+          : 'No microphone hardware was detected on this device. Connect a mic or type your question below.',
+      };
+    case 'network':
+    case 'network-error':
+      return {
+        code: 'network-error',
+        canRetry: true,
+        message: isHi
+          ? 'ब्राउज़र वॉइस सेवा के लिए नेटवर्क उपलब्ध नहीं है। दोबारा कोशिश करें या नीचे टाइप करें।'
+          : 'Browser speech service could not reach the network. Check your connection, tap Retry, or type below.',
+      };
+    case 'language-not-supported':
+    case 'unsupported-language':
+      return {
+        code: 'unsupported-language',
+        canRetry: false,
+        message:
+          isDoi || isKs
+            ? `${langLabel} speech recognition is not supported by your browser and no external regional ASR provider is activated yet. Type in native script or Roman ${langLabel}, or switch to English/Hindi for voice.`
+            : `Your browser does not support voice recognition for ${langLabel}. You can type below anytime.`,
+      };
+    case 'unsupported-voice':
+      return {
+        code: 'unsupported-voice',
+        canRetry: false,
+        message: `No native ${langLabel} voice is installed in this browser (we never silently swap in Hindi or Urdu). Text replies remain fully active.`,
+      };
+    case 'no-speech':
+      return {
+        code: 'no-speech',
+        canRetry: true,
+        message: isHi
+          ? 'कोई आवाज़ सुनाई नहीं दी। Retry दबाएं और स्पष्ट बोलें।'
+          : 'No speech detected. Tap Retry and speak closer to your microphone, or type below.',
+      };
+    case 'recognition-timeout':
+      return {
+        code: 'recognition-timeout',
+        canRetry: true,
+        message: isHi
+          ? 'वॉइस सुनने का समय समाप्त हो गया। कृपया Retry दबाएं या टाइप करें।'
+          : 'Voice listening timed out after silence. Tap Retry to speak again, or type below.',
+      };
+    case 'provider-unavailable':
+      return {
+        code: 'provider-unavailable',
+        canRetry: true,
+        message: `Dedicated regional speech provider for ${langLabel} is not active right now. Type below or switch to English/Hindi voice.`,
+      };
+    case 'audio-format-error':
+      return {
+        code: 'audio-format-error',
+        canRetry: true,
+        message: 'Recorded audio format was not readable. Please tap Retry or type your question below.',
+      };
+    default:
+      return {
+        code: 'speech-error',
+        canRetry: true,
+        message: isHi
+          ? 'वॉइस इनपुट पूरा नहीं हो सका। Retry दबाएं या नीचे टाइप करें।'
+          : `Voice input stopped unexpectedly (${errCode || 'unknown'}). Tap Retry or type below.`,
+      };
+  }
+}
+
 export function createDewVoice({
   initialLang = 'en-IN',
   onStateChange = () => {},
@@ -115,9 +211,22 @@ export function createDewVoice({
   let speaking = false;
   let listening = false;
   let cadenceTimer = 0;
+  let listenTimeoutTimer = 0;
   let finalTextBuffer = '';
   let selectedVoiceURI = '';
   let speechRateMultiplier = 1.0; // Adjustable speed: 0.85 (Slow), 1.0 (Normal), 1.15 (Brisk)
+  let lastDiagnostic = null;
+  let serverCapabilities = null;
+
+  // Lazily check modular regional speech backend (BHASHINI / AI4Bharat) without blocking page load
+  if (typeof fetch === 'function' && typeof window !== 'undefined') {
+    fetch('/__derma-dew/speech/capabilities/', { credentials: 'same-origin' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (data) serverCapabilities = data;
+      })
+      .catch(() => {});
+  }
 
   function notifyVoices() {
     if (!synth) return;
@@ -177,6 +286,8 @@ export function createDewVoice({
   }
 
   function stopListening({ abort = false, silentState = false } = {}) {
+    clearTimeout(listenTimeoutTimer);
+    listenTimeoutTimer = 0;
     listening = false;
     if (recognition) {
       const rec = recognition;
@@ -197,40 +308,53 @@ export function createDewVoice({
     setState('idle', '');
   }
 
-  function mapSpeechError(errCode, isHindi) {
-    switch (errCode) {
-      case 'not-allowed':
-      case 'service-not-allowed':
-        return isHindi
-          ? 'माइक्रोफ़ोन की अनुमति नहीं मिली। आप ब्राउज़र सेटिंग में अनुमति दे सकते हैं या नीचे टाइप करके पूछ सकते हैं।'
-          : 'Microphone permission was denied. You can enable mic access in your browser settings, or simply type your question below.';
-      case 'no-speech':
-        return isHindi
-          ? 'कोई आवाज़ सुनाई नहीं दी। कृपया फिर से माइक दबाएं और स्पष्ट बोलें, या नीचे टाइप करें।'
-          : "I didn't hear speech just then. Tap the mic to try again, or type your question below.";
-      case 'network':
-        return isHindi
-          ? 'वॉइस सेवा के लिए नेटवर्क संपर्क टूट गया। कृपया फिर कोशिश करें या नीचे टाइप करें — टेक्स्ट चैट बिना वॉइस सेवा के भी काम करती है।'
-          : 'Voice recognition hit a network issue. Try again in a moment, or type below — text chat works without the speech service.';
-      case 'audio-capture':
-        return isHindi
-          ? 'कोई माइक्रोफ़ोन नहीं मिला। कृपया अपना माइक जांचें या नीचे टाइप करके पूछें।'
-          : 'No microphone was detected on this device. You can type your question below anytime.';
-      default:
-        return isHindi
-          ? 'आवाज़ समझने में दिक्कत आई। कृपया दोबारा कोशिश करें या नीचे टाइप करें।'
-          : 'Voice input could not complete right now. Please try again or type your question below.';
-    }
+  async function inspectMicPreflight() {
+    let permissionState = 'prompt';
+    try {
+      if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+        const res = await navigator.permissions.query({ name: 'microphone' });
+        permissionState = res.state || 'prompt';
+      }
+    } catch {}
+    let hasAudioInput = true;
+    try {
+      if (navigator.mediaDevices && typeof navigator.mediaDevices.enumerateDevices === 'function') {
+        const devs = await navigator.mediaDevices.enumerateDevices();
+        if (Array.isArray(devs) && devs.length > 0) {
+          hasAudioInput = devs.some(d => d.kind === 'audioinput');
+        }
+      }
+    } catch {}
+    return { permissionState, hasAudioInput };
+  }
+
+  function emitDiagnostic(code) {
+    const diag = diagnoseVoiceError(code, lang);
+    lastDiagnostic = diag;
+    setState('error', diag.message);
+    onError(diag.code, diag.message, diag);
+    return diag;
   }
 
   function startListening() {
-    const isHindi = lang.toLowerCase().startsWith('hi');
+    const low = lang.toLowerCase();
+    const isHindi = low.startsWith('hi');
+
+    // 1. Check offline network immediately before invoking browser online speech
+    if (typeof navigator !== 'undefined' && navigator.onLine === false && caps.requiresOnlineProcessing) {
+      emitDiagnostic('network-error');
+      return false;
+    }
+
+    // 2. Honest Dogri / Kashmiri pre-flight: NEVER let browser throw generic cryptic error when regional ASR is unavailable!
+    if (low.startsWith('doi') || low.startsWith('ks')) {
+      const hasRegionalAsr = Boolean(serverCapabilities?.activeRegionalProvider);
+      emitDiagnostic(hasRegionalAsr ? 'provider-unavailable' : 'unsupported-language');
+      return false;
+    }
+
     if (!SR) {
-      const msg = isHindi
-        ? 'इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है। आप नीचे हिंदी या अंग्रेज़ी में टाइप कर सकते हैं।'
-        : 'Voice input is not supported in this browser. You can type naturally in English, Hindi, or Hinglish below.';
-      setState('error', msg);
-      onError('unsupported', msg);
+      emitDiagnostic('unsupported-language');
       return false;
     }
 
@@ -240,7 +364,19 @@ export function createDewVoice({
       return false;
     }
 
+    // Async hardware/permission check without blocking synchronous browser gesture activation
+    inspectMicPreflight().then(({ permissionState, hasAudioInput }) => {
+      if (permissionState === 'denied' && listening) {
+        stopListening({ abort: true, silentState: true });
+        emitDiagnostic('permission-denied');
+      } else if (!hasAudioInput && listening) {
+        stopListening({ abort: true, silentState: true });
+        emitDiagnostic('missing-microphone');
+      }
+    });
+
     finalTextBuffer = '';
+    lastDiagnostic = null;
     const rec = new SR();
     rec.lang = lang;
     rec.continuous = false;
@@ -255,9 +391,17 @@ export function createDewVoice({
     rec.onstart = () => {
       listening = true;
       setState('listening', isHindi ? 'सुन रहा हूँ… बोलिए' : 'Listening… speak naturally');
+      clearTimeout(listenTimeoutTimer);
+      listenTimeoutTimer = setTimeout(() => {
+        if (listening && !finalTextBuffer.trim()) {
+          stopListening({ abort: true, silentState: true });
+          emitDiagnostic('recognition-timeout');
+        }
+      }, 10000);
     };
 
     rec.onresult = event => {
+      clearTimeout(listenTimeoutTimer);
       let interim = '';
       let finalChunk = '';
       let minConfidence = 1;
@@ -283,6 +427,7 @@ export function createDewVoice({
     };
 
     rec.onerror = event => {
+      clearTimeout(listenTimeoutTimer);
       listening = false;
       recognition = null;
       const code = event?.error || 'unknown';
@@ -290,12 +435,11 @@ export function createDewVoice({
         setState('stopped', '');
         return;
       }
-      const msg = mapSpeechError(code, isHindi);
-      setState('error', msg);
-      onError(code, msg);
+      emitDiagnostic(code);
     };
 
     rec.onend = () => {
+      clearTimeout(listenTimeoutTimer);
       const hadText = finalTextBuffer.trim();
       listening = false;
       recognition = null;
@@ -314,9 +458,7 @@ export function createDewVoice({
     } catch {
       recognition = null;
       listening = false;
-      const msg = mapSpeechError('audio-capture', isHindi);
-      setState('error', msg);
-      onError('start-failed', msg);
+      emitDiagnostic('missing-microphone');
       return false;
     }
   }
@@ -394,6 +536,10 @@ export function createDewVoice({
 
   return {
     capabilities: caps,
+    diagnoseError: code => diagnoseVoiceError(code, lang),
+    getLastDiagnostic: () => lastDiagnostic,
+    inspectMicPreflight,
+    getServerCapabilities: () => serverCapabilities,
     getLang: () => lang,
     getLanguageSupport: (code = lang) => getLanguageVoiceSupport(code),
     setLang: next => {

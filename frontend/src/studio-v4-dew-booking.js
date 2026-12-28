@@ -582,7 +582,7 @@ export function buildPrefilledBookingPageUrl(draft = {}) {
 // ---------------------------------------------------------------------------
 
 const BOOKING_START_RE =
-  /(?:\b(?:book\s+(?:me\s+)?(?:an?\s+)?(?:appointment|consultation|visit|slot)|schedule\s+(?:an?\s+)?(?:appointment|consultation|visit)|make\s+(?:an?\s+)?appointment|request\s+(?:an?\s+)?(?:appointment|consultation)|prepare\s+(?:my\s+|the\s+|that\s+)?(?:appointment\s+)?(?:message|request)|appointment\s+(?:tomorrow|today|next|for\s+me|in\s+paloura|at\s+karan|at\s+\d)|set\s+up\s+(?:an?\s+)?appointment|(?:i\s+)?(?:want|would\s+like)\s+to\s+(?:come|visit)\s+(?:tomorrow|today|day\s+after|next|on\s+\w+|this\s+\w+|at\s+\d|in\s+the\s+(?:morning|afternoon|evening))|(?:number\s+lana|kado\s+aana|mulaqat\s+karun|appointment\s+karun))\b|अपॉइंटमेंट\s*(?:बुक|लेना|बनाओ|तैयार|चाहिदा)|नंबर\s*लाना|ملاقات|اپائنٹمنٹ)/i;
+  /(?:\b(?:book\s+(?:me\s+)?(?:an?\s+)?(?:appointment|consultation|visit|slot)|schedule\s+(?:an?\s+)?(?:appointment|consultation|visit)|make\s+(?:an?\s+)?appointment|request\s+(?:an?\s+)?(?:appointment|consultation)|prepare\s+(?:my\s+|the\s+|that\s+)?(?:appointment\s+)?(?:message|request)|appointment\s+(?:tomorrow|today|next|for\s+me|in\s+paloura|at\s+karan|at\s+\d|chaidi|chahidi|chahiye|chahida|karun|karna|lena|chhu|chhi)|(?:need|want|would\s+like)\s+(?:an?\s+)?(?:appointment|consultation|visit|to\s+see\s+(?:the\s+)?(?:doctor|dr\.?\s*cheena|dermatologist))|(?:dr\.?|doctor)\s*(?:cheena|langer)?\s*(?:di|da|se|nal|naal|kanne|kannai|nish)?\s*(?:appointment|milna|mulaqat|visit|checkup)|set\s+up\s+(?:an?\s+)?appointment|(?:i\s+)?(?:want|would\s+like)\s+to\s+(?:come|visit)\s+(?:tomorrow|today|day\s+after|next|on\s+\w+|this\s+\w+|at\s+\d|in\s+the\s+(?:morning|afternoon|evening))|(?:when\s+(?:can\s+i\s+see|is)\s+(?:the\s+)?(?:doctor|dr\.?\s*cheena)(?:\s+available)?)|(?:number\s+lana|kado\s+aana|kado\s+mil\s+sakde|mulaqat\s+karun|doctor\s+nish\s+gasun|checkup\s+karwana|dikhaana\s+hai|dikhana\s+hai))\b|अपॉइंटमेंट\s*(?:बुक|लेना|बनाओ|तैयार|चाहिदा|चाहिदी|चाहिए)|डॉक्टर\s*(?:चीना\s*)?(?:कन्नै|से)\s*मिलना|नंबर\s*लाना|ملاقات|اپائنٹمنٹ|ڈاکٹر\s*(?:صٲبس|چینا)?\s*نِش\s*گژھُن)/i;
 
 const PREPARE_CONTINUE_RE =
   /\b(prepare\s+(that|the|my|this)?\s*(appointment\s+)?(message|request|draft)(\s+for\s+me)?|continue\s+(my\s+|the\s+)?(booking|appointment|request|draft)|resume\s+(my\s+|the\s+)?(booking|appointment|draft)|draft\s+(that|the|my)\s*(message|request)|write\s+(that|the|my)\s*(whatsapp\s+)?message)\b/i;
@@ -935,16 +935,50 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
     if (draft.name) capturedBits.push(`Name: ${draft.name}`);
     if (draft.mobile) capturedBits.push(`Mobile: ${draft.mobile}`);
 
-    const missing = buildMissingSummary();
-    const intro = isPrepareContinue
-      ? "I've got your appointment request draft open right here!"
-      : capturedBits.length
-        ? `I've started your appointment request with ${capturedBits.join(' · ')}.`
-        : "I'd be happy to prepare your appointment request for Aastha Skin Centre!";
+    const isDoi = lang === 'doi-IN';
+    const isKs = lang === 'ks-IN';
+    const useLatinRegional = (isDoi || isKs) && !/[\u0900-\u097F\u0600-\u06FF]/.test(text);
 
-    const askLine = missing.length
-      ? ` Please fill in ${missing.join(' and ')} in the card below (or tell me here) — your personal details stay strictly private on your device and are never sent to external AI. Remember, this prepares a request for reception to confirm.`
-      : ' Please review the request card below and tap Continue to WhatsApp when ready.';
+    const missing = buildMissingSummary();
+    let intro = '';
+    let askLine = '';
+    if (isDoi) {
+      intro = useLatinRegional
+        ? capturedBits.length
+          ? `Main Dr. Cheena Langer di appointment request shuru kari ditti ae (${capturedBits.join(' · ')}).`
+          : 'Zaroor ji! Main Dr. Cheena Langer di appointment request card thalle kholi ditta ae.'
+        : capturedBits.length
+          ? `मैं डॉ. चीना लांगर दी अपॉइंटमेंट रिक्वेस्ट शुरू करी दित्ती ऐ (${capturedBits.join(' · ')})।`
+          : 'ज़रूर जी! मैं डॉ. चीना लांगर दी अपॉइंटमेंट रिक्वेस्ट कार्ड थल्ले खोली दित्ता ऐ।';
+      askLine = useLatinRegional
+        ? ' Thalle ditte card ch apna pasandida Jammu clinic (Karan Nagar 11 AM–3 PM jaan Paloura Chowk 6 PM–8 PM), tareekh, naam te mobile number bharo — tundi jaankari tunde phone te hi safe rehndi ae te reception appointment pakka kareg.'
+        : ' थल्ले दित्ते कार्ड च अपना पसंदीदा जम्मू क्लिनिक (करण नगर 11 AM–3 PM जां पलौरा चौक 6 PM–8 PM), तारीख़, नां ते मोबाइल नंबर भरो — तुंदी निजी जानकारी डिवाइस ते ही सुरक्षित रौंह्‌दी ऐ ते रिसेप्शन समय पक्का करग।';
+    } else if (isKs) {
+      intro = useLatinRegional
+        ? capturedBits.length
+          ? `Mye Dr. Cheena Langer seth mulaqat request shuru kor (${capturedBits.join(' · ')}).`
+          : 'Zaroor! Mye Dr. Cheena Langer seth appointment request card bon kholmut chhu.'
+        : capturedBits.length
+          ? `میہ ڈاکٹر چینا لانگر سۭتۍ ملاقات درخواست شُروع کٔر (${capturedBits.join(' · ')})۔`
+          : 'ضرور! میہ ڈاکٹر چینا لانگر سۭتۍ اپائنٹمنٹ درخواست کارڈ بۄنہٕ کھوٗل۔';
+      askLine = useLatinRegional
+        ? ' Bon card manz Jammu clinic (Karan Nagar 11 AM–3 PM ya Paloura 6 PM–8 PM), tareekh, naav te mobile bhariv — reception slot confirm kari.'
+        : ' بۄنہٕ کارڈ منز جموں کلینک (کرن نگر 11 AM–3 PM یا پلورا 6 PM–8 PM)، تاریخ، ناو تہٕ موبائل بھٔرِو — ریسیپشن وقت پکہٕ کرِ۔';
+    } else if (isHi) {
+      intro = capturedBits.length
+        ? `मैंने डॉ. चीना लांगर के लिए आपका अपॉइंटमेंट अनुरोध शुरू कर दिया है (${capturedBits.join(' · ')})।`
+        : 'बिल्कुल! मैंने डॉ. चीना लांगर के लिए नीचे अपॉइंटमेंट अनुरोध कार्ड खोल दिया है।';
+      askLine = ' कृपया नीचे अपना पसंदीदा जम्मू क्लिनिक, तारीख़, समय, नाम और 10 अंकों का मोबाइल नंबर भरें — यह जानकारी आपके डिवाइस पर ही सुरक्षित रहती है और रिसेप्शन अपॉइंटमेंट की पुष्टि करता है।';
+    } else {
+      intro = isPrepareContinue
+        ? "I've got your appointment request draft open right here!"
+        : capturedBits.length
+          ? `I've started your appointment request with ${capturedBits.join(' · ')}.`
+          : "I'd be happy to prepare your appointment request for Aastha Skin Centre!";
+      askLine = missing.length
+        ? ` Please fill in ${missing.join(' and ')} in the card below (or tell me here) — your personal details stay strictly private on your device and are never sent to external AI. Remember, this prepares a request for reception to confirm.`
+        : ' Please review the request card below and tap Continue to WhatsApp when ready.';
+    }
 
     const quickChoices = [];
     if (!draft.clinic) {
@@ -961,7 +995,7 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
 
     return {
       mood: 'happy',
-      lang: isHi ? 'hi-IN' : 'en-IN',
+      lang: lang || (isHi ? 'hi-IN' : 'en-IN'),
       localBookingOnly: true,
       text: `${intro}${askLine}`,
       appointmentCard: { ...snap, editing: true },

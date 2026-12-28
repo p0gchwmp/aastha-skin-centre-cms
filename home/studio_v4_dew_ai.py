@@ -573,21 +573,24 @@ KASHMIRI_CUE_RE = re.compile(
 
 def _detect_request_lang(explicit_lang: str, query: str) -> str:
     raw = str(explicit_lang or "").strip()
+    q = str(query or "").strip()
+    if raw in {"doi-IN", "ks-IN", "hi-IN"} and re.fullmatch(r"[A-Za-z0-9\s'\",.!?&-]+", q):
+        if re.search(r"\b(merry\s+christmas|happy\s+new\s+year|what'?s\s+up|how\s+are\s+you|good\s+morning|good\s+evening|hello\s+what'?s\s+up)\b", q, re.I):
+            return "en-IN"
     if raw in {"en-IN", "hi-IN", "doi-IN", "ks-IN"}:
-        # Auto-upgrade if visitor typed native Kashmiri script or strong Dogri/Hindi cues in English mode
         if raw == "en-IN":
-            if KASHMIRI_CUE_RE.search(query):
+            if KASHMIRI_CUE_RE.search(q):
                 return "ks-IN"
-            if DOGRI_CUE_RE.search(query):
+            if DOGRI_CUE_RE.search(q):
                 return "doi-IN"
-            if re.search(r"[\u0900-\u097F]", query):
+            if re.search(r"[\u0900-\u097F]", q):
                 return "hi-IN"
         return raw
-    if KASHMIRI_CUE_RE.search(query):
+    if KASHMIRI_CUE_RE.search(q):
         return "ks-IN"
-    if DOGRI_CUE_RE.search(query):
+    if DOGRI_CUE_RE.search(q):
         return "doi-IN"
-    if re.search(r"[\u0900-\u097F]", query):
+    if re.search(r"[\u0900-\u097F]", q):
         return "hi-IN"
     return "en-IN"
 
@@ -646,17 +649,30 @@ def _build_system_prompt(cms: dict[str, Any], snippets: list[dict[str, str]], la
     lang_instructions = {
         "hi-IN": "Hindi (Devanagari script, warm, polite and easy to read)",
         "doi-IN": (
-            "Dogri (डोगरी — use natural respectful Jammu Dogri; match Devanagari script if the visitor wrote Devanagari, "
-            "or clear Roman Dogri if the visitor wrote Roman Dogri; keep clinic names, timings, and ₹500 exact)"
+            "GENUINE JAMMU DOGRI (डोगरी — authentic Duggar Dogri, NEVER Punjabi and NEVER standard Hindi!). "
+            "Use authentic Dogri forms: 'तुस / tus' (you), 'तुंदा / तुंदी / tunda / tundi' (your), 'अस / as' (we), 'च / ch' (in), "
+            "'ऐ / ae' (is), 'न / n' (are), 'कन्नै / kanne' (with), 'किन्नी / kinni' (how much), 'कित्थे / kithe' (where), 'बधिया / शैल / shail' (good/wonderful). "
+            "STRICTLY AVOID Punjabi words ('तुहाडे/tuhade', 'तुसीं/tusi', 'विच/vich', 'साड्डा/sadda', 'हैगा/haiga') and AVOID standard Hindi endings ('है', 'हैं', 'आपको', 'आपका'). "
+            "Match Devanagari Dogri if visitor wrote Devanagari, or clear Roman Dogri if visitor wrote Roman. Keep clinic names, timings, and ₹500 exact."
         ),
         "ks-IN": (
-            "Kashmiri (کٲشُر — use clean, concise, natural Kashmiri in standard Perso-Arabic script if the visitor wrote Perso-Arabic, "
-            "or clear Roman Kashmiri if they wrote Roman; keep replies under 35 words without repeating diacritics or special vowel marks; "
-            "keep clinic names, timings, and ₹500 exact)"
+            "GENUINE KASHMIRI (کٲشُر — authentic Koshur, NEVER Urdu and NEVER Hindi!). "
+            "Use authentic Kashmiri forms: 'توہہِ / tohi' (you), 'بہٕ / be' (I), 'چھُ / chhu' (is), 'چھِ / chhi' (are), 'منز / manz' (in), "
+            "'کتہِ / kati' (where), 'پگاہ / pagah' (tomorrow), 'کۭژاہ / kootah' (how much). "
+            "STRICTLY AVOID Urdu ('آپ کا', 'کیا حال ہے', 'کہاں ہے'). "
+            "Match Perso-Arabic Kashmiri if visitor wrote Perso-Arabic, or clear Roman Kashmiri if they wrote Roman. "
+            "Keep replies under 35 words without repeating diacritics; keep clinic names, timings, and ₹500 exact."
         ),
         "en-IN": "warm, friendly Indian English (or match Hinglish gently if visitor used Hinglish)",
     }
     target_lang = lang_instructions.get(lang, lang_instructions["en-IN"])
+
+    cms_reg_hints = [
+        f"{t['term']} = {t['meaning']}" + (f" (hint: {t['hint']})" if t.get("hint") else "")
+        for t in (cms.get("regionalTerms") or [])
+        if (lang == "doi-IN" and t.get("language") == "dogri") or (lang == "ks-IN" and t.get("language") == "kashmiri")
+    ][:6]
+    reg_glossary_block = ("\nVerified regional terminology:\n- " + "\n- ".join(cms_reg_hints)) if cms_reg_hints else ""
 
     paloura_areas = ", ".join(loc["name"] for loc in cms.get("localities", []) if loc.get("branch") == "paloura")
     karan_areas = ", ".join(loc["name"] for loc in cms.get("localities", []) if loc.get("branch") == "karan-nagar")
@@ -681,7 +697,7 @@ def _build_system_prompt(cms: dict[str, Any], snippets: list[dict[str, str]], la
         f"- Fee & Policy: {policy.get('fee', '')} {policy.get('followUp', '')} {policy.get('confirmation', '')}\n"
         f"- Reception: {reception.get('primaryMobile', '70066 13362')} / {reception.get('secondaryMobile', '97966 76541')}, booking form at /book-appointment/.\n"
         f"- Clinics: {clinic_lines}\n"
-        f"Relevant verified guides:\n{snippet_lines}\n"
+        f"Relevant verified guides:\n{snippet_lines}{reg_glossary_block}\n"
         "Reply ONLY as compact JSON with keys:\n"
         '{"reply":"short warm reply","mood":"happy|greeting|curious|celebrate|acknowledge|reassure","cardUrls":["/verified/url/"],"suggestBooking":false,"action":null}\n'
         'Allowed actions ONLY if visitor clearly asked to navigate/control the site: '
@@ -789,8 +805,17 @@ def _parse_model_json(raw_text: str) -> dict[str, Any]:
             return parsed
     except json.JSONDecodeError:
         pass
-    # Graceful plain-text fallback if model replied conversationally without JSON wrapper
-    return {"reply": str(raw_text).strip()[:700], "mood": "happy", "cardUrls": [], "action": None}
+    # Graceful plain-text fallback if model replied conversationally or with markdown fields instead of JSON
+    fallback = str(raw_text).strip()
+    md_reply = re.search(r"\*\*Reply:\*\*\s*\"([^\"]+)\"", fallback, flags=re.I)
+    if md_reply:
+        fallback = md_reply.group(1).strip()
+    else:
+        # Strip any leaked markdown schema lines (<br>**Mood:** ..., **cardUrls:** ..., etc.)
+        fallback = re.split(r"(?:<br\s*/?>|\n)\s*\*\*(?:Mood|Reply|cardUrls|suggestBooking|action)\s*:\*\*", fallback, maxsplit=1, flags=re.I)[0]
+        fallback = re.sub(r"<br\s*/?>", " ", fallback, flags=re.I)
+        fallback = re.sub(r"\*\*(?:Mood|Reply|cardUrls|suggestBooking|action)\s*:\*\*.*", "", fallback, flags=re.I | re.S)
+    return {"reply": fallback.strip()[:700], "mood": "happy", "cardUrls": [], "action": None}
 
 
 # ---------------------------------------------------------------------------
@@ -982,6 +1007,32 @@ def serve_derma_dew_chat(request):
     # Prevent rare LLM repetition loops on Perso-Arabic / Indic combining diacritics
     raw_reply = re.sub(r"([\u064B-\u065F\u0670\u06D6-\u06ED\u0900-\u0903\u093A-\u094F])\1{2,}", r"\1", raw_reply)
     raw_reply = re.sub(r"([^\w\s])\1{5,}", r"\1", raw_reply)
+    if lang == "doi-IN":
+        # Prevent accidental Punjabi pronoun/postposition slips from general LLMs when replying in Dogri
+        _dogri_fixes = (
+            (re.compile(r"\btuss?i\b", re.I), "tus"),
+            (re.compile(r"\btuha+de\b", re.I), "tunde"),
+            (re.compile(r"\btuha+da\b", re.I), "tunda"),
+            (re.compile(r"\btuha+di\b", re.I), "tundi"),
+            (re.compile(r"\bsa+dda\b", re.I), "asda"),
+            (re.compile(r"\bsa+ddi\b", re.I), "asdi"),
+            (re.compile(r"\bvich\b", re.I), "ch"),
+            (re.compile(r"\bhaig[ai]\b", re.I), "ae"),
+            (re.compile(r"\bhaige\b", re.I), "ne"),
+            (re.compile(r"तुसीं"), "तुस"),
+            (re.compile(r"तुहाडे"), "तुंदे"),
+            (re.compile(r"तुहाडा"), "तुंदा"),
+            (re.compile(r"तुहाडी"), "तुंदी"),
+            (re.compile(r"साड्डा"), "असदा"),
+            (re.compile(r"विच"), "च"),
+        )
+        for _pat, _rep in _dogri_fixes:
+            def _case_repl(m, r=_rep):
+                tok = m.group(0)
+                if tok[:1].isupper() and r[:1].isascii():
+                    return r[:1].upper() + r[1:]
+                return r
+            raw_reply = _pat.sub(_case_repl, raw_reply)
     reply_text = _strip_secret_leaks(raw_reply)[:680].strip()
     if not reply_text:
         return JsonResponse({"fallbackToLocal": True, "reason": "empty_parsed_reply"})

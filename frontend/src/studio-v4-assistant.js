@@ -88,6 +88,7 @@ export function mountDermaDewAssistant(root) {
   const voiceMsg = host.querySelector('[data-dew-voice-msg]');
   const voiceSendBtn = host.querySelector('[data-dew-voice-send]');
   const voiceStopBtn = host.querySelector('[data-dew-voice-stop]');
+  const voiceRetryBtn = host.querySelector('[data-dew-voice-retry]');
   const voiceDismissBtn = host.querySelector('[data-dew-voice-dismiss]');
   const voicePrivacyEl = host.querySelector('[data-dew-voice-privacy]');
 
@@ -231,6 +232,10 @@ export function mountDermaDewAssistant(root) {
     if (voicePill) voicePill.textContent = VOICE_PILL_LABELS[vState] || 'Ready';
     if (voiceMsg && detail) voiceMsg.textContent = detail;
     if (voiceStopBtn) voiceStopBtn.hidden = vState !== 'listening';
+    if (voiceRetryBtn) {
+      const diag = voice?.getLastDiagnostic ? voice.getLastDiagnostic() : null;
+      voiceRetryBtn.hidden = !(vState === 'error' && (!diag || diag.canRetry !== false));
+    }
     if (voiceSendBtn) voiceSendBtn.hidden = !(vState === 'processing' && input && input.value.trim());
 
     if (vState === 'listening') {
@@ -445,7 +450,7 @@ export function mountDermaDewAssistant(root) {
       </div>`;
   }
 
-  function renderClinicsHtml(clinics, reception, recommendedBranch = '') {
+  function renderClinicsHtml(clinics, reception, recommendedBranch = '', routeMeta = null) {
     if (!clinics || !clinics.length) return '';
     return `
       <div class="v29-dew-clinics">
@@ -456,12 +461,17 @@ export function mountDermaDewAssistant(root) {
               ((recommendedBranch === 'paloura' && /paloura/i.test(c.slug || c.name)) ||
                 (recommendedBranch === 'karan-nagar' && /karan/i.test(c.slug || c.name)));
             const branchLabel = /paloura/i.test(c.slug || c.name) ? 'Paloura Chowk' : 'Karan Nagar';
+            const modeWord = c.routeMode === 'walking' ? 'walk' : c.routeMode === 'cycling' ? 'cycle' : 'drive';
+            const distBadge =
+              c.distanceKm != null && c.durationMin != null
+                ? `<span class="v29-dew-badge" style="margin-left:6px;background:#e6f0ec;color:#17473a;">${esc(String(c.distanceKm))} km · ~${esc(String(c.durationMin))} min ${modeWord}</span>`
+                : '';
             return `
           <article class="v29-dew-clinic${isRec ? ' is-recommended' : ''}"${isRec ? ' style="border-color:#17473a;background:#f4f8f5;"' : ''}>
-            ${isRec ? '<span class="v29-dew-badge" style="margin-bottom:4px;display:inline-block;">Recommended for your area</span>' : ''}
+            ${isRec || distBadge ? `<div style="margin-bottom:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;">${isRec ? '<span class="v29-dew-badge">Recommended for your route</span>' : ''}${distBadge}</div>` : ''}
             <h4><a href="${esc(c.url)}">${esc(c.name)}</a></h4>
             <p class="v29-dew-addr">${esc(c.address)}</p>
-            <p class="v29-dew-hours"><span>Clinic: ${esc(c.clinicHours)}</span> · <span>Dr. Langer: ${esc(c.doctorHours)}</span></p>
+            <p class="v29-dew-hours"><span><strong>Clinic open:</strong> ${esc(c.clinicHours)}</span><br><span><strong>Dr. Cheena Langer:</strong> ${esc(c.doctorHours)}</span></p>
             <div class="v29-dew-actions">
               ${c.mapsUrl ? `<a class="v21-dew-pill" href="${esc(c.mapsUrl)}" target="_blank" rel="noopener">Open in Google Maps</a>` : ''}
               <button type="button" class="v21-dew-pill v21-dew-pill--ghost" data-dew-query="Prepare an appointment request at ${esc(branchLabel)}">Book here</button>
@@ -470,6 +480,14 @@ export function mountDermaDewAssistant(root) {
           </article>`;
           })
           .join('')}
+        <div class="v29-dew-actions" style="margin-top:6px;">
+          <button type="button" class="v21-dew-pill v21-dew-pill--ghost" data-dew-share-location>Use my current location</button>
+        </div>
+        ${
+          routeMeta?.attribution
+            ? `<p style="margin:4px 0 0;font-size:11px;color:#5a6360;">${esc(routeMeta.attribution)}</p>`
+            : ''
+        }
         ${
           reception
             ? `<p class="v29-dew-note">Reception: <a href="${esc(reception.telHref)}">Call ${esc(reception.primaryMobile)}</a> / ${esc(
@@ -737,7 +755,7 @@ export function mountDermaDewAssistant(root) {
               ${renderAppointmentCardHtml(r.appointmentCard, idx)}
               ${renderPrepChecklistHtml(r.prepChecklist)}
               ${renderPolicyHtml(r.policy, r.reception)}
-              ${renderClinicsHtml(r.clinics, r.reception, r.recommendedBranch || '')}
+              ${renderClinicsHtml(r.clinics, r.reception, r.recommendedBranch || '', r.routeMeta || null)}
               ${renderDoctorHtml(r.doctor)}
               ${r.accessibilityToggle ? renderAccessibilityControlHtml() : ''}
               ${renderCardsHtml(r.cards)}
@@ -1011,6 +1029,11 @@ export function mountDermaDewAssistant(root) {
   });
 
   voiceStopBtn?.addEventListener('click', () => voice.stopListening({ abort: false }));
+  voiceRetryBtn?.addEventListener('click', () => {
+    lastInputWasVoice = true;
+    pendingConfidence = 1;
+    voice.startListening();
+  });
   voiceDismissBtn?.addEventListener('click', () => {
     voice.stopListening({ abort: true, silentState: true });
     if (voiceBar) voiceBar.hidden = true;
@@ -1122,6 +1145,51 @@ export function mountDermaDewAssistant(root) {
         turns[idx].response.appointmentCard = { ...snap, editing: !card.editing };
         renderThread({ scrollToLatest: false });
       }
+      return;
+    }
+
+    const shareLocBtn = event.target.closest('[data-dew-share-location]');
+    if (shareLocBtn) {
+      if (!navigator.geolocation) {
+        turns.push({
+          type: 'dew',
+          response: {
+            mood: 'curious',
+            lang: activeLang,
+            text: 'Your browser does not support location sharing. Simply type your neighbourhood, village, or town (e.g. Narwal, Rupnagar, Bari Brahmana, Samba) and I will calculate live road distances!',
+          },
+        });
+        renderThread({ scrollToLatest: true });
+        return;
+      }
+      shareLocBtn.disabled = true;
+      shareLocBtn.textContent = 'Locating…';
+      navigator.geolocation.getCurrentPosition(
+        async pos => {
+          const resp = await engine.routeByCoordinates({
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude,
+            lang: activeLang,
+          });
+          turns.push({ type: 'user', text: 'Shared my current location (opt-in)' });
+          turns.push({ type: 'dew', response: resp });
+          renderThread({ scrollToLatest: true });
+        },
+        () => {
+          shareLocBtn.disabled = false;
+          shareLocBtn.textContent = 'Use my current location';
+          turns.push({
+            type: 'dew',
+            response: {
+              mood: 'curious',
+              lang: activeLang,
+              text: 'Location permission was declined — no worries! Just type your area or town (e.g. Narwal, Rupnagar, Sidhra, Samba, Kathua) and I will route from there.',
+            },
+          });
+          renderThread({ scrollToLatest: true });
+        },
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+      );
       return;
     }
 
@@ -1317,6 +1385,8 @@ export function mountDermaDewAssistant(root) {
     providerName: engine.providerName,
     getVoiceState: () => voice.getState(),
     getVoiceCapabilities: () => voice.capabilities,
+    diagnoseVoiceError: code => voice.diagnoseError(code),
+    getLastVoiceDiagnostic: () => voice.getLastDiagnostic(),
     getSelectedVoiceName: () => voice.getSelectedVoice()?.name || '',
     getSpeechTuning: () => voice.getSpeechTuning(),
     hasMicConsent: () => micSessionConsent,
@@ -1324,7 +1394,7 @@ export function mountDermaDewAssistant(root) {
     getBookingSnapshot: () => engine.getBookingSnapshot(),
     getAnalyticsLog: () => (Array.isArray(window.__aasthaDewAnalyticsLog) ? [...window.__aasthaDewAnalyticsLog] : []),
     setLang: l => {
-      activeLang = l === 'hi-IN' ? 'hi-IN' : 'en-IN';
+      activeLang = ['en-IN', 'hi-IN', 'doi-IN', 'ks-IN'].includes(l) ? l : 'en-IN';
       syncLangUi();
     },
     setSpeakReplies: val => {

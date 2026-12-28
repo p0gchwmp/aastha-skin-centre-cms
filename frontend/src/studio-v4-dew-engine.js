@@ -23,6 +23,8 @@ import {
   detectLanguageSwitchCommand,
   matchJammuLocality,
   buildLocalityRecommendationResponse,
+  extractLiveRoutingRequest,
+  formatLiveRouteResponse,
   matchRegionalGlossaryTerm,
   cardsForRegionalIntent,
 } from './studio-v4-dew-localities.js';
@@ -2064,6 +2066,30 @@ export function createDewEngine({
       if (clearBooking) bookingMachine.cancel();
     },
 
+    async routeByCoordinates({ lat, lon, mode = 'driving', timingPreference = '', lang = 'en-IN' } = {}) {
+      const index = await ensureIndex();
+      try {
+        const r = await fetch('/__derma-dew/route-clinic/', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lat, lon, mode, timingPreference }),
+        });
+        if (r.ok) {
+          const data = await r.json();
+          lastMeta = { provider: 'live-online-routing', fallbackReason: data.routingMode, externalTransmitted: false };
+          return formatLiveRouteResponse(data, index, lang, '');
+        }
+      } catch {}
+      return {
+        mood: 'curious',
+        lang,
+        text: 'Live road routing is temporarily unavailable, so I will not estimate kilometres or travel times. Use Google Maps directions on either Jammu clinic card below:',
+        clinics: index?.clinics || [],
+        reception: index?.reception,
+      };
+    },
+
     async ask({ query = '', intent = '', label = '', context = {}, lang = 'en-IN', confidence = 1, fromVoice = false }) {
       const index = await ensureIndex();
       const userText = label || query;
@@ -2129,8 +2155,43 @@ export function createDewEngine({
         }
       }
 
-      // 1b. Verified CMS Jammu Locality & Clinic Recommendation Engine (runs BEFORE external AI so geography is NEVER hallucinated!)
+      // 1b. Live Online Geographical Routing & CMS Offline Fallback
       if (trimmed && !intent) {
+        const liveReq = extractLiveRoutingRequest(trimmed, index);
+        if (liveReq && liveReq.place) {
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 7500);
+            const r = await fetch('/__derma-dew/route-clinic/', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                place: liveReq.place,
+                mode: liveReq.mode,
+                timingPreference: liveReq.timingPreference,
+              }),
+              signal: ctrl.signal,
+            });
+            clearTimeout(timer);
+            if (r.ok) {
+              const routeData = await r.json();
+              const routeResp = formatLiveRouteResponse(routeData, index, effectiveLang, trimmed);
+              if (liveReq.wantsDirections && routeResp.recommendedBranch) {
+                routeResp.action = { type: 'openDirections', branch: routeResp.recommendedBranch };
+              }
+              lastMeta = {
+                provider: routeData.routingMode === 'live_road_routing' ? 'live-online-routing' : 'offline-cms-locality-fallback',
+                fallbackReason: routeData.routingMode || '',
+                externalTransmitted: false,
+                privacyNotice: '',
+              };
+              history.push({ role: 'dew', text: routeResp.text });
+              return routeResp;
+            }
+          } catch {}
+        }
+
         const locMatch = matchJammuLocality(trimmed, index);
         if (locMatch) {
           const locResp = buildLocalityRecommendationResponse(locMatch, index, effectiveLang, trimmed);
