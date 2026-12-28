@@ -9,8 +9,8 @@ from home.studio_v4_contextual_media import contextual_photo
 # Every primary clinical category now uses recognizable, licensed illustrative photography.
 CATEGORY_THEMES = {
     'treatments': {
-        'medical-dermatology': ('medical', 'moisturizer-hands', ''),
-        'acne-scars-and-resurfacing': ('acne', 'skin-texture-natural', ''),
+        'medical-dermatology': ('medical', 'eczema-arm-clinical', ''),
+        'acne-scars-and-resurfacing': ('acne', 'acne-scars-clinical', ''),
         'pigmentation-and-laser-treatments': ('laser', 'laser-facial-goggles', ''),
         'hair-and-scalp-treatments': ('hair', 'scalp-exam', ''),
         'aesthetic-and-anti-ageing': ('aesthetic', 'botulinum-aesthetic', ''),
@@ -18,22 +18,22 @@ CATEGORY_THEMES = {
         'all-guides': ('collection', 'editorial-botanical-serum', ''),
     },
     'conditions': {
-        'acne-pimples-and-scars': ('acne', 'acne-face', ''),
-        'pigmentation-and-colour-changes': ('pigment', 'pigmentation-face', ''),
-        'itching-allergy-and-inflammatory-rashes': ('medical', 'moisturizer-hands', ''),
+        'acne-pimples-and-scars': ('acne', 'acne-cheek-macro', ''),
+        'pigmentation-and-colour-changes': ('pigment', 'melasma-cheek-clinical', ''),
+        'itching-allergy-and-inflammatory-rashes': ('medical', 'eczema-arm-clinical', ''),
         'fungal-and-other-skin-infections': ('medical', 'skin-dermatoscopy-consult', ''),
         'hair-scalp-and-unwanted-hair': ('hair', 'hair-fall-comb', ''),
         'moles-growths-nails-and-minor-procedures': ('medical', 'skin-exam', ''),
-        'scars-texture-and-skin-quality': ('aesthetic', 'skin-texture-natural', ''),
+        'scars-texture-and-skin-quality': ('aesthetic', 'acne-scars-clinical', ''),
         'childrens-dermatology': ('medical', 'paediatric-care', ''),
     },
 }
 # Existing physician/concern shortcuts create these published synthetic sections.
 CONCERN_LINK_THEMES = {
-    'acne': ('acne', 'acne-face', ''),
-    'pigment': ('pigment', 'pigmentation-face', ''),
+    'acne': ('acne', 'acne-cheek-macro', ''),
+    'pigment': ('pigment', 'melasma-cheek-clinical', ''),
     'hair': ('hair', 'hair-fall-comb', ''),
-    'medical': ('medical', 'moisturizer-hands', ''),
+    'medical': ('medical', 'eczema-arm-clinical', ''),
     'laser': ('laser', 'laser-handpiece', ''),
     'aesthetic': ('aesthetic', 'botulinum-aesthetic', ''),
 }

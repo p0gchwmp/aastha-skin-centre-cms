@@ -1,10 +1,17 @@
-"""Private-review contextual & guide-level illustrative photography + editorial diagrams.
+"""Private-review photography-first contextual & guide-level clinical/editorial imagery.
 
-All assets are licensed illustrative visuals or original editorial educational diagrams for
-patient comprehension and website navigation. They never depict Dr. Cheena Langer, Aastha's
-clinics, staff, actual Aastha equipment, or patient outcomes.
-Served strictly in private-review mode; independent clinical and publication sign-off is required
-before public launch.
+Priority order implemented in Phase 4.1:
+1. Licensed clinical photography (Wikimedia Commons CC-BY / CC-BY-SA / Public Domain).
+2. Licensed editorial & clinical stock photography (Pexels).
+3. Generated illustrative clinical imagery ONLY where no satisfactory licensed photo existed,
+   explicitly tracked in sources.json and pending clinical review by Dr. Cheena Langer.
+
+All assets are illustrative visuals for navigation and patient comprehension. They never depict
+Dr. Cheena Langer, Aastha's clinics, staff, actual Aastha equipment, or real patient outcomes.
+Previously created educational SVG diagrams (edu-*) remain preserved in the archive for
+optional supplementary article use only and are never used in primary navigation or hero slots.
+Served strictly in private-review mode; clinical and publication sign-off is required before
+public launch.
 """
 from pathlib import Path
 
@@ -16,7 +23,205 @@ from home.studio_v4_cinematic import enabled as cinematic_enabled
 WIDTHS = (360, 640, 960, 1280)
 
 PHOTOS = {
-    # --- Licensed Pexels Clinical & Contextual Photography ---
+    # --- Phase 4.1 Verified Clinical & Editorial Photography (Pexels + Wikimedia Commons) ---
+    "acne-cheek-macro": {
+        "title": "Active facial acne",
+        "alt": "Close-up of cheek skin with visible active acne blemishes and redness; illustrative acne dermatology context, not an Aastha patient.",
+        "width": 1280,
+        "height": 960,
+        "object_position": "50% 50%",
+    },
+    "mnrf-microneedling": {
+        "title": "Clinical microneedling RF procedure",
+        "alt": "Gloved clinician performing a clinical facial microneedling procedure; illustrative MNRF and scar-resurfacing context, not Aastha staff or equipment.",
+        "width": 1280,
+        "height": 960,
+        "object_position": "52% 48%",
+    },
+    "co2-laser-handpiece": {
+        "title": "Fractional CO2 laser handpiece",
+        "alt": "Gloved clinician holding a precision fractional CO2 laser resurfacing handpiece in clinical lighting; illustrative CO2 laser resurfacing context, not Aastha staff or device.",
+        "width": 1280,
+        "height": 960,
+        "object_position": "48% 50%",
+    },
+    "tattoo-laser-clinic": {
+        "title": "Clinical laser tattoo removal",
+        "alt": "Gloved clinician performing a clinical Q-switched laser tattoo removal session with aiming beam; illustrative laser tattoo removal context, not Aastha staff or device.",
+        "width": 1280,
+        "height": 720,
+        "object_position": "50% 48%",
+    },
+    "vitiligo-hands": {
+        "title": "Vitiligo depigmentation",
+        "alt": "Close-up of bilateral hands showing characteristic depigmented vitiligo skin patches; illustrative clinical vitiligo context, not an Aastha patient.",
+        "width": 1280,
+        "height": 908,
+        "object_position": "50% 52%",
+    },
+    "fungal-tinea-arm": {
+        "title": "Annular fungal skin infection (tinea)",
+        "alt": "Non-identifiable clinical close-up of classic annular ring-shaped tinea corporis (fungal skin infection) on the forearm; illustrative dermatology context, not an Aastha patient.",
+        "width": 1280,
+        "height": 960,
+        "object_position": "50% 48%",
+    },
+    "scabies-arm-rash": {
+        "title": "Scabies papular skin rash",
+        "alt": "Non-identifiable clinical close-up of small itchy papular skin rash on the forearm characteristic of scabies; illustrative dermatology context, not an Aastha patient.",
+        "width": 1280,
+        "height": 857,
+        "object_position": "50% 50%",
+    },
+    "molluscum-papules": {
+        "title": "Molluscum contagiosum papules",
+        "alt": "Clinical macro photograph of smooth dome-shaped umbilicated molluscum contagiosum skin bumps; illustrative dermatology context, not an Aastha patient.",
+        "width": 1280,
+        "height": 944,
+        "object_position": "50% 48%",
+    },
+    "confidential-consult": {
+        "title": "Confidential dermatology consultation",
+        "alt": "Private, calm one-on-one medical consultation in an office setting; illustrative confidential clinical consultation context, not Aastha staff or patient.",
+        "width": 1280,
+        "height": 854,
+        "object_position": "50% 45%",
+    },
+    "clinic-dermatology-prep": {
+        "title": "Targeted clinical skin biopsy & procedure",
+        "alt": "Gloved clinician in white coat preparing a targeted clinical skin procedure in a calm clinic; illustrative skin biopsy and procedural context, not Aastha staff or equipment.",
+        "width": 1280,
+        "height": 854,
+        "object_position": "48% 42%",
+    },
+    "hair-transplant-clinic": {
+        "title": "Clinical hair transplant procedure",
+        "alt": "Gloved clinical hair restoration specialists using a precision follicular implanter during a hair transplant procedure; illustrative hair transplant context, not Aastha staff or clinic.",
+        "width": 1280,
+        "height": 758,
+        "object_position": "50% 52%",
+    },
+    "alopecia-areata-scalp": {
+        "title": "Alopecia areata localized scalp patch",
+        "alt": "Close-up of a smooth localized round patch of hair loss on dark scalp hair characteristic of alopecia areata; illustrative clinical context, not an Aastha patient.",
+        "width": 1280,
+        "height": 960,
+        "object_position": "48% 36%",
+    },
+    "dandruff-hair-macro": {
+        "title": "Scalp flaking and dandruff",
+        "alt": "Close-up macro photograph of visible white dandruff flakes on dark hair; illustrative seborrheic dermatitis and dandruff context.",
+        "width": 1280,
+        "height": 960,
+        "object_position": "52% 50%",
+    },
+    "acanthosis-neck": {
+        "title": "Acanthosis nigricans neck folds",
+        "alt": "Non-identifiable clinical close-up of darkened, velvety thickened skin folds on the neck characteristic of acanthosis nigricans; illustrative clinical context, not an Aastha patient.",
+        "width": 1280,
+        "height": 960,
+        "object_position": "50% 50%",
+    },
+    "eczema-arm-clinical": {
+        "title": "Atopic dermatitis & eczema",
+        "alt": "Non-identifiable close-up of dry, red, eczematous skin on the inner arm characteristic of atopic dermatitis; illustrative clinical context, not an Aastha patient.",
+        "width": 1280,
+        "height": 1095,
+        "object_position": "50% 50%",
+    },
+    "contact-dermatitis-skin": {
+        "title": "Allergic contact dermatitis",
+        "alt": "Non-identifiable clinical close-up of localized scaly allergic contact dermatitis on skin; illustrative dermatology context, not an Aastha patient.",
+        "width": 1280,
+        "height": 924,
+        "object_position": "50% 50%",
+    },
+    "urticaria-hives-skin": {
+        "title": "Urticaria and hives wheals",
+        "alt": "Non-identifiable clinical close-up of raised erythematous skin wheals characteristic of urticaria (hives); illustrative clinical context, not an Aastha patient.",
+        "width": 1280,
+        "height": 1084,
+        "object_position": "50% 50%",
+    },
+    "sun-damage-lentigo": {
+        "title": "Sun damage and solar lentigines",
+        "alt": "Non-identifiable close-up of sun-induced pigment spots (solar lentigines) on the back of the hand; illustrative sun-damage context, not an Aastha patient.",
+        "width": 1280,
+        "height": 1132,
+        "object_position": "52% 48%",
+    },
+    "xanthelasma-eyelid": {
+        "title": "Periorbital xanthelasma",
+        "alt": "Clinical close-up of characteristic yellowish periorbital xanthelasma plaques near closed eyelids; illustrative dermatology context, not an Aastha patient.",
+        "width": 1280,
+        "height": 811,
+        "object_position": "50% 50%",
+    },
+    "corn-foot-clinical": {
+        "title": "Plantar and toe corns",
+        "alt": "Clinical dermatology close-up of thickened plantar and toe corns on foot skin; illustrative corn assessment context, not an Aastha patient.",
+        "width": 1280,
+        "height": 960,
+        "object_position": "50% 48%",
+    },
+    # --- Phase 4.1 Generated Illustrative Gap Visuals (Only where no satisfactory licensed photo existed) ---
+    "ipl-photofacial-clinic": {
+        "title": "Clinical IPL photofacial treatment",
+        "alt": "Illustrative clinical scene showing a gloved practitioner applying an IPL photofacial handpiece over cooling gel with patient wearing protective laser eyewear; generated illustrative visual, not Aastha staff, equipment, or patient.",
+        "width": 1280,
+        "height": 960,
+        "object_position": "50% 46%",
+    },
+    "cryolipolysis-clinic": {
+        "title": "Non-invasive cryolipolysis body contouring",
+        "alt": "Illustrative clinical scene showing a non-invasive cryolipolysis cooling applicator placed over a protective gel pad on a draped flank; generated illustrative visual, not Aastha staff, equipment, or patient.",
+        "width": 1280,
+        "height": 960,
+        "object_position": "50% 48%",
+    },
+    "keloid-scar-clinical": {
+        "title": "Keloid and hypertrophic scar",
+        "alt": "Illustrative clinical close-up showing a smooth raised keloid scar on upper shoulder skin; generated illustrative visual, not an Aastha patient or treatment result.",
+        "width": 1280,
+        "height": 960,
+        "object_position": "50% 48%",
+    },
+    "acne-scars-clinical": {
+        "title": "Atrophic post-acne scars",
+        "alt": "Illustrative dermatology close-up showing indented atrophic post-acne scars on cheek skin; generated illustrative visual, not an Aastha patient or treatment result.",
+        "width": 1280,
+        "height": 960,
+        "object_position": "50% 48%",
+    },
+    "psoriasis-elbow-clinical": {
+        "title": "Plaque psoriasis on elbow",
+        "alt": "Illustrative dermatology close-up showing a well-demarcated scaly erythematous psoriasis plaque on the outer elbow; generated illustrative visual, not an Aastha patient.",
+        "width": 1280,
+        "height": 960,
+        "object_position": "52% 52%",
+    },
+    "rosacea-cheek-clinical": {
+        "title": "Facial rosacea redness",
+        "alt": "Illustrative dermatology close-up showing mild-to-moderate central facial redness and flushing characteristic of rosacea; generated illustrative visual, not an Aastha patient.",
+        "width": 1280,
+        "height": 960,
+        "object_position": "52% 44%",
+    },
+    "lichen-planus-wrist-clinical": {
+        "title": "Cutaneous lichen planus on wrist",
+        "alt": "Illustrative dermatology close-up showing flat-topped violaceous papules characteristic of cutaneous lichen planus on the inner wrist; generated illustrative visual, not an Aastha patient.",
+        "width": 1280,
+        "height": 960,
+        "object_position": "52% 52%",
+    },
+    "melasma-cheek-clinical": {
+        "title": "Malar melasma hyperpigmentation",
+        "alt": "Illustrative dermatology close-up showing symmetrical brownish malar melasma pigmentation across the cheekbone; generated illustrative visual, not an Aastha patient.",
+        "width": 1280,
+        "height": 960,
+        "object_position": "52% 50%",
+    },
+    # --- Retained Verified Pexels Clinical & Contextual Photography ---
     "scalp-exam": {
         "title": "Scalp dermatoscopy",
         "alt": "Gloved clinician hands examining dark hair and scalp with a magnifying dermatoscope; illustrative clinical context, not Aastha staff or equipment.",
@@ -53,8 +258,8 @@ PHOTOS = {
         "object_position": "50% 46%",
     },
     "pigmentation-face": {
-        "title": "Facial pigmentation and melasma skincare",
-        "alt": "Close-up portrait of a woman applying skincare serum to her cheek in warm natural light; illustrative facial pigmentation and melasma care context, not an Aastha patient.",
+        "title": "Facial pigmentation skincare",
+        "alt": "Close-up portrait of a woman applying skincare serum to her cheek in warm natural light; illustrative facial pigmentation care context, not an Aastha patient.",
         "width": 1280,
         "height": 1920,
         "object_position": "50% 24%",
@@ -95,11 +300,11 @@ PHOTOS = {
         "object_position": "50% 34%",
     },
     "acne-face": {
-        "title": "Acne skincare",
-        "alt": "Natural portrait of a young woman with cheek acne holding an unbranded white skincare tube; illustrative acne care context, not an Aastha patient.",
+        "title": "Archived skincare portrait",
+        "alt": "Archived skincare portrait superseded in Phase 4.1 by acne-cheek-macro.",
         "width": 1280,
         "height": 1920,
-        "object_position": "50% 22%",
+        "object_position": "50% 42%",
     },
     "freckles-pigment": {
         "title": "Natural freckles and sun spots",
@@ -144,8 +349,8 @@ PHOTOS = {
         "object_position": "50% 42%",
     },
     "laser-facial-goggles": {
-        "title": "Facial laser dermatology",
-        "alt": "Clinician in protective eyewear performing a precision facial laser treatment with patient eye shields; illustrative laser dermatology context, not Aastha staff or device.",
+        "title": "Facial laser dermatology & toning",
+        "alt": "Clinician in protective eyewear performing a precision facial laser treatment with patient eye shields; illustrative Q-switched laser dermatology context, not Aastha staff or device.",
         "width": 1280,
         "height": 853,
         "object_position": "54% 34%",
@@ -213,211 +418,99 @@ PHOTOS = {
         "height": 853,
         "object_position": "50% 50%",
     },
-    # --- Bespoke Editorial Dermatology Educational Illustrations (4:3, 1280x960) ---
-    "edu-mnrf": {
-        "title": "MNRF dermal radiofrequency diagram",
-        "alt": "Educational skin cross-section diagram of microneedling radiofrequency delivering controlled thermal energy to the dermis.",
-        "width": 1280,
-        "height": 960,
-        "object_position": "50% 50%",
-        "is_diagram": True,
-    },
-    "edu-fractional-co2": {
-        "title": "Fractional CO2 micro-column diagram",
-        "alt": "Educational dermatology diagram illustrating fractional CO2 laser micro-thermal columns separated by intact healing tissue.",
-        "width": 1280,
-        "height": 960,
-        "object_position": "50% 50%",
-        "is_diagram": True,
-    },
-    "edu-qswitched-laser": {
-        "title": "Q-switched laser pigment diagram",
-        "alt": "Educational illustration showing ultra-short Q-switched laser pulses targeting melanin pigment clusters in skin.",
-        "width": 1280,
-        "height": 960,
-        "object_position": "50% 50%",
-        "is_diagram": True,
-    },
-    "edu-ipl-photofacial": {
-        "title": "IPL broad-spectrum light diagram",
-        "alt": "Educational dermatology diagram of broad-spectrum filtered IPL light addressing superficial redness and pigment.",
-        "width": 1280,
-        "height": 960,
-        "object_position": "50% 50%",
-        "is_diagram": True,
-    },
-    "edu-tattoo-laser": {
-        "title": "Laser tattoo ink fragmentation diagram",
-        "alt": "Educational diagram showing dermal tattoo ink clusters broken down across multiple laser sessions.",
-        "width": 1280,
-        "height": 960,
-        "object_position": "50% 50%",
-        "is_diagram": True,
-    },
-    "edu-cryolipolysis": {
-        "title": "Cryolipolysis controlled cooling diagram",
-        "alt": "Educational cross-section showing controlled non-invasive cooling targeted to the subcutaneous layer while protecting skin.",
-        "width": 1280,
-        "height": 960,
-        "object_position": "50% 50%",
-        "is_diagram": True,
-    },
-    "edu-vitiligo": {
-        "title": "Vitiligo depigmentation diagram",
-        "alt": "Educational dermatology illustration distinguishing normal melanin distribution from localized vitiligo depigmentation.",
-        "width": 1280,
-        "height": 960,
-        "object_position": "50% 50%",
-        "is_diagram": True,
-    },
-    "edu-fungal-skin": {
-        "title": "Fungal skin barrier diagram",
-        "alt": "Educational dermatology diagram of superficial skin-barrier fungal involvement illustrating why diagnosis precedes antifungal care.",
-        "width": 1280,
-        "height": 960,
-        "object_position": "50% 50%",
-        "is_diagram": True,
-    },
-    "edu-scabies": {
-        "title": "Scabies clinical assessment and household care",
-        "alt": "Educational dermatology diagram summarizing clinical assessment, skin-barrier care, and household treatment for scabies.",
-        "width": 1280,
-        "height": 960,
-        "object_position": "50% 50%",
-        "is_diagram": True,
-    },
-    "edu-molluscum": {
-        "title": "Molluscum epidermal papule diagram",
-        "alt": "Educational skin cross-section showing a superficial dome-shaped molluscum papule confined to the epidermis.",
-        "width": 1280,
-        "height": 960,
-        "object_position": "50% 50%",
-        "is_diagram": True,
-    },
-    "edu-sti-care": {
-        "title": "Confidential dermatology consultation",
-        "alt": "Dignified editorial illustration representing confidential STI and STD medical consultation with a dermatologist.",
-        "width": 1280,
-        "height": 960,
-        "object_position": "50% 50%",
-        "is_diagram": True,
-    },
-    "edu-keloid-scar": {
-        "title": "Keloid and hypertrophic scar diagram",
-        "alt": "Educational cross-section comparing flat healed skin with raised dermal collagen in hypertrophic and keloid scars.",
-        "width": 1280,
-        "height": 960,
-        "object_position": "50% 50%",
-        "is_diagram": True,
-    },
-    "edu-hair-transplant": {
-        "title": "Hair transplant follicular transfer diagram",
-        "alt": "Educational dermatology illustration depicting donor follicular units mapped and placed into recipient scalp areas.",
-        "width": 1280,
-        "height": 960,
-        "object_position": "50% 50%",
-        "is_diagram": True,
-    },
-    "edu-alopecia-areata": {
-        "title": "Alopecia areata follicle diagram",
-        "alt": "Educational follicle illustration showing temporary hair-shaft shedding with a preserved hair follicle bulb in alopecia areata.",
-        "width": 1280,
-        "height": 960,
-        "object_position": "50% 50%",
-        "is_diagram": True,
-    },
-    "edu-dandruff-seborrheic": {
-        "title": "Seborrheic dermatitis and scalp care diagram",
-        "alt": "Educational scalp-surface illustration explaining seborrheic flaking and gentle medicated scalp-care principles.",
-        "width": 1280,
-        "height": 960,
-        "object_position": "50% 50%",
-        "is_diagram": True,
-    },
-    "edu-black-neck-an": {
-        "title": "Acanthosis nigricans epidermal diagram",
-        "alt": "Educational illustration showing thickened epidermal folds in acanthosis nigricans and the role of medical evaluation.",
-        "width": 1280,
-        "height": 960,
-        "object_position": "50% 50%",
-        "is_diagram": True,
-    },
+    # --- Archived Supplementary Educational Diagrams (Preserved in archive; NOT used in primary slots) ---
+    "edu-mnrf": {"title": "Archived MNRF diagram", "alt": "Archived supplementary MNRF educational diagram.", "width": 1280, "height": 960, "object_position": "50% 50%", "is_diagram": True, "archived_supplementary": True},
+    "edu-fractional-co2": {"title": "Archived Fractional CO2 diagram", "alt": "Archived supplementary fractional CO2 educational diagram.", "width": 1280, "height": 960, "object_position": "50% 50%", "is_diagram": True, "archived_supplementary": True},
+    "edu-qswitched-laser": {"title": "Archived Q-switched diagram", "alt": "Archived supplementary Q-switched laser educational diagram.", "width": 1280, "height": 960, "object_position": "50% 50%", "is_diagram": True, "archived_supplementary": True},
+    "edu-ipl-photofacial": {"title": "Archived IPL diagram", "alt": "Archived supplementary IPL educational diagram.", "width": 1280, "height": 960, "object_position": "50% 50%", "is_diagram": True, "archived_supplementary": True},
+    "edu-tattoo-laser": {"title": "Archived laser tattoo diagram", "alt": "Archived supplementary tattoo laser educational diagram.", "width": 1280, "height": 960, "object_position": "50% 50%", "is_diagram": True, "archived_supplementary": True},
+    "edu-cryolipolysis": {"title": "Archived cryolipolysis diagram", "alt": "Archived supplementary cryolipolysis educational diagram.", "width": 1280, "height": 960, "object_position": "50% 50%", "is_diagram": True, "archived_supplementary": True},
+    "edu-vitiligo": {"title": "Archived vitiligo diagram", "alt": "Archived supplementary vitiligo educational diagram.", "width": 1280, "height": 960, "object_position": "50% 50%", "is_diagram": True, "archived_supplementary": True},
+    "edu-fungal-skin": {"title": "Archived fungal diagram", "alt": "Archived supplementary fungal skin educational diagram.", "width": 1280, "height": 960, "object_position": "50% 50%", "is_diagram": True, "archived_supplementary": True},
+    "edu-scabies": {"title": "Archived scabies diagram", "alt": "Archived supplementary scabies educational diagram.", "width": 1280, "height": 960, "object_position": "50% 50%", "is_diagram": True, "archived_supplementary": True},
+    "edu-molluscum": {"title": "Archived molluscum diagram", "alt": "Archived supplementary molluscum educational diagram.", "width": 1280, "height": 960, "object_position": "50% 50%", "is_diagram": True, "archived_supplementary": True},
+    "edu-sti-care": {"title": "Archived STI care diagram", "alt": "Archived supplementary confidential consultation graphic.", "width": 1280, "height": 960, "object_position": "50% 50%", "is_diagram": True, "archived_supplementary": True},
+    "edu-keloid-scar": {"title": "Archived keloid diagram", "alt": "Archived supplementary keloid scar educational diagram.", "width": 1280, "height": 960, "object_position": "50% 50%", "is_diagram": True, "archived_supplementary": True},
+    "edu-hair-transplant": {"title": "Archived hair transplant diagram", "alt": "Archived supplementary hair transplant educational diagram.", "width": 1280, "height": 960, "object_position": "50% 50%", "is_diagram": True, "archived_supplementary": True},
+    "edu-alopecia-areata": {"title": "Archived alopecia areata diagram", "alt": "Archived supplementary alopecia areata educational diagram.", "width": 1280, "height": 960, "object_position": "50% 50%", "is_diagram": True, "archived_supplementary": True},
+    "edu-dandruff-seborrheic": {"title": "Archived dandruff diagram", "alt": "Archived supplementary dandruff educational diagram.", "width": 1280, "height": 960, "object_position": "50% 50%", "is_diagram": True, "archived_supplementary": True},
+    "edu-black-neck-an": {"title": "Archived acanthosis diagram", "alt": "Archived supplementary acanthosis nigricans educational diagram.", "width": 1280, "height": 960, "object_position": "50% 50%", "is_diagram": True, "archived_supplementary": True},
 }
 
-# Primary Homepage Atlas & Care Collection theme mapping (corrected for subject accuracy).
+# Primary Homepage Atlas & Care Collection theme mapping (Phase 4.1 photography-first).
 SUBJECT_CONTEXT_MAP = {
-    "acne": "acne-face",
-    "pigment": "pigmentation-face",
+    "acne": "acne-cheek-macro",
+    "pigment": "melasma-cheek-clinical",
     "hair": "hair-fall-comb",
-    "medical": "moisturizer-hands",
+    "medical": "eczema-arm-clinical",
     "laser": "laser-handpiece",
     "aesthetic": "botulinum-aesthetic",
 }
 
-# Re-audited guide-level mapping across all 52 published TreatmentPage slugs.
-# Every equipment modality, clinical condition, and specialty now has an accurate, distinct visual.
+# Phase 4.1 Photography-first guide-level mapping across all 52 published TreatmentPage slugs.
+# Zero textbook-style diagrams in primary slots; every condition and device modality is visually distinct.
 GUIDE_PHOTO_MAP = {
     # Acne, Scars & Resurfacing
-    "acne-treatment": "acne-face",
-    "acne-scar-treatment": "skin-texture-natural",
-    "chickenpox-scar-treatment": "skin-texture-natural",
-    "keloid-hypertrophic-scar-treatment": "edu-keloid-scar",
-    "mnrf-treatment": "edu-mnrf",
-    "fractional-co2-laser": "edu-fractional-co2",
+    "acne-treatment": "acne-cheek-macro",
+    "acne-scar-treatment": "acne-scars-clinical",
+    "chickenpox-scar-treatment": "acne-scars-clinical",
+    "keloid-hypertrophic-scar-treatment": "keloid-scar-clinical",
+    "mnrf-treatment": "mnrf-microneedling",
+    "fractional-co2-laser": "co2-laser-handpiece",
     "chemical-peels": "chemical-peel-brush",
     # Pigmentation & Colour Changes
     "pigmentation-treatment": "pigmentation-face",
-    "melasma-treatment": "pigmentation-face",
+    "melasma-treatment": "melasma-cheek-clinical",
     "freckles-treatment": "freckles-pigment",
-    "sun-damage-treatment": "cream-application",
+    "sun-damage-treatment": "sun-damage-lentigo",
     "dark-circles-under-eye-treatment": "under-eye-care",
     "dark-lips-treatment": "lip-care",
-    "black-neck-acanthosis-nigricans-treatment": "edu-black-neck-an",
-    "vitiligo-treatment": "edu-vitiligo",
-    # Lasers & Energy Devices (strictly differentiated by modality!)
+    "black-neck-acanthosis-nigricans-treatment": "acanthosis-neck",
+    "vitiligo-treatment": "vitiligo-hands",
+    # Lasers & Energy Devices (every modality accurately differentiated)
     "laser-hair-reduction": "laser-handpiece",
-    "q-switched-laser-toning": "edu-qswitched-laser",
-    "ipl-photofacial": "edu-ipl-photofacial",
-    "laser-tattoo-removal": "edu-tattoo-laser",
+    "q-switched-laser-toning": "laser-facial-goggles",
+    "ipl-photofacial": "ipl-photofacial-clinic",
+    "laser-tattoo-removal": "tattoo-laser-clinic",
     "white-hair-removal": "white-grey-hair",
     # Hair & Scalp
     "hair-fall-treatment": "hair-fall-comb",
     "prp-gfc-hair-treatment": "prp-centrifuge",
-    "hair-transplant": "edu-hair-transplant",
-    "alopecia-areata-treatment": "edu-alopecia-areata",
-    "seborrheic-dermatitis-dandruff": "edu-dandruff-seborrheic",
-    # Aesthetic & Anti-Ageing (strictly differentiated: injectables vs ultrasound vs RF vs hydrafacial vs cooling)
+    "hair-transplant": "hair-transplant-clinic",
+    "alopecia-areata-treatment": "alopecia-areata-scalp",
+    "seborrheic-dermatitis-dandruff": "dandruff-hair-macro",
+    # Aesthetic & Anti-Ageing
     "botulinum-toxin-dermal-fillers": "botulinum-aesthetic",
     "hifu-treatment": "hifu-ultrasound",
     "hifu-rf-skin-tightening": "hifu-ultrasound",
     "rf-skin-tightening": "rf-clinic-device",
     "hydrafacial-medifacial": "hydrafacial-wand",
-    "cryolipolysis-body-contouring": "edu-cryolipolysis",
-    # Medical Dermatology & Barrier Care
-    "eczema-atopic-dermatitis-treatment": "moisturizer-hands",
-    "contact-dermatitis-treatment": "moisturizer-hands",
+    "cryolipolysis-body-contouring": "cryolipolysis-clinic",
+    # Medical Dermatology & Inflammatory Skin Conditions
+    "eczema-atopic-dermatitis-treatment": "eczema-arm-clinical",
+    "contact-dermatitis-treatment": "contact-dermatitis-skin",
     "skin-allergy-treatment": "moisturizer-hands",
-    "urticaria-hives-treatment": "moisturizer-hands",
-    "psoriasis-treatment": "topical-tube",
-    "rosacea-treatment": "topical-tube",
-    "lichen-planus-treatment": "topical-tube",
-    # Infections & Confidential Clinical Care (NO laboratory petri dish!)
-    "fungal-infection-treatment": "edu-fungal-skin",
-    "scabies-treatment": "edu-scabies",
-    "molluscum-contagiosum-treatment": "edu-molluscum",
-    "sti-std-treatment": "edu-sti-care",
+    "urticaria-hives-treatment": "urticaria-hives-skin",
+    "psoriasis-treatment": "psoriasis-elbow-clinical",
+    "rosacea-treatment": "rosacea-cheek-clinical",
+    "lichen-planus-treatment": "lichen-planus-wrist-clinical",
+    # Infections & Confidential Clinical Care
+    "fungal-infection-treatment": "fungal-tinea-arm",
+    "scabies-treatment": "scabies-arm-rash",
+    "molluscum-contagiosum-treatment": "molluscum-papules",
+    "sti-std-treatment": "confidential-consult",
     # Paediatric Dermatology
     "paediatric-dermatology": "paediatric-care",
     # Moles, Growths, Nails & Dermato-Surgery
     "wart-mole-skin-tag-removal": "skin-exam",
     "dpn-seborrheic-keratosis-removal": "skin-exam",
     "skin-cancer-screening": "skin-dermatoscopy-consult",
-    "skin-biopsy": "skin-exam",
+    "skin-biopsy": "clinic-dermatology-prep",
     "cyst-lipoma-removal": "sterile-procedure",
     "skin-abscess-incision-drainage": "sterile-procedure",
-    "xanthelasma-removal": "sterile-procedure",
+    "xanthelasma-removal": "xanthelasma-eyelid",
     "ingrown-toenail-nail-surgery": "nail-foot-care",
-    "corn-removal-treatment": "nail-foot-care",
+    "corn-removal-treatment": "corn-foot-clinical",
 }
 
 
