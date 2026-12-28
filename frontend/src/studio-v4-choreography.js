@@ -129,23 +129,16 @@ export function mountEditorialChoreography(root, canMove) {
     return anim;
   };
 
-  // 1. Zero-layout, change-only Masthead elevation & desktop concierge threshold
+  // 1. Zero-layout, change-only Masthead elevation
   const masthead = root.querySelector('.v15-masthead, header.st-masthead, .st-header');
   let mastRaf = 0;
   let lastMastState = null;
-  let lastScrollState = null;
   const updateMasthead = () => {
     mastRaf = 0;
-    const sy = window.scrollY;
-    const isMast = sy > 18;
-    const isScrolled = sy > 120;
+    const isMast = window.scrollY > 18;
     if (masthead && isMast !== lastMastState) {
       lastMastState = isMast;
       masthead.dataset.mastheadScrolled = isMast ? 'true' : 'false';
-    }
-    if (isScrolled !== lastScrollState) {
-      lastScrollState = isScrolled;
-      root.dataset.p6Scrolled = isScrolled ? 'true' : 'false';
     }
   };
   const flushSkippedAboveFold = () => {

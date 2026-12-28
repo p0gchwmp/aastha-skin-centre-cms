@@ -3832,96 +3832,90 @@
 
 /* 1. (Superseded by V27 pre-entry .v27-line-clip / .v27-line rules above) */
 
-/* 2. Non-obstructing Derma Dew Concierge:
-      - Sticky header droplet trigger on mobile/tablet (<=1024px) & landscape (<=540px height)
-      - ZERO floating FAB on mobile, tablet, or landscape
-      - On wide desktop (>=1025px), FAB smoothly appears ONLY after scrolling past the utility strip */
-.v4 .v26-header-dew {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(251, 247, 239, 0.36);
-  background: rgba(251, 247, 239, 0.08);
-  color: #fbf7ef;
-  cursor: pointer;
-  flex: 0 0 42px;
-  transition: background-color 160ms var(--motion-ease-tactile), border-color 160ms var(--motion-ease-tactile);
+/* 2. Persistent Derma Dew Concierge:
+      - Desktop & tablet (>=701px): refined floating launcher persistently visible at all scroll positions
+      - Mobile (<=700px): dedicated, clearly labeled launcher integrated into the bottom action dock (zero content overlap) */
+.v4 .v22-dew-fab {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition:
+    background-color 160ms var(--motion-ease-tactile),
+    border-color 160ms var(--motion-ease-tactile),
+    box-shadow 180ms var(--motion-ease-editorial);
 }
-.v4 .v26-header-dew:hover,
-.v4 .v26-header-dew:focus-visible {
-  background: rgba(251, 247, 239, 0.18);
-  border-color: #f3c6cb;
-  outline-color: #f7cfcd;
-}
-.v4 .v26-header-dew svg {
-  width: 18px;
-  height: 18px;
-  display: block;
-}
-@media (max-width: 1024px), (max-height: 540px) {
-  .v4 .v26-header-dew {
-    display: inline-flex;
+@media (max-height: 540px) and (min-width: 701px) {
+  .v4 .v22-dew-fab {
+    bottom: 12px;
+    right: 12px;
+    min-height: 40px;
+    padding: 4px 12px 4px 7px;
   }
+}
+@media (max-width: 700px) {
   .v4 .v22-dew-fab {
     display: none !important;
   }
+  .v4 .st-mobile-contact.v28-mobile-dock--dew {
+    display: grid;
+    grid-template-columns: minmax(0, .78fr) minmax(0, .96fr) minmax(0, 1.12fr) minmax(0, 1.14fr);
+    align-items: stretch;
+  }
+  .v4 .st-mobile-contact.v28-mobile-dock--dew > :is(a, button) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 58px;
+    padding: 6px 4px;
+    margin: 0;
+    border: 0;
+    border-right: 1px solid #e4ddd1;
+    border-radius: 0;
+    background: var(--v21-card);
+    color: var(--v21-charcoal);
+    font: 650 .68rem/1.15 var(--st-body);
+    letter-spacing: .01em;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .v4 .st-mobile-contact.v28-mobile-dock--dew > a:last-child {
+    border-right: 0;
+    background: var(--v21-burgundy);
+    color: #fffaf3;
+  }
+  .v4 .st-mobile-contact.v28-mobile-dock--dew .v28-dock-dew {
+    background: #f1eae0;
+    color: #173a32;
+  }
+  .v4 .st-mobile-contact.v28-mobile-dock--dew .v28-dock-dew[aria-expanded="true"],
+  .v4 .st-mobile-contact.v28-mobile-dock--dew .v28-dock-dew:hover,
+  .v4 .st-mobile-contact.v28-mobile-dock--dew .v28-dock-dew:focus-visible {
+    background: #173a32;
+    color: #fbf7ef;
+  }
+  .v4 .st-mobile-contact.v28-mobile-dock--dew .st-icon {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+  }
+  .v4 .st-mobile-contact.v28-mobile-dock--dew > :is(a, button):focus-visible {
+    outline: 2px solid var(--v21-burgundy);
+    outline-offset: -3px;
+  }
+  .v4 .st-page-progress {
+    bottom: 58px;
+  }
+  .v4 .st-footer {
+    padding-bottom: 92px;
+  }
 }
-@media (max-width: 420px) {
-  .v4 .v15-masthead .st-header-actions {
-    gap: 8px;
-  }
-  .v4 .v15-masthead .v11-search-entry,
-  .v4 .v26-header-dew {
-    width: 38px;
-    height: 38px;
-    flex-basis: 38px;
-  }
-}
-@media (max-width: 360px) {
-  .v4 .v15-masthead .v15-masthead-row {
-    gap: 8px;
-  }
-  .v4 .v15-masthead .v13-brand-mark {
-    width: 32px;
-    height: 32px;
-  }
-  .v4 .v15-masthead .v13-brand-type {
-    font-size: 1.35rem;
-    line-height: 1;
-  }
-  .v4 .v15-masthead .v13-brand-type small {
-    display: none;
-  }
-  .v4 .v15-masthead .st-header-actions {
-    gap: 6px;
-  }
-  .v4 .v15-masthead .v11-search-entry,
-  .v4 .v26-header-dew {
-    width: 36px;
-    height: 36px;
-    flex-basis: 36px;
-  }
-}
-@media (min-width: 1025px) and (min-height: 541px) {
-  .v4 .v22-dew-fab {
-    opacity: 0;
-    pointer-events: none;
-    transform: translate3d(0, 12px, 0);
-    transition:
-      opacity 220ms var(--motion-ease-editorial),
-      transform 240ms var(--motion-ease-editorial),
-      background-color 160ms var(--motion-ease-tactile),
-      border-color 160ms var(--motion-ease-tactile);
-  }
-  .v4[data-p6-scrolled="true"] .v22-dew-fab,
-  .v4 .v22-dew-fab:focus-visible {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translate3d(0, 0, 0);
+@media (max-width: 350px) {
+  .v4 .st-mobile-contact.v28-mobile-dock--dew > :is(a, button) {
+    font-size: .63rem;
+    padding-inline: 2px;
   }
 }
 
@@ -4022,51 +4016,90 @@
   }
 }
 
-/* 4. Editorial Derma Dew concierge card on /book-appointment/ (replaces glossy cartoon mascot) */
-.v4 .v26-booking-concierge {
-  padding: 18px 20px;
+/* 4. Integrated editorial concierge row on /book-appointment/ (flat hairline, zero nested card bulk) */
+.v4 .v28-booking-concierge {
+  padding: 0 0 18px;
   margin: 0 0 22px;
-  border: 1px solid var(--v21-rule);
-  border-top: 3px solid var(--v21-burgundy);
-  border-radius: 3px;
-  background: var(--v21-alabaster);
+  border-bottom: 1px solid var(--v21-rule);
 }
-.v4 .v26-booking-concierge--mobile {
+.v4 .v28-booking-concierge--mobile {
   display: none;
 }
 @media (max-width: 960px) {
-  .v4 .v26-booking-concierge--mobile {
+  .v4 .v28-booking-concierge--mobile {
     display: block;
-    margin: 14px 0 18px;
+    padding: 14px 0 16px;
+    margin: 4px 0 18px;
+    border-top: 1px solid var(--v21-rule);
+    border-bottom: 1px solid var(--v21-rule);
   }
-  .v4 .v26-booking-concierge--rail {
+  .v4 .v28-booking-concierge--rail {
     display: none;
   }
 }
-.v4 .v26-booking-concierge-head {
+.v4 .v28-booking-concierge-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
-  margin-bottom: 10px;
 }
-.v4 .v26-booking-concierge-head strong {
+.v4 .v28-booking-concierge-mark {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  margin-top: 1px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(23, 59, 50, 0.08);
+  color: #173b32;
+}
+.v4 .v28-booking-concierge-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.v4 .v28-booking-concierge-copy strong {
   display: block;
-  font: 700 1.02rem/1.25 var(--st-display);
+  margin: 0 0 4px;
+  font: 700 .98rem/1.25 var(--st-display);
   color: var(--v21-charcoal);
 }
-.v4 .v26-booking-concierge > p {
-  margin: 0 0 12px;
-  font-size: .88rem;
-  line-height: 1.55;
+.v4 .v28-booking-concierge-copy p {
+  margin: 0 0 10px;
+  font-size: .85rem;
+  line-height: 1.5;
   color: var(--v21-ink-muted);
 }
-.v4 .v26-booking-concierge-btn {
-  padding: 0;
+.v4 .v28-booking-concierge-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 2px;
   border: 0;
+  border-bottom: 1.5px solid var(--v21-burgundy);
+  border-radius: 0;
   background: transparent;
   color: var(--v21-burgundy);
-  font-weight: 650;
+  font: 650 .86rem/1.2 var(--st-body);
   cursor: pointer;
+  transition: color 160ms var(--motion-ease-tactile), border-color 160ms var(--motion-ease-tactile);
+}
+.v4 .v28-booking-concierge-btn svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 160ms var(--motion-ease-tactile);
+}
+.v4 .v28-booking-concierge-btn:hover {
+  color: var(--v21-charcoal);
+  border-bottom-color: var(--v21-charcoal);
+}
+.v4 .v28-booking-concierge-btn:hover svg {
+  transform: translateX(3px);
+}
+.v4 .v28-booking-concierge-btn:focus-visible {
+  outline: 2px solid var(--v21-burgundy);
+  outline-offset: 4px;
+  border-radius: 2px;
 }
 
 /* 5. Tablet masthead balance (768px-1080px): prevent truncated 2-item nav & 4-line brand wrap */
