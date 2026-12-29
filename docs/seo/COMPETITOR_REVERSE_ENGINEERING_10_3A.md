@@ -79,16 +79,20 @@
 - **Plausible Ranking Contributors (Not Proven Causal):** High domain authority, dense city-to-locality internal link graph, comparison intent satisfaction for broad queries (`top 10 skin specialist in jammu`).
 - **Aastha Counter-Strategy (High-Intent Advantage):** Aggregators have thin/generic treatment copy (Justdial even showed unlocalised dollar prices & `(City)` placeholders). Aastha wins on **first-party clinical depth** (52 dermatologist-authored guides), transparent verified clinic facts (`₹500`, `10-day` follow-up, Karan Nagar + Paloura timings), Dr. Cheena Langer's direct MD credentials, and direct booking/WhatsApp without directory intermediaries.
 
-### B. Jammu Direct Local Competitors (Cosmoweave, Beautology, Ennfinity, PS Body)
-- **Cosmoweave (`cosmoweave.in`, Dr. Mubashar Mashqoor Mir) — Primary Organic Competitor:**
+### B. Jammu Direct Local Competitors (Cosmoweave, Beautology, Ennfinity, PS Body & Hair-Transplant Clinics)
+- **Evidence Quality Separation:**
+  - **Live HTML & Schema Inspected (HTTP 200):** `cosmoweave.in` (homepage, doctor profile, laser hair removal page), `beautologyjammu.com` (`index.php`), `instagram.com/ennfinityskin/`.
+  - **Historical Search / Maps Capture Only (Dec 2026):** `PS Body` (`686` reviews in Dec Maps snapshot; `psbody.in` timed out on live crawl), `Dr. Soodan` (observed in Dec 21 Google Places capture; live clinic site unavailable/uninspected).
+  - **Newly Surfaced via Live Google India Autocomplete (Hair Transplant — Uninspected HTML):** Oberoi, Foliage, Euphoria, QHT, Satyam hair transplant queries in Jammu (recorded honestly as autocomplete-observed demand, not HTML-audited).
+- **Cosmoweave (`cosmoweave.in`, Dr. Mubashar Mashqoor Mir) — Strongest HTML-Inspected Jammu Clinic Competitor:**
   - Directly observed homepage title `Skin Specialist in Jammu | Cosmoweave Skin & Hair Clinic` targeting the #2 highest-impression query (`skin specialist jammu`: 1,989 imp).
   - Directly observed doctor page (`Dr Mubashar Mashqoor Mir | Dermatologist in Jammu`) implements `FAQPage` + `MedicalBusiness` + `BreadcrumbList`, linked credentials, local fee, and entrance directions.
   - Directly observed laser page (`Laser Hair Removal in Jammu | Face, Body & Session Cost`) explicitly uses the patient-searched phrase `"Laser Hair Removal"` (`247` imp for Aastha).
-- **Beautology, Ennfinity, PS Body:**
-  - `beautologyjammu.com`: Minimal `<title>Beautology</title>`, **zero JSON-LD**, weak semantic structure; visibility is driven by Google Maps review count (`741` in Dec snapshot), not website SEO.
-  - `ennfinityskin`: Instagram-only (`200 Instagram`), zero clinic website.
-  - `psbody.in`: Timed out / unreachable on live crawl; Maps-dependent (`686` reviews in Dec snapshot).
-- **Aastha Advantage:** Aastha already has **527 reviews (4.8★)** at Karan Nagar, **57 reviews (5.0★)** at Paloura, AND a far richer 77-route Wagtail CMS than every Jammu competitor. Closing the title/H1/FAQPage/CTR gap immediately positions Aastha to compete head-to-head with Cosmoweave, Justdial, and Practo across both organic web results and Maps.
+- **Beautology, Ennfinity & PS Body (Observed vs Unavailable):**
+  - `beautologyjammu.com`: Live HTTP 200 inspection showed minimal `<title>Beautology</title>`, **zero JSON-LD**, and thin semantic structure; Maps prominence (`741` reviews in Dec snapshot) appears driven by GBP rather than website SEO.
+  - `ennfinityskin`: Live HTTP 200 confirmed Instagram-only presence; no standalone clinical website observed.
+  - `psbody.in`: Timed out / unavailable on live crawl (`status: 0`); Maps prominence (`686` reviews in Dec snapshot) recorded from historical capture only.
+- **Aastha Advantage:** Rather than claiming Cosmoweave is the *only* structured clinic in Jammu (since several local practices were blocked/unreachable or uninspected), the verified evidence shows Aastha holds a rare combination of **527 reviews (4.8★)** at Karan Nagar, **57 reviews (5.0★)** at Paloura, AND a 77-route Wagtail CMS with 52 dermatologist-authored guides. Closing the title/H1/FAQPage/CTR/topic-cluster gap positions Aastha strongly across both organic web results and Maps.
 
 ### C. J&K, North India & Pan-India Benchmarks (Infinity Derma, Cutis Srinagar, SkinQure, Dr. Nivedita Dadu, Oliva, Kaya, Apollo, Manipal, Narayana)
 - **Directly Observed:** Multi-location `MedicalOrganization` + per-branch `MedicalClinic` schema (`SkinQure`), `MedicalWebPage` + `Service` (`Apollo`), `MedicalSpecialty` + `FAQPage` (`Narayana Health`), high-intent service+city titles, explicit WhatsApp + call + booking CTAs on mobile.

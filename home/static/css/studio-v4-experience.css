@@ -98,6 +98,16 @@
 .v4 .v4-regional-card p { margin: 0; font-size: .92rem; line-height: 1.55; }
 .v4 .v4-clinical-references { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--v15-rule, #d8d3cc); font-size: .9rem; }
 .v4 .v4-clinical-references h2 { font-size: 1.15rem; margin-bottom: 10px; }
+.v4 .v4-jammu-planning-box { margin: 28px 0 20px; padding: 20px 22px; background: var(--v15-ivory, #faf7f1); border: 1px solid var(--v15-rule, #d8d3cc); border-left: 3px solid var(--v15-wine, #6b1d3a); border-radius: 6px; }
+.v4 .v4-jammu-planning-box h2 { margin: 0 0 10px; font-size: 1.15rem; color: var(--st-ink, #14362d); }
+.v4 .v4-jammu-planning-box p { margin: 0 0 10px; font-size: .94rem; line-height: 1.6; }
+.v4 .v4-jammu-planning-box p:last-child { margin-bottom: 0; }
+.v4 .v4-topic-cluster-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 18px 0 6px; padding: 14px 16px; background: var(--v15-ivory, #faf7f1); border: 1px solid var(--v15-rule, #d8d3cc); border-radius: 6px; font-size: .88rem; }
+.v4 .v4-cluster-kicker { font-weight: 700; color: var(--v15-wine, #6b1d3a); }
+.v4 .v4-topic-cluster-bar a { color: var(--st-ink, #14362d); text-decoration: underline; text-underline-offset: 3px; }
+.v4 .v4-topic-cluster-bar a:hover { color: var(--v15-wine, #6b1d3a); }
+.v4 .v4-cluster-hub { font-weight: 700; }
+.v4 .v4-branch-care-note { margin: 0 0 16px; max-width: 68ch; font-size: .95rem; line-height: 1.6; }
 .v4 .v15-opening-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 11px 22px; }
 .v4 .v15-opening-actions > .st-button { background: var(--v15-wine); border-color: var(--v15-wine); color: #fff; }
 .v4 .v15-opening-portrait {

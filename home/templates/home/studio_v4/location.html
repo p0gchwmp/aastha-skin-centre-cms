@@ -1,4 +1,4 @@
-{% load wagtailcore_tags wagtailimages_tags %}
+{% load wagtailcore_tags wagtailimages_tags seo_tags %}
 {% if complete_clinic %}
   <header class="v4-branch-opening v21-full-band v4-branch-{{ complete_clinic.slug }}" data-v4-scene="L01">
     <div class="st-wrap v21-branch-grid">
@@ -122,14 +122,24 @@
   </div>
 </section>
 {% if complete_clinic %}
-  {% if studio_support.links %}
-    <section class="v4-branch-care st-wrap" aria-labelledby="branch-care-title">
-      <h2 id="branch-care-title">Care at this clinic</h2>
-      <nav class="v4-physician-topics" aria-label="Care guides">
+  {% seo_branch_priority_treatments as branch_priority_links %}
+  <section class="v4-branch-care st-wrap" aria-labelledby="branch-care-title">
+    <h2 id="branch-care-title">Dermatology services at {{ complete_clinic.name }}</h2>
+    <p class="v4-branch-care-note">Consult <a href="/dr-cheena-langer/">Dr. Cheena Langer</a> (MD Dermatology, Venereology &amp; Leprology) for medical skin conditions, scalp disorders, paediatric dermatology and procedural assessments. {% if not studio_v4_enabled or settings.home.SiteSettings.studio_publish_consultation_policy %}In-person consultation is ₹{{ settings.home.SiteSettings.consultation_fee|floatformat:"0" }} with one {{ settings.home.SiteSettings.follow_up_days }}-day same-concern follow-up.{% endif %} Treatment suitability and procedure costs are confirmed after clinical assessment.</p>
+    <nav class="v4-physician-topics" aria-label="Care guides">
+      {% if studio_support.links %}
         {% include "home/studio_v4/care-links.html" with links=studio_support.links %}
-      </nav>
-    </section>
-  {% endif %}
+      {% else %}
+        {% for item in branch_priority_links %}
+          <a href="{{ item.url }}"><span><strong>{{ item.label }}</strong></span>{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>
+        {% endfor %}
+      {% endif %}
+    </nav>
+    <nav class="v4-topic-cluster-bar" aria-label="Popular treatment guides in Jammu">
+      <span class="v4-cluster-kicker">Popular treatment guides:</span>
+      {% for item in branch_priority_links %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
+    </nav>
+  </section>
   {% include "home/studio_v4/profile-faq.html" %}
   <nav class="v4-neighbour-branch st-wrap" aria-label="Other Jammu branch">
     {% if complete_clinic.slug == 'paloura' %}

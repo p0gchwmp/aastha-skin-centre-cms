@@ -9,10 +9,23 @@ from django import template
 
 from home.models import ClinicLocation, Doctor, SiteSettings
 from home.seo import build_structured_data
+from home.seo_clusters import BRANCH_PRIORITY_TREATMENTS, cluster_for_page
 from home.seo_metadata import resolve_meta_description, resolve_page_title
 from seo_support.schema import enrich_structured_data
 
 register = template.Library()
+
+
+@register.simple_tag
+def seo_topic_cluster(page=None):
+    """Return curated topic-cluster links for a treatment guide or Skin Journal article."""
+    return cluster_for_page(page)
+
+
+@register.simple_tag
+def seo_branch_priority_treatments():
+    """Return verified high-demand treatment links for Jammu clinic branch pages."""
+    return [{"url": u, "label": lbl} for u, lbl in BRANCH_PRIORITY_TREATMENTS]
 
 
 def _extract_visible_faqs(context, site_settings: SiteSettings) -> list[tuple[str, str]]:
