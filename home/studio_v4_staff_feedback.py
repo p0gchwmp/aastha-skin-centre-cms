@@ -251,8 +251,9 @@ def submit_staff_feedback(request):
             "reviewTrack": review_track,
             "savedInSessionDb": saved_in_session_db,
             "ephemeralStorageNotice": (
-                "This free staging environment uses disposable storage. Please copy or "
-                "download your feedback report below and share it with the clinic coordinator."
+                "Important: this free review site uses disposable storage that resets on restart. "
+                "To keep your feedback permanently, tap 'Copy feedback report' or 'Download .json' "
+                "below and send it to the clinic coordinator for import into the master Feedback Register."
             ),
             "copyableMarkdown": build_copyable_report(portable_record),
             "exportRecord": portable_record,

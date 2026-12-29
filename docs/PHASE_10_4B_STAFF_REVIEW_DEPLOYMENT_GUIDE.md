@@ -45,8 +45,17 @@ Because no isolated active staging Postgres database is confirmed on the Render 
   - `Medical information correction` → automatically tagged **Medical Content Approval** (requires Dr. Cheena Langer's sign-off).
   - `Content correction`, `Design & formatting`, `Missing service or information`, `Technical error` → tagged **Design, Content & Technical**.
 - **Zero-Loss Persistence on Disposable Free Hosting:**
-  - Every submission runs client + server zero-PII checks (blocks personal phone numbers, emails, Aadhaar, patient IDs) and generates a **Copyable Markdown Feedback Report** plus a **Downloadable `.json` Record** (`aastha-staff-feedback-v1`).
-  - Staff paste the copied report (plus optional local screenshot if relevant) into the clinic's internal review group/email; the owner imports all `.json` blocks into the permanent Wagtail **Staff Feedback Register** (`/admin/staff-feedback-register/`) with statuses **`New` → `Under Review` → `Approved` → `Fixed` → `Rejected`**.
+  - Every submission runs assistive client + server pattern-based PII screening (which is a **safety net only, not a guarantee of anonymity** — human reviewers must still never enter patient names, phone numbers, clinical photos, or private medical details) and generates a **Copyable Markdown Feedback Report** plus a **Downloadable `.json` Record** (`aastha-staff-feedback-v1`).
+  - **Persistent Feedback Requirement:** Because the free staging environment uses disposable storage that resets on container restart, **permanent feedback requires reviewers to copy or download the report and share it with the clinic coordinator**. The owner then uploads/pastes those `.json` files into the permanent Wagtail **Staff Feedback Register** (`/admin/staff-feedback-register/`) with statuses **`New` → `Under Review` → `Approved` → `Fixed` → `Rejected`**.
+
+## 3.1 Existing Staging State & Rollback Record (Captured Before Any Deploy)
+- **Target Service:** `aastha-editorial-cms-staging` (`srv-dakne8id0e5s73a2g010`)
+- **Existing Staging Branch SHA (`origin/concept/editorial-production-v37`):** `0633c6d86c656035aec5e7ea13e62ed9e2b17dba` (preserved untouched)
+- **Production Branch SHA (`origin/main`):** `a62c76343c26c7b10de4d26a20f65d83daf3a270` (strictly read-only & untouched)
+- **Observed Live Pre-Deploy State:** `https://aastha-editorial-cms-staging.onrender.com/healthz/` returned `HTTP 429` (`x-render-routing: hibernate-rate-limited`) from earlier failed/hibernated builds.
+- **Rollback Procedure:**
+  1. **Instant Rollback (< 2 min):** In Render Dashboard → `aastha-editorial-cms-staging` → switch Branch back to `concept/editorial-production-v37` (`0633c6d86c656035aec5e7ea13e62ed9e2b17dba`) or click **Rollback to this deploy** on the previous Deploy ID, restore previous Build/Start commands, and unset `AASTHA_STAFF_REVIEW_*` env vars.
+  2. **Zero Database Side Effects:** Because `AASTHA_DISPOSABLE_STAGING_DB=1` uses only an isolated container-local `/tmp/aastha-staff-review.sqlite3` database, rollback leaves zero PostgreSQL or production database state to clean up.
 
 ---
 

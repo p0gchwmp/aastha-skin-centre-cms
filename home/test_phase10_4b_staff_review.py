@@ -218,6 +218,54 @@ class Phase104BStaffReviewTests(TestCase):
         self.assertEqual(md_resp.status_code, 200)
         self.assertIn("FB-20261229-TEST", md_resp.content.decode("utf-8"))
 
+    @override_settings(
+        AASTHA_STAFF_REVIEW_MODE=True,
+        AASTHA_STAFF_REVIEW_FEEDBACK=True,
+        AASTHA_STAFF_REVIEW_RELEASE_ID="008a5cb45a8e",
+    )
+    def test_downloaded_json_feedback_roundtrip_upload_into_owner_register(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        # 1. Submit feedback through staging endpoint and capture the exact downloadable JSON record
+        resp = self.client.post(
+            "/__staff-review/feedback/",
+            data=json.dumps({
+                "category": "medical_correction",
+                "reviewerName": "Clinic Reviewer",
+                "summary": "Verify chemical peel downtime wording",
+                "details": "Confirm whether mild flaking duration should be noted for Dr. Langer review.",
+                "pageUrl": "https://aastha-editorial-cms-staging.onrender.com/treatments/chemical-peels/",
+                "deviceSummary": "Android Phone (412x915)",
+                "viewportWidth": 412,
+                "viewportHeight": 915,
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(resp.status_code, 201)
+        payload = resp.json()
+        self.assertIn("disposable storage", payload["ephemeralStorageNotice"].lower())
+        export_bytes = json.dumps(payload["exportRecord"], indent=2).encode("utf-8")
+        ref_code = payload["referenceCode"]
+
+        # 2. Simulate ephemeral staging reset (delete DB row) -> upload downloaded .json into owner's register
+        StaffReviewFeedback.objects.filter(reference_code=ref_code).delete()
+        self.assertFalse(StaffReviewFeedback.objects.filter(reference_code=ref_code).exists())
+
+        User = get_user_model()
+        owner = User.objects.create_superuser("owneradmin", "owner@example.invalid", "OwnerPass!2026")
+        admin_client = Client()
+        admin_client.force_login(owner)
+        upload = SimpleUploadedFile(f"{ref_code}.json", export_bytes, content_type="application/json")
+        imp_resp = admin_client.post(
+            "/admin/staff-feedback-register/",
+            {"action": "import_json", "feedback_file": upload},
+        )
+        self.assertEqual(imp_resp.status_code, 302)
+        imported = StaffReviewFeedback.objects.get(reference_code=ref_code)
+        self.assertEqual(imported.review_track, "medical_approval")
+        self.assertEqual(imported.status, "new")
+        self.assertEqual(imported.page_path, "/treatments/chemical-peels/")
+
     def test_disposable_staging_db_command_requires_explicit_env_guard(self):
         with self.assertRaises(CommandError):
             call_command("prepare_disposable_staging_db")
