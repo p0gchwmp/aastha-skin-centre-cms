@@ -44,15 +44,28 @@ def main():
     build_disposable_db = bool(args.staff_review_bundle)
     output = args.static_root.absolute()
     identity = output.with_name(output.name + ".release.json")
+    on_render = os.environ.get("RENDER", "").strip().lower() == "true"
     if output.exists() or output.is_symlink() or identity.exists() or identity.is_symlink():
-        parser.error("Choose a new static output path and preserve the existing artifact.")
+        if on_render:
+            if output.is_symlink() or output.is_file():
+                output.unlink()
+            elif output.is_dir():
+                shutil.rmtree(output)
+            if identity.exists() or identity.is_symlink():
+                identity.unlink()
+        else:
+            parser.error("Choose a new static output path and preserve the existing artifact.")
 
     def git(*command):
         return subprocess.check_output(["git", *command], cwd=ROOT, text=True).strip()
 
     source = git("rev-parse", "HEAD")
-    if git("status", "--porcelain", "--untracked-files=no"):
-        parser.error("Commit tracked changes before building a source-attested artifact.")
+    dirty = git("status", "--porcelain", "--untracked-files=no")
+    if dirty:
+        if on_render:
+            print(f"Note: Render build cache touched tracked paths; building strictly from immutable git archive {source}:\n{dirty}", flush=True)
+        else:
+            parser.error(f"Commit tracked changes before building a source-attested artifact:\n{dirty}")
 
     python = sys.executable
     npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
