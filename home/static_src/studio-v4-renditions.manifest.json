@@ -5,7 +5,7 @@
   },
   "entries": {
     "release:screen-guide:comb-study": {
-      "inputFingerprint": "506c83ccb7de8ef2478b5ee942c28e4029170d1c84c754cfb298ff22dc4fe8b9",
+      "inputFingerprint": "258ddb5c2f19304198b8abecade61f2b2af90490a100ef7168812a3cd847e722",
       "outputs": {
         "comb-study-screen-guide-240.webp": "cd16db2847480aa30da7a2d4c4e83bc6c3a51ac5a0813a57c8a6a021c7f80067",
         "comb-study-screen-guide-360.webp": "fb3295f1ecff4643318578e0abf4088a188331d9461dad2015158ba8a83660cb",
@@ -17,7 +17,7 @@
       "source": "studio/comb-study-1280.webp"
     },
     "release:screen-guide:cotton-detail": {
-      "inputFingerprint": "311c21d92ee21de92311958815a0ace091c3968dc7d19963fcb1560afa3e7c60",
+      "inputFingerprint": "d0737b37adbbde198780d2b3f7ead3fb7630f6a9d44a7874102267d0b8caa7af",
       "outputs": {
         "cotton-detail-screen-guide-240.webp": "5fdc610bc79f4749592cdc6e8c8907c600d6fbc80953c03bc75f9973bd1059f3",
         "cotton-detail-screen-guide-360.webp": "5d29c373f329d1b2187f38a552b5431ef8abbaea839152d7c9910a440f305def",
@@ -29,7 +29,7 @@
       "source": "flagship/cotton-detail-1280.webp"
     },
     "release:screen-guide:hair-light": {
-      "inputFingerprint": "a2b52222eca074256a9ef73e37eca77dd2f2076ed1ec8a664820676e3cb2bc2e",
+      "inputFingerprint": "b648bed2435c79e2a91284e0849a7aa4f004b22d8a37f8fca1b63506f41af65a",
       "outputs": {
         "hair-light-screen-guide-240.webp": "7a92894a7874e250d2b4dda7dfe9128a9bc301840b8179398df3d7bb0747d321",
         "hair-light-screen-guide-360.webp": "88f6f28d0f865cb718bd679349e1530be9a79d3a2e65dc8ab387a584b13d4f30",
@@ -41,7 +41,7 @@
       "source": "studio/hair-light-1280.webp"
     },
     "release:screen-guide:notebook-study": {
-      "inputFingerprint": "15b449c426692ec4ec22543c0db90ab43bf77f253de2b7a4a1100ede6e172eee",
+      "inputFingerprint": "b9403f5e20b1bfc3e2f6a15fcbb87d4ce0bdb16a91fed745ff85403f6f142958",
       "outputs": {
         "notebook-study-screen-guide-240.webp": "6d4fc0028f0bee7fa1bdbd791221105502d390c86c859e9b05a3f8f0e0c7b9ae",
         "notebook-study-screen-guide-360.webp": "a8c09a54f4b1259338fa0dd303c95e1e83528ade9b2718e2e61f953a4f4d20ff",
@@ -53,7 +53,7 @@
       "source": "studio/notebook-study-1280.webp"
     },
     "release:screen-guide:skin-daylight": {
-      "inputFingerprint": "505fb143915894a119481ff0405dc8fb7913c400b7ae56950072f844249f5a0a",
+      "inputFingerprint": "cb58d9365a2ab72d6bc5efe51786d79541844aec1a2f71fc72011c122c994d1a",
       "outputs": {
         "skin-daylight-screen-guide-240.webp": "e63bf956ac216d4c1ae65dfa380c62af1f65fd1195626042c9290a69a8cdd855",
         "skin-daylight-screen-guide-360.webp": "8f46af1f79972910cdc07f343aa5458b7314d34d4809fcdabf6b58c5070deb1e",
@@ -65,7 +65,7 @@
       "source": "flagship/skin-daylight-1280.webp"
     },
     "release:screen-guide:skin-hand": {
-      "inputFingerprint": "356ff5c83400e4bdb756a3d82b178efe516617220b589d88fdf6391356dd4392",
+      "inputFingerprint": "6a7686331f1cb0375d7f241a7d7f910ed0cc66e26ec255d5f3d89d11099970e6",
       "outputs": {
         "skin-hand-screen-guide-240.webp": "ea3c5b4fdae5ca28c192674ce30dca7dadb985996a5a77fca92f4b985ebdd88e",
         "skin-hand-screen-guide-360.webp": "ebaec7d701b32c4e86136052ff42b086d91a69c357a5f4d4b4e9eaa9ebd1747b",
@@ -77,7 +77,7 @@
       "source": "flagship/skin-hand-1280.webp"
     },
     "release:screen-guide:skin-texture": {
-      "inputFingerprint": "1e04d1e6862ea4a4a7ba3d76b64f948ebf00a17655b023e1305083843a4b5a3b",
+      "inputFingerprint": "46983d2b448446757c0a77350f7cee384072f4097c5ce9405caa8f332ee2c83b",
       "outputs": {
         "skin-texture-screen-guide-240.webp": "3a402b3b11affadda888b783d79d58bf79c1d6b96f44d50b896158f64420a5d3",
         "skin-texture-screen-guide-360.webp": "44fe4b7d9cc242150fff1865a678c4853d27f8ab11d6ee09c11223b3d0629ec7",
@@ -89,7 +89,7 @@
       "source": "flagship/skin-texture-1280.webp"
     },
     "release:screen-journal-cut:skin-daylight": {
-      "inputFingerprint": "a0856af32e12970f213e292abe33cffb578369163499ebf846d8dec84f8c8230",
+      "inputFingerprint": "39faaf67d9cf2c8ec6f70c47ed53e363c261b547b3e99f486dd420bc021956ea",
       "outputs": {
         "skin-daylight-screen-journal-cut-160.webp": "9107cc2d9b5587a19e25d5a4b72144534826fca28cd33ac55dfe2cf93d9d4bb9",
         "skin-daylight-screen-journal-cut-240.webp": "858d28e95a51432d689b4a6f4e98758986f8253330334b619b248ec3b46e74b0",
@@ -103,7 +103,7 @@
       "source": "flagship/skin-daylight-1280.webp"
     },
     "release:screen-journal-cut:skin-hand": {
-      "inputFingerprint": "451468e304ce7942f86fd18bd616714d10e4ff2537630caae06fb87555b2ba16",
+      "inputFingerprint": "e3fcf183a89b78cc2a283b6934248dcde451013a5675fa2097b898dfe2f46f53",
       "outputs": {
         "skin-hand-screen-journal-cut-160.webp": "173cac5f9bb0fc28f1aead9f5418f055af16c9849ee729594d87408152e9ae78",
         "skin-hand-screen-journal-cut-240.webp": "211075d7e16d12bab0c672c8794cf64f6392ff24887c6fd3c264952a9f92f5eb",
@@ -117,7 +117,7 @@
       "source": "flagship/skin-hand-1280.webp"
     },
     "release:screen-journal-cut:skin-texture": {
-      "inputFingerprint": "1a4cb64992ebc53112cae1f8e894e2866fcf69c4c368ec16375c25f3cfe82919",
+      "inputFingerprint": "5559ef60816236931b9d6cc9d08114bdc374cd00426b5704a6784fa0ee534e60",
       "outputs": {
         "skin-texture-screen-journal-cut-160.webp": "6c57cd49c86496cb9e4c8434a3408b2a503d9687fb099db5bf396dc75b845869",
         "skin-texture-screen-journal-cut-240.webp": "63a0d33e4f237e5f0dee8c73c1448432f9c0703c2360256bb89a93071fafbb49",
@@ -131,7 +131,7 @@
       "source": "flagship/skin-texture-1280.webp"
     },
     "release:screen-journal-mobile:notebook-study": {
-      "inputFingerprint": "9471387b699df01a7c521c2362c4f6e1239d8bb3701886b31bab3c2cb4333b16",
+      "inputFingerprint": "8a0e3c4431160a442e3f4317eb2efbf10b8877fcbed6a8c68f94af18c5b6593d",
       "outputs": {
         "notebook-study-screen-journal-mobile-360.webp": "e16e387133ac8f52c29927ad3f8090b315288d9952d8710cdbba3b6cbb150346",
         "notebook-study-screen-journal-mobile-480.webp": "51561e8db6eef51126a0ce65e87cb03225cb2b2960fbe7de089eab89861c3962",
@@ -144,7 +144,7 @@
       "source": "studio/notebook-study-1280.webp"
     },
     "release:screen-journal-mobile:skin-daylight": {
-      "inputFingerprint": "2b4c7a7163a5f2956782839584b2234cdb740b7a8ce8c684b4181340570f0597",
+      "inputFingerprint": "57cf1a6f0829d8c90f8520622190fc2e04056464997053fefecc028a88bc32b2",
       "outputs": {
         "skin-daylight-screen-journal-mobile-360.webp": "feb86fa70d3329a1b1396a607bf7b4d710f3b6ed4eabd91cf4d91fc8b043051d",
         "skin-daylight-screen-journal-mobile-480.webp": "e2a7acf351e2f2b2605773485eb76dda4aa24d1cfa49aff3f3daece128927d04",
@@ -157,7 +157,7 @@
       "source": "flagship/skin-daylight-1280.webp"
     },
     "release:screen-journal-mobile:skin-hand": {
-      "inputFingerprint": "8b707eaab2e815f8f733d1ec4566bc7372d27ea1e982ee7355f952b724d5fd30",
+      "inputFingerprint": "d9b93252c4bab52c0f40345baffe9e42244a0505540d55e2ab3ce8c872b02e32",
       "outputs": {
         "skin-hand-screen-journal-mobile-360.webp": "14c11716da14ab405202dadb8aefd9595d177aced2f40c05ed9d196920d82577",
         "skin-hand-screen-journal-mobile-480.webp": "5d2bfa270bd695a1d9c88fa147bed5659026722324384cea4294e15bd6c3267a",
@@ -170,7 +170,7 @@
       "source": "flagship/skin-hand-1280.webp"
     },
     "release:screen-journal-mobile:skin-texture": {
-      "inputFingerprint": "054de0bc6a96c29ec7c417cec9aeb4aac167c847c236b72ced5081c7e5b81d68",
+      "inputFingerprint": "1e1e2eb2d69dcecde6f0f43172feb451404f9242f45624e407f36184bfc9f086",
       "outputs": {
         "skin-texture-screen-journal-mobile-360.webp": "a88b896fd0d10dc1af84b0827d67f5bb0722f5aec7f87d410dbc8623547e9a53",
         "skin-texture-screen-journal-mobile-480.webp": "6ea7258cddfa0ae519e60e610bff78f4bf030ff53ae3cf384e453a71f8b972f4",
@@ -183,7 +183,7 @@
       "source": "flagship/skin-texture-1280.webp"
     },
     "release:screen-journal:notebook-study": {
-      "inputFingerprint": "20e12b095d94b8a532225f5ca9879e0d495b51bc1334ccb2ab3b6d5d4725d552",
+      "inputFingerprint": "cae38393aa119e741053079985d70bc4b4c7066963335f94b5498b5fb6acee4e",
       "outputs": {
         "notebook-study-screen-journal-160.webp": "dd0dbde8f78c517b4ab20d0e3e567dc618eb4e5e39bda302a617726eebeba77c",
         "notebook-study-screen-journal-240.webp": "2b215def6147e41fb1ce0216e4868ca4f1e4d41fa56c67449250278fb5c4c9ed",
@@ -199,7 +199,7 @@
       "source": "studio/notebook-study-1280.webp"
     },
     "release:screen-journal:skin-daylight": {
-      "inputFingerprint": "462b0a99fc5fab6aa818299a116621b23702cffaa684701da247e939131a3dbd",
+      "inputFingerprint": "464107e11f00f107a58089ada7dc3de1f0b89a7ec8c466de4af768fe964dc381",
       "outputs": {
         "skin-daylight-screen-journal-160.webp": "0a3e4034f54aa1c705dbad5e3638152c37a1a822043b94ca2895d9abf0d17945",
         "skin-daylight-screen-journal-240.webp": "5595e51bed4817e6573ceff2024322405873c838f9a025c4fef22e9996652049",
@@ -215,7 +215,7 @@
       "source": "flagship/skin-daylight-1280.webp"
     },
     "release:screen-journal:skin-hand": {
-      "inputFingerprint": "bd1525c020069944008077e62ec2fdc542f3d1d95e20094629274a09ac809a79",
+      "inputFingerprint": "a3fb0819a2829f4a0464c9be67a26a72cf85e2a7927932f90578cb2021dda75c",
       "outputs": {
         "skin-hand-screen-journal-160.webp": "1a88c8b2f4282d3b7247f734cffb02a13f923163039cfb830ee2d39b6fb6d3ee",
         "skin-hand-screen-journal-240.webp": "47f47e1fbb6f7211b33d1f1acaee924a3b6f482b217a0c0c43a8111b58debc4b",
@@ -231,7 +231,7 @@
       "source": "flagship/skin-hand-1280.webp"
     },
     "release:screen-journal:skin-texture": {
-      "inputFingerprint": "0935894d11b405c507917d8bbe7b90c5fef73782f9e1c06e91910b2a2cce6d9f",
+      "inputFingerprint": "322916029a5ec315fa23a94c341bdc1bbca111994c7b77649b850b3233556c6a",
       "outputs": {
         "skin-texture-screen-journal-160.webp": "354ce0cdfb985d333c016370a7110a5b79b08354167bfa7c0189c21dde7e6742",
         "skin-texture-screen-journal-240.webp": "66b4d97ea26a56e5d67c4c301e1321802ff26be3e0d3fcb502d369ecf3ce9dca",
@@ -247,7 +247,7 @@
       "source": "flagship/skin-texture-1280.webp"
     },
     "release:screen-reading:comb-study": {
-      "inputFingerprint": "0a2529c40f889c237f1c0eafa62cced86a57aaf4f2ee11cae3318155f31d18a2",
+      "inputFingerprint": "5884e4dcbcf73afa66579eab3925c09caa3fe5803d89b90a48354c724a828abb",
       "outputs": {
         "comb-study-screen-reading-240.webp": "477b99b4203437da50eaa1cc40b33d50d6a5ab74f39eff2758cbc2cdec8cda05",
         "comb-study-screen-reading-320.webp": "600b8e4c37b22110b7f085cd7d48fd08dff6d09e40a380c04fb1ca540a4f3174",
@@ -260,7 +260,7 @@
       "source": "studio/comb-study-1280.webp"
     },
     "release:screen-reading:cotton-detail": {
-      "inputFingerprint": "b1532e5e0445bcbb7e0c6f2169d065c5ffe589ac693c0fbc7d5366e2c4122d13",
+      "inputFingerprint": "76a7cedb96ded4737ce9bfa9bcf3982dc015ad0213189feaa1aaa222b94b603f",
       "outputs": {
         "cotton-detail-screen-reading-240.webp": "eee0b8d359737b10a858d75140f18dfcf9047ef06af0bfe83ef9dd56a177350f",
         "cotton-detail-screen-reading-320.webp": "a637afecb863a2908674e068326b3436a453ac51c6a7319ea81aa473a82211c4",
@@ -273,7 +273,7 @@
       "source": "flagship/cotton-detail-1280.webp"
     },
     "release:screen-reading:hair-light": {
-      "inputFingerprint": "2f60398a1d3c08916380b03d3715d15a2bbd9d5255cce9756541059fd7948c3d",
+      "inputFingerprint": "79ed3b42741d6ae8ba3e4f601f608e13d9c14358cb224543e5b44208d62aeb69",
       "outputs": {
         "hair-light-screen-reading-240.webp": "5f32fa196dd23ffaeff6003d51ccdbbf9c5dff3493f028fba0d66865ead3d07b",
         "hair-light-screen-reading-320.webp": "a1f617a24af6d584f958425a8d29f46ae0dc521da5d7d756418e97213745df93",
@@ -286,7 +286,7 @@
       "source": "studio/hair-light-1280.webp"
     },
     "release:screen-reading:notebook-study": {
-      "inputFingerprint": "fa5754c6b533f5c7f8f3e52c14220817be7199f1a88e2b3ec6a6dcd97604bc75",
+      "inputFingerprint": "3ca360bf534e1edb41b6b892b883423c6ce0c13afa52f184b24ab7f18cabeeeb",
       "outputs": {
         "notebook-study-screen-reading-240.webp": "f5bed67b9c628efa46b58623bf948011bcd451c1719de62d5efc0c1843e89013",
         "notebook-study-screen-reading-320.webp": "83a1588824e3dd790f37ea6c62bc24372cbd5d1452c15364a83f457a53417ba8",
@@ -299,7 +299,7 @@
       "source": "studio/notebook-study-1280.webp"
     },
     "release:screen-reading:skin-daylight": {
-      "inputFingerprint": "5783667f7d044ae17b25c68eb0e71f3571f506d81db7d6f9a2f8941ee3ef82ae",
+      "inputFingerprint": "4ec784fa154e55887126c65af0198aa9aa10ab88a7d10455dced074a11b65e29",
       "outputs": {
         "skin-daylight-screen-reading-240.webp": "577077c291f655f3333390ac3ff85b268f2be7b5781cc9ea254f33e653edd0c5",
         "skin-daylight-screen-reading-320.webp": "ca93d76278c779a2bdf0c60e7005f8d0f81f447dfe82456fa5eb92ef603d90e5",
@@ -312,7 +312,7 @@
       "source": "flagship/skin-daylight-1280.webp"
     },
     "release:screen-reading:skin-hand": {
-      "inputFingerprint": "d1e0245c8476222ea26697272713b5f8f13b5a1768387cc6790f1e358e51da94",
+      "inputFingerprint": "c34cc2c10371fe3b1b2d2321c0f612acee78fdd30cb38d158c5ab26cc819106a",
       "outputs": {
         "skin-hand-screen-reading-240.webp": "97278108fefe9698194168ebb2a93959a30992ed447014202ce37494d4a18f36",
         "skin-hand-screen-reading-320.webp": "04c554fc645bc55b3e81d5caa75409e7e596abf63248664ed70b348b1fcb13a1",
@@ -325,7 +325,7 @@
       "source": "flagship/skin-hand-1280.webp"
     },
     "release:screen-reading:skin-texture": {
-      "inputFingerprint": "be057d91305b90ee9bd75fd1e1ed01ead87a7c886adbc47811be6dacc4af9688",
+      "inputFingerprint": "4667ef8ff4ae2eaf4be0619c655fb5f5ea7357ed37e5bba371344926b45b8c15",
       "outputs": {
         "skin-texture-screen-reading-240.webp": "1460bb70149f36e817a58829fd53045168e80e75ee0faa207e7f6bd54cc92cf0",
         "skin-texture-screen-reading-320.webp": "c5eae6f70760749b67a2e32ca5d00f7bb9ec450ce31f32090cf5bffa93eb7278",
@@ -338,7 +338,7 @@
       "source": "flagship/skin-texture-1280.webp"
     },
     "release:screen:care-still": {
-      "inputFingerprint": "39ac51f581e055808d476c4427489a9c2b88f96217c3dd00bfadbf36b2c3e2e1",
+      "inputFingerprint": "9b07a924ec2ac4388ec01c7cd6daff5b383dc886561acca36b11421bae5eaf43",
       "outputs": {
         "care-still-screen-160.webp": "b4ee019bb0db03afcaa826d9b95485d547c70252e1db3c296cfbac1ed5464da9",
         "care-still-screen-240.webp": "e140c5df51e4c7fa398e2b5d33badcf206ac484bfddbdf1bfcd14dc37d99fe8a",
@@ -353,7 +353,7 @@
       "source": "flagship/care-still-1280.webp"
     },
     "release:screen:comb-study": {
-      "inputFingerprint": "7a1cff75c4c215c0cc0310cfedec21d573f8092095c78f254ecc92530e781d23",
+      "inputFingerprint": "2bd6cc93242d43321c0832b3188f437d0d2a8f0b3e00292b016e565f79b90692",
       "outputs": {
         "comb-study-screen-160.webp": "fc825186bda7b6b633e8578d096869e9a3327edf0edf2ff74bad0fa6e5077af4",
         "comb-study-screen-240.webp": "1875b52667ccc47e931742161ecbce0dd5f5ad36170252ade94f2e38aad98769",
@@ -368,7 +368,7 @@
       "source": "studio/comb-study-1280.webp"
     },
     "release:screen:cotton-detail": {
-      "inputFingerprint": "4d1c6d0593d8fc0bd99a4849a40f87c92ce36627c53a07dbdf7b49994c9d2158",
+      "inputFingerprint": "4b2102072174606d565a56261aeb2cb2adbddf733babf14321ae1c448f6ed80d",
       "outputs": {
         "cotton-detail-screen-160.webp": "4c7c779d04a50cdf777993268e1efbdc1c77d1015a32040ae68632c4ac147dd2",
         "cotton-detail-screen-240.webp": "683472bab80d130505e9d4a67ade1d07a0983981f0532caf7b3c4d78d69dbddf",
@@ -383,7 +383,7 @@
       "source": "flagship/cotton-detail-1280.webp"
     },
     "release:screen:daily-care": {
-      "inputFingerprint": "4d841690d1e5140b29dee6b974b8add9f6712be1b406ff5e97e8fc05345087fe",
+      "inputFingerprint": "357d217f7e42eb6021267d63401ed1398d7ae113c50146ffadbad76881197977",
       "outputs": {
         "daily-care-screen-160.webp": "6b3186390dd80f66bd5d348174e0b406f7e9c60f2d22bba5e35f7a49f16d7b1d",
         "daily-care-screen-240.webp": "8e598c9f25883aa77d290dfef8e9f49ed898db4d5c7c7795e51785da2d5f5175",
@@ -398,7 +398,7 @@
       "source": "flagship/daily-care-1280.webp"
     },
     "release:screen:hair-light": {
-      "inputFingerprint": "e1d0b664b60fd0043fb42bb6d6709e63e48fe41250501971b755231ca0a7ae2c",
+      "inputFingerprint": "a21fc321fbf5f00652b2631b9339903010dc28a3f877c3ec1f374c770f04a618",
       "outputs": {
         "hair-light-screen-160.webp": "fc272b9679a2518de671745fa350bcfa85e72fedad2d846c8268a2ea2c852c3c",
         "hair-light-screen-240.webp": "0cbaa9ca5c1e6b00375c453cdafa7dc85fbc135c2af9b092a54c2a74184c72c9",
@@ -413,7 +413,7 @@
       "source": "studio/hair-light-1280.webp"
     },
     "release:screen:hair-ritual": {
-      "inputFingerprint": "4862fdcf109d68ae0d0b1c7841b55516a51ce595c4e63f0796e3583c1058ba6e",
+      "inputFingerprint": "ed59bfb0eea337c661cc8bf40b832ba518488aa62c02336aa664b2f49522c4cc",
       "outputs": {
         "hair-ritual-screen-160.webp": "a1adeb8e0593e8b8bdb81db265630769c1b7ab607170737362c7e5b9e26f28f2",
         "hair-ritual-screen-240.webp": "1546b1372e661d5199e8e9c6e978b69f22517046d1cccac4b79cc0b1a6540a16",
@@ -428,7 +428,7 @@
       "source": "flagship/hair-ritual-1280.webp"
     },
     "release:screen:hair-texture": {
-      "inputFingerprint": "59ea060f1fcaca12a9da13a1774b334cfae7c079210f51f1abf63eb3c6d72476",
+      "inputFingerprint": "cd7036747a5f8f4ecead60336c995ba470e20d332fad313f165a637afe26d0fc",
       "outputs": {
         "hair-texture-screen-160.webp": "d50e76a472f79f7c4b9211c9b486e5ac4791fec1b5e181765f3ac94782274d04",
         "hair-texture-screen-240.webp": "e0a437891aec776c3d22bdffca7273603e8c440c1c2268eb6c77f237de366308",
@@ -443,7 +443,7 @@
       "source": "flagship/hair-texture-1280.webp"
     },
     "release:screen:notebook-study": {
-      "inputFingerprint": "190646396ebd5da71a80f76b0b9630220031a059cfd878858ad94553c96cfb3c",
+      "inputFingerprint": "7b9273488ae17dba8343d739b6b349a74fce70d95fc34125e215971ac6c907d4",
       "outputs": {
         "notebook-study-screen-160.webp": "b4b256f1c9ad1361e3fb016135679afcae1839df789441d2702f0a353b09fd5b",
         "notebook-study-screen-240.webp": "e1c9c11aa89c1460b6d9000464c3a41e6edc12c063ec9ca2f9c340b174608a0a",
@@ -458,7 +458,7 @@
       "source": "studio/notebook-study-1280.webp"
     },
     "release:screen:skin-daylight": {
-      "inputFingerprint": "76f6a7b34b4e1e2c597e47c390ee500806a9857441e868a538a175477f678b87",
+      "inputFingerprint": "92729f459811c6ff23205fb030040ef93e9367f8c5dc3b9f54da6345dad38e58",
       "outputs": {
         "skin-daylight-screen-160.webp": "278c94d5c238265c07f0a43ffb321bfb91cb2d61be5ecb986758681b5088dbed",
         "skin-daylight-screen-240.webp": "004ec5047f4894f8089d4e0c14cbcb9725fe83d56d62258e0da4e351acbb1e85",
@@ -473,7 +473,7 @@
       "source": "flagship/skin-daylight-1280.webp"
     },
     "release:screen:skin-fold": {
-      "inputFingerprint": "93651976633aba69b04f37dea3984ac918b7964abd3c4a8253e19cd630cf0d69",
+      "inputFingerprint": "3ea2c8da75e08921fceaa2be33dd4078e89593ebaed5b5099c9b64c4371b08ed",
       "outputs": {
         "skin-fold-screen-160.webp": "92d86e019f7a2411f36effdc5cc7ab54fc4f4b3dd6735fe8f31443210de9e9e5",
         "skin-fold-screen-240.webp": "dd37482ae4f7ee905a269a4ad45fe26e24350dd9a6ca813ace3e5c30a994762a",
@@ -488,7 +488,7 @@
       "source": "studio/skin-fold-1280.webp"
     },
     "release:screen:skin-hand": {
-      "inputFingerprint": "8f322512d596bd605116b8cc114702981471a87127c4963ee4543f0b018b1ac5",
+      "inputFingerprint": "bcba7105cfa7878a5f2205245d30745daad19c0a1a4a93232fa7087223eafb0a",
       "outputs": {
         "skin-hand-screen-160.webp": "853e85a57d8ee3f73408babd29ea6c31f35857498a0b3510b49b72a5a9f5b337",
         "skin-hand-screen-240.webp": "d070aff377c0683433cb14cfc7816fb3b985627ee9e5d955c8a97427ec8a7d80",
@@ -503,7 +503,7 @@
       "source": "flagship/skin-hand-1280.webp"
     },
     "release:screen:skin-texture": {
-      "inputFingerprint": "b4b9077685a08adad8232b4e3ea41720cde59c0f7616c31e76baefb3a4c351d8",
+      "inputFingerprint": "b3d831362dc32bdf58ce5592fc0bb26b8391e947b409be58a5864821333e606f",
       "outputs": {
         "skin-texture-screen-160.webp": "361bc19d5476acfae110d0d92b957496f53be0981a6f12de79757c44e1b38177",
         "skin-texture-screen-240.webp": "7e81e6f9622e7523a6baa7c42434f29e91430e4d39acd334a6e5ebef1408443e",
@@ -518,7 +518,7 @@
       "source": "flagship/skin-texture-1280.webp"
     },
     "release:screen:sun-care": {
-      "inputFingerprint": "793f5ceb8a8ab2c1f7091fd22f2edee0b06cd68d197520bd530b3fb075f09c85",
+      "inputFingerprint": "c2e437da919b44c1f9ffe32f67847c8b0998477aa019aa4307ab4511b46ec9d8",
       "outputs": {
         "sun-care-screen-160.webp": "f96875de1f3b4665f4b0451e67e8637f297c700695c3ba47be49fb278069af0a",
         "sun-care-screen-240.webp": "10eac60e3398fb66565f090045a0099a6d5520296b4c79d1c74b317e37e9b95f",
@@ -533,7 +533,7 @@
       "source": "flagship/sun-care-1280.webp"
     },
     "release:screen:sun-study": {
-      "inputFingerprint": "de2c752ffb313715706619e84830b8487e64ade851f93f256116804fcd4ca414",
+      "inputFingerprint": "986a08f03734bb29eb6a59aa61cf25a6b873ab31a79e26c44cb3db9b856e9429",
       "outputs": {
         "sun-study-screen-160.webp": "99ed0c7ec9001ada2a96faa94c3d6c39e17c940b120dbc16b331d653f70e7b8a",
         "sun-study-screen-240.webp": "28712207d4149dffee01f0f4832a1595df2f1fed284a2a2894558e5e6aaaf587",
@@ -548,7 +548,7 @@
       "source": "studio/sun-study-1280.webp"
     },
     "release:screen:water-study": {
-      "inputFingerprint": "a21093cc7b607af23a0f22b0a1fd0e93f7cdf666caef03dfdfe47803fb43b826",
+      "inputFingerprint": "f88ad8c7ed30f7e996371c9723d3ae8fd5355f7309a5ca3adeabdab70c363aef",
       "outputs": {
         "water-study-screen-160.webp": "c1c6f342c7ed2c4579059b5c5f83de5ac4c47f6b3fff850289dc118541012859",
         "water-study-screen-240.webp": "158202f6f7e2e80911c1c8da66a5b1dfbe565f5c2123774ffd88b466a56d113e",
