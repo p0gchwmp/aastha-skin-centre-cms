@@ -80,6 +80,29 @@ def _extract_visible_faqs(context, site_settings: SiteSettings) -> list[tuple[st
             if q and ans and len(pairs) < 8:
                 pairs.append((q, ans))
 
+    request = context.get("request")
+    if request is not None and request.path == "/locations/" and not context.get("complete_clinic"):
+        fee = int(site_settings.consultation_fee) if site_settings.consultation_fee else 500
+        days = int(site_settings.follow_up_days) if site_settings.follow_up_days else 10
+        pairs.extend([
+            (
+                "Where can I consult a dermatologist in Jammu at Aastha?",
+                "Aastha Skin & Dermato-Cosmetic Centre has two Jammu clinics led by Dr. Cheena Langer (MD Dermatology, Venereology & Leprology): Lane 2, Karan Nagar near Amphalla Chowk (doctor slot 11:00 AM–3:00 PM) and Paloura Chowk (doctor slot 6:00 PM–8:00 PM). Confirm same-day availability with reception.",
+            ),
+            (
+                "What is the consultation fee and follow-up policy?",
+                f"Consultation is ₹{fee}, with one follow-up for the same concern included within {days} days. Medicines, tests and procedures are separate.",
+            ),
+            (
+                "Which Aastha branch is closer to Rupnagar, Janipur or Amphalla?",
+                "For Rupnagar, Janipur, Muthi, Bantalab and Akhnoor Road, Paloura Chowk is generally more convenient. For Amphalla, Karan Nagar, Gandhi Nagar, Trikuta Nagar, Rehari and Bakshi Nagar, Karan Nagar / Amphalla is generally closer.",
+            ),
+            (
+                "How do I request an appointment at Aastha Skin Centre?",
+                f"Submit an appointment request via the booking page, message reception on WhatsApp, or call {site_settings.primary_mobile} / {site_settings.secondary_mobile}. All slots are confirmed directly by reception.",
+            ),
+        ])
+
     return pairs
 
 

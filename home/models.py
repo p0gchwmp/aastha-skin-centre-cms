@@ -654,6 +654,14 @@ class BaseFlexiblePage(Page):
         choices=REVIEW_CHOICES,
         default="medical",
     )
+    clinical_author = models.ForeignKey(
+        Doctor,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="Optional clinical author if distinct from the medical reviewer.",
+    )
     reviewed_by = models.ForeignKey(
         Doctor,
         null=True,
@@ -663,6 +671,10 @@ class BaseFlexiblePage(Page):
     )
     medical_review_date = models.DateField(null=True, blank=True)
     next_review_date = models.DateField(null=True, blank=True)
+    supporting_references = models.TextField(
+        blank=True,
+        help_text="Optional verified clinical guidelines or medical references (one per line).",
+    )
     canonical_url_override = models.URLField(blank=True)
     social_image = models.ForeignKey(
         get_image_model_string(),
@@ -742,15 +754,21 @@ class BaseFlexiblePage(Page):
         MultiFieldPanel(
             [
                 FieldPanel("review_status"),
-                FieldPanel("reviewed_by"),
+                FieldRowPanel(
+                    [
+                        FieldPanel("clinical_author"),
+                        FieldPanel("reviewed_by"),
+                    ]
+                ),
                 FieldRowPanel(
                     [
                         FieldPanel("medical_review_date"),
                         FieldPanel("next_review_date"),
                     ]
                 ),
+                FieldPanel("supporting_references"),
             ],
-            heading="Medical review",
+            heading="Medical review & clinical E-E-A-T",
             classname="collapsible collapsed",
         ),
     ]
@@ -1712,3 +1730,36 @@ class RegionalLanguageTerm(
 
     def __str__(self):
         return f"[{self.get_language_display()}] {self.term} ({self.canonical_intent})"
+
+
+class SearchConsoleSnapshot(models.Model):
+    """Strictly zero-PII manual Search Console CSV/aggregate snapshot for Website Insights.
+
+    Stores only search-engine aggregate metrics (never patient names, phones,
+    booking details, or chat transcripts). Never populated with fabricated numbers.
+    """
+
+    source_label = models.CharField(
+        max_length=160,
+        help_text="Descriptive label, e.g. 'GSC Web Export (2026-09-20 to 2026-12-19)'.",
+    )
+    window_start = models.DateField(null=True, blank=True)
+    window_end = models.DateField(null=True, blank=True)
+    total_impressions = models.PositiveIntegerField(default=0)
+    total_clicks = models.PositiveIntegerField(default=0)
+    avg_ctr_pct = models.FloatField(default=0.0)
+    avg_position = models.FloatField(default=0.0)
+    mobile_impressions = models.PositiveIntegerField(default=0)
+    desktop_impressions = models.PositiveIntegerField(default=0)
+    top_queries_json = models.JSONField(default=list, blank=True)
+    top_pages_json = models.JSONField(default=list, blank=True)
+    imported_by = models.CharField(max_length=120, blank=True)
+    imported_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-imported_at"]
+        verbose_name = "Search Console snapshot"
+        verbose_name_plural = "Search Console snapshots"
+
+    def __str__(self):
+        return f"{self.source_label} ({self.total_clicks} clicks / {self.total_impressions} imp)"

@@ -7,6 +7,7 @@
         <h1>{{ complete_clinic.name }} Skin Clinic, Jammu</h1>
         <address>{{ complete_clinic.address }}</address>
         <p class="v4-branch-physician">Led by <a href="/dr-cheena-langer/">Dr. Cheena Langer</a>, MD Dermatology, Venereology &amp; Leprology.</p>
+        <p class="v4-branch-catchment">{% if complete_clinic.slug == 'paloura' %}Convenient for patients visiting from Paloura, Rupnagar, Janipur, Muthi, Bantalab and Akhnoor Road.{% else %}Convenient for patients visiting from Karan Nagar, Amphalla Chowk, Gandhi Nagar, Trikuta Nagar, Rehari, Bakshi Nagar and NH-44 routes.{% endif %}</p>
         <div class="st-actions">
           {% if complete_clinic.google_maps_url %}<a class="st-button" href="{{ complete_clinic.google_maps_url }}" target="_blank" rel="noopener">Open directions{% include "home/studio_v4/icon.html" with icon='wayfinding' %}</a>{% endif %}
           {% include "home/studio_v4/copy-address.html" with clinic=complete_clinic %}
@@ -41,6 +42,53 @@
   {% endif %}
 {% else %}
   {% include "home/studio_v4/branches.html" with index=True %}
+  <section class="v4-regional-travel st-wrap" id="travelling-from-jk" aria-labelledby="regional-travel-title">
+    <header class="v4-regional-header">
+      <p class="v4-editorial-label">Patients visiting from across Jammu &amp; Kashmir</p>
+      <h2 id="regional-travel-title">Travelling to Jammu for a dermatology consultation</h2>
+      <p>Aastha Skin &amp; Dermato-Cosmetic Centre operates exclusively at two Jammu branches—<strong>Karan Nagar / Amphalla</strong> and <strong>Paloura Chowk</strong>. Patients regularly travel to Jammu for specialist skin, hair, paediatric dermatology and laser consultations. Confirm same-day doctor timings with reception before starting your journey.</p>
+    </header>
+    <div class="v4-regional-grid">
+      <article class="v4-regional-card">
+        <h3>From Udhampur, Katra &amp; Reasi</h3>
+        <p>Approaching Jammu via NH-44 / Nagrota generally connects straightforwardly to <a href="/locations/karan-nagar/">Karan Nagar / Amphalla</a> for morning consultations (published slot 11:00 AM–3:00 PM; confirm same-day).</p>
+      </article>
+      <article class="v4-regional-card">
+        <h3>From Kathua, Samba &amp; Vijaypur</h3>
+        <p>Arrivals along the Jammu–Pathankot highway (NH-44) typically reach <a href="/locations/karan-nagar/">Karan Nagar / Amphalla</a> directly, or can plan an evening visit at <a href="/locations/paloura/">Paloura Chowk</a> (6:00 PM–8:00 PM).</p>
+      </article>
+      <article class="v4-regional-card">
+        <h3>From Akhnoor, Bishnah &amp; R.S. Pura</h3>
+        <p>Patients arriving along Akhnoor Road often find <a href="/locations/paloura/">Paloura Chowk</a> (adjacent to Bantalab, Muthi and Rupnagar) the most convenient Jammu entry point.</p>
+      </article>
+      <article class="v4-regional-card">
+        <h3>From Rajouri, Poonch, Doda, Ramban &amp; Kishtwar</h3>
+        <p>For longer inter-district travel, call reception on <a href="tel:+91{{ settings.home.SiteSettings.primary_phone_digits }}">{{ settings.home.SiteSettings.primary_mobile }}</a> a day ahead to confirm doctor hours and whether any planned procedure requires preparation.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="v4-visit-faq st-wrap" id="clinic-quick-answers" aria-labelledby="clinic-qa-title">
+    <h2 id="clinic-qa-title">Common questions about visiting Aastha in Jammu</h2>
+    <div class="v4-visit-faq-items">
+      <details>
+        <summary>Where can I consult a dermatologist in Jammu at Aastha?{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
+        <div class="v4-visit-faq-answer"><p>Aastha Skin &amp; Dermato-Cosmetic Centre has two Jammu clinics led by <a href="/dr-cheena-langer/">Dr. Cheena Langer</a> (MD Dermatology, Venereology &amp; Leprology): <a href="/locations/karan-nagar/">Lane 2, Karan Nagar near Amphalla Chowk</a> (doctor slot 11:00 AM–3:00 PM) and <a href="/locations/paloura/">Paloura Chowk</a> (doctor slot 6:00 PM–8:00 PM). Confirm same-day availability with reception.</p></div>
+      </details>
+      <details>
+        <summary>What is the consultation fee and follow-up policy?{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
+        <div class="v4-visit-faq-answer">{% include "home/studio_v4/consultation-policy-copy.html" %}</div>
+      </details>
+      <details>
+        <summary>Which Aastha branch is closer to Rupnagar, Janipur or Amphalla?{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
+        <div class="v4-visit-faq-answer"><p>For Rupnagar, Janipur, Muthi, Bantalab and Akhnoor Road, <a href="/locations/paloura/">Paloura Chowk</a> is generally more convenient. For Amphalla, Karan Nagar, Gandhi Nagar, Trikuta Nagar, Rehari and Bakshi Nagar, <a href="/locations/karan-nagar/">Karan Nagar / Amphalla</a> is generally closer.</p></div>
+      </details>
+      <details>
+        <summary>How do I request an appointment at Aastha Skin Centre?{% include "home/studio_v4/scenes/disclosure-cue.html" %}</summary>
+        <div class="v4-visit-faq-answer"><p>Submit an appointment request via our <a href="/book-appointment/">booking page</a>, message reception on WhatsApp, or call {{ settings.home.SiteSettings.primary_mobile }} / {{ settings.home.SiteSettings.secondary_mobile }}. All slots are confirmed directly by reception.</p></div>
+      </details>
+    </div>
+  </section>
 {% endif %}
 {% include "home/studio_v4/dew-companion.html" with companion_id="clinic" companion_prompt="I can help you find the nearest Aastha clinic." companion_sub="Compare Karan Nagar / Amphalla and Paloura timings, Google Maps, and consultation slots." companion_intent="clinics" companion_cta="Compare clinics" %}
 

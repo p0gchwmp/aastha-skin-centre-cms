@@ -63,14 +63,24 @@
     </div>
   {% endif %}
   <article class="st-prose{% if reading_room %} v11-article{% endif %}">
-    {% if page.reviewed_by and page.reviewed_by.live %}<p class="st-reviewer">Medical reviewer: <a href="/dr-cheena-langer/">{{ page.reviewed_by.name }}</a>{% if page.medical_review_date %}<span>Reviewed {{ page.medical_review_date|date:'j F Y' }}</span>{% endif %}</p>{% endif %}
+    {% if page.reviewed_by and page.reviewed_by.live %}<p class="st-reviewer">{% if page.clinical_author and page.clinical_author.live and page.clinical_author.pk != page.reviewed_by.pk %}Clinical author: <a href="/dr-cheena-langer/">{{ page.clinical_author.name }}</a> · {% endif %}Medical reviewer: <a href="/dr-cheena-langer/">{{ page.reviewed_by.name }}</a> (MD Dermatology, Venereology &amp; Leprology){% if page.medical_review_date %}<span>Reviewed {{ page.medical_review_date|date:'j F Y' }}</span>{% endif %}</p>{% endif %}
     {% if complete_article.html %}{{ complete_article.html }}{% elif page.body %}{% include_block page.body %}{% endif %}
     {% if complete_family == 'treatment' %}
       {% studio_v4_clinical_result_gallery as private_results %}
       {% if private_results %}<div data-v4-scene="T03">{{ private_results }}</div>{% endif %}
     {% endif %}
+    {% if page.supporting_references %}
+      <section class="v4-clinical-references" aria-labelledby="clinical-refs-title">
+        <h2 id="clinical-refs-title">Clinical references</h2>
+        <ul>
+          {% for ref_line in page.supporting_references.splitlines %}
+            {% if ref_line.strip %}<li>{{ ref_line.strip }}</li>{% endif %}
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
     {% if page.show_medical_disclaimer %}
-      <p class="v4-reading-disclaimer">Use this guide to prepare for a consultation. <a href="/medical-disclaimer/">Read the medical disclaimer</a>.</p>
+      <p class="v4-reading-disclaimer">Written for patient education—not a substitute for in-person diagnosis. <a href="/medical-disclaimer/">Read our medical editorial policy &amp; disclaimer</a>.</p>
     {% endif %}
     {% if complete_article.toc %}<a class="st-text-link st-back-contents" href="#reading-contents">Back to contents{% include "home/studio_v4/icon.html" with icon='arrow' %}</a>{% endif %}
   </article>

@@ -89,6 +89,15 @@
 .v4 .v15-opening-facts { margin: 0 0 22px; max-width: 56ch; font-size: .92rem; line-height: 1.55; color: var(--st-muted, #3b4642); }
 .v4 .v15-opening-facts a { color: inherit; text-decoration: underline; text-underline-offset: 3px; font-weight: 650; }
 .v4 .v15-opening-facts a:hover { color: var(--v15-wine); }
+.v4 .v4-branch-physician, .v4 .v4-branch-catchment { margin: 10px 0 0; font-size: .94rem; line-height: 1.55; max-width: 56ch; }
+.v4 .v4-regional-travel { padding-block: clamp(28px, 4vw, 52px); border-top: 1px solid var(--v15-rule, #d8d3cc); }
+.v4 .v4-regional-header { max-width: 68ch; margin-bottom: 22px; }
+.v4 .v4-regional-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.v4 .v4-regional-card { background: var(--v15-ivory, #faf7f1); border: 1px solid var(--v15-rule, #d8d3cc); padding: 18px 20px; border-radius: 6px; }
+.v4 .v4-regional-card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.v4 .v4-regional-card p { margin: 0; font-size: .92rem; line-height: 1.55; }
+.v4 .v4-clinical-references { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--v15-rule, #d8d3cc); font-size: .9rem; }
+.v4 .v4-clinical-references h2 { font-size: 1.15rem; margin-bottom: 10px; }
 .v4 .v15-opening-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 11px 22px; }
 .v4 .v15-opening-actions > .st-button { background: var(--v15-wine); border-color: var(--v15-wine); color: #fff; }
 .v4 .v15-opening-portrait {
