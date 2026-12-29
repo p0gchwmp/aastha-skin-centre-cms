@@ -41,8 +41,22 @@ def site_collections(request):
         settings.PUBLIC_SITE_HOST
         and settings.PUBLIC_SITE_HOST.endswith(".onrender.com")
     )
+    staff_review_mode = bool(getattr(settings, "AASTHA_STAFF_REVIEW_MODE", False))
+    staff_review_feedback = bool(
+        getattr(settings, "AASTHA_STAFF_REVIEW_FEEDBACK", False) or staff_review_mode
+    )
+    staff_review_intercept_comms = bool(
+        getattr(settings, "AASTHA_STAFF_REVIEW_INTERCEPT_COMMS", False) or staff_review_mode
+    )
+    staff_review_release_id = (
+        getattr(settings, "AASTHA_STAFF_REVIEW_RELEASE_ID", "")
+        or os.environ.get("AASTHA_RELEASE_ID", "").strip()
+        or os.environ.get("RENDER_GIT_COMMIT", "").strip()[:12]
+        or "local-review"
+    )
     site_is_public = bool(
-        settings.PUBLIC_SITE_HOST
+        not staff_review_mode
+        and settings.PUBLIC_SITE_HOST
         and host == settings.PUBLIC_SITE_HOST
         and not is_render_host
     )
@@ -104,4 +118,8 @@ def site_collections(request):
         # page data or publishing revisions in Wagtail.
         "editorial_v37_enabled": studio_v4_release_enabled() or _env_flag("AASTHA_EDITORIAL_V37", False),
         "reception_capture_enabled": bool(getattr(settings, "AASTHA_ENABLE_RECEPTION_CAPTURE", False)),
+        "staff_review_mode": staff_review_mode,
+        "staff_review_feedback_enabled": staff_review_feedback,
+        "staff_review_intercept_comms": staff_review_intercept_comms,
+        "staff_review_release_id": staff_review_release_id,
     }

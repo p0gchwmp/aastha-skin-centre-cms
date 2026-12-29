@@ -155,6 +155,10 @@
   data-whatsapp-mobile="{{ settings.home.SiteSettings.whatsapp_mobile }}"
   data-whatsapp-url="{{ settings.home.SiteSettings.whatsapp_url }}"
   data-reception-capture-enabled="{% if reception_capture_enabled %}true{% else %}false{% endif %}"
+  {% if staff_review_mode %}data-staff-review-mode="true"{% endif %}
+  {% if staff_review_feedback_enabled %}data-staff-review-feedback="true"{% endif %}
+  {% if staff_review_intercept_comms %}data-staff-review-intercept-comms="true"{% endif %}
+  {% if staff_review_mode or staff_review_feedback_enabled %}data-release-id="{{ staff_review_release_id }}"{% endif %}
   data-email="{{ settings.home.SiteSettings.email }}"
   data-appointment-confirmation-text="{{ settings.home.SiteSettings.appointment_confirmation_text }}"
   data-emergency-note="{{ settings.home.SiteSettings.emergency_note }}"
@@ -163,7 +167,8 @@
   data-facebook-url="{{ settings.home.SiteSettings.facebook_url }}"
   data-analytics-enabled="{% if site_is_public and settings.home.SiteSettings.analytics_id and not request.in_preview_panel %}true{% else %}false{% endif %}"
 >
-  {% wagtailuserbar %}
+  {% if not staff_review_mode %}{% wagtailuserbar %}{% endif %}
+  {% if staff_review_mode or staff_review_feedback_enabled %}{% include "home/studio_v4/staff-review-ui.html" %}{% endif %}
   {% if not editorial_v37_enabled %}{% include "home/partials/pastel_clay_sprite.html" %}{% endif %}
   {% with site_settings=settings.home.SiteSettings %}
     {% if site_settings.show_global_banner and site_settings.global_banner_text %}

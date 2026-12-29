@@ -34,11 +34,14 @@ def main():
                         help="Include the 300 packaged contextual WebP renditions for staging/approved release.")
     parser.add_argument("--staging-bundle", action="store_true",
                         help="Shorthand for hosted staging: includes Derma Dew + contextual photography.")
+    parser.add_argument("--staff-review-bundle", action="store_true",
+                        help="Shorthand for ₹0 private staff review: staging bundle + pre-built sanitised disposable SQLite DB in var/staff-review/.")
     parser.add_argument("--skip-pip-install", action="store_true",
                         help="Skip pip install when running inside a pre-provisioned local virtualenv.")
     args = parser.parse_args()
-    include_derma_dew = bool(args.include_derma_dew or args.staging_bundle)
-    include_contextual = bool(args.include_contextual_photos or args.staging_bundle)
+    include_derma_dew = bool(args.include_derma_dew or args.staging_bundle or args.staff_review_bundle)
+    include_contextual = bool(args.include_contextual_photos or args.staging_bundle or args.staff_review_bundle)
+    build_disposable_db = bool(args.staff_review_bundle)
     output = args.static_root.absolute()
     identity = output.with_name(output.name + ".release.json")
     if output.exists() or output.is_symlink() or identity.exists() or identity.is_symlink():
@@ -96,6 +99,7 @@ def main():
         for script in sorted((checkout / "home/static/js").glob("editorial-v37*.js")):
             run("node", "--check", script.relative_to(checkout).as_posix())
         run("node", "--check", "home/static/js/appointment-form-controller.js")
+        run("node", "--check", "home/static/js/staff-review-tools.js")
         excluded = sorted(
             HELD_NAMES
             | (set() if include_derma_dew else {DERMA_DIR})
@@ -103,6 +107,33 @@ def main():
         )
         run(python, "manage.py", "collectstatic", "--no-input", "--verbosity", "0",
             *(f"--ignore={name}" for name in excluded))
+
+        disposable_attestation = None
+        if build_disposable_db:
+            prebuilt_root = ROOT / "var/staff-review"
+            if prebuilt_root.exists():
+                shutil.rmtree(prebuilt_root)
+            prebuilt_root.mkdir(parents=True, exist_ok=True)
+            db_out = prebuilt_root / "disposable-staging.sqlite3"
+            media_out = prebuilt_root / "media"
+            att_out = prebuilt_root / "disposable-staging-db.attestation.json"
+            db_env = dict(env)
+            db_env.update(
+                DJANGO_SETTINGS_MODULE="aastha_cms.settings.production",
+                SECRET_KEY="build-time-disposable-db-only-not-used-at-runtime",
+                AASTHA_DISPOSABLE_STAGING_DB="1",
+                AASTHA_DISPOSABLE_DB_PATH=str(db_out),
+                MEDIA_ROOT=str(media_out),
+            )
+            commands.append(["python", "manage.py", "prepare_disposable_staging_db"])
+            print("> python manage.py prepare_disposable_staging_db", flush=True)
+            subprocess.run(
+                [python, "manage.py", "prepare_disposable_staging_db", "--attestation-output", str(att_out)],
+                cwd=checkout,
+                env=db_env,
+                check=True,
+            )
+            disposable_attestation = json.loads(att_out.read_text(encoding="utf-8"))
 
         files = {}
         for path in sorted(collected.rglob("*")):
@@ -119,6 +150,8 @@ def main():
             "files": files,
             "dermaDewIncluded": include_derma_dew,
             "contextualPhotosIncluded": include_contextual,
+            "disposableStagingDbBuilt": build_disposable_db,
+            "disposableStagingDbAttestation": disposable_attestation,
             "excludedStaticDirectories": excluded,
             "commands": commands,
             "python": sys.version.split()[0],

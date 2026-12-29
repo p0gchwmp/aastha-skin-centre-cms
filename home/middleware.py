@@ -13,39 +13,75 @@ from .models import SiteSettings
 
 
 class StagingAccessRestrictionMiddleware:
-    """Optional HTTP Basic Auth gate for hosted staging environments.
+    """HTTP Basic Auth + Staff-Review Admin Lock gate for hosted staging environments.
 
-    Strictly opt-in: inactive unless BOTH STAGING_BASIC_AUTH_USER and
-    STAGING_BASIC_AUTH_PASSWORD are configured in server environment variables.
-    Always leaves /healthz/ open for Render health checks.
+    - Runs BEFORE WhiteNoiseMiddleware so authentication gates every protected page,
+      API endpoint, media file, and static/private review asset.
+    - Strictly opt-in in normal production (inactive unless STAGING_BASIC_AUTH_USER
+      and STAGING_BASIC_AUTH_PASSWORD are configured, OR AASTHA_STAFF_REVIEW_MODE is True).
+    - Fail-closed safeguard: when AASTHA_STAFF_REVIEW_MODE is True and credentials are
+      missing, returns 503 rather than accidentally exposing an unauthenticated preview.
+    - Blocks /admin/* and /django-admin/* for ordinary reviewers when
+      AASTHA_STAFF_REVIEW_LOCK_ADMIN is True (403 Forbidden).
+    - Always leaves /healthz/ open for Render health probes (with noindex + no-store).
     """
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
+        path = request.path_info
+        if path.rstrip("/") == "/healthz":
+            return self.get_response(request)
+
+        staff_review_mode = bool(getattr(django_settings, "AASTHA_STAFF_REVIEW_MODE", False))
         expected_user = getattr(django_settings, "STAGING_BASIC_AUTH_USER", "") or ""
         expected_pass = getattr(django_settings, "STAGING_BASIC_AUTH_PASSWORD", "") or ""
-        if not (expected_user and expected_pass):
-            return self.get_response(request)
-        if request.path_info.rstrip("/") == "/healthz":
-            return self.get_response(request)
 
-        auth_header = request.META.get("HTTP_AUTHORIZATION", "")
-        if auth_header.startswith("Basic "):
-            try:
-                decoded = base64.b64decode(auth_header[6:].strip()).decode("utf-8")
-                user, _, password = decoded.partition(":")
-                if hmac.compare_digest(user, expected_user) and hmac.compare_digest(password, expected_pass):
-                    return self.get_response(request)
-            except Exception:
-                pass
+        if staff_review_mode and not (expected_user and expected_pass):
+            response = HttpResponse(
+                "Private staff review authentication credentials are not configured.",
+                status=503,
+            )
+            response["X-Robots-Tag"] = "noindex, nofollow"
+            response["Cache-Control"] = "no-store"
+            return response
 
-        response = HttpResponse("Staging authentication required.", status=401)
-        response["WWW-Authenticate"] = 'Basic realm="Aastha Staging Preview"'
-        response["X-Robots-Tag"] = "noindex, nofollow"
-        response["Cache-Control"] = "no-store"
-        return response
+        if expected_user and expected_pass:
+            authorized = False
+            auth_header = request.META.get("HTTP_AUTHORIZATION", "")
+            if auth_header.startswith("Basic "):
+                try:
+                    decoded = base64.b64decode(auth_header[6:].strip()).decode("utf-8")
+                    user, _, password = decoded.partition(":")
+                    if hmac.compare_digest(user, expected_user) and hmac.compare_digest(password, expected_pass):
+                        authorized = True
+                except Exception:
+                    authorized = False
+            if not authorized:
+                response = HttpResponse("Staging authentication required.", status=401)
+                response["WWW-Authenticate"] = 'Basic realm="Aastha Private Staff Review"'
+                response["X-Robots-Tag"] = "noindex, nofollow"
+                response["Cache-Control"] = "no-store"
+                return response
+
+        lock_admin = bool(getattr(django_settings, "AASTHA_STAFF_REVIEW_LOCK_ADMIN", False))
+        if lock_admin and (
+            path == "/admin"
+            or path.startswith("/admin/")
+            or path == "/django-admin"
+            or path.startswith("/django-admin/")
+        ):
+            response = HttpResponse(
+                "CMS admin access is disabled on the private clinic staff review environment.",
+                status=403,
+                content_type="text/plain; charset=utf-8",
+            )
+            response["X-Robots-Tag"] = "noindex, nofollow"
+            response["Cache-Control"] = "no-store"
+            return response
+
+        return self.get_response(request)
 
 
 class StagingRobotsMiddleware:

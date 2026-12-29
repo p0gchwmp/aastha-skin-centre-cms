@@ -1,0 +1,129 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/staff-review-tools.css' %}">
+<aside class="sr-bar" data-staff-review-bar role="region" aria-label="Private clinic staff review notice">
+  <div class="sr-bar-inner">
+    <span class="sr-bar-badge">Private Staff Review</span>
+    <span class="sr-bar-copy">Not public · Search indexing disabled{% if staff_review_intercept_comms %} · Calls &amp; WhatsApp simulated{% endif %}</span>
+    {% if staff_review_feedback_enabled %}
+    <button type="button" class="sr-bar-cta" data-staff-feedback-open aria-haspopup="dialog" aria-controls="sr-feedback-dialog">
+      Suggest an improvement
+    </button>
+    {% endif %}
+  </div>
+</aside>
+
+{% if staff_review_feedback_enabled %}
+<div class="sr-backdrop" data-staff-feedback-backdrop hidden></div>
+<section id="sr-feedback-dialog" class="sr-dialog" data-staff-feedback-dialog role="dialog" aria-modal="true" aria-labelledby="sr-feedback-heading" hidden>
+  <header class="sr-dialog-head">
+    <div>
+      <p class="sr-kicker">Private Clinic Review</p>
+      <h2 id="sr-feedback-heading">Suggest an improvement</h2>
+    </div>
+    <button type="button" class="sr-close" data-staff-feedback-close aria-label="Close feedback form">&times;</button>
+  </header>
+
+  <div class="sr-dialog-body">
+    <p class="sr-privacy-notice" role="note">
+      <strong>Privacy rule:</strong> Do not include patient names, phone numbers, clinical photographs, or private health information.
+    </p>
+
+    <dl class="sr-context-meta" aria-label="Automatically captured page context">
+      <div><dt>Page</dt><dd data-sr-meta-url>—</dd></div>
+      <div><dt>Device</dt><dd data-sr-meta-device>—</dd></div>
+      <div><dt>Release</dt><dd data-sr-meta-release>{{ staff_review_release_id }}</dd></div>
+    </dl>
+
+    <form class="sr-form" data-staff-feedback-form novalidate>
+      <label class="sr-field">
+        <span>Category</span>
+        <select name="category" data-sr-category required>
+          <option value="content_correction">Content correction (wording, timings, facts)</option>
+          <option value="medical_correction">Medical information correction (clinician approval track)</option>
+          <option value="design_formatting">Design &amp; formatting feedback</option>
+          <option value="missing_info">Missing service or information</option>
+          <option value="technical_error">Technical error / broken interaction</option>
+        </select>
+      </label>
+
+      <p class="sr-track-pill" data-sr-track-note>Routes to: <strong>Design, Content &amp; Technical</strong></p>
+
+      <label class="sr-field">
+        <span>Your name <small>(optional)</small></span>
+        <input type="text" name="reviewerName" maxlength="120" autocomplete="name" placeholder="e.g. Reception team or Dr. Langer">
+      </label>
+
+      <label class="sr-field">
+        <span>Short summary</span>
+        <input type="text" name="summary" maxlength="220" required placeholder="e.g. Paloura clinic landmark wording needs update">
+      </label>
+
+      <label class="sr-field">
+        <span>Details</span>
+        <textarea name="details" rows="4" maxlength="2500" required placeholder="Describe what should be updated or what happened on your device."></textarea>
+      </label>
+
+      <label class="sr-field">
+        <span>Optional screenshot <small>(kept local to your report; ensure no patient details appear)</small></span>
+        <input type="file" name="screenshotFile" accept="image/png,image/jpeg,image/webp" data-sr-screenshot>
+        <span class="sr-file-status" data-sr-file-status hidden></span>
+      </label>
+
+      <p class="sr-error" data-sr-error role="alert" hidden></p>
+
+      <div class="sr-actions">
+        <button type="submit" class="sr-btn-primary" data-sr-submit>Prepare feedback report</button>
+        <button type="button" class="sr-btn-ghost" data-staff-feedback-close>Cancel</button>
+      </div>
+    </form>
+
+    <div class="sr-result" data-sr-result hidden>
+      <div class="sr-result-head">
+        <strong data-sr-result-ref>FB-—</strong>
+        <span class="sr-result-track" data-sr-result-track></span>
+      </div>
+      <p class="sr-result-note" data-sr-result-note></p>
+      <textarea class="sr-report-box" data-sr-report-text rows="8" readonly aria-label="Copyable feedback report"></textarea>
+      <div class="sr-actions">
+        <button type="button" class="sr-btn-primary" data-sr-copy-report>Copy feedback report</button>
+        <button type="button" class="sr-btn-secondary" data-sr-download-json>Download .json</button>
+        <button type="button" class="sr-btn-ghost" data-sr-new-entry>Submit another</button>
+      </div>
+      <p class="sr-copy-status" data-sr-copy-status role="status" aria-live="polite" hidden></p>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if staff_review_intercept_comms %}
+<div class="sr-backdrop" data-staff-comms-backdrop hidden></div>
+<section id="sr-comms-dialog" class="sr-dialog sr-dialog--compact" data-staff-comms-dialog role="dialog" aria-modal="true" aria-labelledby="sr-comms-heading" hidden>
+  <header class="sr-dialog-head">
+    <div>
+      <p class="sr-kicker">Private Review Safeguard</p>
+      <h2 id="sr-comms-heading">Outbound communication simulated</h2>
+    </div>
+    <button type="button" class="sr-close" data-staff-comms-close aria-label="Close communication preview">&times;</button>
+  </header>
+  <div class="sr-dialog-body">
+    <p class="sr-privacy-notice">No live WhatsApp message or phone call was sent to clinic reception during this staff review session.</p>
+    <dl class="sr-context-meta">
+      <div><dt>Action</dt><dd data-sr-comms-kind>—</dd></div>
+      <div><dt>Destination</dt><dd data-sr-comms-dest>—</dd></div>
+    </dl>
+    <div data-sr-comms-msg-wrap hidden>
+      <label class="sr-field">
+        <span>Prepared message preview</span>
+        <textarea class="sr-report-box" data-sr-comms-msg rows="7" readonly></textarea>
+      </label>
+    </div>
+    <div class="sr-actions">
+      <button type="button" class="sr-btn-primary" data-sr-comms-copy hidden>Copy preview text</button>
+      <button type="button" class="sr-btn-ghost" data-staff-comms-close>Close preview</button>
+    </div>
+    <p class="sr-copy-status" data-sr-comms-status role="status" aria-live="polite" hidden></p>
+  </div>
+</section>
+{% endif %}
+
+<script src="{% static 'js/staff-review-tools.js' %}" defer></script>

@@ -145,6 +145,32 @@
     }
     const idempotencyKey = `ast-${getTodayIST().replace(/-/g, "")}-${_fnv1a(`${d.clinic}|${d.mobile}|${d.date}|${d.time}`)}`;
 
+    // Private Staff Review safeguard: NEVER open real WhatsApp or send reception
+    // submissions when staff-review communication interception is active.
+    if (document.body?.dataset.staffReviewInterceptComms === "true") {
+      const preparedLines = buildMessageLines(d);
+      document.dispatchEvent(
+        new CustomEvent("aastha:staff-review-comms-intercepted", {
+          detail: {
+            kind: "whatsapp_appointment",
+            source,
+            destination: getOfficialWhatsAppBase(),
+            clinic: d.clinic,
+            url,
+            lines: preparedLines,
+          },
+        })
+      );
+      return {
+        opened: true,
+        intercepted: true,
+        blockedByPopup: false,
+        url,
+        lines: preparedLines,
+        receptionPromise: null,
+      };
+    }
+
     // Optional gated reception intake (STRICTLY OFF by default unless server flag enabled!)
     let receptionPromise = null;
     if (document.body?.dataset.receptionCaptureEnabled === "true") {

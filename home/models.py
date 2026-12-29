@@ -1763,3 +1763,86 @@ class SearchConsoleSnapshot(models.Model):
 
     def __str__(self):
         return f"{self.source_label} ({self.total_clicks} clicks / {self.total_impressions} imp)"
+
+
+STAFF_FEEDBACK_CATEGORY_CHOICES = [
+    ("content_correction", "Content correction"),
+    ("medical_correction", "Medical information correction (clinician approval)"),
+    ("design_formatting", "Design & formatting feedback"),
+    ("missing_info", "Missing service or information"),
+    ("technical_error", "Technical error"),
+]
+
+STAFF_FEEDBACK_TRACK_CHOICES = [
+    ("medical_approval", "Medical Content Approval"),
+    ("editorial_design", "Design, Content & Technical"),
+]
+
+STAFF_FEEDBACK_STATUS_CHOICES = [
+    ("new", "New"),
+    ("under_review", "Under Review"),
+    ("approved", "Approved"),
+    ("fixed", "Fixed"),
+    ("rejected", "Rejected"),
+]
+
+
+class StaffReviewFeedback(models.Model):
+    """Staging-only clinic staff review feedback register.
+
+    Strictly separates Medical Content Approval (requiring clinician review)
+    from ordinary design, content, or technical feedback. Never stores patient
+    identifiers or clinical photographs. Supports JSON import/export so feedback
+    collected on disposable/ephemeral staging instances is never lost.
+    """
+
+    reference_code = models.CharField(max_length=32, unique=True, db_index=True)
+    category = models.CharField(
+        max_length=32,
+        choices=STAFF_FEEDBACK_CATEGORY_CHOICES,
+        default="content_correction",
+        db_index=True,
+    )
+    review_track = models.CharField(
+        max_length=24,
+        choices=STAFF_FEEDBACK_TRACK_CHOICES,
+        default="editorial_design",
+        db_index=True,
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=STAFF_FEEDBACK_STATUS_CHOICES,
+        default="new",
+        db_index=True,
+    )
+    page_url = models.CharField(max_length=500)
+    page_path = models.CharField(max_length=300, blank=True, db_index=True)
+    page_title = models.CharField(max_length=240, blank=True)
+    release_id = models.CharField(max_length=64, blank=True)
+    device_summary = models.CharField(max_length=160, blank=True)
+    viewport_width = models.PositiveIntegerField(null=True, blank=True)
+    viewport_height = models.PositiveIntegerField(null=True, blank=True)
+    reviewer_name = models.CharField(max_length=120, blank=True)
+    summary = models.CharField(max_length=220)
+    details = models.TextField()
+    has_screenshot_attached = models.BooleanField(default=False)
+    resolution_note = models.TextField(blank=True)
+    reviewed_by_name = models.CharField(max_length=120, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Staff review feedback"
+        verbose_name_plural = "Staff review feedback entries"
+
+    def save(self, *args, **kwargs):
+        self.review_track = (
+            "medical_approval"
+            if self.category == "medical_correction"
+            else "editorial_design"
+        )
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"[{self.reference_code}] {self.get_category_display()} — {self.summary[:60]}"

@@ -8,8 +8,10 @@ photograph that the verified renderer already uses as its public fallback.
 from __future__ import annotations
 
 from io import BytesIO
+from pathlib import Path
 from urllib.request import Request, urlopen
 
+from django.conf import settings
 from django.core.files.base import ContentFile
 from PIL import Image as PILImage
 from wagtail.images import get_image_model
@@ -20,9 +22,24 @@ APPROVED_DOCTOR_PORTRAIT_URL = (
     "https://www.aasthaskincentre.in/media/images/"
     "DSC_5241_1.max-900x900.format-webp.webp"
 )
+APPROVED_DOCTOR_PORTRAIT_LOCAL_RELPATH = Path(
+    "seed_data/approved_media/dr-cheena-langer-approved.webp"
+)
 APPROVED_DOCTOR_PORTRAIT_TITLE = "Dr Cheena Langer — approved website portrait"
 APPROVED_DOCTOR_PORTRAIT_FILENAME = "dr-cheena-langer-approved.webp"
 MAX_APPROVED_MEDIA_BYTES = 8 * 1024 * 1024
+
+
+def _load_local_approved_portrait() -> bytes | None:
+    candidate = Path(settings.BASE_DIR) / APPROVED_DOCTOR_PORTRAIT_LOCAL_RELPATH
+    if not candidate.is_file():
+        return None
+    payload = candidate.read_bytes()
+    if not payload or len(payload) > MAX_APPROVED_MEDIA_BYTES:
+        return None
+    with PILImage.open(BytesIO(payload)) as img:
+        img.verify()
+    return payload
 
 
 def _download_approved_portrait(url: str) -> bytes:
@@ -58,8 +75,12 @@ def _materialise_portrait(fetcher=None):
     if existing is not None:
         return existing, False
 
-    fetcher = fetcher or _download_approved_portrait
-    payload = fetcher(APPROVED_DOCTOR_PORTRAIT_URL)
+    if fetcher is None:
+        payload = _load_local_approved_portrait()
+        if payload is None:
+            payload = _download_approved_portrait(APPROVED_DOCTOR_PORTRAIT_URL)
+    else:
+        payload = fetcher(APPROVED_DOCTOR_PORTRAIT_URL)
     if not payload:
         raise ValueError("approved media fetcher returned no image bytes")
 

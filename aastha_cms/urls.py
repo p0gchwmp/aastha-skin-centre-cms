@@ -21,6 +21,7 @@ from home.studio_v4_speech import (
 )
 from home.studio_v4_insights import record_aggregate_metric_view
 from home.studio_v4_reception import submit_appointment_request
+from home.studio_v4_staff_feedback import submit_staff_feedback
 from home.studio_v4_visual_pilots import serve as serve_visual_pilot
 from home.studio_v4_page_artwork import serve as serve_page_artwork
 from home.studio_v4_cystic_artwork import serve as serve_cystic_artwork
@@ -58,6 +59,7 @@ urlpatterns = [
     path("__derma-dew/speech/asr/", serve_derma_dew_speech_asr),
     path("__derma-dew/speech/tts/", serve_derma_dew_speech_tts),
     path("__appointment-request/submit/", submit_appointment_request),
+    path("__staff-review/feedback/", submit_staff_feedback),
     path("__metrics/aggregate/", record_aggregate_metric_view),
     path("healthz/", home_views.healthz, name="healthz"),
     path("favicon.ico", home_views.favicon, name="favicon"),

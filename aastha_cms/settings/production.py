@@ -57,6 +57,47 @@ STUDIO_V4_CONTEXTUAL_PHOTOS = os.environ.get("AASTHA_STUDIO_V4_CONTEXTUAL_PHOTOS
 STUDIO_V4_DERMA_DEW = os.environ.get("AASTHA_STUDIO_V4_DERMA_DEW") == "1"
 STAGING_BASIC_AUTH_USER = os.environ.get("STAGING_BASIC_AUTH_USER", "").strip()
 STAGING_BASIC_AUTH_PASSWORD = os.environ.get("STAGING_BASIC_AUTH_PASSWORD", "").strip()
+
+# Phase 10.4B — Private Staff Review & Disposable Staging switches (ALL strictly OFF by default).
+AASTHA_STAFF_REVIEW_MODE = os.environ.get("AASTHA_STAFF_REVIEW_MODE") == "1"
+AASTHA_STAFF_REVIEW_FEEDBACK = (
+    os.environ.get("AASTHA_STAFF_REVIEW_FEEDBACK") == "1" or AASTHA_STAFF_REVIEW_MODE
+)
+AASTHA_STAFF_REVIEW_LOCK_ADMIN = (
+    os.environ.get("AASTHA_STAFF_REVIEW_LOCK_ADMIN") == "1"
+    or (AASTHA_STAFF_REVIEW_MODE and os.environ.get("AASTHA_ALLOW_STAGING_ADMIN") != "1")
+)
+AASTHA_STAFF_REVIEW_INTERCEPT_COMMS = (
+    os.environ.get("AASTHA_STAFF_REVIEW_INTERCEPT_COMMS") == "1" or AASTHA_STAFF_REVIEW_MODE
+)
+AASTHA_STAFF_REVIEW_RELEASE_ID = (
+    os.environ.get("AASTHA_RELEASE_ID", "").strip()
+    or os.environ.get("RENDER_GIT_COMMIT", "").strip()[:12]
+    or "local-review"
+)
+AASTHA_DISPOSABLE_STAGING_DB = os.environ.get("AASTHA_DISPOSABLE_STAGING_DB") == "1"
+
+# Zero-cost sanitised disposable SQLite DB for temporary staff review when no Postgres DATABASE_URL is configured.
+if AASTHA_DISPOSABLE_STAGING_DB and not os.environ.get("DATABASE_URL", "").strip():
+    _disposable_db_path = Path(
+        os.environ.get("AASTHA_DISPOSABLE_DB_PATH", "/tmp/aastha-staff-review.sqlite3")
+    )
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": _disposable_db_path,
+        }
+    }
+    MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", "/tmp/aastha-staff-review-media"))
+
+# Hard safety interlocks for private staff review: NEVER public, NEVER reception capture, NEVER unreviewed clinical answers.
+if AASTHA_STAFF_REVIEW_MODE:
+    PUBLIC_SITE_URL = ""
+    PUBLIC_SITE_HOST = ""
+    CANONICAL_REDIRECT_HOSTS = set()
+    AASTHA_ENABLE_RECEPTION_CAPTURE = False
+    AASTHA_ALLOW_UNREVIEWED_EDUCATION = False
+
 COMPLETE_LOCAL_REVIEW = False
 FLAGSHIP_LOCAL_REVIEW = False
 EDITORIAL_PROTOTYPE_QUERIES = False

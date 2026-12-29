@@ -29,6 +29,7 @@ from .studio_image_operations import StudioPortraitCrop
 from .studio_v4_education_review import clinical_education_review_view
 from .studio_v4_insights import build_insights_summary
 from .studio_v4_reception import doctor_clinical_handoff_view, reception_dashboard_view
+from .studio_v4_staff_feedback import staff_feedback_register_view
 
 
 @hooks.register("register_image_operations")
@@ -220,7 +221,18 @@ def register_website_insights_urls():
         path("reception-requests/", reception_dashboard_view, name="aastha_reception_dashboard"),
         path("doctor-handoff/", doctor_clinical_handoff_view, name="aastha_doctor_handoff"),
         path("clinical-education-review/", clinical_education_review_view, name="aastha_clinical_education_review"),
+        path("staff-feedback-register/", staff_feedback_register_view, name="aastha_staff_feedback_register"),
     ]
+
+
+@hooks.register("register_admin_menu_item")
+def register_staff_feedback_register_menu_item():
+    return MenuItem(
+        "Staff feedback",
+        reverse("aastha_staff_feedback_register"),
+        icon_name="comment",
+        order=16,
+    )
 
 
 class ClinicalEducationReviewMenuItem(MenuItem):

@@ -14,6 +14,8 @@ def page_not_found(request, exception):
 
 
 def _is_public_request(request):
+    if getattr(settings, "AASTHA_STAFF_REVIEW_MODE", False):
+        return False
     host = request.get_host().split(":", 1)[0].lower()
     return bool(
         not settings.DEBUG
@@ -79,4 +81,5 @@ def healthz(request):
 
     response = JsonResponse(payload)
     response["Cache-Control"] = "no-store"
+    response["X-Robots-Tag"] = "noindex, nofollow"
     return response

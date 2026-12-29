@@ -1,0 +1,114 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Staff Review Feedback Register — Aastha CMS{% endblock %}
+{% block content %}
+<div style="padding: 1.75rem 2rem; max-width: 1180px;">
+  <header style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1rem;margin-bottom:1.5rem;border-bottom:1px solid #d9d6cf;padding-bottom:1rem;">
+    <div>
+      <p style="margin:0 0 0.25rem;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;color:#4a5a52;">Phase 10.4B — Consolidated Review Triage</p>
+      <h1 style="margin:0;font-size:1.65rem;">Clinic Staff Feedback Register</h1>
+      <p style="margin:0.35rem 0 0;color:#4b5551;">Separates <strong>Medical Content Approval</strong> (clinician review required) from ordinary design, content, and technical feedback.</p>
+    </div>
+    <div>
+      <a href="?export=markdown" class="button button-secondary">Export Markdown (.md)</a>
+    </div>
+  </header>
+
+  <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:0.75rem;margin-bottom:1.5rem;">
+    <div style="background:#f6f4ef;border:1px solid #dedad1;border-radius:8px;padding:0.85rem;">
+      <div style="font-size:0.75rem;text-transform:uppercase;color:#52615b;">Total Items</div>
+      <div style="font-size:1.45rem;font-weight:700;">{{ counts.total }}</div>
+    </div>
+    <div style="background:#fdf3ef;border:1px solid #e6c6b8;border-radius:8px;padding:0.85rem;">
+      <div style="font-size:0.75rem;text-transform:uppercase;color:#8a3520;">Medical Approval</div>
+      <div style="font-size:1.45rem;font-weight:700;color:#8a3520;">{{ counts.medical }}</div>
+    </div>
+    <div style="background:#f2f6f4;border:1px solid #cfe0d8;border-radius:8px;padding:0.85rem;">
+      <div style="font-size:0.75rem;text-transform:uppercase;color:#1e4d3b;">Design / Editorial</div>
+      <div style="font-size:1.45rem;font-weight:700;color:#1e4d3b;">{{ counts.editorial }}</div>
+    </div>
+    <div style="background:#fff;border:1px solid #dedad1;border-radius:8px;padding:0.85rem;">
+      <div style="font-size:0.75rem;text-transform:uppercase;color:#52615b;">New / Under Review</div>
+      <div style="font-size:1.45rem;font-weight:700;">{{ counts.new }} / {{ counts.under_review }}</div>
+    </div>
+    <div style="background:#fff;border:1px solid #dedad1;border-radius:8px;padding:0.85rem;">
+      <div style="font-size:0.75rem;text-transform:uppercase;color:#52615b;">Approved / Fixed / Rej.</div>
+      <div style="font-size:1.45rem;font-weight:700;">{{ counts.approved }} / {{ counts.fixed }} / {{ counts.rejected }}</div>
+    </div>
+  </section>
+
+  <details style="background:#faf9f6;border:1px solid #dcd8cf;border-radius:8px;padding:0.9rem 1.1rem;margin-bottom:1.5rem;">
+    <summary style="cursor:pointer;font-weight:600;">Import portable feedback JSON from disposable staging sessions</summary>
+    <form method="post" enctype="multipart/form-data" style="margin-top:0.85rem;display:grid;gap:0.75rem;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="import_json">
+      <div>
+        <label for="feedback_file" style="display:block;font-weight:600;margin-bottom:0.25rem;">Upload downloaded <code>.json</code> file</label>
+        <input id="feedback_file" name="feedback_file" type="file" accept=".json,application/json">
+      </div>
+      <div>
+        <label for="feedback_json" style="display:block;font-weight:600;margin-bottom:0.25rem;">Or paste JSON feedback object / array</label>
+        <textarea id="feedback_json" name="feedback_json" rows="4" style="width:100%;font-family:monospace;font-size:0.85rem;" placeholder='{"referenceCode":"FB-...","category":"content_correction","summary":"...","details":"..."}'></textarea>
+      </div>
+      <div><button type="submit" class="button">Import into Register</button></div>
+    </form>
+  </details>
+
+  <nav style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1.25rem;" aria-label="Filter register">
+    <a href="?track=all&status={{ status_filter }}" class="button {% if track_filter != 'all' %}button-secondary{% endif %}">All Tracks ({{ counts.total }})</a>
+    <a href="?track=medical_approval&status={{ status_filter }}" class="button {% if track_filter != 'medical_approval' %}button-secondary{% endif %}">Medical Content Approval ({{ counts.medical }})</a>
+    <a href="?track=editorial_design&status={{ status_filter }}" class="button {% if track_filter != 'editorial_design' %}button-secondary{% endif %}">Design &amp; Editorial ({{ counts.editorial }})</a>
+    <span style="margin-left:auto;display:flex;gap:0.4rem;align-items:center;">
+      <a href="?track={{ track_filter }}&status=all" class="button button-small {% if status_filter != 'all' %}button-secondary{% endif %}">All</a>
+      {% for code, label in status_choices %}
+      <a href="?track={{ track_filter }}&status={{ code }}" class="button button-small {% if status_filter != code %}button-secondary{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </span>
+  </nav>
+
+  {% if entries %}
+    <div style="display:grid;gap:1rem;">
+      {% for entry in entries %}
+      <article style="background:#fff;border:1px solid {% if entry.review_track == 'medical_approval' %}#e3b4a1{% else %}#dcd9d0{% endif %};border-left:4px solid {% if entry.review_track == 'medical_approval' %}#a33b20{% else %}#1d4e3e{% endif %};border-radius:8px;padding:1rem 1.15rem;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;margin-bottom:0.5rem;">
+          <div>
+            <strong style="font-family:monospace;">{{ entry.reference_code }}</strong>
+            <span style="display:inline-block;margin-left:0.45rem;padding:0.15rem 0.5rem;border-radius:999px;font-size:0.76rem;font-weight:600;background:{% if entry.review_track == 'medical_approval' %}#fbe7df;color:#8a2c15{% else %}#e8f2ee;color:#1b4d3e{% endif %};">
+              {{ entry.get_review_track_display }}
+            </span>
+            <span style="display:inline-block;margin-left:0.35rem;padding:0.15rem 0.5rem;border-radius:999px;font-size:0.76rem;background:#f0eee9;color:#3d4440;">
+              {{ entry.get_category_display }}
+            </span>
+          </div>
+          <div style="font-size:0.82rem;color:#5a625e;">
+            {{ entry.created_at|date:"d M Y, H:i" }} · Reviewer: <strong>{{ entry.reviewer_name|default:"Clinic Staff" }}</strong>
+          </div>
+        </div>
+        <h2 style="margin:0.2rem 0 0.35rem;font-size:1.08rem;">{{ entry.summary }}</h2>
+        <p style="margin:0 0 0.65rem;white-space:pre-wrap;color:#272d2a;">{{ entry.details }}</p>
+        <div style="font-size:0.8rem;color:#525b57;margin-bottom:0.75rem;">
+          <strong>Page:</strong> <code>{{ entry.page_path }}</code> ({{ entry.page_title|default:"—" }}) ·
+          <strong>Device:</strong> {{ entry.device_summary|default:"—" }} {% if entry.viewport_width %}({{ entry.viewport_width }}×{{ entry.viewport_height }}){% endif %} ·
+          <strong>Release:</strong> <code>{{ entry.release_id|default:"—" }}</code>
+          {% if entry.has_screenshot_attached %} · <em>Screenshot noted locally</em>{% endif %}
+        </div>
+        <form method="post" style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;border-top:1px solid #efede7;padding-top:0.65rem;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="update_status">
+          <input type="hidden" name="entry_id" value="{{ entry.pk }}">
+          <label for="st-{{ entry.pk }}" style="font-size:0.82rem;font-weight:600;">Status:</label>
+          <select id="st-{{ entry.pk }}" name="status" style="width:auto;min-width:140px;">
+            {% for code, label in status_choices %}
+            <option value="{{ code }}" {% if entry.status == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <input type="text" name="resolution_note" value="{{ entry.resolution_note }}" placeholder="Triage / clinician review note..." style="flex:1;min-width:220px;">
+          <button type="submit" class="button button-small">Save</button>
+        </form>
+      </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="padding:1.5rem;background:#faf9f6;border:1px solid #e2dfd7;border-radius:8px;color:#525b57;">No staff feedback entries match this filter yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
