@@ -83,7 +83,12 @@
   font-size: clamp(4.9rem, 9vw, 9.6rem); line-height: .87; letter-spacing: -.07em;
 }
 .v4 .v15-opening-place { color: var(--v15-wine); font-size: .91rem; font-weight: 800; margin: 0; }
-.v4 .v15-opening-lede { font: 650 clamp(1.15rem, 2.15vw, 2.1rem)/1.24 var(--st-display); margin: 0 0 24px; }
+.v4 .v15-opening-display { display: block; }
+.v4 .v15-opening-intent { display: block; margin-top: 10px; font-size: clamp(1rem, 1.35vw, 1.24rem); font-weight: 700; line-height: 1.3; letter-spacing: -.01em; color: var(--v15-wine); }
+.v4 .v15-opening-lede { font: 650 clamp(1.15rem, 2.15vw, 2.1rem)/1.24 var(--st-display); margin: 0 0 14px; }
+.v4 .v15-opening-facts { margin: 0 0 22px; max-width: 56ch; font-size: .92rem; line-height: 1.55; color: var(--st-muted, #3b4642); }
+.v4 .v15-opening-facts a { color: inherit; text-decoration: underline; text-underline-offset: 3px; font-weight: 650; }
+.v4 .v15-opening-facts a:hover { color: var(--v15-wine); }
 .v4 .v15-opening-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 11px 22px; }
 .v4 .v15-opening-actions > .st-button { background: var(--v15-wine); border-color: var(--v15-wine); color: #fff; }
 .v4 .v15-opening-portrait {

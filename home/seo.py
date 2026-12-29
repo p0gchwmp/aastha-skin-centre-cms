@@ -194,8 +194,27 @@ def _website_entity(site_settings: SiteSettings, origin: str) -> dict[str, Any]:
             "description": site_settings.default_meta_description,
             "inLanguage": "en-IN",
             "publisher": {"@id": f"{origin.rstrip('/')}/#organization"},
+            "potentialAction": {
+                "@type": "SearchAction",
+                "target": {
+                    "@type": "EntryPoint",
+                    "urlTemplate": f"{origin.rstrip('/')}/search/?query={{search_term_string}}",
+                },
+                "query-input": "required name=search_term_string",
+            },
         }
     )
+
+
+_CORE_CLINIC_SERVICES = (
+    "Medical Dermatology",
+    "Acne & Acne Scar Treatment",
+    "Pigmentation & Melasma Care",
+    "Hair Fall, PRP & GFC Treatment",
+    "Laser Hair Reduction",
+    "Paediatric Dermatology",
+    "Minor Dermato-Surgery",
+)
 
 
 def _clinic_entity(
@@ -213,10 +232,15 @@ def _clinic_entity(
             "name": f"{site_settings.short_name} – {clinic.name}",
             "url": clinic_url,
             "description": (
-                f"Dermatology, skin, hair and laser care at the "
+                f"Dermatologist-led skin, hair, laser and aesthetic care at the "
                 f"{clinic.name} clinic in Jammu."
             ),
             "medicalSpecialty": "https://schema.org/Dermatology",
+            "isAcceptingNewPatients": True,
+            "availableService": [
+                {"@type": "MedicalProcedure", "name": svc}
+                for svc in _CORE_CLINIC_SERVICES
+            ],
             "parentOrganization": {
                 "@id": f"{origin.rstrip('/')}/#organization"
             },
@@ -236,7 +260,10 @@ def _clinic_entity(
             "email": clinic.email or site_settings.email,
             "hasMap": clinic.google_maps_url,
             "image": image,
-            "areaServed": {"@type": "City", "name": "Jammu"},
+            "areaServed": [
+                {"@type": "City", "name": "Jammu"},
+                {"@type": "AdministrativeArea", "name": "Jammu and Kashmir"},
+            ],
         }
     )
 
@@ -260,6 +287,14 @@ def _physician_entity(
             "jobTitle": doctor.role or "Consultant Dermatologist",
             "description": doctor.short_bio,
             "medicalSpecialty": "https://schema.org/Dermatology",
+            "knowsAbout": [
+                "Clinical Dermatology",
+                "Acne and Acne Scar Management",
+                "Pigmentation and Melasma",
+                "Hair Loss, PRP and Hair Transplantation",
+                "Laser Dermatology",
+                "Paediatric Dermatology",
+            ],
             "honorificSuffix": doctor.qualifications,
             "identifier": doctor.registration_details,
             "image": image,
@@ -457,6 +492,40 @@ def _page_entity(
     return _compact({**common, "@type": "WebPage"})
 
 
+def _faq_entity(canonical_url: str, faq_items: Iterable[tuple[str, str]] | None) -> dict[str, Any] | None:
+    """Emit FAQPage ONLY for genuine visible Q&A pairs rendered on this page."""
+    if not faq_items:
+        return None
+    entities = []
+    seen_q: set[str] = set()
+    for question, answer in faq_items:
+        q = strip_tags(str(question or "")).strip()
+        a = strip_tags(str(answer or "")).strip()
+        if not q or not a or len(a) < 12:
+            continue
+        key = q.casefold()
+        if key in seen_q:
+            continue
+        seen_q.add(key)
+        entities.append(
+            {
+                "@type": "Question",
+                "name": q,
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": a,
+                },
+            }
+        )
+    if not entities:
+        return None
+    return {
+        "@type": "FAQPage",
+        "@id": f"{canonical_url}#faq",
+        "mainEntity": entities,
+    }
+
+
 def build_structured_data(
     *,
     page,
@@ -466,12 +535,9 @@ def build_structured_data(
     site_settings: SiteSettings,
     clinics: Iterable[ClinicLocation],
     doctors: Iterable[Doctor],
+    visible_faqs: Iterable[tuple[str, str]] | None = None,
 ) -> dict[str, Any]:
-    """Build a canonical, page-aware Schema.org graph.
-
-    The homepage keeps its existing curated JSON-LD snapshot, so callers should
-    not invoke this builder for ``/``.
-    """
+    """Build a canonical, page-aware Schema.org graph."""
 
     clinics = list(clinics)
     doctors = list(doctors)
@@ -508,6 +574,15 @@ def build_structured_data(
                 "mainEntity": {"@id": page_entity["@id"]},
                 "breadcrumb": {"@id": breadcrumb["@id"]} if breadcrumb else None,
             }))
+        elif breadcrumb and "breadcrumb" not in page_entity:
+            page_entity["breadcrumb"] = {"@id": breadcrumb["@id"]}
+        if isinstance(page, (ConditionPage, TreatmentPage)) and doctors and "author" not in page_entity:
+            reviewer = getattr(page, "reviewed_by", None) or doctors[0]
+            page_entity["author"] = {"@id": _doctor_id(reviewer, request, origin)}
         graph.append(page_entity)
+
+    faq_node = _faq_entity(canonical_url, visible_faqs)
+    if faq_node:
+        graph.append(faq_node)
 
     return _compact({"@context": "https://schema.org", "@graph": graph})

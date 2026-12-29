@@ -3,9 +3,10 @@
   <header class="v4-branch-opening v21-full-band v4-branch-{{ complete_clinic.slug }}" data-v4-scene="L01">
     <div class="st-wrap v21-branch-grid">
       <div class="v4-branch-address" data-v4-address-card>
-        <p class="v4-editorial-label">Jammu Clinic Branch</p>
-        <h1>{{ complete_clinic.name }}</h1>
+        <p class="v4-editorial-label">Aastha Skin &amp; Dermato-Cosmetic Centre · Jammu Branch</p>
+        <h1>{{ complete_clinic.name }} Skin Clinic, Jammu</h1>
         <address>{{ complete_clinic.address }}</address>
+        <p class="v4-branch-physician">Led by <a href="/dr-cheena-langer/">Dr. Cheena Langer</a>, MD Dermatology, Venereology &amp; Leprology.</p>
         <div class="st-actions">
           {% if complete_clinic.google_maps_url %}<a class="st-button" href="{{ complete_clinic.google_maps_url }}" target="_blank" rel="noopener">Open directions{% include "home/studio_v4/icon.html" with icon='wayfinding' %}</a>{% endif %}
           {% include "home/studio_v4/copy-address.html" with clinic=complete_clinic %}
