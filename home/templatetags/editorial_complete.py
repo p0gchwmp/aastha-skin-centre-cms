@@ -8,10 +8,13 @@ def complete_label(page):
 
 @register.simple_tag(takes_context=True)
 def complete_document_title(context):
-    page=context.get('page');value=(getattr(page,'seo_title','') or getattr(page,'title','')).strip()
+    page = context.get("page")
+    request = context.get("request")
     from home.models import SiteSettings
-    short=SiteSettings.for_request(context['request']).short_name
-    return value if value.casefold().endswith(short.casefold()) else f'{value} | {short}'
+    from home.seo_metadata import resolve_page_title
+
+    site_settings = SiteSettings.for_request(request) if request is not None else SiteSettings.objects.first()
+    return resolve_page_title(page, site_settings, request=request)
 def enrich_home(content):
     photos=['skin-hand','skin-daylight','hair-texture','skin-texture','skin-hand','cotton-detail']
     for concern,photo in zip(content['concerns'],photos):

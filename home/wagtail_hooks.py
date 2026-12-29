@@ -122,6 +122,31 @@ class WebsiteControlPanel(Component):
 
 @require_admin_access
 def website_insights(request):
+    from home.seo_insights import build_seo_health_summary, import_gsc_csv_snapshot
+
+    gsc_import_message = ""
+    gsc_import_error = ""
+    if request.method == "POST" and request.POST.get("action") == "import_gsc_csv":
+        upload = request.FILES.get("gsc_csv_file")
+        label = (request.POST.get("source_label") or "").strip()
+        if not upload:
+            gsc_import_error = "Please select a genuine Google Search Console CSV export to import."
+        elif upload.size > 2 * 1024 * 1024:
+            gsc_import_error = "CSV file exceeds the 2 MB limit."
+        else:
+            try:
+                text = upload.read().decode("utf-8", errors="replace")
+                snap = import_gsc_csv_snapshot(
+                    text,
+                    source_label=label or upload.name,
+                    imported_by=getattr(request.user, "username", ""),
+                )
+                gsc_import_message = (
+                    f"Imported '{snap.source_label}' ({snap.total_clicks} clicks / {snap.total_impressions} impressions)."
+                )
+            except ValueError as exc:
+                gsc_import_error = str(exc)
+
     Image = get_image_model()
     metrics = {
         "pages": Page.objects.live().public().count(),
@@ -154,6 +179,9 @@ def website_insights(request):
             "metrics": metrics,
             "clinical_mix": clinical_mix,
             "insights": build_insights_summary(days=30),
+            "seo_health": build_seo_health_summary(request=request),
+            "gsc_import_message": gsc_import_message,
+            "gsc_import_error": gsc_import_error,
             "bklit_note": (
                 "Visual language follows Bklit UI chart composition; all counters "
                 "below are strictly zero-PII daily aggregates."
