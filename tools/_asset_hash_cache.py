@@ -30,6 +30,13 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def sha256_text_normalized(path: Path) -> str:
+    """Line-ending-normalized SHA-256 for text/Python generator files so Windows CRLF
+    and Linux/git-archive LF produce identical deterministic cache fingerprints."""
+    raw = path.read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(raw).hexdigest()
+
+
 def pillow_dependency_signature() -> dict[str, str]:
     webp_ver = ""
     try:
@@ -51,7 +58,7 @@ def compute_input_fingerprint(
 ) -> str:
     payload = {
         "sources": {key: sha256_file(path) for key, path in sorted(source_files.items())},
-        "generators": {path.name: sha256_file(path) for path in sorted(generator_files, key=lambda p: p.name)},
+        "generators": {path.name: sha256_text_normalized(path) for path in sorted(generator_files, key=lambda p: p.name)},
         "dependencies": dependencies if dependencies is not None else pillow_dependency_signature(),
         "config": config,
     }
