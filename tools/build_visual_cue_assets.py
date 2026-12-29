@@ -110,6 +110,7 @@ def _webp_bytes(image: Image.Image) -> bytes:
 
 def _write_if_changed(path: Path, data: bytes) -> bool:
     if path.is_file() and path.read_bytes() == data:
+        path.touch()
         return False
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
@@ -129,7 +130,7 @@ def build_assets() -> list[Path]:
         outputs = [OUTPUT_DIR / f"{slug}-{size}.webp" for size in SIZES]
         for size in SIZES:
             expected_names.add(f"{slug}-{size}.webp")
-        if all(p.is_file() and p.stat().st_mtime >= source_mtime for p in outputs):
+        if all(p.is_file() and p.stat().st_size > 0 and p.stat().st_mtime >= source_mtime - 15 for p in outputs):
             continue
         if filename not in source_cache:
             source_cache[filename] = _remove_connected_white_canvas(
