@@ -117,9 +117,13 @@ class Phase102AHostedCompatibilityTests(TestCase):
             manifest = root / "build-manifest.json"
             src_dir.mkdir()
 
-            # Create a 1024x1024 test source image
+            # Create a 1024x1024 test source image (white canvas + distinct center subject)
+            from PIL import ImageDraw
+
             img_path = src_dir / "sample.png"
-            Image.new("RGBA", (1024, 1024), (20, 80, 60, 255)).save(img_path)
+            base_img = Image.new("RGBA", (1024, 1024), (255, 255, 255, 255))
+            ImageDraw.Draw(base_img).rectangle((256, 256, 768, 768), fill=(20, 80, 60, 255))
+            base_img.save(img_path)
             sources = {"sample-cue": "sample.png"}
             cfg = {"sizes": [64, 128], "format": "WEBP", "quality": 80, "method": 4}
 
@@ -172,7 +176,9 @@ class Phase102AHostedCompatibilityTests(TestCase):
             self.assertEqual(m_data["dependencies"]["pillow"], "99.9.9")
 
             # 5. Source image byte change triggers regeneration
-            Image.new("RGBA", (1024, 1024), (160, 40, 60, 255)).save(img_path)
+            mod_img = Image.new("RGBA", (1024, 1024), (255, 255, 255, 255))
+            ImageDraw.Draw(mod_img).rectangle((256, 256, 768, 768), fill=(160, 40, 60, 255))
+            mod_img.save(img_path)
             changed_src = build_assets(
                 source_dir=src_dir,
                 output_dir=out_dir,
@@ -192,3 +198,15 @@ class Phase102AHostedCompatibilityTests(TestCase):
                 encode_config=cfg,
             )
             self.assertIn(out_dir / "sample-cue-64.webp", changed_corrupt)
+
+            # 7. Config change (e.g. removing size 128) regenerates manifest & prunes obsolete size
+            cfg_small = {"sizes": [64], "format": "WEBP", "quality": 80, "method": 4}
+            changed_cfg = build_assets(
+                source_dir=src_dir,
+                output_dir=out_dir,
+                manifest_path=manifest,
+                approved_sources=sources,
+                encode_config=cfg_small,
+            )
+            self.assertFalse((out_dir / "sample-cue-128.webp").exists())
+            self.assertIn(out_dir / "sample-cue-128.webp", changed_cfg)
