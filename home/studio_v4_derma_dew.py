@@ -303,11 +303,19 @@ def build_derma_dew_payload(request):
     fee_display = f"{currency}{fee_amount}"
     follow_up_days = int(getattr(site_settings, "follow_up_days", 10) or 10) if site_settings else 10
     follow_up_included = bool(getattr(site_settings, "follow_up_included", True)) if site_settings else True
-    fee_note = (
+    fee_note_raw = (
         getattr(site_settings, "fee_note", "").strip()
         if site_settings and getattr(site_settings, "fee_note", "").strip()
         else f"One follow-up consultation for the same concern is included within {follow_up_days} days."
     )
+    fee_note = re.sub(
+        r"\bwithin\s+the\s+stated\s+period\b",
+        f"within {follow_up_days} days",
+        fee_note_raw,
+        flags=re.I,
+    )
+    if follow_up_included and str(follow_up_days) not in fee_note:
+        fee_note = f"{fee_note.rstrip('.')} (follow-up window: {follow_up_days} days)."
     confirmation_text = (
         getattr(site_settings, "appointment_confirmation_text", "").strip()
         if site_settings and getattr(site_settings, "appointment_confirmation_text", "").strip()

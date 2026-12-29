@@ -238,6 +238,78 @@ class Phase101DResponseValidatorTests(TestCase):
         self.assertNotIn("/treatments/skin-cancer-screening/", card_urls)
         self.assertNotIn("/treatments/skin-allergy-treatment/", card_urls)
 
+    def test_release_blocking_validator_brand_markdown_truncation_and_10day_policy(self):
+        # 1. Named brand unsupported praise -> asks to distinguish specific formulation
+        brand_res = validate_final_response(
+            reply_text="Cetaphil is a great choice and highly recommended by dermatologists for your skin!",
+            cards=[],
+            action=None,
+            rag_context={"activeTopic": "oily_dry_skin", "excludedTopics": [], "mergedFacts": {}, "cards": []},
+            memory={},
+            cms=self.cms,
+            user_query="Is Cetaphil good for my skin?",
+        )
+        self.assertIn("unsupported_brand_claim_repaired", brand_res["validationFlags"])
+        self.assertIn("formulation", brand_res["reply"].lower())
+
+        # 2. Raw Markdown stripping + deterministic 10-day follow-up correction
+        pol_res = validate_final_response(
+            reply_text="### Fee\nConsultation is **₹500** with a *free* follow-up within 7 days via [Book](/book-appointment/).",
+            cards=[],
+            action=None,
+            rag_context={"activeTopic": "", "excludedTopics": [], "mergedFacts": {}, "cards": []},
+            memory={},
+            cms=self.cms,
+            user_query="What is the follow-up policy?",
+        )
+        self.assertIn("raw_markdown_stripped", pol_res["validationFlags"])
+        self.assertIn("unsupported_followup_days_corrected", pol_res["validationFlags"])
+        self.assertNotIn("**", pol_res["reply"])
+        self.assertNotIn("###", pol_res["reply"])
+        self.assertIn("10 days", pol_res["reply"])
+        self.assertNotIn("7 days", pol_res["reply"])
+
+        # 3. Clean sentence-boundary truncation (never chops mid-sentence like "Always patch")
+        long_reply = "Mineral sunscreens use zinc oxide or titanium dioxide to reflect UV light gently. " * 12
+        trunc_res = validate_final_response(
+            reply_text=long_reply,
+            cards=[],
+            action=None,
+            rag_context={"activeTopic": "sunscreen_moisturizer", "excludedTopics": [], "mergedFacts": {}, "cards": []},
+            memory={},
+            cms=self.cms,
+        )
+        self.assertLessEqual(len(trunc_res["reply"]), 760)
+        self.assertTrue(trunc_res["reply"].endswith("."))
+
+    def test_multiword_negation_fresh02_and_my_location_routing_guard(self):
+        # Multi-word negation ("No dandruff or scalp itching at all.")
+        rag = retrieve_grounded_knowledge(
+            "No dandruff or scalp itching at all.",
+            self.cms,
+            memory={"activeTopic": "hair_fall", "patientFacts": {}, "excludedTopics": []},
+        )
+        self.assertTrue(rag["mergedFacts"].get("noDandruff"))
+        self.assertTrue(rag["mergedFacts"].get("noItching"))
+        self.assertIn("dandruff_scalp", rag["excludedTopics"])
+        self.assertIn("itching_allergy_eczema", rag["excludedTopics"])
+        for c in rag["cards"]:
+            self.assertNotIn("eczema", c["url"].lower())
+            self.assertNotIn("allergy", c["url"].lower())
+            self.assertNotIn("dandruff", c["url"].lower())
+
+        # Literal "MY LOCATION" must NEVER be sent to geocoder
+        with override_settings(STUDIO_V4_DERMA_DEW=True, STUDIO_V4_PREMIUM_REVIEW=True, STUDIO_V4_RELEASE=True):
+            resp = self.client.post(
+                "/__derma-dew/route-clinic/",
+                data='{"place": "MY LOCATION", "preferredBranch": "paloura"}',
+                content_type="application/json",
+            )
+            self.assertEqual(resp.status_code, 200)
+            body = resp.json()
+            self.assertEqual(body["routingMode"], "requires_browser_geolocation")
+            self.assertEqual(body["recommendedBranch"], "paloura")
+
 
 class Phase101DEvalLabGateTests(TestCase):
     def test_offline_eval_lab_passes_all_objective_release_gates_with_zero_credits(self):

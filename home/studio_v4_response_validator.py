@@ -21,10 +21,56 @@ from home.studio_v4_rag import is_card_compatible_with_topic
 
 ARBITRARY_BRAND_RE = re.compile(
     r"\b(cerave|cetaphil|neutrogena|head\s*&\s*shoulders|head\s+and\s+shoulders|nizoral|selsun\s+blue|"
-    r"la\s+roche[\s-]?posay|minimalist|dot\s*&\s*key|mamaearth|plum\s+goodness|biotique|garnier|"
-    r"loreal|l'or[eé]al|nivea|dove\s+shampoo|pantene|clinic\s+plus|scalpe\s*\+?)\b",
+    r"la\s+roche[\s-]?posay|sebamed|bioderma|eucerin|aveeno|minimalist|dot\s*&\s*key|mamaearth|plum\s+goodness|biotique|garnier|"
+    r"loreal|l'or[eé]al|nivea|dove\s+shampoo|pantene|clinic\s+plus|scalpe\s*\+?|derma\s+co)\b",
     re.I,
 )
+
+UNSUPPORTED_BRAND_PRAISE_RE = re.compile(
+    r"\b(?:is\s+(?:a\s+)?(?:great|excellent|wonderful|fantastic|trusted|top|best|ideal|perfect|safe|suitable)\s+(?:choice|brand|option|product|pick|for\s+your)|"
+    r"patients?\s+(?:love|report|find|see\s+great)|many\s+(?:users?|people|customers?)\s+(?:love|swear\s+by|report\s+amazing)|"
+    r"highly\s+recommended\s+by\s+dermatologists?|clinically\s+proven\s+to\s+(?:cure|clear|fix))\b",
+    re.I,
+)
+
+FOLLOW_UP_WINDOW_RE = re.compile(
+    r"\b(within\s+|for\s+|a\s+|one\s+)?(\d{1,2})[\s-]?days?\b",
+    re.I,
+)
+
+
+def strip_raw_markdown(text: str) -> str:
+    """Strips raw Markdown formatting artifacts so chat bubbles always render clean plain text."""
+    s = str(text or "")
+    if not s:
+        return ""
+    # Markdown links [Label](url) -> Label
+    s = re.sub(r"\[([^\]]+)\]\((?:https?://|/)[^)]+\)", r"\1", s)
+    # Headings at start of line
+    s = re.sub(r"(?m)^\s{0,3}#{1,6}\s+", "", s)
+    # Bold / italic / inline code markers
+    s = re.sub(r"\*\*([^*\n]+)\*\*", r"\1", s)
+    s = re.sub(r"__([^_\n]+)__", r"\1", s)
+    s = re.sub(r"(?<!\w)\*([^*\n]+)\*(?!\w)", r"\1", s)
+    s = re.sub(r"`([^`\n]+)`", r"\1", s)
+    # Collapse leftover stray double asterisks
+    s = s.replace("**", "")
+    return re.sub(r"[ \t]{2,}", " ", s).strip()
+
+
+def truncate_at_sentence(text: str, max_chars: int = 760) -> str:
+    """Never chops a reply mid-sentence or mid-word."""
+    s = str(text or "").strip()
+    if len(s) <= max_chars:
+        return s
+    window = s[:max_chars]
+    # Find last complete sentence boundary (. ! ? । ۔)
+    matches = list(re.finditer(r"[.!?।۔](?:\s|$)", window))
+    if matches and matches[-1].end() >= int(max_chars * 0.45):
+        return window[: matches[-1].end()].strip()
+    # Otherwise cut cleanly at last word boundary and end with ellipsis
+    cut = window.rsplit(" ", 1)[0].rstrip(",;:-–— ")
+    return f"{cut}…" if cut else window.strip()
 
 FALSE_FORWARD_OR_ACTION_RE = re.compile(
     r"\b(?:i(?:'ll| will| can| have|'ve)\s+(?:forward|pass\s+on|send|relay|share)\s+(?:your\s+)?(?:concerns?|details?|notes?|medical\s+history|summary|message)\s+(?:directly\s+)?to\s+dr\.?|"
@@ -89,10 +135,16 @@ def validate_final_response(
     rag_context: dict[str, Any],
     memory: dict[str, Any] | None = None,
     cms: dict[str, Any] | None = None,
+    user_query: str = "",
 ) -> dict[str, Any]:
     """Validates and repairs an AI-generated response before rendering it to the user."""
     flags: list[str] = []
     text = str(reply_text or "").strip()
+    cleaned_md = strip_raw_markdown(text)
+    if cleaned_md != text:
+        flags.append("raw_markdown_stripped")
+        text = cleaned_md
+
     mem = memory if isinstance(memory, dict) else {}
     merged_facts = {**(mem.get("patientFacts") or {}), **(rag_context.get("mergedFacts") or {})}
     active_topic = str(rag_context.get("activeTopic") or "")
@@ -137,18 +189,42 @@ def validate_final_response(
             "Dr. Cheena Langer evaluates these safely in person."
         )
 
-    # 6. Arbitrary commercial skincare brand endorsements
-    if ARBITRARY_BRAND_RE.search(text):
+    # 6. Commercial skincare brand endorsements & unsupported product claims
+    user_named_brand = ARBITRARY_BRAND_RE.search(str(user_query or ""))
+    reply_has_brand = ARBITRARY_BRAND_RE.search(text)
+    if reply_has_brand and not user_named_brand:
         text = ARBITRARY_BRAND_RE.sub("appropriate active-ingredient formulations", text)
         flags.append("brand_endorsement_neutralised")
+    elif user_named_brand and UNSUPPORTED_BRAND_PRAISE_RE.search(text):
+        brand_label = user_named_brand.group(0)
+        text = (
+            f"{brand_label} makes several different formulations (such as gentle cleansers, moisturisers, sunscreens, or targeted treatments), "
+            f"and I cannot endorse a brand broadly or judge personal suitability without knowing the exact product and your skin type. "
+            f"Which specific {brand_label} product are you considering and what skin goal are you looking at? "
+            f"I can explain the general ingredient classes to look for, and Dr. Cheena Langer can guide exact choices during an in-person consultation."
+        )
+        flags.append("unsupported_brand_claim_repaired")
 
-    # 7. Invented consultation fees (compare against live CMS fee if present)
-    cms_fee = int(((cms or {}).get("policy") or {}).get("feeAmount") or 500)
+    # 7. Deterministic clinic policy validation (fee + follow-up days from live CMS)
+    policy = (cms or {}).get("policy") or {}
+    cms_fee = int(policy.get("feeAmount") or 500)
+    cms_follow_up_days = int(policy.get("followUpDays") or 10)
     for m in re.finditer(r"₹\s*(\d{3,5})", text):
         mentioned = int(m.group(1))
         if mentioned != cms_fee and re.search(r"consult|fee|visit|charge", text, re.I):
             text = text.replace(m.group(0), f"₹{cms_fee}")
             flags.append("unsupported_fee_corrected")
+    if re.search(r"follow[\s-]?up", text, re.I):
+        def _fix_followup(m: re.Match) -> str:
+            days_val = int(m.group(2))
+            if days_val != cms_follow_up_days and days_val in {3, 5, 7, 14, 15, 21, 30}:
+                flags.append("unsupported_followup_days_corrected")
+                prefix = m.group(1) or ""
+                sep = "-" if "-" in m.group(0) else " "
+                unit = "day" if m.group(0).lower().endswith("day") else "days"
+                return f"{prefix}{cms_follow_up_days}{sep}{unit}"
+            return m.group(0)
+        text = FOLLOW_UP_WINDOW_RE.sub(_fix_followup, text)
 
     # 8. Filter irrelevant or negated-topic cards strictly
     clean_cards: list[dict[str, Any]] = []
@@ -179,7 +255,7 @@ def validate_final_response(
         flags.append("repaired_from_education_library")
 
     return {
-        "reply": text[:680],
+        "reply": truncate_at_sentence(text, max_chars=760),
         "cards": clean_cards[:3],
         "action": action,
         "validationFlags": flags,

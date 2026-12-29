@@ -204,32 +204,36 @@ const CLIENT_TOPIC_RULES = [
 ];
 
 const CLIENT_NEGATION_STRIP_RE =
-  /\b(?:no|not|without|never\s+had|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?[a-z]+(?:\s+(?:or|and)\s+[a-z]+)?\b/gi;
+  /\b(?:no|not|without|never\s+had|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:known\s+)?[a-z]+(?:\s+[a-z]+){0,2}(?:\s+(?:or|and)\s+[a-z]+(?:\s+[a-z]+){0,2})?\b/gi;
 
 export function extractNegationsAndMemory(rawText, prevMemory = {}) {
   const text = String(rawText || '').trim();
   const facts = { ...(prevMemory.patientFacts || {}) };
   const excluded = new Set(prevMemory.excludedTopics || []);
 
-  if (/\b(?:no|not|without|never\s+had|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:known\s+)?(?:skin\s+|scalp\s+)?allerg(?:y|ies)\b/i.test(text)) {
+  if (/\b(?:no|not|without|never\s+had|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:known\s+)?(?:(?:[a-z]+\s+){1,3}(?:or|and)\s+)?(?:skin\s+|scalp\s+|facial\s+)?allerg(?:y|ies)\b/i.test(text)) {
     facts.noAllergy = true;
     excluded.add('itching_allergy_eczema');
   }
-  if (/\b(?:no|not|without|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:known\s+)?(?:scalp\s+|skin\s+)?sensitiv(?:ity|ities|e)\b|\bnot\s+sensitive\b|\bno\s+(?:known\s+)?allerg(?:y|ies)\s+(?:or|and)\s+sensitivit(?:y|ies)\b/i.test(text)) {
+  if (/\b(?:no|not|without|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:known\s+)?(?:(?:[a-z]+\s+){1,3}(?:or|and)\s+)?(?:scalp\s+|skin\s+|facial\s+)?sensitiv(?:ity|ities|e)\b|\bnot\s+sensitive\b|\bno\s+(?:known\s+)?(?:scalp\s+|skin\s+)?allerg(?:y|ies)\s+(?:or|and)\s+(?:scalp\s+|skin\s+)?sensitivit(?:y|ies)\b/i.test(text)) {
     facts.noSensitivity = true;
     excluded.add('itching_allergy_eczema');
   }
-  if (/\b(?:no|not|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:itching|itch|itchiness)\b/i.test(text)) {
+  if (/\b(?:no|not|without|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:(?:[a-z]+\s+){1,3}(?:or|and)\s+)?(?:scalp\s+|skin\s+|facial\s+)?(?:itching|itch|itchiness|irritation|redness|rashes?)\b/i.test(text)) {
     facts.noItching = true;
     excluded.add('itching_allergy_eczema');
   }
-  if (/\b(?:no|not|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:acne|pimples?)\b/i.test(text)) {
+  if (/\b(?:no|not|without|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:(?:[a-z]+\s+){1,3}(?:or|and)\s+)?(?:facial\s+|skin\s+)?(?:acne|pimples?|breakouts?)\b/i.test(text)) {
     facts.noAcne = true;
     excluded.add('acne_scars');
   }
-  if (/\b(?:no|not|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:hair\s*fall|hair\s*loss)\b/i.test(text)) {
+  if (/\b(?:no|not|without|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:(?:[a-z]+\s+){1,3}(?:or|and)\s+)?(?:hair\s*fall|hair\s*loss|shedding)\b/i.test(text)) {
     facts.noHairFall = true;
     excluded.add('hair_fall');
+  }
+  if (/\b(?:no|not|without|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:(?:[a-z]+\s+){1,3}(?:or|and)\s+)?(?:scalp\s+)?(?:dandruff|flakes?|flaking)\b/i.test(text)) {
+    facts.noDandruff = true;
+    excluded.add('dandruff_scalp');
   }
   if (/\boily\s+scalp\b/i.test(text)) facts.scalpType = 'oily';
   else if (/\bdry\s+scalp\b/i.test(text)) facts.scalpType = 'dry';

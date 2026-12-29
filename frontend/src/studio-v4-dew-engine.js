@@ -19,6 +19,7 @@ import {
 import {
   createBookingStateMachine,
   extractConcern,
+  extractPatientRelationship,
   getSharedAppointmentCore,
   SENSITIVE_MEDICAL_CONDITION_RE,
   extractConsultationContextFromUtterance,
@@ -34,7 +35,15 @@ import {
   formatLiveRouteResponse,
   matchRegionalGlossaryTerm,
   cardsForRegionalIntent,
+  CURRENT_LOCATION_INTENT_RE,
+  UNSPECIFIED_CLINIC_SELECTION_RE,
 } from './studio-v4-dew-localities.js';
+
+const DIRECT_CONTACT_INTENT_RE =
+  /\b(can\s+i\s+call|could\s+i\s+call|call\s+(?:you|clinic|reception|the\s+clinic|aastha|now|directly)|phone\s+number|contact\s+number|mobile\s+number|reception\s+number|talk\s+to\s+(?:reception|someone|clinic)|speak\s+to\s+(?:reception|someone|clinic)|whatsapp\s+(?:number|reception|you|clinic|directly)|how\s+(?:do\s+i|to)\s+(?:call|contact|reach\s+reception))\b|फ़ोन\s*नंबर|कॉल\s*कर/i;
+
+const DETERMINISTIC_POLICY_INTENT_RE =
+  /\b(consultation\s+fee|consult\s+fee|how\s+much\s+(?:is|for)\s+(?:a\s+|the\s+)?(?:consultation|visit|appointment|checkup)|fees?\s+(?:and|&)\s+follow[\s-]?up|follow[\s-]?up\s+(?:policy|visit|included|covered|free|days?|window)|is\s+(?:a\s+)?follow[\s-]?up\s+(?:covered|included|free))\b|फीस\s*कितनी|फॉलो[\s-]?अप/i;
 
 const URGENT_OR_INJURY_RE =
   /\b(hurt\s+(in\s+)?my\s+(leg|arm|hand|foot|knee|back|head|neck|ankle|shoulder|chest|stomach)|injured\s+my|broke\s+my|fractur\w*|sprain\w*|twisted\s+my\s+(ankle|knee|leg)|heavy\s+bleeding|won'?t\s+stop\s+bleeding|deep\s+cut|severe\s+burn|dog\s+bite|snake\s+bite|chest\s+pain|can'?t\s+breathe|trouble\s+breathing|shortness\s+of\s+breath|swollen\s+(lips|tongue|throat)|anaphylaxis|unconscious|fainted|seizure|bleeding\s+mole|rapidly\s+(growing|changing)\s+(mole|spot)|suicid\w*|emergency|पैर\s*में\s*चोट|चोट\s*लग\s*गई|खून\s*बह\s*रहा|सांस\s*लेने\s*में\s*तकलीफ)\b/i;
@@ -2113,6 +2122,16 @@ export function createDewEngine({
       orchestrator.syncFromBookingSnapshot(snap, 'summary_cleared');
       return snap;
     },
+    addConsultationConcern: concern => {
+      const snap = bookingMachine.addConsultationConcern(concern);
+      orchestrator.syncFromBookingSnapshot(snap, 'concern_added');
+      return snap;
+    },
+    removeConsultationConcern: concern => {
+      const snap = bookingMachine.removeConsultationConcern(concern);
+      orchestrator.syncFromBookingSnapshot(snap, 'concern_removed');
+      return snap;
+    },
     markDeliveryStatus: (status, meta) => bookingMachine.markDeliveryStatus(status, meta),
     startBookingDraft: opts => {
       const snap = bookingMachine.startFromContext(opts);
@@ -2129,20 +2148,22 @@ export function createDewEngine({
       orchestrator.reset({ keepLanguage: true });
     },
 
-    async routeByCoordinates({ lat, lon, mode = 'driving', timingPreference = '', lang = 'en-IN' } = {}) {
+    async routeByCoordinates({ lat, lon, mode = 'driving', timingPreference = '', preferredBranch = '', lang = 'en-IN' } = {}) {
       const index = await ensureIndex();
+      const carried = preferredBranch || orchestrator.snapshot().selectedClinic || '';
+      const prefSlug = /paloura/i.test(carried) ? 'paloura' : /karan/i.test(carried) ? 'karan-nagar' : '';
       try {
         const r = await fetch('/__derma-dew/route-clinic/', {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ lat, lon, mode, timingPreference }),
+          body: JSON.stringify({ lat, lon, mode, timingPreference, preferredBranch: prefSlug }),
         });
         if (r.ok) {
           const data = await r.json();
           orchestrator.recordRouteResult({
             origin: 'Shared device location',
-            recommendedBranch: data.recommendedBranch || '',
+            recommendedBranch: prefSlug || data.recommendedBranch || '',
             mode: data.mode || mode,
           });
           lastMeta = { provider: 'live-online-routing', fallbackReason: data.routingMode, externalTransmitted: false };
@@ -2205,9 +2226,18 @@ export function createDewEngine({
         orchestrator.updatePatientMemory(trimmed);
       }
       const extractedCtx = trimmed && !intent ? extractConsultationContextFromUtterance(trimmed) : {};
-      if (Object.keys(extractedCtx).length) {
+      const mentionedRelation = trimmed && !intent ? extractPatientRelationship(trimmed) : null;
+      const activeRel = bookingMachine.getSnapshot().patientRelation || 'myself';
+      const isDifferentPatient = Boolean(mentionedRelation && bookingMachine.hasActiveDraft() && mentionedRelation.relation !== activeRel);
+      if (Object.keys(extractedCtx).length && !isDifferentPatient) {
         orchestrator.recordConsultationContext(extractedCtx);
-        bookingMachine.mergeConsultationContext(extractedCtx);
+        // Never overwrite an existing primary concern silently when same patient mentions a second concern
+        if (bookingMachine.hasActiveDraft() && bookingMachine.getSnapshot().draft.concern && extractedCtx.primaryReason) {
+          const { primaryReason: _skipOverwrite, ...restCtx } = extractedCtx;
+          bookingMachine.mergeConsultationContext(restCtx);
+        } else {
+          bookingMachine.mergeConsultationContext(extractedCtx);
+        }
       }
 
       // 0c. Significant Underlying Medical Condition Handler (e.g. HIV, immune health, pregnancy, diabetes, chemotherapy)
@@ -2258,6 +2288,129 @@ export function createDewEngine({
         };
         history.push({ role: 'dew', text: resp.text });
         return resp;
+      }
+
+      // 0d. Intelligent Current-Location Handling ("MY LOCATION", "Where I am right now", "Near me", "Take me from here")
+      //     NEVER submits literal strings like "MY LOCATION" to locality geocoding!
+      if (trimmed && !intent && CURRENT_LOCATION_INTENT_RE.test(trimmed)) {
+        const carried = orchestrator.snapshot().selectedClinic || '';
+        const explicitBranch = /paloura/i.test(trimmed) ? 'Paloura Chowk' : /karan\s*nagar|amphalla/i.test(trimmed) ? 'Karan Nagar' : '';
+        const targetBranch = explicitBranch || carried;
+        lastMeta = {
+          provider: 'deterministic-current-location-prompt',
+          fallbackReason: 'consent_geolocation_requested',
+          externalTransmitted: false,
+          privacyNotice: '',
+        };
+        const targetNote = targetBranch
+          ? ` to our ${targetBranch} clinic (plus comparison with the other Jammu branch)`
+          : ' to both Aastha Jammu branches (Karan Nagar / Amphalla and Paloura Chowk)';
+        const resp = {
+          mood: 'happy',
+          lang: effectiveLang,
+          text:
+            `I can calculate road directions from your current location${targetNote}. ` +
+            `Tap “Use my current location” below to grant browser location permission — your coordinates are used once in memory for directions and are never stored. ` +
+            `If you prefer not to share location access, just type your Jammu locality or landmark (e.g. Rupnagar, Gandhi Nagar, Narwal, Trikuta Nagar).`,
+          requestCurrentLocation: {
+            preferredBranch: targetBranch,
+          },
+          reception: index?.reception || null,
+          followUps: [
+            { label: 'Compare both Jammu clinics', query: 'Compare both Jammu clinics' },
+            ...(targetBranch ? [{ label: `Prepare appointment at ${targetBranch}`, query: `Prepare an appointment request at ${targetBranch}` }] : []),
+          ],
+        };
+        history.push({ role: 'dew', text: resp.text });
+        return resp;
+      }
+
+      // 0e. Direct Communication Actions ("Can I call?", "Call reception", "Phone number", "WhatsApp reception")
+      //     Returns functional Call Reception & WhatsApp Reception buttons with ZERO unrelated medical cards!
+      if (trimmed && !intent && DIRECT_CONTACT_INTENT_RE.test(trimmed) && !/\b(book\s+an?\s+appointment|prepare\s+an?\s+appointment)\b/i.test(trimmed)) {
+        const rec = index?.reception || {
+          primaryMobile: '70066 13362',
+          secondaryMobile: '97966 76541',
+          telHref: 'tel:+917006613362',
+          whatsappUrl: 'https://wa.me/917006613362',
+          bookingUrl: '/book-appointment/',
+        };
+        lastMeta = {
+          provider: 'deterministic-direct-contact',
+          fallbackReason: 'direct_reception_contact',
+          externalTransmitted: false,
+          privacyNotice: '',
+        };
+        const resp = {
+          mood: 'happy',
+          lang: effectiveLang,
+          text: isHi
+            ? `हाँ, आप सीधे आस्था रिसेप्शन को ${rec.primaryMobile} या ${rec.secondaryMobile} पर कॉल कर सकते हैं, या नीचे दिए गए बटन से WhatsApp कर सकते हैं (क्लिनिक समय: 10:00 AM–8:00 PM)।`
+            : `Yes — you can call Aastha Skin Centre reception directly on ${rec.primaryMobile} or ${rec.secondaryMobile}, or message reception on WhatsApp using the buttons below (clinic hours: 10:00 AM–8:00 PM).`,
+          directContact: rec,
+          cards: [],
+          followUps: [
+            { label: 'Compare Jammu clinics & timings', query: 'Compare both Jammu clinics' },
+            { label: 'Consultation fee & 10-day follow-up', intent: 'policy' },
+          ],
+        };
+        history.push({ role: 'dew', text: resp.text });
+        return resp;
+      }
+
+      // 0f. Deterministic Consultation Fee & Follow-Up Policy Validation (verified directly from live Wagtail CMS!)
+      //     Prevents AI paraphrasing or conflicting follow-up days (always uses live CMS followUpDays = 10 days).
+      if (trimmed && !intent && DETERMINISTIC_POLICY_INTENT_RE.test(trimmed) && !/\b(book|schedule|tomorrow|today|paloura|karan\s*nagar)\b/i.test(trimmed)) {
+        const pol = index?.policy || {
+          feeAmount: 500,
+          feeDisplay: '₹500',
+          followUpDays: 10,
+          followUpIncluded: true,
+          fee: '₹500 dermatologist consultation at either Jammu branch.',
+          followUp: 'One follow-up consultation for the same concern is included within 10 days.',
+          confirmation: 'Reception confirms your branch, date and doctor availability.',
+        };
+        lastMeta = {
+          provider: 'deterministic-cms-policy',
+          fallbackReason: 'verified_cms_policy',
+          externalTransmitted: false,
+          privacyNotice: '',
+        };
+        const resp = {
+          mood: 'happy',
+          lang: effectiveLang,
+          text: isHi
+            ? `आस्था स्किन सेंटर में परामर्श शुल्क ${pol.feeDisplay} है (दोनों जम्मू शाखाओं में)। एक ही समस्या के लिए ${pol.followUpDays} दिनों के भीतर एक फ़ॉलो-अप परामर्श इसमें शामिल है।`
+            : `A dermatologist consultation at either Jammu branch is ${pol.feeDisplay}. ${pol.followUp} ${pol.confirmation}`,
+          policy: pol,
+          reception: index?.reception || null,
+          cards: [],
+          followUps: [
+            { label: 'Prepare an appointment request', query: 'Prepare an appointment request' },
+            { label: 'Compare Jammu clinics', query: 'Compare both Jammu clinics' },
+          ],
+        };
+        history.push({ role: 'dew', text: resp.text });
+        return resp;
+      }
+
+      // 0g. Unspecified Clinic Selection ("Which clinic should I visit?") — NEVER default to Karan Nagar!
+      if (
+        trimmed &&
+        !intent &&
+        UNSPECIFIED_CLINIC_SELECTION_RE.test(trimmed) &&
+        !extractLiveRoutingRequest(trimmed, index) &&
+        !/\b(paloura|karan\s*nagar|amphalla|evening|morning|daytime|afternoon|6\s*pm|7\s*pm|11\s*am|12\s*pm|1\s*pm|2\s*pm)\b/i.test(trimmed)
+      ) {
+        const locResp = buildLocalityRecommendationResponse({ status: 'ask_area_or_compare', wantsDirections: false }, index, effectiveLang, trimmed);
+        lastMeta = {
+          provider: 'deterministic-clinic-selection',
+          fallbackReason: 'ask_locality_or_timing_never_default',
+          externalTransmitted: false,
+          privacyNotice: '',
+        };
+        history.push({ role: 'dew', text: locResp.text });
+        return locResp;
       }
 
       // 1. CENTRAL ORCHESTRATOR PRECEDENCE (Phase 10.1C)
@@ -2634,6 +2787,27 @@ export function createDewEngine({
             ...response,
             followUps: [{ label: 'Resume appointment draft', query: 'Prepare that message for me' }, ...existingFups].slice(0, 4),
           };
+        }
+      }
+
+      // Offer to add a newly mentioned concern to the same patient's active consultation request (without silently overwriting!)
+      if (
+        response &&
+        !response.appointmentCard &&
+        bookingMachine.hasActiveDraft() &&
+        !isDifferentPatient &&
+        extractedCtx.primaryReason
+      ) {
+        const activeSnap = bookingMachine.getSnapshot();
+        const existingConcerns = activeSnap.draft?.concerns || [];
+        const newC = extractedCtx.primaryReason;
+        if (existingConcerns.length >= 1 && !existingConcerns.some(c => c.toLowerCase() === newC.toLowerCase())) {
+          const fups = Array.isArray(response.followUps) ? [...response.followUps] : [];
+          fups.unshift({
+            label: `Add “${newC}” to this consultation request`,
+            query: `Add ${newC} to this consultation request`,
+          });
+          response = { ...response, followUps: fups.slice(0, 4) };
         }
       }
 

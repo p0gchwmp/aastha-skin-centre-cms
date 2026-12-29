@@ -223,15 +223,15 @@ TOPIC_DEFINITIONS: dict[str, dict[str, Any]] = {
 # ---------------------------------------------------------------------------
 
 _NEGATION_PATTERNS: tuple[tuple[re.Pattern, str, Any, str | None], ...] = (
-    (re.compile(r"\b(?:no|not|without|never\s+had|don'?t\s+have|do\s+not\s+have|none)\s+(?:any\s+)?(?:known\s+)?(?:skin\s+|scalp\s+)?allerg(?:y|ies)\b", re.I), "noAllergy", True, "itching_allergy_eczema"),
-    (re.compile(r"\b(?:no|not|without|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:known\s+)?(?:scalp\s+|skin\s+)?sensitiv(?:ity|ities|e)\b|\bnot\s+sensitive\b", re.I), "noSensitivity", True, "itching_allergy_eczema"),
-    (re.compile(r"\bno\s+(?:known\s+)?allerg(?:y|ies)\s+(?:or|and|/)\s+sensitivit(?:y|ies)\b|\bno\s+(?:known\s+)?sensitivit(?:y|ies)\s+(?:or|and|/)\s+allerg(?:y|ies)\b", re.I), "noAllergyOrSensitivity", True, "itching_allergy_eczema"),
-    (re.compile(r"\b(?:no|not|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:itching|itch|itchiness)\b", re.I), "noItching", True, "itching_allergy_eczema"),
-    (re.compile(r"\b(?:no|not|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:[a-z]+\s+(?:or|and)\s+)?(?:acne|pimples?)\b", re.I), "noAcne", True, "acne_scars"),
-    (re.compile(r"\b(?:no|not|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:[a-z]+\s+(?:or|and)\s+)?(?:hair\s*fall|hair\s*loss)\b", re.I), "noHairFall", True, "hair_fall"),
-    (re.compile(r"\b(?:no|not|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:[a-z]+\s+(?:or|and)\s+)?dandruff\b", re.I), "noDandruff", True, "dandruff_scalp"),
+    (re.compile(r"\b(?:no|not|without|never\s+had|don'?t\s+have|do\s+not\s+have|none)\s+(?:any\s+)?(?:known\s+)?(?:(?:[a-z]+\s+){1,3}(?:or|and)\s+)?(?:skin\s+|scalp\s+|facial\s+)?allerg(?:y|ies)\b", re.I), "noAllergy", True, "itching_allergy_eczema"),
+    (re.compile(r"\b(?:no|not|without|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:known\s+)?(?:(?:[a-z]+\s+){1,3}(?:or|and)\s+)?(?:scalp\s+|skin\s+|facial\s+)?sensitiv(?:ity|ities|e)\b|\bnot\s+sensitive\b", re.I), "noSensitivity", True, "itching_allergy_eczema"),
+    (re.compile(r"\bno\s+(?:known\s+)?(?:scalp\s+|skin\s+)?allerg(?:y|ies)\s+(?:or|and|/)\s+(?:scalp\s+|skin\s+)?sensitivit(?:y|ies)\b|\bno\s+(?:known\s+)?(?:scalp\s+|skin\s+)?sensitivit(?:y|ies)\s+(?:or|and|/)\s+(?:scalp\s+|skin\s+)?allerg(?:y|ies)\b", re.I), "noAllergyOrSensitivity", True, "itching_allergy_eczema"),
+    (re.compile(r"\b(?:no|not|without|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:(?:[a-z]+\s+){1,3}(?:or|and)\s+)?(?:scalp\s+|skin\s+|facial\s+)?(?:itching|itch|itchiness|irritation|redness|rashes?)\b", re.I), "noItching", True, "itching_allergy_eczema"),
+    (re.compile(r"\b(?:no|not|without|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:(?:[a-z]+\s+){1,3}(?:or|and)\s+)?(?:facial\s+|skin\s+)?(?:acne|pimples?|breakouts?)\b", re.I), "noAcne", True, "acne_scars"),
+    (re.compile(r"\b(?:no|not|without|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:(?:[a-z]+\s+){1,3}(?:or|and)\s+)?(?:hair\s*fall|hair\s*loss|shedding)\b", re.I), "noHairFall", True, "hair_fall"),
+    (re.compile(r"\b(?:no|not|without|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:(?:[a-z]+\s+){1,3}(?:or|and)\s+)?(?:scalp\s+)?(?:dandruff|flakes?|flaking)\b", re.I), "noDandruff", True, "dandruff_scalp"),
     (re.compile(r"\bnot\s+oily\b|\bno\s+oiliness\b", re.I), "notOily", True, None),
-    (re.compile(r"\bnot\s+dry\b", re.I), "notDry", True, None),
+    (re.compile(r"\bnot\s+dry\b|\bno\s+dryness\b", re.I), "notDry", True, None),
 )
 
 _POSITIVE_ATTRIBUTES: tuple[tuple[re.Pattern, str, str], ...] = (
@@ -244,7 +244,8 @@ _POSITIVE_ATTRIBUTES: tuple[tuple[re.Pattern, str, str], ...] = (
 )
 
 _NEGATED_CLAUSE_STRIP_RE = re.compile(
-    r"\b(?:no|not|without|never\s+had|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?[a-z]+(?:\s+(?:or|and)\s+[a-z]+)?\b",
+    r"\b(?:no|not|without|never\s+had|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:known\s+)?"
+    r"[a-z]+(?:\s+[a-z]+){0,2}(?:\s+(?:or|and)\s+[a-z]+(?:\s+[a-z]+){0,2})?\b",
     re.I,
 )
 

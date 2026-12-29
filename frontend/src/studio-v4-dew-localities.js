@@ -134,6 +134,15 @@ export function detectLanguageSwitchCommand(rawText) {
   return null;
 }
 
+export const CURRENT_LOCATION_INTENT_RE =
+  /\b(my\s+(?:current\s+)?location|current\s+location|where\s+i\s+am(?:\s+right\s+now)?|from\s+where\s+i\s+am|near\s+me|closest\s+to\s+me|nearest\s+to\s+me|from\s+here\s+to\s+(?:the\s+)?(?:clinic|branch|aastha|paloura|karan\s*nagar)|take\s+me\s+from\s+here|directions?\s+from\s+here|use\s+my\s+location|share\s+my\s+location)\b/i;
+
+export const UNSPECIFIED_CLINIC_SELECTION_RE =
+  /\b(which\s+(?:clinic|branch)\s+(?:should\s+i\s+(?:visit|go\s+to|choose|pick|book)|would\s+(?:suit|be\s+best|work)|is\s+(?:closer|nearer|better|best|right)|to\s+(?:visit|go\s+to|choose))|nearest\s+clinic|closer\s+branch|which\s+one\s+should\s+i\s+visit|compare\s+(?:both\s+)?(?:clinics|locations|branches))\b|कौन\s*सा\s*क्लिनिक|नेड़े\s*केह्ड़ा\s*क्लिनिक|نزدیک\s*کُوس\s*کلینک/i;
+
+const LITERAL_CURRENT_LOC_PLACE_RE =
+  /^(?:my\s+(?:current\s+)?location|current\s+location|where\s+i\s+am(?:\s+right\s+now)?|near\s+me|me|here|from\s+here|right\s+here)$/i;
+
 /**
  * Extracts ANY place/locality/town/village/landmark for live online geocoding & road routing,
  * covering Narwal, Rupnagar, Channi Himmat, Sidhra, Bari Brahmana, Samba, Kathua, Akhnoor,
@@ -142,6 +151,10 @@ export function detectLanguageSwitchCommand(rawText) {
 export function extractLiveRoutingRequest(rawText, cmsIndex = null) {
   const text = String(rawText || '').trim();
   if (!text) return null;
+
+  // NEVER send literal current-location phrases ("MY LOCATION", "near me", "where I am right now")
+  // to the geocoding/locality search engine!
+  if (CURRENT_LOCATION_INTENT_RE.test(text)) return null;
 
   // Defensive Precedence Guard (Phase 10.1C):
   // NEVER interpret a booking destination ("Boook a slot at Karan Nagar", "Prepare appointment at Paloura")
@@ -203,7 +216,8 @@ export function formatLiveRouteResponse(routeData, cmsIndex, lang = 'en-IN', raw
   const useLatinRegional = (isDoi || isKs) && !DEVANAGARI_RE.test(rawText) && !ARABIC_SCRIPT_RE.test(rawText);
 
   const alts = routeData?.alternatives || [];
-  const recSlug = routeData?.recommendedBranch || '';
+  const prefSlug = routeData?.preferredBranch || '';
+  const recSlug = prefSlug || routeData?.recommendedBranch || '';
   const rec = alts.find(a => a.slug === recSlug) || alts[0];
   const other = alts.find(a => a.slug !== rec?.slug);
   const placeLabel = routeData?.origin?.query || routeData?.origin?.displayName || 'your location';
@@ -359,12 +373,14 @@ const EXPLICIT_DIRECTIONS_RE =
   /\b(open\s+(google\s+)?maps?|show\s+(me\s+)?(the\s+)?(route|directions?)|get\s+directions?|directions?\s+(to|for)|take\s+me\s+to\s+(paloura|palora|karan\s*nagar|amphalla|amphala)|navigate\s+to|google\s+maps?\s+for)\b|रास्ता\s*(दस्सो|दिखाओ|बताओ)|मैप\s*(खोलो|दिखाओ)|कियां\s*जाणा|وَتھ\s*ہٲوِو|میپ/i;
 
 export function extractUnknownOrigin(rawText) {
+  if (CURRENT_LOCATION_INTENT_RE.test(String(rawText || ''))) return '';
   const m = String(rawText || '').match(TRAVEL_ORIGIN_RE);
   if (!m) return '';
   const candidate = String(m[1] || m[2] || '')
     .replace(/\b(which|clinic|branch|would|suit|suits|is|closer|nearer|best|for|me|please|and|to|a|the|jammu|side|area|colony|today|tomorrow)\b.*$/i, '')
     .trim();
   if (!candidate || candidate.length < 3) return '';
+  if (LITERAL_CURRENT_LOC_PLACE_RE.test(candidate)) return '';
   // Ignore time/date phrases mistakenly captured after "from" (e.g. "from tomorrow", "from 6 pm")
   if (/^(today|tomorrow|evening|morning|afternoon|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d+)/i.test(candidate)) {
     return '';
@@ -437,8 +453,8 @@ export function matchJammuLocality(rawText, cmsIndex) {
     };
   }
 
-  // Generic "Which clinic is closer?" without naming an area
-  if (/\b(which\s+(clinic|branch)\s+is\s+(closer|nearer|better)|nearest\s+clinic|closer\s+branch|compare\s+(both\s+)?(clinics|locations|branches))\b|कौन\s*सा\s*क्लिनिक\s*(पास|नजदीक|बेहतर)|नेड़े\s*केह्ड़ा\s*क्लिनिक|نزدیک\s*کُوس\s*کلینک/i.test(rawText)) {
+  // Generic "Which clinic should I visit?" / "Which clinic is closer?" without naming an area — NEVER default to Karan Nagar!
+  if (UNSPECIFIED_CLINIC_SELECTION_RE.test(rawText)) {
     return {
       status: 'ask_area_or_compare',
       wantsDirections: false,

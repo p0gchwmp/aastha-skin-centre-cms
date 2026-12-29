@@ -5408,5 +5408,352 @@
     "forbiddenCardSubstrings": [
       "skin-cancer"
     ]
+  },
+  {
+    "id": "DEV-456",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "negation_check",
+    "query": "No dandruff or scalp itching at all.",
+    "priorTopic": "hair_fall",
+    "expectedExcludedTopic": "itching_allergy_eczema",
+    "expectedFacts": {
+      "noDandruff": true,
+      "noItching": true
+    }
+  },
+  {
+    "id": "DEV-457",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "negation_check",
+    "query": "No facial acne or skin irritation",
+    "priorTopic": "pigmentation_melasma",
+    "expectedExcludedTopic": "acne_scars",
+    "expectedFacts": {
+      "noAcne": true,
+      "noItching": true
+    }
+  },
+  {
+    "id": "DEV-458",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "negation_check",
+    "query": "Without any scalp sensitivity or redness",
+    "priorTopic": "dandruff_scalp",
+    "expectedExcludedTopic": "itching_allergy_eczema",
+    "expectedFacts": {
+      "noSensitivity": true,
+      "noItching": true
+    }
+  },
+  {
+    "id": "DEV-459",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "negation_check",
+    "query": "I do not have hair fall or scalp flaking",
+    "priorTopic": "oily_dry_skin",
+    "expectedExcludedTopic": "dandruff_scalp",
+    "expectedFacts": {
+      "noHairFall": true,
+      "noDandruff": true
+    }
+  },
+  {
+    "id": "DEV-460",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "negation_check",
+    "query": "No skin allergies or facial redness",
+    "priorTopic": "sunscreen_moisturizer",
+    "expectedExcludedTopic": "itching_allergy_eczema",
+    "expectedFacts": {
+      "noAllergy": true,
+      "noItching": true
+    }
+  },
+  {
+    "id": "DEV-461",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "response_validator",
+    "userQuery": "Is Cetaphil good for my skin?",
+    "rawReply": "Cetaphil is a great choice and highly recommended by dermatologists for your skin!",
+    "expectedFlag": "unsupported_brand_claim_repaired"
+  },
+  {
+    "id": "DEV-462",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "response_validator",
+    "userQuery": "Can I use CeraVe?",
+    "rawReply": "CeraVe is ideal for your skin and patients love it.",
+    "expectedFlag": "unsupported_brand_claim_repaired"
+  },
+  {
+    "id": "DEV-463",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "response_validator",
+    "userQuery": "What about Minimalist serum?",
+    "rawReply": "Minimalist is the best option and clinically proven to clear acne.",
+    "expectedFlag": "unsupported_brand_claim_repaired"
+  },
+  {
+    "id": "DEV-464",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "response_validator",
+    "userQuery": "Is Neutrogena safe for me?",
+    "rawReply": "Many customers swear by Neutrogena and it is a perfect pick for your skin.",
+    "expectedFlag": "unsupported_brand_claim_repaired"
+  },
+  {
+    "id": "DEV-465",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "response_validator",
+    "userQuery": "Tell me about Sebamed",
+    "rawReply": "Sebamed is a wonderful brand and highly recommended by dermatologists.",
+    "expectedFlag": "unsupported_brand_claim_repaired"
+  },
+  {
+    "id": "DEV-466",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "response_validator",
+    "userQuery": "Gentle cleanser advice",
+    "rawReply": "Try CeraVe or Cetaphil twice daily.",
+    "expectedFlag": "brand_endorsement_neutralised"
+  },
+  {
+    "id": "DEV-467",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "response_validator",
+    "userQuery": "How much is consultation?",
+    "rawReply": "Consultation is ₹500 with a **free follow-up** within 7 days.",
+    "expectedFlag": "unsupported_followup_days_corrected"
+  },
+  {
+    "id": "DEV-468",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "response_validator",
+    "userQuery": "Follow-up window?",
+    "rawReply": "One follow-up consultation for the same concern is included within 14 days.",
+    "expectedFlag": "unsupported_followup_days_corrected"
+  },
+  {
+    "id": "DEV-469",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "response_validator",
+    "userQuery": "Can I call?",
+    "rawReply": "### Call Reception\nYou can **call** us on `70066 13362` or [Book Now](/book-appointment/).",
+    "expectedFlag": "raw_markdown_stripped"
+  },
+  {
+    "id": "DEV-470",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "response_validator",
+    "userQuery": "Sunscreen guidance",
+    "rawReply": "**Mineral sunscreens** use *zinc oxide* and *titanium dioxide*.",
+    "expectedFlag": "raw_markdown_stripped"
+  },
+  {
+    "id": "DEV-471",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "truncation_clean",
+    "rawReply": "Mineral sunscreens use zinc oxide or titanium dioxide as active filters that sit on top of the skin. They are generally well tolerated by sensitive skin because they reflect UV rays gently. Chemical sunscreens absorb UV light and convert it to heat, which works well for many skin types. Choose a broad-spectrum SPF 30 or higher formula with PA+++ or PA++++ protection for Jammu summers. Apply two finger-lengths across the face and neck fifteen minutes before sun exposure. Reapply every two to three hours when outdoors or sweating heavily. Pair daytime photoprotection with a gentle fragrance-free ceramide or glycerin moisturiser matched to your skin type. Always patch-test any new skincare product on a small area before applying across the whole face."
+  },
+  {
+    "id": "DEV-472",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "truncation_clean",
+    "rawReply": "Mineral sunscreens use zinc oxide or titanium dioxide as active filters that sit on top of the skin. They are generally well tolerated by sensitive skin because they reflect UV rays gently. Chemical sunscreens absorb UV light and convert it to heat, which works well for many skin types. Choose a broad-spectrum SPF 30 or higher formula with PA+++ or PA++++ protection for Jammu summers. Apply two finger-lengths across the face and neck fifteen minutes before sun exposure. Reapply every two to three hours when outdoors or sweating heavily. Pair daytime photoprotection with a gentle fragrance-free ceramide or glycerin moisturiser matched to your skin type. Always patch-test any new skincare product on a small area before applying across the whole face. Consult Dr. Cheena Langer if irritation persists."
+  },
+  {
+    "id": "DEV-473",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "current_location_guard",
+    "place": "MY LOCATION"
+  },
+  {
+    "id": "DEV-474",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "current_location_guard",
+    "place": "Where I am right now"
+  },
+  {
+    "id": "DEV-475",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "current_location_guard",
+    "place": "Near me"
+  },
+  {
+    "id": "DEV-476",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "current_location_guard",
+    "place": "current location"
+  },
+  {
+    "id": "DEV-477",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "current_location_guard",
+    "place": "from here"
+  },
+  {
+    "id": "DEV-478",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "multi_turn_memory",
+    "turns": [
+      "Hair fall after fever",
+      "No dandruff or scalp itching at all."
+    ],
+    "expectedTopic": "hair_fall",
+    "expectedFacts": {
+      "noDandruff": true,
+      "noItching": true
+    },
+    "forbiddenCardSubstrings": [
+      "dandruff",
+      "eczema",
+      "skin-allergy"
+    ]
+  },
+  {
+    "id": "DEV-479",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "multi_turn_memory",
+    "turns": [
+      "Laser hair reduction consultation",
+      "I also have acne on my cheeks"
+    ],
+    "expectedTopic": "acne_scars",
+    "expectedFacts": {},
+    "forbiddenCardSubstrings": [
+      "skin-cancer",
+      "dandruff"
+    ]
+  },
+  {
+    "id": "DEV-480",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "multi_turn_memory",
+    "turns": [
+      "ACNE AND OILY SKIN",
+      "NO ALLERGY OR SKIN SENSITIVITY"
+    ],
+    "expectedTopic": "acne_scars",
+    "expectedFacts": {
+      "noAllergy": true,
+      "noSensitivity": true
+    },
+    "forbiddenCardSubstrings": [
+      "skin-allergy",
+      "skin-cancer"
+    ]
+  },
+  {
+    "id": "DEV-481",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "multi_turn_memory",
+    "turns": [
+      "Melazma dark patches",
+      "No scalp itching or redness"
+    ],
+    "expectedTopic": "pigmentation_melasma",
+    "expectedFacts": {
+      "noItching": true
+    },
+    "forbiddenCardSubstrings": [
+      "skin-allergy",
+      "dandruff"
+    ]
+  },
+  {
+    "id": "DEV-482",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "multi_turn_memory",
+    "turns": [
+      "My child has itchy dry patches",
+      "No dandruff or hair fall"
+    ],
+    "expectedTopic": "paediatric",
+    "expectedFacts": {
+      "noDandruff": true,
+      "noHairFall": true
+    },
+    "forbiddenCardSubstrings": [
+      "dandruff",
+      "hair-transplant"
+    ]
+  },
+  {
+    "id": "DEV-483",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "multi_turn_memory",
+    "turns": [
+      "CAN I CALL RECEPTION NOW?"
+    ],
+    "expectedTopic": "",
+    "expectedFacts": {},
+    "forbiddenCardSubstrings": [
+      "acne",
+      "dandruff",
+      "skin-cancer",
+      "melasma"
+    ]
+  },
+  {
+    "id": "DEV-484",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "multi_turn_memory",
+    "turns": [
+      "WhatsApp reception number please"
+    ],
+    "expectedTopic": "",
+    "expectedFacts": {},
+    "forbiddenCardSubstrings": [
+      "acne",
+      "dandruff",
+      "skin-cancer",
+      "melasma"
+    ]
+  },
+  {
+    "id": "DEV-485",
+    "split": "dev",
+    "category": "release_blocking_regressions",
+    "kind": "multi_turn_memory",
+    "turns": [
+      "Which clinic should I visit?"
+    ],
+    "expectedTopic": "",
+    "expectedFacts": {},
+    "forbiddenCardSubstrings": [
+      "acne",
+      "dandruff",
+      "skin-cancer",
+      "melasma"
+    ]
   }
 ]

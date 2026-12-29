@@ -14,6 +14,7 @@ import { createDewVoice } from './studio-v4-dew-voice.js';
 import { createDewActionExecutor } from './studio-v4-dew-actions.js';
 import {
   CANONICAL_CONCERNS,
+  PATIENT_RELATIONS,
   getSharedAppointmentCore,
   getNowIST,
   getBranchTimeOptions,
@@ -26,6 +27,19 @@ function esc(value) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function stripRawMarkdown(value) {
+  return String(value || '')
+    .replace(/\[([^\]]+)\]\((?:https?:\/\/|\/)[^)]+\)/g, '$1')
+    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+    .replace(/__([^_\n]+)__/g, '$1')
+    .replace(/(^|[^\w])\*([^*\n]+)\*(?=[^\w]|$)/g, '$1$2')
+    .replace(/`([^`\n]+)`/g, '$1')
+    .replace(/\*\*/g, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
 }
 
 function getPageChapters() {
@@ -525,6 +539,42 @@ export function mountDermaDewAssistant(root) {
       ${pubs.length ? renderCardsHtml(pubs) : ''}`;
   }
 
+  function renderDirectContactHtml(reception) {
+    if (!reception) return '';
+    const secondaryDigits = String(reception.secondaryMobile || '97966 76541').replace(/\D/g, '').slice(-10);
+    return `
+      <div class="v29-dew-info-card" data-dew-direct-contact>
+        <h3>Contact Aastha reception directly</h3>
+        <p class="v29-dew-copy" style="margin:0 0 8px;font-size:13px;">Clinic hours: 10:00 AM–8:00 PM · Reception confirms same-day doctor availability and appointments.</p>
+        <div class="v29-dew-actions">
+          <a class="v21-dew-pill" href="${esc(reception.telHref)}">Call ${esc(reception.primaryMobile)}</a>
+          <a class="v21-dew-pill v21-dew-pill--ghost" href="tel:+91${esc(secondaryDigits)}">Call ${esc(reception.secondaryMobile)}</a>
+          <a class="v21-dew-pill v21-dew-pill--ghost" href="${esc(reception.whatsappUrl)}" target="_blank" rel="noopener">WhatsApp reception</a>
+        </div>
+      </div>`;
+  }
+
+  function renderCurrentLocationPromptHtml(locReq, reception) {
+    if (!locReq) return '';
+    const prefBranch = String(locReq.preferredBranch || '');
+    return `
+      <div class="v29-dew-info-card" data-dew-current-location-card>
+        <h3>Directions from your current location</h3>
+        <p class="v29-dew-copy" style="margin:0 0 8px;font-size:13px;">
+          ${prefBranch ? `Target branch: <strong>${esc(prefBranch)}</strong> (plus comparison with the other Jammu clinic). ` : ''}Coordinates are requested only when you tap the button below and are never stored.
+        </p>
+        <div class="v29-dew-actions">
+          <button type="button" class="v21-dew-pill" data-dew-share-location data-dew-pref-branch="${esc(prefBranch)}">Use my current location</button>
+          <button type="button" class="v21-dew-pill v21-dew-pill--ghost" data-dew-query="Compare both Jammu clinics">Compare Jammu clinics</button>
+        </div>
+        ${
+          reception
+            ? `<p class="v29-dew-note" style="margin-top:8px;">Prefer to call? <a href="${esc(reception.telHref)}">Call ${esc(reception.primaryMobile)}</a></p>`
+            : ''
+        }
+      </div>`;
+  }
+
   function renderGuardrailHtml(guardrail) {
     if (!guardrail) return '';
     return `
@@ -576,12 +626,18 @@ export function mountDermaDewAssistant(root) {
       ? `${card.deliveryStatusLabel || 'Received by clinic'} · Ref ${card.deliveryReferenceCode}`
       : card.deliveryStatusLabel || 'Prepared draft · On your device only';
 
+    const relationOptions = PATIENT_RELATIONS.map(
+      r => `<option value="${esc(r.id)}"${(d.patientRelation || 'myself') === r.id ? ' selected' : ''}>${esc(r.label)}</option>`
+    ).join('');
+    const additionalConcerns = Array.isArray(d.additionalConcerns) ? d.additionalConcerns : [];
+    const savedNote = card.savedDraftsCount > 0 ? ` · ${card.savedDraftsCount} separate request kept` : '';
+
     const openSummaryDetails = Boolean(card.showSummaryEditor || card.hasSummaryContent);
 
     return `
       <div class="v31-dew-booking-card" data-dew-booking-card="${turnIdx}" data-dew-delivery-status="${esc(card.deliveryStatus || 'prepared_draft')}" role="region" aria-label="Appointment request and consultation summary">
         <div class="v31-dew-booking-head">
-          <span class="v31-dew-booking-badge" data-dew-delivery-badge="${turnIdx}">${esc(statusBadgeText)}</span>
+          <span class="v31-dew-booking-badge" data-dew-delivery-badge="${turnIdx}">${esc(statusBadgeText)}${esc(savedNote)}</span>
           <button type="button" class="v31-dew-booking-edit-btn" data-dew-booking-toggle-edit="${turnIdx}">
             ${isEditing ? 'Summary view' : 'Edit request'}
           </button>
@@ -597,8 +653,12 @@ export function mountDermaDewAssistant(root) {
           isEditing
             ? `<div class="v31-dew-booking-grid">
                 <label>
-                  <span>Full name *</span>
-                  <input type="text" data-dew-bk-field="name" value="${esc(d.name || '')}" autocomplete="name" placeholder="Your full name">
+                  <span>Booking for</span>
+                  <select data-dew-bk-field="patientRelation">${relationOptions}</select>
+                </label>
+                <label>
+                  <span>Patient full name *</span>
+                  <input type="text" data-dew-bk-field="name" value="${esc(d.name || '')}" autocomplete="name" placeholder="Intended patient's full name">
                 </label>
                 <label>
                   <span>10-digit mobile *</span>
@@ -622,7 +682,7 @@ export function mountDermaDewAssistant(root) {
                   <select data-dew-bk-field="time">${timeOptions}</select>
                 </label>
                 <label>
-                  <span>Consultation reason</span>
+                  <span>Primary consultation reason</span>
                   <select data-dew-bk-field="concern">
                     <option value=""${!d.concern ? ' selected' : ''}>Select closest option</option>
                     ${concernOptions}
@@ -630,14 +690,31 @@ export function mountDermaDewAssistant(root) {
                 </label>
               </div>`
             : `<dl class="v31-dew-booking-summary">
-                <div><dt>Name</dt><dd>${esc(d.name || 'Not added')}</dd></div>
+                <div><dt>Booking for</dt><dd>${esc(card.patientRelationLabel || 'Myself')}</dd></div>
+                <div><dt>Patient name</dt><dd>${esc(d.name || 'Not added')}</dd></div>
                 <div><dt>Mobile</dt><dd>${esc(d.mobile || 'Not added')}</dd></div>
                 <div><dt>Branch</dt><dd>${esc(d.clinic || 'Not chosen')}</dd></div>
                 <div><dt>Date</dt><dd>${esc(card.readableDate || d.date || 'Flexible')}</dd></div>
                 <div><dt>Time</dt><dd>${esc(d.time || 'Any available time')}</dd></div>
-                <div><dt>Reason</dt><dd>${esc(d.concern || 'Dermatologist assessment')}</dd></div>
+                <div><dt>Concerns</dt><dd>${esc((d.concerns || []).join(' · ') || d.concern || 'Dermatologist assessment')}</dd></div>
               </dl>`
         }
+        ${
+          additionalConcerns.length
+            ? `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;font-size:12px;">
+                <strong>Additional concerns:</strong>
+                ${additionalConcerns
+                  .map(
+                    c =>
+                      `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#eef4f1;border:1px solid #c5d9cf;color:#173b32;">${esc(c)} <button type="button" data-dew-remove-concern="${esc(c)}" aria-label="Remove ${esc(c)}" style="border:none;background:none;color:#6a253d;cursor:pointer;font-weight:700;padding:0 2px;">×</button></span>`
+                  )
+                  .join('')}
+              </div>`
+            : ''
+        }
+        <p style="margin:4px 0 8px;font-size:11px;color:#545c59;">
+          Consultation request only (not a confirmed procedure session). Suitability and whether multiple treatments can be combined are decided by Dr. Cheena Langer in person.
+        </p>
 
         <details class="v31-dew-summary-box" data-dew-summary-box="${turnIdx}"${openSummaryDetails ? ' open' : ''} style="margin:10px 0;padding:10px 12px;background:#faf7f1;border:1px solid #dfd6c7;border-radius:10px;">
           <summary style="font-weight:700;font-size:13px;cursor:pointer;color:#173b32;">
@@ -832,14 +909,17 @@ export function mountDermaDewAssistant(root) {
           : '';
 
         const isRtlText = /[\u0600-\u06FF]/.test(String(r.text || ''));
+        const cleanReplyText = stripRawMarkdown(r.text);
         return `
           <div class="v29-msg v29-msg--dew${r.mood === 'reassure' ? ' v29-msg--reassure' : ''}">
             <div class="v29-dew-bubble" style="max-width:100%;overflow-x:hidden;">
               <div class="v30-dew-bubble-top" style="min-width:0;max-width:100%;">
-                <p class="v29-dew-reply-text"${isRtlText ? ' dir="rtl" lang="ks"' : ''} style="min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;unicode-bidi:isolate;">${esc(r.text)}</p>
+                <p class="v29-dew-reply-text"${isRtlText ? ' dir="rtl" lang="ks"' : ''} style="min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;unicode-bidi:isolate;">${esc(cleanReplyText)}</p>
                 ${speakReplayBtn}
               </div>
               ${renderGuardrailHtml(r.guardrail)}
+              ${renderDirectContactHtml(r.directContact)}
+              ${renderCurrentLocationPromptHtml(r.requestCurrentLocation, r.reception)}
               ${renderAppointmentCardHtml(r.appointmentCard, idx, { isLatestBooking: idx === lastBookingTurnIdx })}
               ${renderPrepChecklistHtml(r.prepChecklist)}
               ${renderPolicyHtml(r.policy, r.reception)}
@@ -1306,8 +1386,21 @@ export function mountDermaDewAssistant(root) {
       return;
     }
 
+    const removeConcernBtn = event.target.closest('[data-dew-remove-concern]');
+    if (removeConcernBtn) {
+      const cardWrap = removeConcernBtn.closest('[data-dew-booking-card]');
+      const idx = Number(cardWrap?.dataset.dewBookingCard);
+      const snap = engine.removeConsultationConcern(removeConcernBtn.dataset.dewRemoveConcern);
+      if (turns[idx]?.response?.appointmentCard) {
+        turns[idx].response.appointmentCard = { ...snap, editing: true };
+        renderThread({ scrollToLatest: false });
+      }
+      return;
+    }
+
     const shareLocBtn = event.target.closest('[data-dew-share-location]');
     if (shareLocBtn) {
+      const prefBranch = shareLocBtn.dataset.dewPrefBranch || '';
       if (!navigator.geolocation) {
         turns.push({
           type: 'dew',
@@ -1324,9 +1417,12 @@ export function mountDermaDewAssistant(root) {
       shareLocBtn.textContent = 'Locating…';
       navigator.geolocation.getCurrentPosition(
         async pos => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
           const resp = await engine.routeByCoordinates({
-            lat: pos.coords.latitude,
-            lon: pos.coords.longitude,
+            lat,
+            lon,
+            preferredBranch: prefBranch,
             lang: activeLang,
           });
           turns.push({ type: 'user', text: 'Shared my current location (opt-in)' });
@@ -1341,7 +1437,7 @@ export function mountDermaDewAssistant(root) {
             response: {
               mood: 'curious',
               lang: activeLang,
-              text: 'Location permission was declined — no worries! Just type your area or town (e.g. Narwal, Rupnagar, Sidhra, Samba, Kathua) and I will route from there.',
+              text: 'Location permission was declined — no worries! Just type your Jammu locality or landmark (e.g. Narwal, Rupnagar, Sidhra, Gandhi Nagar, Trikuta Nagar) and I will route from there.',
             },
           });
           renderThread({ scrollToLatest: true });

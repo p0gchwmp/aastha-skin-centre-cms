@@ -19,6 +19,37 @@ import { normaliseOrchestrationText } from './studio-v4-dew-orchestrator.js';
 export const SENSITIVE_MEDICAL_CONDITION_RE =
   /\b(hiv\+?|hiv\s*positive|hiv\s*negative|hiv\s*status|aids\b|antiretroviral|\bart\s+(?:meds?|medication|therapy|regimen)\b|cd4\s*count|viral\s*load|hepatitis\s*[abc]|hbv|hcv|std|sti|syphilis|gonorrh\w*|chlamydia|genital\s+herpes|hsv[\s-]?[12]?|tuberculosis|\btb\s+(?:treatment|meds?|medication|patient)\b|cancer|carcinoma|melanoma|leukemia|lymphoma|chemo(?:therapy)?|radiotherapy|immunocompromised|immunosuppress\w*|organ\s+transplant|autoimmune|lupus|\bsle\b|rheumatoid\s+arthritis|diabetes|diabetic|insulin|thyroid|hypothyroid|hyperthyroid|pcod|pcos|pregnant|pregnancy|breastfeeding|lactating|bipolar|schizophrenia|psychiatric|antidepressant|lithium|isotretinoin|accutane|methotrexate|cyclosporine|azathioprine|biologic\b)\b|(?:एचआईवी|एड्स|हेपेटाइटिस|कैंसर|कीमोथेरेपी|गर्भवती|डायबिटीज|शुगर\s*की\s*बीमारी)/i;
 
+export const PATIENT_RELATIONS = [
+  { id: 'myself', label: 'Myself' },
+  { id: 'mother', label: 'My mother' },
+  { id: 'father', label: 'My father' },
+  { id: 'child', label: 'My child' },
+  { id: 'wife', label: 'My wife' },
+  { id: 'husband', label: 'My husband' },
+  { id: 'family_member', label: 'Another family member' },
+];
+
+export function relationIdToLabel(id) {
+  return (PATIENT_RELATIONS.find(r => r.id === id) || PATIENT_RELATIONS[0]).label;
+}
+
+export function extractPatientRelationship(rawText) {
+  const s = String(rawText || '').trim();
+  if (!s) return null;
+  if (/\b(?:for\s+my\s+|my\s+)(?:mother|mom|mummy|maa)\b/i.test(s)) return { relation: 'mother', isInstead: /\binstead\b/i.test(s), isAnother: /\b(another|also|second|separate)\b/i.test(s) };
+  if (/\b(?:for\s+my\s+|my\s+)(?:father|dad|papa)\b/i.test(s)) return { relation: 'father', isInstead: /\binstead\b/i.test(s), isAnother: /\b(another|also|second|separate)\b/i.test(s) };
+  if (/\b(?:for\s+my\s+|my\s+)(?:child|kid|son|daughter|baby|toddler)\b/i.test(s)) return { relation: 'child', isInstead: /\binstead\b/i.test(s), isAnother: /\b(another|also|second|separate)\b/i.test(s) };
+  if (/\b(?:for\s+my\s+|my\s+)(?:wife|spouse)\b/i.test(s)) return { relation: 'wife', isInstead: /\binstead\b/i.test(s), isAnother: /\b(another|also|second|separate)\b/i.test(s) };
+  if (/\b(?:for\s+my\s+|my\s+)(?:husband)\b/i.test(s)) return { relation: 'husband', isInstead: /\binstead\b/i.test(s), isAnother: /\b(another|also|second|separate)\b/i.test(s) };
+  if (/\b(?:for\s+my\s+|my\s+)(?:sister|brother|grandmother|grandfather|parent|grandparent|relative|family\s+member)\b/i.test(s)) {
+    return { relation: 'family_member', isInstead: /\binstead\b/i.test(s), isAnother: /\b(another|also|second|separate)\b/i.test(s) };
+  }
+  if (/\b(?:book\s+(?:it\s+)?for\s+me(?:\s+instead)?|for\s+myself(?:\s+instead)?|actually[, ]+.*for\s+me|this\s+(?:appointment|one)\s+is\s+for\s+me)\b/i.test(s)) {
+    return { relation: 'myself', isInstead: /\binstead|actually\b/i.test(s), isAnother: /\b(another|also|second|separate)\b/i.test(s) };
+  }
+  return null;
+}
+
 export const DELIVERY_STATUS_LABELS = {
   prepared_draft: 'Prepared draft · On your device only',
   submitted_request: 'Submitted via WhatsApp · Not yet confirmed',
@@ -748,8 +779,12 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
     } catch (_) {}
   }
 
-  function createEmptyDraft() {
+  let savedDrafts = [];
+  let pendingPatientSwitch = null;
+
+  function createEmptyDraft(patientRelation = 'myself') {
     return {
+      patientRelation,
       name: '',
       mobile: '',
       clinic: '',
@@ -757,10 +792,12 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
       time: '',
       timeMinutes: null,
       concern: '',
+      additionalConcerns: [],
       message: '',
       consent: false,
       consultationSummary: {
         primaryReason: '',
+        additionalConcerns: [],
         symptomsAndDuration: '',
         priorTreatments: '',
         questionsForDoctor: '',
@@ -775,10 +812,27 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
     return state !== 'idle';
   }
 
+  function allConcernsForDraft(d = draft) {
+    const list = [];
+    const primary = String(d.concern || d.consultationSummary?.primaryReason || '').trim();
+    if (primary) list.push(primary);
+    for (const c of d.additionalConcerns || []) {
+      const clean = String(c || '').trim();
+      if (clean && !list.some(x => x.toLowerCase() === clean.toLowerCase())) list.push(clean);
+    }
+    for (const c of d.consultationSummary?.additionalConcerns || []) {
+      const clean = String(c || '').trim();
+      if (clean && !list.some(x => x.toLowerCase() === clean.toLowerCase())) list.push(clean);
+    }
+    return list;
+  }
+
   function buildApprovedSummaryText(summary = draft.consultationSummary) {
     if (!summary || !summary.includeSummaryInWhatsApp) return '';
     const bits = [];
-    if (summary.primaryReason) bits.push(`Primary reason: ${summary.primaryReason}`);
+    const concerns = allConcernsForDraft(draft);
+    if (concerns.length > 1) bits.push(`Consultation concerns (same patient): ${concerns.join('; ')}`);
+    else if (summary.primaryReason) bits.push(`Primary reason: ${summary.primaryReason}`);
     if (summary.symptomsAndDuration) bits.push(`Symptoms/duration: ${summary.symptomsAndDuration}`);
     if (summary.priorTreatments) bits.push(`Previously tried: ${summary.priorTreatments}`);
     if (summary.questionsForDoctor) bits.push(`Questions for Dr. Langer: ${summary.questionsForDoctor}`);
@@ -789,12 +843,26 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
   function getSnapshot() {
     const core = getSharedAppointmentCore();
     const summaryObj = draft.consultationSummary || createEmptyDraft().consultationSummary;
+    const concernsList = allConcernsForDraft(draft);
+    const relationLabel = relationIdToLabel(draft.patientRelation || 'myself');
     const approvedSummaryMsg = buildApprovedSummaryText(summaryObj);
+    const patientPrefix =
+      draft.patientRelation && draft.patientRelation !== 'myself'
+        ? `Intended patient: ${relationLabel} (requested on their behalf)`
+        : '';
+    const multiConcernNote =
+      concernsList.length > 1
+        ? `Additional consultation concerns: ${concernsList.slice(1).join(', ')} (consultation request only — suitability & scheduling decided by Dr. Cheena Langer in person)`
+        : '';
     const effectiveDraft = {
       ...draft,
-      concern: draft.concern || summaryObj.primaryReason || '',
-      message: [draft.message, approvedSummaryMsg].filter(Boolean).join('\n'),
-      consultationSummary: { ...summaryObj },
+      patientRelation: draft.patientRelation || 'myself',
+      patientRelationLabel: relationLabel,
+      concern: concernsList[0] || '',
+      concerns: concernsList,
+      additionalConcerns: concernsList.slice(1),
+      message: [patientPrefix, multiConcernNote, draft.message, approvedSummaryMsg].filter(Boolean).join('\n'),
+      consultationSummary: { ...summaryObj, additionalConcerns: concernsList.slice(1) },
     };
     const check = core.validateDraft({ ...effectiveDraft, requireConsent: false });
     const scheduleOk = lastScheduleCheck.status === 'ok';
@@ -802,9 +870,14 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
     return {
       state,
       draft: effectiveDraft,
-      consultationSummary: { ...summaryObj },
+      patientRelation: effectiveDraft.patientRelation,
+      patientRelationLabel: relationLabel,
+      savedDraftsCount: savedDrafts.length,
+      pendingPatientSwitch: pendingPatientSwitch ? { ...pendingPatientSwitch } : null,
+      consultationSummary: { ...summaryObj, additionalConcerns: concernsList.slice(1) },
       hasSummaryContent: Boolean(
         summaryObj.primaryReason ||
+          concernsList.length > 1 ||
           summaryObj.symptomsAndDuration ||
           summaryObj.priorTreatments ||
           summaryObj.questionsForDoctor ||
@@ -891,8 +964,56 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
     return updateSummaryField(patch);
   }
 
+  function addConsultationConcern(newConcern) {
+    const clean = String(newConcern || '').trim();
+    if (!clean) return getSnapshot();
+    const existing = allConcernsForDraft(draft);
+    if (!existing.length) {
+      draft.concern = clean;
+      draft.consultationSummary.primaryReason = clean;
+    } else if (!existing.some(x => x.toLowerCase() === clean.toLowerCase())) {
+      draft.additionalConcerns = [...(draft.additionalConcerns || []), clean];
+      draft.consultationSummary.additionalConcerns = [...draft.additionalConcerns];
+    }
+    if (state === 'idle') state = 'collecting';
+    deliveryStatus = 'prepared_draft';
+    return getSnapshot();
+  }
+
+  function removeConsultationConcern(targetConcern) {
+    const clean = String(targetConcern || '').trim().toLowerCase();
+    draft.additionalConcerns = (draft.additionalConcerns || []).filter(c => String(c).toLowerCase() !== clean);
+    draft.consultationSummary.additionalConcerns = [...draft.additionalConcerns];
+    deliveryStatus = 'prepared_draft';
+    return getSnapshot();
+  }
+
+  function switchPatientDraft(nextRelation, { mode = 'separate', newConcern = '', carryClinic = true } = {}) {
+    const prevClinic = carryClinic ? draft.clinic : '';
+    if (mode === 'separate' && hasActiveDraft()) {
+      // Preserve prior patient's draft separately — NEVER leak concerns, name, or mobile to new patient!
+      savedDrafts.push(JSON.parse(JSON.stringify(draft)));
+    }
+    // Start a completely isolated blank draft for the intended patient (ZERO cross-patient bleed!)
+    draft = createEmptyDraft(nextRelation || 'myself');
+    if (prevClinic) draft.clinic = prevClinic;
+    if (newConcern) {
+      draft.concern = newConcern;
+      draft.consultationSummary.primaryReason = newConcern;
+    }
+    state = 'collecting';
+    lastScheduleCheck = { status: 'ok', message: '', suggestedOptions: [] };
+    deliveryStatus = 'prepared_draft';
+    deliveryReferenceCode = '';
+    doctorHandoffStatus = 'none';
+    pendingPatientSwitch = null;
+    persistLogisticsOnly();
+    return getSnapshot();
+  }
+
   function clearEntireSummary() {
-    draft.consultationSummary = createEmptyDraft().consultationSummary;
+    draft.consultationSummary = createEmptyDraft(draft.patientRelation || 'myself').consultationSummary;
+    draft.additionalConcerns = [];
     deliveryStatus = 'prepared_draft';
     return getSnapshot();
   }
@@ -984,6 +1105,84 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
     if (!raw) return null;
     const text = normaliseOrchestrationText(raw);
     const isHi = lang === 'hi-IN' || /[\u0900-\u097F]/.test(text);
+
+    // 0a. Resolve pending separate-vs-replace patient disambiguation cleanly!
+    if (pendingPatientSwitch) {
+      const wantsSeparate = /\b(separate|new\s+(?:appointment|request)|another\s+(?:appointment|request)|keep\s+both|both)\b/i.test(text);
+      const wantsReplace = /\b(replace|modify|change\s+(?:the\s+)?(?:current|existing)|overwrite|instead|just\s+for)\b/i.test(text);
+      if (wantsSeparate || wantsReplace) {
+        const { targetRelation, newConcern } = pendingPatientSwitch;
+        const mode = wantsSeparate ? 'separate' : 'replace';
+        const snap = switchPatientDraft(targetRelation, { mode, newConcern, carryClinic: true });
+        const relLabel = relationIdToLabel(targetRelation);
+        return {
+          mood: 'happy',
+          lang: isHi ? 'hi-IN' : 'en-IN',
+          localBookingOnly: true,
+          text:
+            mode === 'separate'
+              ? `Done — I've kept the previous appointment request separate (${savedDrafts.length} saved) and started a fresh, isolated consultation request for ${relLabel.toLowerCase()} with none of the previous patient's medical details copied over. Please add ${relLabel.toLowerCase()}'s details below (reception confirms every slot).`
+              : `Done — I've switched this appointment request to ${relLabel.toLowerCase()} and cleared the previous patient's medical concerns and contact details so nothing mixes between patients. Please review and complete the fields below.`,
+          appointmentCard: { ...snap, editing: true },
+        };
+      }
+    }
+
+    // 0b. Explicit "Add <concern> to this appointment / consultation summary" for the SAME patient!
+    const addConcernMatch = text.match(/\b(?:add|include|also\s+(?:have|mention|add)|and\s+also)\s+([^.!?\n]{2,80})/i);
+    if (hasActiveDraft() && addConcernMatch && !extractPatientRelationship(text)) {
+      const addedConcern = extractConcern(addConcernMatch[1] || text);
+      const existingConcerns = allConcernsForDraft(draft);
+      if (addedConcern && existingConcerns.length >= 1 && !existingConcerns.some(c => c.toLowerCase() === addedConcern.toLowerCase())) {
+        const snap = addConsultationConcern(addedConcern);
+        return {
+          mood: 'happy',
+          lang: isHi ? 'hi-IN' : 'en-IN',
+          localBookingOnly: true,
+          text:
+            `Added "${addedConcern}" as a separate concern alongside "${existingConcerns[0]}" in this single consultation request for ${relationIdToLabel(draft.patientRelation).toLowerCase()}. ` +
+            `Note: This is a consultation request (not a confirmed procedure session) — Dr. Cheena Langer decides suitability and whether multiple treatments can be performed together during your in-person assessment.`,
+          appointmentCard: { ...snap, editing: true, showSummaryEditor: true },
+        };
+      }
+    }
+
+    // 0c. Patient Identity & Multiple Appointments Guard:
+    //     NEVER silently transfer one patient's concerns, identity, contact details, or preferences to another!
+    const relInfo = extractPatientRelationship(text);
+    const parsedConcernForRel = extractConcern(text);
+    if (relInfo) {
+      const currentRel = draft.patientRelation || 'myself';
+      if (hasActiveDraft() && relInfo.relation !== currentRel) {
+        pendingPatientSwitch = {
+          targetRelation: relInfo.relation,
+          newConcern: parsedConcernForRel || '',
+        };
+        const curLabel = relationIdToLabel(currentRel).toLowerCase();
+        const nextLabel = relationIdToLabel(relInfo.relation).toLowerCase();
+        return {
+          mood: 'curious',
+          lang: isHi ? 'hi-IN' : 'en-IN',
+          localBookingOnly: true,
+          text:
+            `You currently have an open consultation request draft for ${curLabel}. ` +
+            `To keep each patient's medical concerns, name, and contact details strictly separate, would you like to create a separate appointment request for ${nextLabel}, or replace/modify the current request (clearing ${curLabel}'s details)?`,
+          followUps: [
+            { label: `Create separate request for ${nextLabel}`, query: `Create a separate appointment request for ${nextLabel}` },
+            { label: `Replace current request for ${nextLabel}`, query: `Replace the current appointment request for ${nextLabel}` },
+          ],
+        };
+      }
+      if (!hasActiveDraft()) {
+        // Fresh draft directly for intended patient!
+        draft = createEmptyDraft(relInfo.relation);
+        if (parsedConcernForRel) {
+          draft.concern = parsedConcernForRel;
+          draft.consultationSummary.primaryReason = parsedConcernForRel;
+        }
+        state = 'collecting';
+      }
+    }
 
     // 1. Cancel active request
     if (hasActiveDraft() && CANCEL_BOOKING_RE.test(text)) {
@@ -1090,7 +1289,14 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
     if (parsedBranch) draft.clinic = parsedBranch;
     else if (!draft.clinic && carriedClinic) draft.clinic = carriedClinic;
     if (parsedDate) draft.date = parsedDate.isoDate;
-    if (parsedConcern) draft.concern = parsedConcern;
+    if (parsedConcern) {
+      if (!draft.concern) {
+        draft.concern = parsedConcern;
+        if (!draft.consultationSummary.primaryReason) draft.consultationSummary.primaryReason = parsedConcern;
+      } else if (draft.concern.toLowerCase() !== parsedConcern.toLowerCase()) {
+        addConsultationConcern(parsedConcern);
+      }
+    }
     if (parsedPersonal.name) draft.name = parsedPersonal.name;
     if (parsedPersonal.mobile) draft.mobile = parsedPersonal.mobile;
 
@@ -1241,6 +1447,9 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
     updateSummaryField,
     clearSummaryField,
     clearEntireSummary,
+    addConsultationConcern,
+    removeConsultationConcern,
+    switchPatientDraft,
     mergeConsultationContext,
     markDeliveryStatus,
     startFromContext,

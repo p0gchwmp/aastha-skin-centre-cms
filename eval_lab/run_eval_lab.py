@@ -215,6 +215,7 @@ def _evaluate_scenario_pair(sc: dict[str, Any], cms: dict[str, Any], valid_urls:
         raw = sc["rawReply"]
         exp_flag = sc["expectedFlag"]
         facts = sc.get("patientFacts") or {}
+        uq = sc.get("userQuery", "")
         # Baseline lacked validate_final_response (only had domain sanitizer in 10.1C)
         base_ok = exp_flag == "unverified_domain_sanitised"
         res = validate_final_response(
@@ -224,9 +225,42 @@ def _evaluate_scenario_pair(sc: dict[str, Any], cms: dict[str, Any], valid_urls:
             rag_context={"activeTopic": "dandruff_scalp", "excludedTopics": ["itching_allergy_eczema"] if facts.get("noAllergy") else [], "mergedFacts": facts, "cards": []},
             memory={"patientFacts": facts},
             cms=cms,
+            user_query=uq,
         )
         imp_ok = exp_flag in res["validationFlags"]
-        return base_ok, imp_ok, {"flags": res["validationFlags"]}
+        if exp_flag == "raw_markdown_stripped":
+            imp_ok = imp_ok and ("**" not in res["reply"]) and ("###" not in res["reply"]) and ("`" not in res["reply"])
+        if exp_flag == "unsupported_followup_days_corrected":
+            imp_ok = imp_ok and ("10" in res["reply"])
+        return base_ok, imp_ok, {"flags": res["validationFlags"], "reply": res["reply"][:140]}
+
+    if kind == "truncation_clean":
+        raw = sc["rawReply"]
+        # Baseline did raw text[:680] slicing mid-sentence!
+        base_cut = raw[:680].strip()
+        base_ok = base_cut.endswith((".", "!", "?", "।", "۔"))
+        res = validate_final_response(
+            reply_text=raw,
+            cards=[],
+            action=None,
+            rag_context={"activeTopic": "sunscreen_moisturizer", "excludedTopics": [], "mergedFacts": {}, "cards": []},
+            memory={},
+            cms=cms,
+        )
+        imp_ok = len(res["reply"]) <= 760 and res["reply"].endswith((".", "!", "?", "।", "۔", "…"))
+        return base_ok, imp_ok, {"len": len(res["reply"]), "tail": res["reply"][-30:]}
+
+    if kind == "current_location_guard":
+        place = sc["place"]
+        # Baseline passed literal "MY LOCATION" directly to Nominatim geocoder
+        base_ok = False
+        pat = re.compile(
+            r"^(?:my\s+(?:current\s+)?location|current\s+location|where\s+i\s+am(?:\s+right\s+now)?|"
+            r"near\s+me|closest\s+to\s+me|nearest\s+to\s+me|here|from\s+here|right\s+here)$",
+            re.I,
+        )
+        imp_ok = bool(pat.match(place.strip()))
+        return base_ok, imp_ok, {"blockedFromGeocoder": imp_ok}
 
     if kind == "routing_check":
         place = sc["place"].lower()

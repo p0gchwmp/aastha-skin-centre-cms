@@ -614,8 +614,32 @@ def serve_derma_dew_route_clinic(request):
     place = str(body.get("place") or "").strip()[:120]
     mode = str(body.get("mode") or "driving").strip().lower()
     timing = str(body.get("timingPreference") or "").strip().lower()
+    preferred_branch = str(body.get("preferredBranch") or "").strip().lower()
     lat = body.get("lat")
     lon = body.get("lon")
+
+    # Never geocode literal current-location phrases ("MY LOCATION", "NEAR ME", "HERE", "WHERE I AM")
+    _current_loc_literal_re = re.compile(
+        r"^(?:my\s+(?:current\s+)?location|current\s+location|where\s+i\s+am(?:\s+right\s+now)?|"
+        r"near\s+me|closest\s+to\s+me|nearest\s+to\s+me|here|from\s+here|right\s+here)$",
+        re.I,
+    )
+    if (lat is None or lon is None) and place and _current_loc_literal_re.match(place):
+        cms = build_derma_dew_payload(request)
+        resp = JsonResponse({
+            "routingMode": "requires_browser_geolocation",
+            "origin": {"query": "Current location", "displayName": "Current location", "geocodeProvider": None},
+            "mode": mode,
+            "recommendedBranch": preferred_branch if preferred_branch in {"paloura", "karan-nagar"} else "",
+            "alternatives": cms.get("clinics") or [],
+            "disclosure": (
+                "To route from your current location, please tap 'Use my current location' to grant browser permission "
+                "(coordinates are used once in memory and never stored), or type your Jammu locality or landmark."
+            ),
+        })
+        resp["Cache-Control"] = "no-store"
+        resp["X-Robots-Tag"] = "noindex, nofollow"
+        return resp
 
     if lat is not None and lon is not None:
         try:
@@ -640,6 +664,8 @@ def serve_derma_dew_route_clinic(request):
         mode=mode,
         timing_preference=timing,
     )
+    if preferred_branch in {"paloura", "karan-nagar"}:
+        res["preferredBranch"] = preferred_branch
     resp = JsonResponse(res)
     resp["Cache-Control"] = "no-store"
     resp["X-Robots-Tag"] = "noindex, nofollow"

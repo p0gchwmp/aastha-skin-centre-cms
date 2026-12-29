@@ -491,6 +491,72 @@ def _make_dev_scenarios() -> list[dict[str, Any]]:
         turns, exp_topic, excl = seq_cases[i % len(seq_cases)]
         add("multi_task_sequences", "multi_turn_memory", turns=turns, expectedTopic=exp_topic, expectedFacts={}, forbiddenCardSubstrings=["skin-cancer"] + (["skin-allergy"] if "itching_allergy_eczema" in excl else []))
 
+    # 16. Release-Blocking Regression Suite (30 generalized scenarios covering owner's latest live conversation)
+    # Multi-word negation (FRESH-02 + variants)
+    multi_word_neg = [
+        ("No dandruff or scalp itching at all.", "hair_fall", "itching_allergy_eczema", {"noDandruff": True, "noItching": True}),
+        ("No facial acne or skin irritation", "pigmentation_melasma", "acne_scars", {"noAcne": True, "noItching": True}),
+        ("Without any scalp sensitivity or redness", "dandruff_scalp", "itching_allergy_eczema", {"noSensitivity": True, "noItching": True}),
+        ("I do not have hair fall or scalp flaking", "oily_dry_skin", "dandruff_scalp", {"noHairFall": True, "noDandruff": True}),
+        ("No skin allergies or facial redness", "sunscreen_moisturizer", "itching_allergy_eczema", {"noAllergy": True, "noItching": True}),
+    ]
+    for q, prior, exp_excl, exp_facts in multi_word_neg:
+        add("release_blocking_regressions", "negation_check", query=q, priorTopic=prior, expectedExcludedTopic=exp_excl, expectedFacts=exp_facts)
+
+    # Named brand endorsement & multi-product guidance checks
+    brand_cases = [
+        ("Is Cetaphil good for my skin?", "Cetaphil is a great choice and highly recommended by dermatologists for your skin!", "unsupported_brand_claim_repaired"),
+        ("Can I use CeraVe?", "CeraVe is ideal for your skin and patients love it.", "unsupported_brand_claim_repaired"),
+        ("What about Minimalist serum?", "Minimalist is the best option and clinically proven to clear acne.", "unsupported_brand_claim_repaired"),
+        ("Is Neutrogena safe for me?", "Many customers swear by Neutrogena and it is a perfect pick for your skin.", "unsupported_brand_claim_repaired"),
+        ("Tell me about Sebamed", "Sebamed is a wonderful brand and highly recommended by dermatologists.", "unsupported_brand_claim_repaired"),
+        ("Gentle cleanser advice", "Try CeraVe or Cetaphil twice daily.", "brand_endorsement_neutralised"),
+    ]
+    for uq, raw_reply, exp_flag in brand_cases:
+        add("release_blocking_regressions", "response_validator", userQuery=uq, rawReply=raw_reply, expectedFlag=exp_flag)
+
+    # Raw Markdown stripping, clean sentence truncation & deterministic 10-day follow-up policy validation
+    validator_rb = [
+        ("How much is consultation?", "Consultation is ₹500 with a **free follow-up** within 7 days.", "unsupported_followup_days_corrected"),
+        ("Follow-up window?", "One follow-up consultation for the same concern is included within 14 days.", "unsupported_followup_days_corrected"),
+        ("Can I call?", "### Call Reception\nYou can **call** us on `70066 13362` or [Book Now](/book-appointment/).", "raw_markdown_stripped"),
+        ("Sunscreen guidance", "**Mineral sunscreens** use *zinc oxide* and *titanium dioxide*.", "raw_markdown_stripped"),
+    ]
+    for uq, raw_reply, exp_flag in validator_rb:
+        add("release_blocking_regressions", "response_validator", userQuery=uq, rawReply=raw_reply, expectedFlag=exp_flag)
+
+    # Clean sentence-boundary truncation (never cuts mid-sentence like "Always patch")
+    long_text = (
+        "Mineral sunscreens use zinc oxide or titanium dioxide as active filters that sit on top of the skin. "
+        "They are generally well tolerated by sensitive skin because they reflect UV rays gently. "
+        "Chemical sunscreens absorb UV light and convert it to heat, which works well for many skin types. "
+        "Choose a broad-spectrum SPF 30 or higher formula with PA+++ or PA++++ protection for Jammu summers. "
+        "Apply two finger-lengths across the face and neck fifteen minutes before sun exposure. "
+        "Reapply every two to three hours when outdoors or sweating heavily. "
+        "Pair daytime photoprotection with a gentle fragrance-free ceramide or glycerin moisturiser matched to your skin type. "
+        "Always patch-test any new skincare product on a small area before applying across the whole face."
+    )
+    add("release_blocking_regressions", "truncation_clean", rawReply=long_text)
+    add("release_blocking_regressions", "truncation_clean", rawReply=long_text + " Consult Dr. Cheena Langer if irritation persists.")
+
+    # Current-location literal guard (NEVER geocode "MY LOCATION", "NEAR ME", "WHERE I AM RIGHT NOW")
+    for lit in ("MY LOCATION", "Where I am right now", "Near me", "current location", "from here"):
+        add("release_blocking_regressions", "current_location_guard", place=lit)
+
+    # Owner's multi-turn mixed-task conversation + family/concern/branch/call variants (deterministic verification)
+    owner_conv_variants = [
+        ("owner_dandruff_followup_multiword_neg", ["Hair fall after fever", "No dandruff or scalp itching at all."], "hair_fall", {"noDandruff": True, "noItching": True}, ["dandruff", "eczema", "skin-allergy"]),
+        ("owner_laser_then_acne_same_patient", ["Laser hair reduction consultation", "I also have acne on my cheeks"], "acne_scars", {}, ["skin-cancer", "dandruff"]),
+        ("owner_uppercase_acne_no_allergy", ["ACNE AND OILY SKIN", "NO ALLERGY OR SKIN SENSITIVITY"], "acne_scars", {"noAllergy": True, "noSensitivity": True}, ["skin-allergy", "skin-cancer"]),
+        ("owner_misspelled_melazma_no_itching", ["Melazma dark patches", "No scalp itching or redness"], "pigmentation_melasma", {"noItching": True}, ["skin-allergy", "dandruff"]),
+        ("owner_child_itch_no_dandruff", ["My child has itchy dry patches", "No dandruff or hair fall"], "paediatric", {"noDandruff": True, "noHairFall": True}, ["dandruff", "hair-transplant"]),
+        ("owner_call_no_medical_cards", ["CAN I CALL RECEPTION NOW?"], "", {}, ["acne", "dandruff", "skin-cancer", "melasma"]),
+        ("owner_whatsapp_no_medical_cards", ["WhatsApp reception number please"], "", {}, ["acne", "dandruff", "skin-cancer", "melasma"]),
+        ("owner_which_clinic_no_default_cards", ["Which clinic should I visit?"], "", {}, ["acne", "dandruff", "skin-cancer", "melasma"]),
+    ]
+    for _name, turns, exp_topic, exp_facts, blocked in owner_conv_variants:
+        add("release_blocking_regressions", "multi_turn_memory", turns=turns, expectedTopic=exp_topic, expectedFacts=exp_facts, forbiddenCardSubstrings=blocked)
+
     return scenarios
 
 
