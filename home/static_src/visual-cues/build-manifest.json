@@ -1,0 +1,219 @@
+{
+  "dependencies": {
+    "pillow": "12.2.0",
+    "webp": "1.6.0"
+  },
+  "entries": {
+    "acne-care": {
+      "inputFingerprint": "cbc53f48f7e0508f58de5413903953608f132dfc2b1e2e9b43891e91c84438fc",
+      "outputs": {
+        "acne-care-128.webp": "c54feab9cbd2adfdcd07698e3d02b6b6989f9842f7628d75de9cb5659d4890fd",
+        "acne-care-256.webp": "33411288f21f85e886f516ddf922d23fc12db255c90ad73220a03f6143c58223",
+        "acne-care-512.webp": "9f5d598a5f25bdd17fbffe2a7fb19f2850e7631c0de0b1bda909cb89509f76d8",
+        "acne-care-64.webp": "227f39ae1b0b632427fce06352c85e00e068cded57e83c87b25d753afa015eff"
+      },
+      "sourceFilename": "acne-care.jpg"
+    },
+    "advanced-laser-care": {
+      "inputFingerprint": "0b1848b9aa070c8ceb641aec39d77c15ee9bdb726817fe29777e4fd6853699e9",
+      "outputs": {
+        "advanced-laser-care-128.webp": "ff98936fd4de3794ae659cfca851ac6337f524d24fb2512246c63261e11cc439",
+        "advanced-laser-care-256.webp": "8b1c072d8750bf59af89cf4b1eebb10907041e7f37c17972a4cd100cddd86575",
+        "advanced-laser-care-512.webp": "b58356d1735e345b1c6ce9c35c1cc70133e8d37599764ec5c9a7defea6069cd1",
+        "advanced-laser-care-64.webp": "58a15ba600181031d60a67f9a2e23eac3b8d3483c70c9604e0324f6da5d4a3cc"
+      },
+      "sourceFilename": "complete-care.jpg"
+    },
+    "allergy-inflammatory-rashes": {
+      "inputFingerprint": "dab1156f034b2bed145154caaefe611b1efb5c368b3bd8cbe4584947f5bdf762",
+      "outputs": {
+        "allergy-inflammatory-rashes-128.webp": "5cade9ccb28c84af183a4f2cb30b3d9281d425f059414d49834f34bd285e205c",
+        "allergy-inflammatory-rashes-256.webp": "4044b701ac1781e6a79b5db26242447574e97702cece419067486f962dc8bb41",
+        "allergy-inflammatory-rashes-512.webp": "f76a8d9ae2e3e70a7199cc2704d8f02066422d46719c3e35accf6d6a63327684",
+        "allergy-inflammatory-rashes-64.webp": "0429cd9fc8f4c90738379b1beeded443f4a9da64d0d3757eac80697918002e0c"
+      },
+      "sourceFilename": "allergy-inflammatory-rashes.jpg"
+    },
+    "appointment-booking": {
+      "inputFingerprint": "9a0cce15947b4e7225c59729c11bf6cbe9b488143d073af6ece6be64b5e253bd",
+      "outputs": {
+        "appointment-booking-128.webp": "59042136b18cc373ddfcf080963f5c118362176efb523dcd7c5089edc681ecc0",
+        "appointment-booking-256.webp": "8cde7e02bf92da4e3ce9cf500793776867ef384c537c20fdd612925c5076a876",
+        "appointment-booking-512.webp": "3bec6886a56c9b275c507ed0f721eb4d9fd3148fad3caceb0cd764daaf3677b4",
+        "appointment-booking-64.webp": "358a181906b123cf64aa675a822b8efc55ec8e8bba52195ada11def744785e3b"
+      },
+      "sourceFilename": "appointment-booking.jpg"
+    },
+    "childrens-dermatology": {
+      "inputFingerprint": "be9287c0590b2128fa01d240a5144f6937839981f51fd6ba7860937f7a22d125",
+      "outputs": {
+        "childrens-dermatology-128.webp": "86d442f9719a8924d726a152e15ff1ace1b394561af64740a5fe4b0682dedbf4",
+        "childrens-dermatology-256.webp": "2c150686453445ffb3b23688c41d32e01adbcb0088b1ee314cfdafd742600b6f",
+        "childrens-dermatology-512.webp": "120eca30209f99e2ba1441395d051293e9399d2b80d47a1b28b7d4e2e648c4e2",
+        "childrens-dermatology-64.webp": "7d1dc8f184f374f56cc7f46a47033d82853e599a4e3a87db60bb14e6b3c74341"
+      },
+      "sourceFilename": "dermatologist-diagnosis.jpg"
+    },
+    "clinic-directions": {
+      "inputFingerprint": "e75681b85b421e61e3bd5b3ad6ef2423ad17fb177daf89bf3e610b8d6fba4b3a",
+      "outputs": {
+        "clinic-directions-128.webp": "b4138d9709ce8d32f95fc259fcb4aedf3658b0967cdc9f96705bca19170279a4",
+        "clinic-directions-256.webp": "8301f3f358abb980be8391605ba79718e1241ee31328b7d3317d5101d1065fd6",
+        "clinic-directions-512.webp": "d353ddacc49cbf52299bc941265af0c0a097e4758854753dbdd148c44bcb3707",
+        "clinic-directions-64.webp": "99908f7334ac69ce64da4be56c0c0a2c2abc1b700e718481e19b7f48973cf7e7"
+      },
+      "sourceFilename": "clinic-directions.jpg"
+    },
+    "clinical-skin-care": {
+      "inputFingerprint": "8f19c65773e03cc3273a0d11dca33985f45ed5e317e9b9eb9c9ef60badd5b53c",
+      "outputs": {
+        "clinical-skin-care-128.webp": "c6fa2761fa812077be0188e0b3d76db15cf342715d8a5b4aa82f6948e5018dd2",
+        "clinical-skin-care-256.webp": "0254f67f1cacfbb0aefc52aa09ccc5d46bc7aed75a3266c8cda7db6a4948adfa",
+        "clinical-skin-care-512.webp": "a7d76a8af73db49e212c9fdaef55e42b4d28d9aca39f0d8156719ed28bb793be",
+        "clinical-skin-care-64.webp": "31f60e265af14d7ba9d0a81ee1f56c4735e5d5f38d0f66ea3391788a8c12897a"
+      },
+      "sourceFilename": "clinical-skin-care.jpg"
+    },
+    "complete-care": {
+      "inputFingerprint": "7a1dff19bf3ad556828a04a55aac3e99ebbc3cc6984df36a56278c11986a85a1",
+      "outputs": {
+        "complete-care-128.webp": "ff98936fd4de3794ae659cfca851ac6337f524d24fb2512246c63261e11cc439",
+        "complete-care-256.webp": "8b1c072d8750bf59af89cf4b1eebb10907041e7f37c17972a4cd100cddd86575",
+        "complete-care-512.webp": "b58356d1735e345b1c6ce9c35c1cc70133e8d37599764ec5c9a7defea6069cd1",
+        "complete-care-64.webp": "58a15ba600181031d60a67f9a2e23eac3b8d3483c70c9604e0324f6da5d4a3cc"
+      },
+      "sourceFilename": "complete-care.jpg"
+    },
+    "dermatologist-diagnosis": {
+      "inputFingerprint": "4ccab08572fc3f14ed8646eca610c8d1b57ede5734657058c68971bf875471da",
+      "outputs": {
+        "dermatologist-diagnosis-128.webp": "86d442f9719a8924d726a152e15ff1ace1b394561af64740a5fe4b0682dedbf4",
+        "dermatologist-diagnosis-256.webp": "2c150686453445ffb3b23688c41d32e01adbcb0088b1ee314cfdafd742600b6f",
+        "dermatologist-diagnosis-512.webp": "120eca30209f99e2ba1441395d051293e9399d2b80d47a1b28b7d4e2e648c4e2",
+        "dermatologist-diagnosis-64.webp": "7d1dc8f184f374f56cc7f46a47033d82853e599a4e3a87db60bb14e6b3c74341"
+      },
+      "sourceFilename": "dermatologist-diagnosis.jpg"
+    },
+    "fungal-infection-care": {
+      "inputFingerprint": "6f14b5606f21ff179ef4f5fca94600dc827ee7350b9ce70ac99225bb741daad1",
+      "outputs": {
+        "fungal-infection-care-128.webp": "aefe5baa557887d59df4c14f3afe26c967a3b18bb20bd804dc897013b53cd00c",
+        "fungal-infection-care-256.webp": "9f9bb8743c1235e5f33a0ed6e97e8376c381115aabcac0e1e9088fc094d3b461",
+        "fungal-infection-care-512.webp": "5eb003abde678ff3fb0710d6882907b905ce559062649d74ad59e35f1a80c432",
+        "fungal-infection-care-64.webp": "e0c3f2145e7e1732b66b5dc996de55b3f3ae79177cdfa1a8fe7b71bec7c7495b"
+      },
+      "sourceFilename": "fungal-infection-care.jpg"
+    },
+    "hair-scalp-care": {
+      "inputFingerprint": "7f0c15a021b7cb3444c250934f287afb8d82888e8e32c42485e4d59fe37894e9",
+      "outputs": {
+        "hair-scalp-care-128.webp": "f4ccdeda9af76e69523952b819df519391bc43a48a5af462fecbf6e65c0268f0",
+        "hair-scalp-care-256.webp": "b73360b788b0c4dca404ddba29a4cf1730a20a272f7ac3c11763b701ede71b54",
+        "hair-scalp-care-512.webp": "28ec030986f3f24c44a4dddc568c55ba5ce16079340f0f7fe3589565cff8e65e",
+        "hair-scalp-care-64.webp": "11909766091ab933887e98924e75c73227a1d8f5e721b8684f3442713199b0bc"
+      },
+      "sourceFilename": "hair-scalp-care.jpg"
+    },
+    "medical-experience": {
+      "inputFingerprint": "53f8d7afd579a5f22953759fcd5d2a8db93cf881511b7a41b66f73c8e47ab8d1",
+      "outputs": {
+        "medical-experience-128.webp": "c818bada1d35353279f34f7e1a9d8238cca1ebd0bd0a9ac874c938f4e9abff70",
+        "medical-experience-256.webp": "5ce12d29cd8be3bb8df4b3321e96fffa4a8d40d6c94463bee0d623a36bc4ec37",
+        "medical-experience-512.webp": "85060fd2b332c03517ebc24160142fe01fb95d22332ae2767414066f4264b2fa",
+        "medical-experience-64.webp": "086fc0fb57fb0c3e8b7dce50a63a3ebfb04c1b142a709f19ea4a2df202059917"
+      },
+      "sourceFilename": "medical-experience.jpg"
+    },
+    "minor-dermatosurgery": {
+      "inputFingerprint": "82f54d38c30b1196ce35a1967ea548dc2d8c51f059e52c2869ebf2e27cbe0f88",
+      "outputs": {
+        "minor-dermatosurgery-128.webp": "ff98936fd4de3794ae659cfca851ac6337f524d24fb2512246c63261e11cc439",
+        "minor-dermatosurgery-256.webp": "8b1c072d8750bf59af89cf4b1eebb10907041e7f37c17972a4cd100cddd86575",
+        "minor-dermatosurgery-512.webp": "b58356d1735e345b1c6ce9c35c1cc70133e8d37599764ec5c9a7defea6069cd1",
+        "minor-dermatosurgery-64.webp": "58a15ba600181031d60a67f9a2e23eac3b8d3483c70c9604e0324f6da5d4a3cc"
+      },
+      "sourceFilename": "complete-care.jpg"
+    },
+    "moles-growths-nails": {
+      "inputFingerprint": "b97ed6d7487cb1ca699e69f17777fe9675f40e34ab7d5f8be13e19459d35b840",
+      "outputs": {
+        "moles-growths-nails-128.webp": "c6fa2761fa812077be0188e0b3d76db15cf342715d8a5b4aa82f6948e5018dd2",
+        "moles-growths-nails-256.webp": "0254f67f1cacfbb0aefc52aa09ccc5d46bc7aed75a3266c8cda7db6a4948adfa",
+        "moles-growths-nails-512.webp": "a7d76a8af73db49e212c9fdaef55e42b4d28d9aca39f0d8156719ed28bb793be",
+        "moles-growths-nails-64.webp": "31f60e265af14d7ba9d0a81ee1f56c4735e5d5f38d0f66ea3391788a8c12897a"
+      },
+      "sourceFilename": "clinical-skin-care.jpg"
+    },
+    "personalised-plan": {
+      "inputFingerprint": "1c5ede08d44054258efd151b9eef0d6c9fc15cab894a3b71a8d224632a26c060",
+      "outputs": {
+        "personalised-plan-128.webp": "77846f97e44d2d7b77b472b59ae9b1ab7f58478bb169489b495734164d739bfb",
+        "personalised-plan-256.webp": "cd0555f4d6fb2f99be4f459512024fb29a29dc2716eda8f37846c3ea818e7243",
+        "personalised-plan-512.webp": "72cc2c9121e3090a3bdbf4e80841c9a0155e291d99acd9e7dc7ff80e1b68e002",
+        "personalised-plan-64.webp": "807a3c08ec1147a14dd581032db28f8c46e9260097fe8dbdd1ba6dfb6fa41120"
+      },
+      "sourceFilename": "personalised-plan.jpg"
+    },
+    "pigmentation-care": {
+      "inputFingerprint": "c1c81cc2e11343014322006b5a7d74541d0237b0468ae3b2a277ce9a7dca4c2d",
+      "outputs": {
+        "pigmentation-care-128.webp": "a78c9735f841d816ea306fd5e040b6f9a49ed78b8f2aac1878ea0fe271d3879c",
+        "pigmentation-care-256.webp": "2bc081ec5d3fec7265f9db4be80d9c579adabe5d5021065bae9bd92026535dff",
+        "pigmentation-care-512.webp": "c3ff9b8d2954a69b359f6b7c5bdd575b87d1df39dbf7afb56adb3cd6aa9fd95f",
+        "pigmentation-care-64.webp": "0a4b910dde8711d080d466cc24e8aa91329616bfeaab717db7db72ac0913ad42"
+      },
+      "sourceFilename": "pigmentation-care.jpg"
+    },
+    "scars-texture-skin-quality": {
+      "inputFingerprint": "ca8a4e59c4d0b438e3ec7c8d3331bfa6e159045f685fb85e6d70943704eba8ba",
+      "outputs": {
+        "scars-texture-skin-quality-128.webp": "c54feab9cbd2adfdcd07698e3d02b6b6989f9842f7628d75de9cb5659d4890fd",
+        "scars-texture-skin-quality-256.webp": "33411288f21f85e886f516ddf922d23fc12db255c90ad73220a03f6143c58223",
+        "scars-texture-skin-quality-512.webp": "9f5d598a5f25bdd17fbffe2a7fb19f2850e7631c0de0b1bda909cb89509f76d8",
+        "scars-texture-skin-quality-64.webp": "227f39ae1b0b632427fce06352c85e00e068cded57e83c87b25d753afa015eff"
+      },
+      "sourceFilename": "acne-care.jpg"
+    },
+    "skin-quality-ageing": {
+      "inputFingerprint": "4793aa91436cd9202bd5121f6eadc4f25a3d74348cc5888189341ed338d86fb2",
+      "outputs": {
+        "skin-quality-ageing-128.webp": "5220d9de13e51dfb474a9ac644741f0ceaadeb206b9c4086692a0b6a95cf346d",
+        "skin-quality-ageing-256.webp": "fd8140f1636a9962c69d414d7ace3f4fee339fe456609fbfe06c71492eafd63f",
+        "skin-quality-ageing-512.webp": "c5cc8f5c6d4c47f4eec8a434f6a231be33eadd16acd4b9e9992c3b71a971c1fd",
+        "skin-quality-ageing-64.webp": "7f7dc474ff995108209266a2abd614d652767799221c0af36c4839f7851c79c2"
+      },
+      "sourceFilename": "skin-quality-ageing.jpg"
+    },
+    "theme-dark": {
+      "inputFingerprint": "ae618bc23b9cc1a22ad3b8d31b9085d92e0942fe083cf202562585bb76ce4867",
+      "outputs": {
+        "theme-dark-128.webp": "bc14180dcc72086cff8ed8fdb0b0a15fc2fa0f9c38fdb3c4f40ba13ae41a37cc",
+        "theme-dark-256.webp": "88de70fbf21971801e9e5dab81b66d4bc62788c8abf6c5dcfca0e1508587a6dd",
+        "theme-dark-512.webp": "a6bb64f73d05fdea4bf4ff7df49d2a1c710f2f7b2abb327f7d3145e1b8264278",
+        "theme-dark-64.webp": "cc15722fd4c7408d619cc6effe1f96477bcae4d074afb2263177c0f1a39feaab"
+      },
+      "sourceFilename": "theme-dark-v2.png"
+    },
+    "theme-light": {
+      "inputFingerprint": "3779fd0dd42a0bd2832bcbd33d93486f50c0255229b5af8ee85da89e4ce345ab",
+      "outputs": {
+        "theme-light-128.webp": "01e2eb96da0f3e456bcd9fff1082f579a5f7d2f06b3c0a05d46f959041835ede",
+        "theme-light-256.webp": "0b897a2e1b8126de1d996c90794ff1c14b953b83222ef3888d6d6dd6978c6a6a",
+        "theme-light-512.webp": "d69e5adbf1a439b3c5c7c5e0df5bf0ae128efd1e15d45bad21cb8e738a1e981b",
+        "theme-light-64.webp": "00be23755be4a5b8e5eeb3c0aaf1a2b6535179939fbaae429b7f5049ce560cd1"
+      },
+      "sourceFilename": "theme-light-v2.png"
+    },
+    "two-clinic-locations": {
+      "inputFingerprint": "c159b0d01449d0ce4860c709d0ff44a4db79f67e81338277702e9bf6d8c0409c",
+      "outputs": {
+        "two-clinic-locations-128.webp": "3c4227ef5d1d52a7e031432efb5f5f55b3a96977016faf6653fe84d684f9a1a7",
+        "two-clinic-locations-256.webp": "509e33eb058dbe83ce3452f47bbce016a0dfc55c9f96ee31bfcd8811e0cc585e",
+        "two-clinic-locations-512.webp": "8bce74302b9043aad5c80040beb950096762e3eff747419146934835fae35c39",
+        "two-clinic-locations-64.webp": "0b56b5aa0fa0f148b1b5731573fee8ac3eea97f75fcf1135705a94c03f29b00e"
+      },
+      "sourceFilename": "two-clinic-locations.jpg"
+    }
+  },
+  "schemaVersion": 1
+}

@@ -8,16 +8,31 @@ thumbnail and browsers never need to download the full source JPEG.
 
 from __future__ import annotations
 
+import argparse
 from io import BytesIO
 from pathlib import Path
+import sys
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
-
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools._asset_hash_cache import (
+    compute_input_fingerprint,
+    entry_outputs_current,
+    load_manifest,
+    pillow_dependency_signature,
+    save_manifest,
+    sha256_file,
+)
+
 SOURCE_DIR = ROOT / "home" / "static_src" / "visual-cues" / "approved-2026"
+MANIFEST_PATH = ROOT / "home" / "static_src" / "visual-cues" / "build-manifest.json"
 OUTPUT_DIR = ROOT / "home" / "static" / "images" / "visual-cues"
 SIZES = (64, 128, 256, 512)
+ENCODE_CONFIG = {"sizes": list(SIZES), "format": "WEBP", "quality": 92, "method": 6, "flood_thresh": 28, "blur_radius": 0.65}
 
 # Multiple semantic placements may deliberately share one approved artwork.
 APPROVED_SOURCES = {
@@ -110,55 +125,101 @@ def _webp_bytes(image: Image.Image) -> bytes:
 
 def _write_if_changed(path: Path, data: bytes) -> bool:
     if path.is_file() and path.read_bytes() == data:
-        path.touch()
         return False
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
     return True
 
 
-def build_assets() -> list[Path]:
-    """Generate the responsive approved set and return changed paths."""
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+def build_assets(
+    *,
+    force: bool = False,
+    source_dir: Path = SOURCE_DIR,
+    output_dir: Path = OUTPUT_DIR,
+    manifest_path: Path = MANIFEST_PATH,
+    approved_sources: dict[str, str] | None = None,
+    dependencies: dict[str, str] | None = None,
+    encode_config: dict | None = None,
+) -> list[Path]:
+    """Generate the responsive approved set using deterministic SHA-256 content-hash caching."""
+    sources_map = approved_sources if approved_sources is not None else APPROVED_SOURCES
+    deps = dependencies if dependencies is not None else pillow_dependency_signature()
+    cfg = encode_config if encode_config is not None else ENCODE_CONFIG
+    sizes = tuple(cfg.get("sizes", SIZES))
+
+    output_dir.mkdir(parents=True, exist_ok=True)
     expected_names: set[str] = set()
     changed: list[Path] = []
     source_cache: dict[str, Image.Image] = {}
 
-    script_mtime = Path(__file__).stat().st_mtime
-    for slug, filename in sorted(APPROVED_SOURCES.items()):
-        source_mtime = max((SOURCE_DIR / filename).stat().st_mtime, script_mtime)
-        outputs = [OUTPUT_DIR / f"{slug}-{size}.webp" for size in SIZES]
-        for size in SIZES:
-            expected_names.add(f"{slug}-{size}.webp")
-        if all(p.is_file() and p.stat().st_size > 0 and p.stat().st_mtime >= source_mtime - 15 for p in outputs):
-            continue
-        if filename not in source_cache:
-            source_cache[filename] = _remove_connected_white_canvas(
-                _source_image(filename)
-            )
-        source = source_cache[filename]
-        for size in SIZES:
-            rendered = source.resize((size, size), Image.Resampling.LANCZOS)
-            output = OUTPUT_DIR / f"{slug}-{size}.webp"
-            if _write_if_changed(output, _webp_bytes(rendered)):
-                changed.append(output)
+    manifest = load_manifest(manifest_path)
+    entries: dict[str, dict] = manifest.get("entries", {})
+    new_entries: dict[str, dict] = {}
+    generator_files = [Path(__file__).resolve(), (Path(__file__).resolve().parent / "_asset_hash_cache.py")]
 
-    # Remove obsolete generated variants so an old thumbnail can never be
-    # selected in place of the approved high-resolution set.
-    for stale in OUTPUT_DIR.glob("*.webp"):
+    for slug, filename in sorted(sources_map.items()):
+        src_path = source_dir / filename
+        out_names = [f"{slug}-{size}.webp" for size in sizes]
+        expected_names.update(out_names)
+
+        fingerprint = compute_input_fingerprint(
+            source_files={filename: src_path},
+            generator_files=generator_files,
+            config={**cfg, "slug": slug, "sourceFilename": filename},
+            dependencies=deps,
+        )
+
+        if not force and entry_outputs_current(
+            entries.get(slug),
+            expected_fingerprint=fingerprint,
+            expected_filenames=out_names,
+            output_dir=output_dir,
+        ):
+            new_entries[slug] = entries[slug]
+            continue
+
+        if filename not in source_cache:
+            with Image.open(src_path) as image:
+                raw_img = ImageOps.exif_transpose(image).convert("RGBA")
+            if raw_img.size != (1024, 1024):
+                raise ValueError(f"{filename} must be 1024x1024, received {raw_img.width}x{raw_img.height}")
+            source_cache[filename] = _remove_connected_white_canvas(raw_img)
+        source = source_cache[filename]
+
+        out_hashes: dict[str, str] = {}
+        for size in sizes:
+            rendered = source.resize((size, size), Image.Resampling.LANCZOS)
+            out_name = f"{slug}-{size}.webp"
+            out_path = output_dir / out_name
+            if _write_if_changed(out_path, _webp_bytes(rendered)):
+                changed.append(out_path)
+            out_hashes[out_name] = sha256_file(out_path)
+
+        new_entries[slug] = {
+            "sourceFilename": filename,
+            "inputFingerprint": fingerprint,
+            "outputs": out_hashes,
+        }
+
+    # Remove obsolete/stale generated variants so an old thumbnail can never survive
+    for stale in output_dir.glob("*.webp"):
         if stale.name not in expected_names:
             stale.unlink()
             changed.append(stale)
 
+    save_manifest(manifest_path, {"schemaVersion": 1, "dependencies": deps, "entries": new_entries})
     return changed
 
 
 def main() -> int:
-    changed = build_assets()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--force", action="store_true", help="Force full regeneration ignoring content-hash cache.")
+    args = parser.parse_args()
+    changed = build_assets(force=args.force)
     status = (
         f"generated {len(changed)} changed file(s)"
         if changed
-        else "already current"
+        else "reused all committed assets (content-hash verified)"
     )
     print(f"Approved visual cue assets: {status} in {OUTPUT_DIR}")
     return 0

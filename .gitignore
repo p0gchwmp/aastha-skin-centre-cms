@@ -6,7 +6,6 @@
 venv/
 frontend/node_modules/
 home/static/ui/
-home/static/images/studio-v4-renditions/*-screen-*.webp
 home/static/images/clinical-results/*/*-672w.webp
 home/static/css/studio-v4-release-bundle.css
 home/static/css/studio-v4-cinematic-bundle.css
@@ -18,7 +17,6 @@ db.sqlite3
 media/
 staticfiles/
 /staticfiles.release.json
-home/static/images/visual-cues/*.webp
 __pycache__/
 *.py[cod]
 .coverage
