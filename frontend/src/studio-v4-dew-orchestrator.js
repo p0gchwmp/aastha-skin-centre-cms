@@ -140,6 +140,9 @@ export function normaliseOrchestrationText(rawText) {
 // Intent Classifiers (explicit precedence & disambiguation)
 // ---------------------------------------------------------------------------
 
+export const SUMMARY_OR_FORWARD_INTENT_RE =
+  /\b(?:(?:can\s+you\s+|please\s+)?(?:forward|pass\s+on|send|relay|share)\s+(?:this|my\s+(?:concerns?|details?|symptoms?|history|summary|notes?|condition|status)|it)\s+(?:directly\s+)?to\s+(?:the\s+)?(?:doctor|dr\.?\s*cheena|dermatologist)|(?:review|edit|attach|prepare|show|open|remove|clear)\s+(?:my\s+|the\s+)?(?:consultation\s+|clinical\s+)?summary|what\s+will\s+(?:be\s+)?(?:sent|shared)\s+(?:with|to)\s+(?:the\s+)?(?:doctor|clinic|reception))\b/i;
+
 export const FORM_FILL_INTENT_RE =
   /\b(?:can\s+you\s+(?:not\s+)?(?:pre-?)?fill(?:\s+it|\s+the\s+form|\s+this|\s+my\s+(?:details|appointment|form))?|could\s+you\s+(?:not\s+)?(?:pre-?)?fill|why\s+(?:can'?t|cant|don'?t)\s+you\s+fill|please\s+(?:pre-?)?fill(?:\s+it|\s+the\s+form)?|(?:pre-?)?fill\s+(?:it|this|the\s+(?:booking\s+|appointment\s+)?form|my\s+(?:details|form))(?:\s+for\s+me)?|put\s+(?:my\s+|these\s+)?details\s+(?:in|into)\s+(?:the\s+)?form|transfer\s+(?:my\s+|these\s+)?(?:details|draft)\s+(?:to|into)\s+(?:the\s+)?form|open\s+and\s+fill(?:\s+the\s+form)?|fill\s+it\s+for\s+me|auto[\s-]?fill\s+(?:the\s+)?form)\b/i;
 
@@ -176,6 +179,13 @@ export function createConversationOrchestrator() {
     preferredDoctor: 'Dr. Cheena Langer',
     appointmentDate: '',
     appointmentTime: '',
+    consultationContext: {
+      primaryReason: '',
+      symptomsAndDuration: '',
+      priorTreatments: '',
+      questionsForDoctor: '',
+      hasSensitiveDisclosure: false,
+    },
     pendingClarification: null,
     languagePreference: 'en-IN',
     lastCompletedAction: null,
@@ -193,9 +203,29 @@ export function createConversationOrchestrator() {
   function snapshot() {
     return {
       ...state,
+      consultationContext: { ...state.consultationContext },
       pendingClarification: state.pendingClarification ? { ...state.pendingClarification } : null,
       lastCompletedAction: state.lastCompletedAction ? { ...state.lastCompletedAction } : null,
     };
+  }
+
+  function recordConsultationContext(ctx = {}) {
+    if (!ctx || typeof ctx !== 'object') return;
+    if (ctx.primaryReason && !state.consultationContext.primaryReason) {
+      state.consultationContext.primaryReason = ctx.primaryReason;
+    }
+    if (ctx.symptomsAndDuration) {
+      state.consultationContext.symptomsAndDuration = ctx.symptomsAndDuration;
+    }
+    if (ctx.priorTreatments) {
+      state.consultationContext.priorTreatments = ctx.priorTreatments;
+    }
+    if (ctx.questionsForDoctor) {
+      state.consultationContext.questionsForDoctor = ctx.questionsForDoctor;
+    }
+    if (ctx.hasSensitiveDisclosure) {
+      state.consultationContext.hasSensitiveDisclosure = true;
+    }
   }
 
   function reset({ keepLanguage = true } = {}) {
@@ -208,6 +238,13 @@ export function createConversationOrchestrator() {
     state.preferredDoctor = 'Dr. Cheena Langer';
     state.appointmentDate = '';
     state.appointmentTime = '';
+    state.consultationContext = {
+      primaryReason: '',
+      symptomsAndDuration: '',
+      priorTreatments: '',
+      questionsForDoctor: '',
+      hasSensitiveDisclosure: false,
+    };
     state.pendingClarification = null;
     state.languagePreference = lang;
     state.lastCompletedAction = null;
@@ -288,7 +325,17 @@ export function createConversationOrchestrator() {
     const hasBookingIntent = EXPLICIT_BOOKING_INTENT_RE.test(normalised);
     const hasTravelOrigin = EXPLICIT_TRAVEL_ORIGIN_RE.test(normalised);
     const hasFormFillIntent = FORM_FILL_INTENT_RE.test(normalised);
+    const hasSummaryForwardIntent = SUMMARY_OR_FORWARD_INTENT_RE.test(normalised);
     const isShortYes = SHORT_AFFIRMATIVE_RE.test(normalised);
+
+    // 0. Explicit "forward to Dr. Cheena" / "review consultation summary" -> NEVER goes to external LLM!
+    if (hasSummaryForwardIntent) {
+      return {
+        kind: 'consultation_summary',
+        normalisedText: normalised,
+        carriedClinic: explicitDest || state.selectedClinic || '',
+      };
+    }
 
     // 1. Form-fill / "Can you not fill it?" / "Fill the form for me" ALWAYS resolves locally!
     if (hasFormFillIntent) {
@@ -353,6 +400,7 @@ export function createConversationOrchestrator() {
     snapshot,
     reset,
     recordLanguage,
+    recordConsultationContext,
     recordRouteResult,
     syncFromBookingSnapshot,
     recordFormTransfer,

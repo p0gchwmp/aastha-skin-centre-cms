@@ -1,0 +1,103 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Restricted doctor clinical handoff{% endblock %}
+{% block extra_css %}
+  {{ block.super }}
+  <style>
+    .dh-shell { padding: 20px; max-width: 1220px; display: grid; gap: 16px; }
+    .dh-banner { background: #f8f3ee; border: 1px solid #d5c4b8; border-radius: 12px; padding: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+    .dh-kicker { margin: 0 0 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #6a253d; font-weight: 700; }
+    .dh-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .dh-kpi { background: #fff; border: 1px solid #d7cfc2; border-radius: 10px; padding: 12px 14px; }
+    .dh-kpi small { display: block; color: #545c59; font-size: 12px; }
+    .dh-kpi strong { font-size: 24px; font-weight: 700; color: #1c2220; }
+    .dh-card { background: #fff; border: 1px solid #d7cfc2; border-radius: 12px; padding: 18px; display: grid; gap: 12px; }
+    .dh-badge { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .dh-badge--received { background: #f8ece5; color: #7e2f16; border: 1px solid #e2baa6; }
+    .dh-badge--reviewed { background: #e8f3ec; color: #154537; border: 1px solid #b5d1bf; }
+    .dh-badge--sensitive { background: #f9e6ec; color: #6a253d; border: 1px solid #ddb3c1; }
+    .dh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; background: #faf7f1; padding: 12px; border-radius: 8px; font-size: 13px; }
+    .dh-sensitive-box { background: #fdf3f6; border: 1px solid #dfb6c4; border-radius: 8px; padding: 12px; font-size: 13px; color: #461928; }
+  </style>
+{% endblock %}
+{% block content %}
+  {% include "wagtailadmin/shared/header.html" with title="Doctor clinical handoff (restricted)" icon="lock" %}
+  <main class="dh-shell">
+    <section class="dh-banner">
+      <div>
+        <p class="dh-kicker">PHYSICIAN-RESTRICTED VIEW · HIDDEN FROM RECEPTION DESK</p>
+        <h2 style="margin:0 0 4px;">Patient-approved consultation summaries</h2>
+        <p style="margin:0;color:#414846;font-size:13px;">
+          Contains only summaries explicitly reviewed and approved by patients. Sensitive medical notes require separate informed consent and are never shown on the reception dashboard.
+        </p>
+      </div>
+      <a href="{% url 'aastha_reception_dashboard' %}" class="button button-small button-secondary">Back to reception desk</a>
+    </section>
+
+    <section class="dh-kpis">
+      <div class="dh-kpi"><small>Total restricted handoffs</small><strong>{{ counts.total }}</strong></div>
+      <div class="dh-kpi"><small>Received (awaiting review)</small><strong style="color:#8a3a22;">{{ counts.awaiting_review }}</strong></div>
+      <div class="dh-kpi"><small>Doctor reviewed</small><strong style="color:#154537;">{{ counts.doctor_reviewed }}</strong></div>
+    </section>
+
+    <section style="display:grid;gap:12px;">
+      {% for h in handoffs %}
+        <article class="dh-card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <strong>{{ h.appointment_request.reference_code }}</strong>
+              <span class="dh-badge {% if h.delivery_status == 'doctor_reviewed' %}dh-badge--reviewed{% else %}dh-badge--received{% endif %}">
+                {{ h.get_delivery_status_display }}
+              </span>
+              {% if h.has_sensitive_disclosure %}
+                <span class="dh-badge dh-badge--sensitive">Separate sensitive clinical consent recorded</span>
+              {% endif %}
+            </div>
+            <small style="color:#5c6360;">
+              {{ h.appointment_request.get_branch_slug_display }} · {{ h.appointment_request.preferred_date|default:"Date flexible" }} · {{ h.appointment_request.preferred_time }}
+            </small>
+          </div>
+
+          <div class="dh-grid">
+            <div><strong>Patient:</strong> {{ h.appointment_request.requester_name }} ({{ h.appointment_request.requester_mobile }})</div>
+            <div><strong>Primary reason:</strong> {{ h.primary_reason|default:"Not specified" }}</div>
+            <div><strong>Symptoms &amp; duration:</strong> {{ h.symptoms_and_duration|default:"Not provided" }}</div>
+            <div><strong>Previously tried:</strong> {{ h.prior_treatments|default:"Not provided" }}</div>
+            <div><strong>Questions for doctor:</strong> {{ h.questions_for_doctor|default:"None added" }}</div>
+            <div><strong>Summary approval:</strong> {% if h.patient_summary_approved %}Patient reviewed &amp; approved{% else %}Logistics only{% endif %}</div>
+          </div>
+
+          {% if h.has_sensitive_disclosure %}
+            <div class="dh-sensitive-box">
+              <strong>Restricted sensitive medical context (Physician only — hidden from reception):</strong>
+              <p style="margin:6px 0 4px;">{{ h.sensitive_clinical_note }}</p>
+              <small>Separate informed consent recorded at {{ h.sensitive_consent_timestamp|date:"Y-m-d H:i" }}.</small>
+            </div>
+          {% endif %}
+
+          {% if h.delivery_status == 'doctor_reviewed' %}
+            <p style="margin:0;font-size:13px;color:#154537;">
+              <strong>Reviewed by {{ h.doctor_reviewed_by.get_username|default:"Authorized doctor" }}</strong> on {{ h.doctor_reviewed_at|date:"Y-m-d H:i" }}.
+              {% if h.doctor_review_note %} Note: {{ h.doctor_review_note }}{% endif %}
+            </p>
+          {% endif %}
+
+          {% if can_review %}
+            <form method="post" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding-top:8px;border-top:1px solid #ece7de;">
+              {% csrf_token %}
+              <input type="hidden" name="handoff_id" value="{{ h.pk }}">
+              <label style="flex:1 1 280px;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;">
+                Physician review acknowledgement note (optional)
+                <input type="text" name="doctor_review_note" value="{{ h.doctor_review_note }}" placeholder="e.g. Reviewed prior to consultation">
+              </label>
+              <button type="submit" class="button button-small">
+                {% if h.delivery_status == 'doctor_reviewed' %}Update doctor review{% else %}Mark as Doctor Reviewed{% endif %}
+              </button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p style="background:#fff;border:1px solid #d7cfc2;border-radius:10px;padding:18px;margin:0;">No restricted clinical handoffs received yet.</p>
+      {% endfor %}
+    </section>
+  </main>
+{% endblock %}

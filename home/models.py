@@ -1435,6 +1435,80 @@ class AppointmentAuditEvent(models.Model):
         return f"{self.appointment_request.reference_code}: {self.action}"
 
 
+CLINICAL_HANDOFF_STATUS_CHOICES = [
+    ("prepared_draft", "Prepared draft (on device only)"),
+    ("submitted_request", "Submitted request"),
+    ("received_request", "Received request (awaiting physician review)"),
+    ("doctor_reviewed", "Doctor reviewed"),
+]
+
+
+class DoctorClinicalHandoff(models.Model):
+    """Restricted patient-approved clinical summary & optional separately-consented physician note.
+
+    Privacy & Data-Minimization Contract:
+    - Stored separately from AppointmentRequest logistics so reception staff NEVER view
+      clinical symptom narratives or sensitive medical disclosures (e.g. HIV/immune status).
+    - Requires explicit patient approval for general consultation summary and SEPARATE
+      explicit informed consent before recording any sensitive clinical note.
+    - Access strictly gated by `home.view_doctor_clinical_handoff` / `home.review_doctor_clinical_handoff`
+      (or superuser). Regular receptionists receive 403 Forbidden.
+    """
+
+    appointment_request = models.OneToOneField(
+        AppointmentRequest,
+        on_delete=models.CASCADE,
+        related_name="doctor_handoff",
+    )
+    primary_reason = models.CharField(max_length=200, blank=True)
+    symptoms_and_duration = models.TextField(blank=True)
+    prior_treatments = models.TextField(blank=True)
+    questions_for_doctor = models.TextField(blank=True)
+    patient_summary_approved = models.BooleanField(default=False)
+    has_sensitive_disclosure = models.BooleanField(default=False, db_index=True)
+    sensitive_clinical_note = models.TextField(
+        blank=True,
+        help_text="Restricted doctor-only note. NEVER shown to reception staff or logged in audit trails.",
+    )
+    sensitive_consent_recorded = models.BooleanField(default=False)
+    sensitive_consent_timestamp = models.DateTimeField(null=True, blank=True)
+    delivery_status = models.CharField(
+        max_length=24,
+        choices=CLINICAL_HANDOFF_STATUS_CHOICES,
+        default="received_request",
+        db_index=True,
+    )
+    doctor_reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="reviewed_clinical_handoffs",
+    )
+    doctor_reviewed_at = models.DateTimeField(null=True, blank=True)
+    doctor_review_note = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        permissions = [
+            ("view_doctor_clinical_handoff", "Can view restricted doctor clinical handoffs"),
+            ("review_doctor_clinical_handoff", "Can mark restricted doctor clinical handoffs as doctor-reviewed"),
+        ]
+
+    def save(self, *args, **kwargs):
+        if self.sensitive_clinical_note and not self.sensitive_consent_recorded:
+            raise ValueError("Separate informed consent is required before saving a sensitive clinical note.")
+        if self.sensitive_consent_recorded and not self.sensitive_consent_timestamp:
+            self.sensitive_consent_timestamp = timezone.now()
+        self.has_sensitive_disclosure = bool(self.sensitive_clinical_note.strip())
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"Doctor handoff for {self.appointment_request.reference_code} ({self.get_delivery_status_display()})"
+
+
 AGGREGATE_METRIC_KEYS = [
     ("page_view", "Page view"),
     ("guide_opened", "Treatment or concern guide opened"),

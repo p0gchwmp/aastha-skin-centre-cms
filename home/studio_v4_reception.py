@@ -39,6 +39,7 @@ from home.models import (
     AppointmentAuditEvent,
     AppointmentRequest,
     Doctor,
+    DoctorClinicalHandoff,
     compute_appointment_fingerprint,
 )
 
@@ -138,6 +139,27 @@ def submit_appointment_request(request):
 
     wa_status = "prepared_by_patient" if data.get("whatsappPrepared") else "not_opened"
 
+    # Optional patient-approved structured consultation summary & separate sensitive doctor note
+    raw_summary = data.get("consultationSummary") if isinstance(data.get("consultationSummary"), dict) else None
+    summary_approved = bool(raw_summary and raw_summary.get("patientApproved"))
+    primary_reason = str((raw_summary or {}).get("primaryReason") or concern_category or "").strip()[:200]
+    symptoms_duration = str((raw_summary or {}).get("symptomsAndDuration") or "").strip()[:800] if summary_approved else ""
+    prior_treatments = str((raw_summary or {}).get("priorTreatments") or "").strip()[:800] if summary_approved else ""
+    questions_doctor = str((raw_summary or {}).get("questionsForDoctor") or "").strip()[:800] if summary_approved else ""
+
+    raw_sensitive = str((raw_summary or {}).get("sensitiveClinicalNote") or data.get("sensitiveClinicalNote") or "").strip()[:800]
+    sensitive_consent = bool((raw_summary or {}).get("sensitiveClinicalConsent") or data.get("sensitiveClinicalConsent"))
+    if raw_sensitive and not sensitive_consent:
+        return JsonResponse(
+            {"error": "separate_sensitive_consent_required", "message": "Separate informed consent is required before attaching sensitive medical information."},
+            status=400,
+        )
+
+    has_handoff_payload = bool(
+        (summary_approved and any((symptoms_duration, prior_treatments, questions_doctor, primary_reason)))
+        or (raw_sensitive and sensitive_consent)
+    )
+
     raw_idem = (
         request.headers.get("Idempotency-Key")
         or data.get("idempotencyKey")
@@ -151,13 +173,17 @@ def submit_appointment_request(request):
     active_dedupe_key = f"{fingerprint[:60]}:{day_stamp}"
 
     def _existing_response(existing_obj):
+        handoff = DoctorClinicalHandoff.objects.filter(appointment_request=existing_obj).only("delivery_status").first()
         r = JsonResponse({
             "referenceCode": existing_obj.reference_code,
             "status": existing_obj.status,
+            "deliveryStatus": handoff.delivery_status if handoff else "received_request",
+            "doctorHandoffReceived": bool(handoff),
+            "doctorHandoffStatus": handoff.delivery_status if handoff else "none",
             "duplicatePrevented": True,
             "idempotentReplay": True,
             "confirmed": False,
-            "message": "An active appointment request with these details was already recorded; reception will confirm availability.",
+            "message": "An active appointment request with these details was already received; reception will confirm availability.",
         })
         r["Cache-Control"] = "no-store"
         r["X-Robots-Tag"] = "noindex, nofollow"
@@ -203,6 +229,20 @@ def submit_appointment_request(request):
                 idempotency_key=idempotency_key,
                 active_dedupe_key=active_dedupe_key,
             )
+            handoff_obj = None
+            if has_handoff_payload:
+                handoff_obj = DoctorClinicalHandoff.objects.create(
+                    appointment_request=req_obj,
+                    primary_reason=primary_reason,
+                    symptoms_and_duration=symptoms_duration,
+                    prior_treatments=prior_treatments,
+                    questions_for_doctor=questions_doctor,
+                    patient_summary_approved=summary_approved,
+                    sensitive_clinical_note=raw_sensitive if sensitive_consent else "",
+                    sensitive_consent_recorded=bool(raw_sensitive and sensitive_consent),
+                    delivery_status="received_request",
+                )
+            # STRICT PRIVACY: Audit log NEVER records clinical narratives or sensitive conditions!
             AppointmentAuditEvent.objects.create(
                 appointment_request=req_obj,
                 actor=None,
@@ -210,7 +250,10 @@ def submit_appointment_request(request):
                 action="created",
                 from_status="",
                 to_status="pending",
-                note=f"Source: {source}; WhatsApp: {wa_status} (not confirmed)",
+                note=(
+                    f"Source: {source}; WhatsApp: {wa_status}; "
+                    f"Doctor clinical summary: {'received_restricted' if handoff_obj else 'none'} (not confirmed)"
+                ),
             )
     except IntegrityError:
         winner = None
@@ -228,10 +271,17 @@ def submit_appointment_request(request):
     resp = JsonResponse({
         "referenceCode": req_obj.reference_code,
         "status": req_obj.status,
+        "deliveryStatus": "received_request",
+        "doctorHandoffReceived": bool(handoff_obj),
+        "doctorHandoffStatus": handoff_obj.delivery_status if handoff_obj else "none",
         "duplicatePrevented": False,
         "idempotentReplay": False,
         "confirmed": False,
-        "message": "Request recorded as pending; it is confirmed only after reception contacts you.",
+        "message": (
+            "Request and restricted patient-approved consultation summary received (awaiting reception confirmation and physician review)."
+            if handoff_obj
+            else "Request received as pending; it is confirmed only after reception contacts you."
+        ),
     }, status=201)
     resp["Cache-Control"] = "no-store"
     resp["X-Robots-Tag"] = "noindex, nofollow"
@@ -346,8 +396,19 @@ def reception_dashboard_view(request):
     dup_mobiles = {m for m, c in Counter(recent_active_mobiles).items() if c > 1 and m}
 
     items = list(qs[:100])
+    # STRICT DATA MINIMIZATION: Reception staff NEVER receive clinical narratives or sensitive disclosure flags!
+    handoff_status_by_req_id = dict(
+        DoctorClinicalHandoff.objects.filter(appointment_request_id__in=[it.pk for it in items]).values_list(
+            "appointment_request_id", "delivery_status"
+        )
+    )
     for item in items:
         item.has_duplicate_warning = item.requester_mobile in dup_mobiles
+        h_status = handoff_status_by_req_id.get(item.pk)
+        item.has_doctor_handoff = bool(h_status)
+        item.doctor_handoff_status = h_status or ""
+
+    can_view_doctor_handoff = request.user.is_superuser or request.user.has_perm("home.view_doctor_clinical_handoff")
 
     counts = {
         "total": base_qs.count(),
@@ -386,6 +447,66 @@ def reception_dashboard_view(request):
             "branch_scope_label": ", ".join(sorted(allowed_branches)) if allowed_branches else "All branches",
             "can_manage": can_manage,
             "can_purge": can_purge,
+            "can_view_doctor_handoff": can_view_doctor_handoff,
+            "capture_enabled": reception_capture_enabled(),
+        },
+    )
+
+
+@require_admin_access
+def doctor_clinical_handoff_view(request):
+    """Restricted physician-only clinical handoff view (403 Forbidden for regular receptionists)."""
+    if not (request.user.is_superuser or request.user.has_perm("home.view_doctor_clinical_handoff")):
+        return HttpResponseForbidden("Authorized physician permission required to view clinical handoffs.")
+
+    can_review = request.user.is_superuser or request.user.has_perm("home.review_doctor_clinical_handoff")
+
+    if request.method == "POST":
+        if not can_review:
+            return HttpResponseForbidden("Physician review permission required.")
+        handoff_id = request.POST.get("handoff_id")
+        handoff = get_object_or_404(DoctorClinicalHandoff.objects.select_related("appointment_request"), pk=handoff_id)
+        review_note = str(request.POST.get("doctor_review_note", "")).strip()[:1000]
+        old_status = handoff.delivery_status
+        handoff.delivery_status = "doctor_reviewed"
+        handoff.doctor_reviewed_by = request.user
+        handoff.doctor_reviewed_at = timezone.now()
+        if review_note or "doctor_review_note" in request.POST:
+            handoff.doctor_review_note = review_note
+        handoff.save()
+        # Audit event logs ONLY status transition (ZERO sensitive clinical text!)
+        AppointmentAuditEvent.objects.create(
+            appointment_request=handoff.appointment_request,
+            actor=request.user,
+            actor_username=request.user.get_username(),
+            action="doctor_reviewed",
+            from_status=old_status,
+            to_status="doctor_reviewed",
+            note="Restricted clinical handoff marked doctor_reviewed by authorized physician.",
+        )
+        messages.success(
+            request,
+            f"Marked clinical handoff for {handoff.appointment_request.reference_code} as Doctor Reviewed.",
+        )
+        return redirect("aastha_doctor_handoff")
+
+    status_filter = request.GET.get("status", "").strip()
+    qs = DoctorClinicalHandoff.objects.select_related("appointment_request", "doctor_reviewed_by")
+    if status_filter in {"received_request", "doctor_reviewed"}:
+        qs = qs.filter(delivery_status=status_filter)
+
+    return render(
+        request,
+        "home/admin/doctor_handoff.html",
+        {
+            "handoffs": list(qs[:100]),
+            "counts": {
+                "total": DoctorClinicalHandoff.objects.count(),
+                "awaiting_review": DoctorClinicalHandoff.objects.filter(delivery_status="received_request").count(),
+                "doctor_reviewed": DoctorClinicalHandoff.objects.filter(delivery_status="doctor_reviewed").count(),
+            },
+            "status_filter": status_filter,
+            "can_review": can_review,
             "capture_enabled": reception_capture_enabled(),
         },
     )

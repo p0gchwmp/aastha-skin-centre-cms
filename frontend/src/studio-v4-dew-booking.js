@@ -16,6 +16,107 @@
 import { normaliseMultilingualText } from './studio-v4-dew-nlp.js';
 import { normaliseOrchestrationText } from './studio-v4-dew-orchestrator.js';
 
+export const SENSITIVE_MEDICAL_CONDITION_RE =
+  /\b(hiv\+?|hiv\s*positive|hiv\s*negative|hiv\s*status|aids\b|antiretroviral|\bart\s+(?:meds?|medication|therapy|regimen)\b|cd4\s*count|viral\s*load|hepatitis\s*[abc]|hbv|hcv|std|sti|syphilis|gonorrh\w*|chlamydia|genital\s+herpes|hsv[\s-]?[12]?|tuberculosis|\btb\s+(?:treatment|meds?|medication|patient)\b|cancer|carcinoma|melanoma|leukemia|lymphoma|chemo(?:therapy)?|radiotherapy|immunocompromised|immunosuppress\w*|organ\s+transplant|autoimmune|lupus|\bsle\b|rheumatoid\s+arthritis|diabetes|diabetic|insulin|thyroid|hypothyroid|hyperthyroid|pcod|pcos|pregnant|pregnancy|breastfeeding|lactating|bipolar|schizophrenia|psychiatric|antidepressant|lithium|isotretinoin|accutane|methotrexate|cyclosporine|azathioprine|biologic\b)\b|(?:एचआईवी|एड्स|हेपेटाइटिस|कैंसर|कीमोथेरेपी|गर्भवती|डायबिटीज|शुगर\s*की\s*बीमारी)/i;
+
+export const DELIVERY_STATUS_LABELS = {
+  prepared_draft: 'Prepared draft · On your device only',
+  submitted_request: 'Submitted via WhatsApp · Not yet confirmed',
+  received_request: 'Received by clinic · Pending confirmation',
+  doctor_reviewed: 'Doctor reviewed',
+};
+
+export function getBranchTimeOptions(branch, cmsClinics = null) {
+  const schedules = resolveLiveSchedules(cmsClinics);
+  const b = String(branch || '').trim();
+  const buildSlots = (startMin, endMin) => {
+    const slots = [];
+    for (let m = startMin; m < endMin; m += 30) {
+      const h24 = Math.floor(m / 60);
+      const mins = m % 60;
+      const suffix = h24 >= 12 ? 'PM' : 'AM';
+      const h12 = h24 % 12 || 12;
+      slots.push(`${h12}:${String(mins).padStart(2, '0')} ${suffix}`);
+    }
+    return slots;
+  };
+  if (b === 'Karan Nagar') {
+    const kn = schedules['Karan Nagar'];
+    return ['Any available time', ...buildSlots(kn.doctorStartMin, kn.doctorEndMin)];
+  }
+  if (b === 'Paloura Chowk') {
+    const pl = schedules['Paloura Chowk'];
+    return ['Any available time', ...buildSlots(pl.doctorStartMin, pl.doctorEndMin)];
+  }
+  const kn = schedules['Karan Nagar'];
+  const pl = schedules['Paloura Chowk'];
+  return [
+    'Any available time',
+    ...buildSlots(kn.doctorStartMin, kn.doctorEndMin).filter((_, i) => i % 2 === 1 || i === 0),
+    ...buildSlots(pl.doctorStartMin, pl.doctorEndMin),
+  ];
+}
+
+export function extractConsultationContextFromUtterance(rawText) {
+  const text = String(rawText || '').trim();
+  if (!text) return {};
+  const out = {};
+  const concern = extractConcern(text);
+  if (concern) out.primaryReason = concern;
+
+  // Voluntarily mentioned duration / symptom narrative
+  const durMatch = text.match(
+    /(?:\b(?:for|since|past|last|over)\s+(?:\d+|a|one|two|three|four|five|six|several|few|many)\s+(?:days?|weeks?|months?|years?)\b|\b(?:persistent|recurring|painful|itchy|flaky|red|dark|severe|spreading|worsening|dry|oily|bumpy|rash|rashes|spots?|patches?|bumps?|breakouts?|lesions?|scaling|flaking)\b)/i
+  );
+  if (durMatch && !SENSITIVE_MEDICAL_CONDITION_RE.test(text)) {
+    out.symptomsAndDuration = text.slice(0, 260);
+  } else if (durMatch && SENSITIVE_MEDICAL_CONDITION_RE.test(text)) {
+    // Strip sensitive medical disclosure clauses before populating non-sensitive symptom field
+    const nonSensitivePart = text
+      .split(/[.,;\n]+/)
+      .filter(seg => seg.trim() && !SENSITIVE_MEDICAL_CONDITION_RE.test(seg))
+      .join('. ')
+      .trim();
+    if (nonSensitivePart.length >= 6) {
+      out.symptomsAndDuration = nonSensitivePart.slice(0, 260);
+    }
+  }
+
+  // Voluntarily mentioned previously tried products or treatments
+  const triedMatch = text.match(
+    /\b(?:tried|using|used|applied|applying|took|taking|started|on)\s+([^.!?\n]{3,140})/i
+  );
+  if (triedMatch && triedMatch[1]) {
+    const candidate = triedMatch[1].trim();
+    if (
+      !SENSITIVE_MEDICAL_CONDITION_RE.test(candidate) &&
+      /\b(cream|gel|wash|cleanser|serum|lotion|ointment|oil|shampoo|tablet|antibiotic|steroid|peel|laser|remedy|salicylic|niacinamide|benzoyl|clindamycin|adapalene|retinol|tretinoin|ketoconazole|minoxidil|moisturiz|moisturis|sunscreen|product|medicine|treatment|otc|home\s+remedy|cerave|cetaphil|neutrogena|minimalist|betnovate)\b/i.test(
+        candidate
+      )
+    ) {
+      out.priorTreatments = candidate.slice(0, 220);
+    }
+  }
+
+  // Voluntarily mentioned explicit question for Dr. Cheena Langer
+  if (/\?/.test(text) && /\b(safe|interact|medication|treatment|option|help|manage|what\s+can|can\s+i|should\s+i|how\s+long)\b/i.test(text) && !SENSITIVE_MEDICAL_CONDITION_RE.test(text)) {
+    out.questionsForDoctor = text.slice(0, 220);
+  }
+
+  // Sensitive underlying medical disclosure -> isolated strictly into RAM-only sensitiveNote!
+  if (SENSITIVE_MEDICAL_CONDITION_RE.test(text)) {
+    const sensSegs = text
+      .split(/[.\n]+/)
+      .filter(seg => SENSITIVE_MEDICAL_CONDITION_RE.test(seg))
+      .map(s => s.trim())
+      .filter(Boolean);
+    out.sensitiveNote = (sensSegs.join('. ') || text).slice(0, 260);
+    out.hasSensitiveDisclosure = true;
+  }
+
+  return out;
+}
+
 export const CANONICAL_CONCERNS = [
   'Acne or pimples',
   'Acne scars',
@@ -609,6 +710,9 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
   let lastCmsClinics = null;
   let wasStartedTracked = false;
   let wasCompletedTracked = false;
+  let deliveryStatus = 'prepared_draft'; // 'prepared_draft' | 'submitted_request' | 'received_request' | 'doctor_reviewed'
+  let deliveryReferenceCode = '';
+  let doctorHandoffStatus = 'none'; // 'none' | 'received_request' | 'doctor_reviewed'
 
   // Restore strictly non-PII, non-medical logistics (clinic, date, time) across same-tab navigation
   try {
@@ -655,6 +759,15 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
       concern: '',
       message: '',
       consent: false,
+      consultationSummary: {
+        primaryReason: '',
+        symptomsAndDuration: '',
+        priorTreatments: '',
+        questionsForDoctor: '',
+        sensitiveNote: '', // RAM-only; NEVER persisted to sessionStorage or auto-added to WhatsApp!
+        includeSummaryInWhatsApp: false,
+        sensitiveClinicalConsent: false,
+      },
     };
   }
 
@@ -662,38 +775,94 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
     return state !== 'idle';
   }
 
+  function buildApprovedSummaryText(summary = draft.consultationSummary) {
+    if (!summary || !summary.includeSummaryInWhatsApp) return '';
+    const bits = [];
+    if (summary.primaryReason) bits.push(`Primary reason: ${summary.primaryReason}`);
+    if (summary.symptomsAndDuration) bits.push(`Symptoms/duration: ${summary.symptomsAndDuration}`);
+    if (summary.priorTreatments) bits.push(`Previously tried: ${summary.priorTreatments}`);
+    if (summary.questionsForDoctor) bits.push(`Questions for Dr. Langer: ${summary.questionsForDoctor}`);
+    // STRICT PRIVACY: sensitiveNote is NEVER auto-included in WhatsApp or general form message!
+    return bits.join(' | ');
+  }
+
   function getSnapshot() {
     const core = getSharedAppointmentCore();
-    const check = core.validateDraft({ ...draft, requireConsent: false });
+    const summaryObj = draft.consultationSummary || createEmptyDraft().consultationSummary;
+    const approvedSummaryMsg = buildApprovedSummaryText(summaryObj);
+    const effectiveDraft = {
+      ...draft,
+      concern: draft.concern || summaryObj.primaryReason || '',
+      message: [draft.message, approvedSummaryMsg].filter(Boolean).join('\n'),
+      consultationSummary: { ...summaryObj },
+    };
+    const check = core.validateDraft({ ...effectiveDraft, requireConsent: false });
     const scheduleOk = lastScheduleCheck.status === 'ok';
     const readyForWhatsApp = check.valid && scheduleOk;
     return {
       state,
-      draft: { ...draft },
+      draft: effectiveDraft,
+      consultationSummary: { ...summaryObj },
+      hasSummaryContent: Boolean(
+        summaryObj.primaryReason ||
+          summaryObj.symptomsAndDuration ||
+          summaryObj.priorTreatments ||
+          summaryObj.questionsForDoctor ||
+          summaryObj.sensitiveNote
+      ),
+      hasSensitiveNote: Boolean(summaryObj.sensitiveNote && summaryObj.sensitiveNote.trim()),
+      deliveryStatus,
+      deliveryStatusLabel: DELIVERY_STATUS_LABELS[deliveryStatus] || DELIVERY_STATUS_LABELS.prepared_draft,
+      deliveryReferenceCode,
+      doctorHandoffStatus,
+      branchTimeOptions: getBranchTimeOptions(draft.clinic, lastCmsClinics),
       readableDate: formatReadableDateIST(draft.date),
       scheduleCheck: { ...lastScheduleCheck },
       validation: check,
       readyForWhatsApp,
-      previewLines: core.buildMessageLines(draft),
-      whatsappUrl: readyForWhatsApp ? core.buildWhatsAppUrl({ ...draft, consent: true }) : '',
-      prefilledFormUrl: buildPrefilledBookingPageUrl(draft),
+      previewLines: core.buildMessageLines(effectiveDraft),
+      whatsappUrl: readyForWhatsApp ? core.buildWhatsAppUrl({ ...effectiveDraft, consent: true }) : '',
+      prefilledFormUrl: buildPrefilledBookingPageUrl(effectiveDraft),
     };
   }
 
   function updateField(patch = {}) {
     const prevReady = getSnapshot().readyForWhatsApp;
-    Object.assign(draft, patch);
-    if (patch.time !== undefined) {
-      const parsed = parseTimeExpression(patch.time);
+    const { consultationSummary: sumPatch, ...rest } = patch;
+    Object.assign(draft, rest);
+    if (rest.concern && !draft.consultationSummary.primaryReason) {
+      draft.consultationSummary.primaryReason = rest.concern;
+    }
+    if (sumPatch && typeof sumPatch === 'object') {
+      Object.assign(draft.consultationSummary, sumPatch);
+      if (sumPatch.primaryReason !== undefined && !draft.concern) {
+        draft.concern = sumPatch.primaryReason;
+      }
+    }
+    if (rest.clinic !== undefined) {
+      // Re-validate time against newly selected branch's CMS schedule
+      const allowedOpts = getBranchTimeOptions(draft.clinic, lastCmsClinics);
+      if (draft.time && draft.time !== 'Any available time' && !allowedOpts.includes(draft.time)) {
+        const parsed = parseTimeExpression(draft.time);
+        lastScheduleCheck = validateSchedule(draft.clinic, parsed, lastCmsClinics);
+        if (lastScheduleCheck.status !== 'ok') {
+          draft.time = '';
+          draft.timeMinutes = null;
+          lastScheduleCheck = { status: 'ok', message: '', suggestedOptions: [] };
+        }
+      } else if (draft.time) {
+        const parsed = parseTimeExpression(draft.time);
+        lastScheduleCheck = validateSchedule(draft.clinic, parsed, lastCmsClinics);
+      }
+    } else if (rest.time !== undefined) {
+      const parsed = parseTimeExpression(rest.time);
       draft.timeMinutes = parsed ? parsed.minutes : null;
-      lastScheduleCheck = validateSchedule(draft.clinic, parsed, lastCmsClinics);
-    } else if (patch.clinic !== undefined && draft.time) {
-      const parsed = parseTimeExpression(draft.time);
       lastScheduleCheck = validateSchedule(draft.clinic, parsed, lastCmsClinics);
     }
     if (state === 'idle' && (draft.clinic || draft.date || draft.time || draft.name || draft.mobile)) {
       state = 'collecting';
     }
+    deliveryStatus = 'prepared_draft';
     persistLogisticsOnly();
     const snap = getSnapshot();
     if (snap.readyForWhatsApp) {
@@ -710,12 +879,71 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
     return snap;
   }
 
+  function updateSummaryField(patch = {}) {
+    return updateField({ consultationSummary: patch });
+  }
+
+  function clearSummaryField(fieldName) {
+    const allowed = ['primaryReason', 'symptomsAndDuration', 'priorTreatments', 'questionsForDoctor', 'sensitiveNote'];
+    if (!allowed.includes(fieldName)) return getSnapshot();
+    const patch = { [fieldName]: '' };
+    if (fieldName === 'sensitiveNote') patch.sensitiveClinicalConsent = false;
+    return updateSummaryField(patch);
+  }
+
+  function clearEntireSummary() {
+    draft.consultationSummary = createEmptyDraft().consultationSummary;
+    deliveryStatus = 'prepared_draft';
+    return getSnapshot();
+  }
+
+  function mergeConsultationContext(ctx = {}) {
+    if (!ctx || typeof ctx !== 'object') return;
+    const s = draft.consultationSummary;
+    if (ctx.primaryReason && !s.primaryReason) {
+      s.primaryReason = String(ctx.primaryReason).slice(0, 200);
+      if (!draft.concern) draft.concern = s.primaryReason;
+    }
+    if (ctx.symptomsAndDuration) {
+      s.symptomsAndDuration = s.symptomsAndDuration
+        ? `${s.symptomsAndDuration}; ${ctx.symptomsAndDuration}`.slice(0, 420)
+        : String(ctx.symptomsAndDuration).slice(0, 420);
+    }
+    if (ctx.priorTreatments) {
+      s.priorTreatments = s.priorTreatments
+        ? `${s.priorTreatments}; ${ctx.priorTreatments}`.slice(0, 320)
+        : String(ctx.priorTreatments).slice(0, 320);
+    }
+    if (ctx.questionsForDoctor) {
+      s.questionsForDoctor = s.questionsForDoctor
+        ? `${s.questionsForDoctor}; ${ctx.questionsForDoctor}`.slice(0, 320)
+        : String(ctx.questionsForDoctor).slice(0, 320);
+    }
+    if (ctx.sensitiveNote) {
+      s.sensitiveNote = s.sensitiveNote
+        ? `${s.sensitiveNote}; ${ctx.sensitiveNote}`.slice(0, 420)
+        : String(ctx.sensitiveNote).slice(0, 420);
+    }
+  }
+
+  function markDeliveryStatus(nextStatus, { referenceCode = '', doctorHandoff = '' } = {}) {
+    if (DELIVERY_STATUS_LABELS[nextStatus]) {
+      deliveryStatus = nextStatus;
+    }
+    if (referenceCode) deliveryReferenceCode = referenceCode;
+    if (doctorHandoff) doctorHandoffStatus = doctorHandoff;
+    return getSnapshot();
+  }
+
   function cancel() {
     state = 'idle';
     draft = createEmptyDraft();
     lastScheduleCheck = { status: 'ok', message: '', suggestedOptions: [] };
     wasStartedTracked = false;
     wasCompletedTracked = false;
+    deliveryStatus = 'prepared_draft';
+    deliveryReferenceCode = '';
+    doctorHandoffStatus = 'none';
     persistLogisticsOnly();
   }
 
@@ -1010,6 +1238,11 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
     getSnapshot,
     hasActiveDraft,
     updateField,
+    updateSummaryField,
+    clearSummaryField,
+    clearEntireSummary,
+    mergeConsultationContext,
+    markDeliveryStatus,
     startFromContext,
     cancel,
     handleUtterance,

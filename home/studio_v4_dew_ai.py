@@ -108,6 +108,19 @@ URGENT_OR_INJURY_RE = re.compile(
     re.I,
 )
 
+SENSITIVE_MEDICAL_CONDITION_RE = re.compile(
+    r"\b("
+    r"hiv\+?|hiv\s*positive|hiv\s*negative|hiv\s*status|aids\b|antiretroviral|\bart\s+(?:meds?|medication|therapy|regimen)\b|"
+    r"cd4\s*count|viral\s*load|hepatitis\s*[abc]|hbv|hcv|std|sti|syphilis|gonorrh\w*|chlamydia|genital\s+herpes|hsv[\s-]?[12]?|"
+    r"tuberculosis|\btb\s+(?:treatment|meds?|medication|patient)\b|cancer|carcinoma|melanoma|leukemia|lymphoma|"
+    r"chemo(?:therapy)?|radiotherapy|immunocompromised|immunosuppress\w*|organ\s+transplant|"
+    r"autoimmune|lupus|\bsle\b|rheumatoid\s+arthritis|diabetes|diabetic|insulin|thyroid|hypothyroid|hyperthyroid|"
+    r"pcod|pcos|pregnant|pregnancy|breastfeeding|lactating|bipolar|schizophrenia|psychiatric|"
+    r"antidepressant|lithium|isotretinoin|accutane|methotrexate|cyclosporine|azathioprine|biologic\b"
+    r")\b|(?:एचआईवी|एड्स|हेपेटाइटिस|कैंसर|कीमोथेरेपी|गर्भवती|डायबिटीज|शुगर\s*की\s*बीमारी)",
+    re.I,
+)
+
 SENSITIVE_CLINICAL_RE = re.compile(
     r"\b("
     r"diagnos\w*|prescrib\w*|medicine|medicines|tablet|tablets|capsule|antibiotic|steroid|"
@@ -176,6 +189,12 @@ def inspect_privacy_and_clinical_safety(text: str) -> dict[str, Any]:
         return {
             "allow_external": False,
             "reason": "urgent_or_out_of_scope_local",
+            "notice": "",
+        }
+    if SENSITIVE_MEDICAL_CONDITION_RE.search(cleaned):
+        return {
+            "allow_external": False,
+            "reason": "sensitive_medical_condition_local_only",
             "notice": "",
         }
     if SENSITIVE_CLINICAL_RE.search(cleaned):
@@ -694,8 +713,10 @@ def _build_system_prompt(cms: dict[str, Any], snippets: list[dict[str, str]], la
         "Strict rules:\n"
         "1. NEVER diagnose conditions, prescribe medicines/creams, judge treatment suitability, interpret photos, invent live slots, or confirm appointments.\n"
         "2. NEVER invent clinic prices, doctor credentials, case counts, awards, travel distances (km), travel times (minutes), or ANY external/arbitrary website domains (NEVER write aasthaskincentre.com or any invented URL — ONLY use verified internal paths like /book-appointment/ or www.aasthaskincentre.in).\n"
-        "3. NEVER claim that Derma Dew cannot fill or prepare the appointment form — Derma Dew HAS an interactive booking card AND direct form-fill integration with /book-appointment/. If a visitor asks to book or fill an appointment, set suggestBooking: true and encourage them to use the booking card right here.\n"
-        "4. Do NOT claim access to live web search, GPS, booking databases, or external tools.\n"
+        "3. NEVER claim that you can forward or have forwarded medical notes/concerns directly to Dr. Cheena Langer — Derma Dew does NOT silently transmit patient concerns to the doctor. Only offer the patient-reviewed consultation summary inside the booking card or private in-person discussion.\n"
+        "4. NEVER recommend or endorse arbitrary skincare brands (such as CeraVe, Cetaphil, Neutrogena, Minimalist, La Roche-Posay, etc.) and NEVER conduct a clinical intake interview with multiple diagnostic questions.\n"
+        "5. NEVER claim that Derma Dew cannot fill or prepare the appointment form — Derma Dew HAS an interactive booking card AND direct form-fill integration with /book-appointment/. If a visitor asks to book or fill an appointment, set suggestBooking: true and encourage them to use the booking card right here.\n"
+        "6. Do NOT claim access to live web search, GPS, booking databases, or external tools.\n"
         "4. VERIFIED JAMMU GEOGRAPHY (CRITICAL): "
         f"Paloura Chowk is the closer branch for: {paloura_areas or 'Roop Nagar/Rupnagar, Janipur, Bantalab, Muthi, Barnai, Domana, Akhnoor Road, Bohri, Talab Tillo'}. "
         f"Karan Nagar / Amphalla is the closer branch for: {karan_areas or 'Karan Nagar, Amphalla, Bakshi Nagar, Rehari, Sarwal, Gandhi Nagar, Trikuta Nagar, Channi Himmat, Satwari, Sainik Colony, Sidhra, Nagrota'}. "
@@ -1068,6 +1089,14 @@ def serve_derma_dew_chat(request):
         reply_text,
         flags=re.I,
     )
+    # 5b. Guard against false forwarding claims or arbitrary brand endorsements from external LLM
+    if re.search(r"\b(i(?:'ll| will| can| have|'ve)\s+(?:forward|pass\s+on|send|relay|share)\s+(?:your\s+)?(?:concerns?|details?|notes?|medical\s+history|summary|message)\s+(?:directly\s+)?to\s+dr\.?)", reply_text, re.I):
+        reply_text = re.sub(
+            r"[^.!?]*\b(?:forward|pass\s+on|send|relay|share)\s+(?:your\s+)?(?:concerns?|details?|notes?|medical\s+history|summary|message)\s+(?:directly\s+)?to\s+dr\.?[^.!?]*[.!?]?",
+            "I cannot forward notes directly on my own — you can review and approve a consultation summary inside the appointment request card, or share clinical details privately in person with Dr. Cheena Langer.",
+            reply_text,
+            flags=re.I,
+        ).strip()
     if not reply_text:
         return JsonResponse({"fallbackToLocal": True, "reason": "empty_parsed_reply"})
 

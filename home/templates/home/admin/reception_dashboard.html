@@ -47,13 +47,18 @@
           WhatsApp handoffs are <em>prepared requests</em>, never confirmed visits; reception confirms every slot.
         </p>
       </div>
-      {% if can_purge %}
-        <form method="post">
-          {% csrf_token %}
-          <input type="hidden" name="action" value="purge_expired">
-          <button type="submit" class="button button-secondary">Purge expired ({{ counts.expired }})</button>
-        </form>
-      {% endif %}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        {% if can_view_doctor_handoff %}
+          <a href="{% url 'aastha_doctor_handoff' %}" class="button button-small">Doctor clinical handoff</a>
+        {% endif %}
+        {% if can_purge %}
+          <form method="post" style="margin:0;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="purge_expired">
+            <button type="submit" class="button button-secondary">Purge expired ({{ counts.expired }})</button>
+          </form>
+        {% endif %}
+      </div>
     </section>
 
     <section class="rx-kpis" aria-label="Reception request counters">
@@ -113,6 +118,11 @@
               <span class="rx-badge rx-badge--{{ item.status }}">{{ item.get_status_display }}</span>
               {% if item.has_duplicate_warning %}
                 <span class="rx-badge rx-badge--dup">Duplicate mobile warning (check active requests)</span>
+              {% endif %}
+              {% if item.has_doctor_handoff %}
+                <span class="rx-badge rx-badge--rescheduled">
+                  Doctor clinical summary attached (restricted — {% if item.doctor_handoff_status == 'doctor_reviewed' %}doctor reviewed{% else %}awaiting physician review{% endif %})
+                </span>
               {% endif %}
             </div>
             <small style="color:#5c6360;">{{ item.get_branch_slug_display }} · {{ item.preferred_date|default:"Date flexible" }} · {{ item.preferred_time }}</small>

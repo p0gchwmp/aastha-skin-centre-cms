@@ -16,7 +16,13 @@ import {
   editDistance,
   fuzzyWordMatch,
 } from './studio-v4-dew-nlp.js';
-import { createBookingStateMachine, extractConcern, getSharedAppointmentCore } from './studio-v4-dew-booking.js';
+import {
+  createBookingStateMachine,
+  extractConcern,
+  getSharedAppointmentCore,
+  SENSITIVE_MEDICAL_CONDITION_RE,
+  extractConsultationContextFromUtterance,
+} from './studio-v4-dew-booking.js';
 import { createConversationOrchestrator } from './studio-v4-dew-orchestrator.js';
 import { trackDewEvent } from './studio-v4-dew-analytics.js';
 import {
@@ -1961,9 +1967,14 @@ export function createDewEngine({
       };
       return null;
     }
-    // 2. Urgent physical injury / clinical guardrail barrier (local safety-first, NO false PII notice!)
+    // 2. Urgent physical injury / sensitive medical condition / clinical guardrail barrier
+    //    (STRICTLY LOCAL — ZERO transmission of HIV, immunosuppression, pregnancy, cancer, diabetes, etc. to external AI!)
     if (URGENT_OR_INJURY_RE.test(query)) {
       lastMeta = { provider: 'deterministic-cms-safety-local', fallbackReason: 'urgent_or_out_of_scope_local', externalTransmitted: false, privacyNotice: '' };
+      return null;
+    }
+    if (SENSITIVE_MEDICAL_CONDITION_RE.test(query)) {
+      lastMeta = { provider: 'deterministic-cms-sensitive-local', fallbackReason: 'sensitive_medical_condition_local_only', externalTransmitted: false, privacyNotice: '' };
       return null;
     }
     if (CLINICAL_GUARDRAIL_RE.test(query)) {
@@ -1992,7 +2003,10 @@ export function createDewEngine({
             startingLocation: orchestrator.snapshot().startingLocation,
             hasBookingDraft: bookingMachine.hasActiveDraft(),
           },
-          history: history.slice(-6).map(h => ({ role: h.role, text: h.text })),
+          history: history
+            .slice(-6)
+            .filter(h => h?.text && !CLIENT_PII_RE.test(h.text) && !SENSITIVE_MEDICAL_CONDITION_RE.test(h.text))
+            .map(h => ({ role: h.role, text: h.text })),
         }),
         signal: ctrl.signal,
       });
@@ -2075,6 +2089,22 @@ export function createDewEngine({
       orchestrator.syncFromBookingSnapshot(snap, 'field_edited');
       return snap;
     },
+    updateSummaryField: patch => {
+      const snap = bookingMachine.updateSummaryField(patch);
+      orchestrator.syncFromBookingSnapshot(snap, 'summary_edited');
+      return snap;
+    },
+    clearSummaryField: fieldName => {
+      const snap = bookingMachine.clearSummaryField(fieldName);
+      orchestrator.syncFromBookingSnapshot(snap, 'summary_field_removed');
+      return snap;
+    },
+    clearEntireSummary: () => {
+      const snap = bookingMachine.clearEntireSummary();
+      orchestrator.syncFromBookingSnapshot(snap, 'summary_cleared');
+      return snap;
+    },
+    markDeliveryStatus: (status, meta) => bookingMachine.markDeliveryStatus(status, meta),
     startBookingDraft: opts => {
       const snap = bookingMachine.startFromContext(opts);
       orchestrator.syncFromBookingSnapshot(snap, 'started_from_context');
@@ -2160,12 +2190,122 @@ export function createDewEngine({
         }
       }
 
+      // 0b. Preserve voluntarily provided consultation context (symptoms/duration, prior products, questions, sensitive context)
+      //     strictly in RAM across turns — NEVER written to browser storage or external AI when sensitive!
+      const extractedCtx = trimmed && !intent ? extractConsultationContextFromUtterance(trimmed) : {};
+      if (Object.keys(extractedCtx).length) {
+        orchestrator.recordConsultationContext(extractedCtx);
+        bookingMachine.mergeConsultationContext(extractedCtx);
+      }
+
+      // 0c. Significant Underlying Medical Condition Handler (e.g. HIV, immune health, pregnancy, diabetes, chemotherapy)
+      //     STRICTLY LOCAL: acknowledges respectfully, never ignores, never implies treatment suitability,
+      //     never endorses skincare brands, never conducts an unqualified clinical interview, and NEVER falsely
+      //     claims to have forwarded medical details to Dr. Cheena Langer!
+      if (trimmed && !intent && SENSITIVE_MEDICAL_CONDITION_RE.test(trimmed)) {
+        const carriedClinic = orchestrator.snapshot().selectedClinic || '';
+        const matchingGuides = extractedCtx.primaryReason
+          ? (index?.treatments || [])
+              .filter(t => `${t.shortTitle} ${t.slug} ${t.group}`.toLowerCase().includes(extractedCtx.primaryReason.split(' ')[0].toLowerCase()))
+              .slice(0, 2)
+              .map(t => ({ badge: 'Guide', title: t.shortTitle, meta: cleanSummary(t.summary, t.group), url: t.url }))
+          : [];
+        const isCaptureOn = typeof document !== 'undefined' && document.body?.dataset?.receptionCaptureEnabled === 'true';
+
+        lastMeta = {
+          provider: 'deterministic-cms-sensitive-local',
+          fallbackReason: 'sensitive_medical_condition_local_only',
+          externalTransmitted: false,
+          privacyNotice: '',
+        };
+
+        const branchBit = carriedClinic ? ` at our ${carriedClinic} clinic` : '';
+        const handoffHonesty = isCaptureOn
+          ? 'I have NOT forwarded anything on my own. If you choose to prepare an appointment draft, you can keep sensitive medical details strictly for private in-person discussion with Dr. Cheena Langer, or separately review and give explicit informed consent for a restricted doctor-only note (hidden from reception and excluded from WhatsApp).'
+          : 'I cannot forward medical details directly to Dr. Cheena Langer on my own (and nothing has been sent). For your privacy, we recommend keeping sensitive medical details strictly for private in-person discussion with Dr. Cheena Langer — you can still prepare a non-sensitive appointment request and review/edit every line before sharing.';
+
+        const resp = {
+          mood: 'reassure',
+          lang: effectiveLang,
+          localBookingOnly: true,
+          text:
+            `Thank you for sharing that important medical context. Skin or hair concerns alongside an underlying medical condition or systemic medications need an in-person dermatological evaluation so Dr. Cheena Langer can consider safety and medication interactions directly — I cannot assess treatment suitability or recommend skincare products here. ` +
+            `For your privacy, I kept this strictly on your device (never sent to external AI or saved in browser storage). ${handoffHonesty}`,
+          cards: matchingGuides,
+          followUps: [
+            {
+              label: carriedClinic ? `Review consultation summary (${carriedClinic})` : 'Review consultation summary',
+              query: 'Review my consultation summary',
+            },
+            {
+              label: carriedClinic ? `Prepare appointment at ${carriedClinic}` : 'Prepare an appointment request',
+              query: carriedClinic ? `Prepare an appointment at ${carriedClinic}` : 'Prepare an appointment request',
+            },
+            { label: 'Jammu clinic timings', intent: 'clinics' },
+          ],
+        };
+        history.push({ role: 'dew', text: resp.text });
+        return resp;
+      }
+
       // 1. CENTRAL ORCHESTRATOR PRECEDENCE (Phase 10.1C)
       //    Normalises typos/elongations ("boook" -> "book") and resolves active-task follow-ups cleanly.
       const plan =
         trimmed && !intent
           ? orchestrator.classifyTurn(trimmed, { hasActiveBookingDraft: bookingMachine.hasActiveDraft() })
           : { kind: 'normal', normalisedText: trimmed, carriedClinic: orchestrator.snapshot().selectedClinic };
+
+      // 1z. Consultation Summary Review / "Can you forward this to Dr. Cheena?"
+      //     NEVER claims delivery occurred! Opens patient-approved editable consultation summary in booking card.
+      if (plan.kind === 'consultation_summary') {
+        if (!bookingMachine.hasActiveDraft()) {
+          bookingMachine.startFromContext({
+            clinic: plan.carriedClinic || orchestrator.snapshot().selectedClinic || '',
+            concern: orchestrator.snapshot().consultationContext.primaryReason || '',
+            inputMode: fromVoice ? 'voice' : 'chat',
+          });
+        } else if (plan.carriedClinic && !bookingMachine.getSnapshot().draft.clinic) {
+          bookingMachine.updateField({ clinic: plan.carriedClinic });
+        }
+        const snap = bookingMachine.getSnapshot();
+        orchestrator.syncFromBookingSnapshot(snap, 'consultation_summary_opened');
+        const isCaptureOn = typeof document !== 'undefined' && document.body?.dataset?.receptionCaptureEnabled === 'true';
+
+        lastMeta = {
+          provider: 'deterministic-orchestrator-summary',
+          fallbackReason: 'patient_approved_summary_draft',
+          externalTransmitted: false,
+          privacyNotice: '',
+        };
+
+        const honestyText = isCaptureOn
+          ? 'I cannot forward details on my own — right now this is a prepared draft on your device only. Review, edit, or remove any item in the Consultation Summary below. Non-sensitive items are shared only if you approve them; any sensitive medical note stays excluded from WhatsApp and hidden from reception, and is sent strictly to the restricted physician desk only if you grant separate informed consent and submit.'
+          : 'I cannot forward concerns directly to Dr. Cheena Langer on my own — right now this is a prepared draft on your device only (nothing has been sent to the clinic or doctor). You can review, edit, or remove any item in the Consultation Summary below and choose whether to attach the non-sensitive summary to your WhatsApp or booking-form request. Keep sensitive medical details (such as HIV status) for private in-person discussion with Dr. Cheena Langer.';
+
+        const resp = {
+          mood: 'reassure',
+          lang: effectiveLang,
+          localBookingOnly: true,
+          text: honestyText,
+          appointmentCard: { ...snap, editing: true, showSummaryEditor: true },
+          followUps: [
+            ...(snap.draft.clinic === 'Karan Nagar' && !snap.draft.time
+              ? [
+                  { label: 'Tomorrow at 11:30 AM', query: 'Tomorrow at 11:30 AM' },
+                  { label: 'Tomorrow at 2:00 PM', query: 'Tomorrow at 2:00 PM' },
+                ]
+              : snap.draft.clinic === 'Paloura Chowk' && !snap.draft.time
+                ? [
+                    { label: 'Tomorrow at 6:30 PM', query: 'Tomorrow at 6:30 PM' },
+                    { label: 'Tomorrow at 7:00 PM', query: 'Tomorrow at 7:00 PM' },
+                  ]
+                : []),
+            { label: 'Fill & open full form', query: 'Can you fill the form?' },
+          ].slice(0, 3),
+        };
+        history.push({ role: 'dew', text: resp.text });
+        return resp;
+      }
 
       // 1a. Form-Fill / Transfer Intent ("Can you not fill it?", "Fill the form for me", "Transfer my details")
       //     NEVER falls through to external AI, NEVER claims inability to fill!

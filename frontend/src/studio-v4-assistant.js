@@ -12,7 +12,12 @@ import { mountDewRig } from './studio-v4-dew-rig.js';
 import { createDewEngine, buildOpeningMessage } from './studio-v4-dew-engine.js';
 import { createDewVoice } from './studio-v4-dew-voice.js';
 import { createDewActionExecutor } from './studio-v4-dew-actions.js';
-import { CANONICAL_CONCERNS, getSharedAppointmentCore, getNowIST } from './studio-v4-dew-booking.js';
+import {
+  CANONICAL_CONCERNS,
+  getSharedAppointmentCore,
+  getNowIST,
+  getBranchTimeOptions,
+} from './studio-v4-dew-booking.js';
 import { trackDewEvent } from './studio-v4-dew-analytics.js';
 
 function esc(value) {
@@ -537,39 +542,46 @@ export function mountDermaDewAssistant(root) {
       </div>`;
   }
 
-  function renderAppointmentCardHtml(card, turnIdx) {
+  function renderAppointmentCardHtml(card, turnIdx, { isLatestBooking = true } = {}) {
     if (!card) return '';
+    // Prevent stacked duplicate appointment cards in multi-turn conversations!
+    if (!isLatestBooking) {
+      return `
+        <div class="v31-dew-booking-superseded" data-dew-booking-superseded="${turnIdx}" role="note" style="font-size:12px;color:#545c59;background:#f4efe6;border:1px solid #dfd6c7;border-radius:10px;padding:8px 12px;margin-top:8px;">
+          Appointment request draft updated below ↓
+        </div>`;
+    }
     const d = card.draft || {};
+    const sum = card.consultationSummary || d.consultationSummary || {};
     const sched = card.scheduleCheck || { status: 'ok', message: '' };
     const isEditing = Boolean(card.editing) || !card.readyForWhatsApp;
     const minDate = getNowIST().isoDate;
     const previewText = (card.previewLines || []).join('\n');
     const waHref = card.whatsappUrl || '';
+    const isCaptureActive = document.body?.dataset?.receptionCaptureEnabled === 'true';
 
     const concernOptions = CANONICAL_CONCERNS.map(
       opt => `<option value="${esc(opt)}"${d.concern === opt ? ' selected' : ''}>${esc(opt)}</option>`
     ).join('');
 
-    const timeOptions = [
-      'Any available time',
-      '11:30 AM',
-      '12:30 PM',
-      '2:00 PM',
-      '6:00 PM',
-      '6:30 PM',
-      '7:00 PM',
-      '7:30 PM',
-      ...(d.time && !['Any available time', '11:30 AM', '12:30 PM', '2:00 PM', '6:00 PM', '6:30 PM', '7:00 PM', '7:30 PM'].includes(d.time)
-        ? [d.time]
-        : []),
-    ]
+    const branchSlots = Array.isArray(card.branchTimeOptions) && card.branchTimeOptions.length
+      ? card.branchTimeOptions
+      : getBranchTimeOptions(d.clinic, engine.getCachedIndex()?.clinics || null);
+    const timeList = d.time && !branchSlots.includes(d.time) ? [...branchSlots, d.time] : branchSlots;
+    const timeOptions = timeList
       .map(t => `<option value="${esc(t)}"${(d.time || 'Any available time') === t ? ' selected' : ''}>${esc(t)}</option>`)
       .join('');
 
+    const statusBadgeText = card.deliveryReferenceCode
+      ? `${card.deliveryStatusLabel || 'Received by clinic'} · Ref ${card.deliveryReferenceCode}`
+      : card.deliveryStatusLabel || 'Prepared draft · On your device only';
+
+    const openSummaryDetails = Boolean(card.showSummaryEditor || card.hasSummaryContent);
+
     return `
-      <div class="v31-dew-booking-card" data-dew-booking-card="${turnIdx}" role="region" aria-label="Appointment request review">
+      <div class="v31-dew-booking-card" data-dew-booking-card="${turnIdx}" data-dew-delivery-status="${esc(card.deliveryStatus || 'prepared_draft')}" role="region" aria-label="Appointment request and consultation summary">
         <div class="v31-dew-booking-head">
-          <span class="v31-dew-booking-badge">Appointment request · Not yet confirmed</span>
+          <span class="v31-dew-booking-badge" data-dew-delivery-badge="${turnIdx}">${esc(statusBadgeText)}</span>
           <button type="button" class="v31-dew-booking-edit-btn" data-dew-booking-toggle-edit="${turnIdx}">
             ${isEditing ? 'Summary view' : 'Edit request'}
           </button>
@@ -626,6 +638,75 @@ export function mountDermaDewAssistant(root) {
                 <div><dt>Reason</dt><dd>${esc(d.concern || 'Dermatologist assessment')}</dd></div>
               </dl>`
         }
+
+        <details class="v31-dew-summary-box" data-dew-summary-box="${turnIdx}"${openSummaryDetails ? ' open' : ''} style="margin:10px 0;padding:10px 12px;background:#faf7f1;border:1px solid #dfd6c7;border-radius:10px;">
+          <summary style="font-weight:700;font-size:13px;cursor:pointer;color:#173b32;">
+            Consultation summary (review, edit, remove or approve before sharing)
+          </summary>
+          <p style="margin:6px 0 8px;font-size:12px;color:#4a5350;">
+            Nothing here is sent until you explicitly approve and submit. Edit or remove any field freely.
+          </p>
+          <div style="display:grid;gap:8px;">
+            <label style="display:grid;gap:3px;font-size:12px;">
+              <span style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>Primary reason for consultation</strong>
+                ${sum.primaryReason ? `<button type="button" data-dew-sum-clear="primaryReason" style="font-size:11px;background:none;border:none;color:#6a253d;cursor:pointer;text-decoration:underline;">Remove</button>` : ''}
+              </span>
+              <input type="text" data-dew-sum-field="primaryReason" value="${esc(sum.primaryReason || '')}" placeholder="e.g. Recurring acne or skin rash">
+            </label>
+            <label style="display:grid;gap:3px;font-size:12px;">
+              <span style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>Symptoms &amp; duration (optional)</strong>
+                ${sum.symptomsAndDuration ? `<button type="button" data-dew-sum-clear="symptomsAndDuration" style="font-size:11px;background:none;border:none;color:#6a253d;cursor:pointer;text-decoration:underline;">Remove</button>` : ''}
+              </span>
+              <textarea rows="2" data-dew-sum-field="symptomsAndDuration" placeholder="Only what you choose to share">${esc(sum.symptomsAndDuration || '')}</textarea>
+            </label>
+            <label style="display:grid;gap:3px;font-size:12px;">
+              <span style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>Previously tried products or treatments (optional)</strong>
+                ${sum.priorTreatments ? `<button type="button" data-dew-sum-clear="priorTreatments" style="font-size:11px;background:none;border:none;color:#6a253d;cursor:pointer;text-decoration:underline;">Remove</button>` : ''}
+              </span>
+              <input type="text" data-dew-sum-field="priorTreatments" value="${esc(sum.priorTreatments || '')}" placeholder="e.g. OTC cleanser or prior prescription">
+            </label>
+            <label style="display:grid;gap:3px;font-size:12px;">
+              <span style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>Optional questions for Dr. Cheena Langer</strong>
+                ${sum.questionsForDoctor ? `<button type="button" data-dew-sum-clear="questionsForDoctor" style="font-size:11px;background:none;border:none;color:#6a253d;cursor:pointer;text-decoration:underline;">Remove</button>` : ''}
+              </span>
+              <input type="text" data-dew-sum-field="questionsForDoctor" value="${esc(sum.questionsForDoctor || '')}" placeholder="Any question you'd like to discuss in person">
+            </label>
+            <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;margin-top:2px;">
+              <input type="checkbox" data-dew-sum-field="includeSummaryInWhatsApp"${sum.includeSummaryInWhatsApp ? ' checked' : ''}>
+              <span>I reviewed this non-sensitive summary and approve attaching it to my appointment request / WhatsApp message.</span>
+            </label>
+
+            ${
+              sum.sensitiveNote
+                ? `<div class="v31-dew-sensitive-panel" data-dew-sensitive-panel style="padding:10px;background:#fdf3f6;border:1px solid #dfb6c4;border-radius:8px;display:grid;gap:6px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                      <strong style="font-size:12px;color:#6a253d;">Private sensitive medical note (RAM-only)</strong>
+                      <button type="button" data-dew-sum-clear="sensitiveNote" style="font-size:11px;background:none;border:none;color:#6a253d;cursor:pointer;text-decoration:underline;">Remove note</button>
+                    </div>
+                    <p style="margin:0;font-size:11px;color:#461928;">
+                      Excluded from WhatsApp, hidden from reception staff, never sent to external AI, and never stored in browser storage.
+                    </p>
+                    <textarea rows="2" data-dew-sum-field="sensitiveNote">${esc(sum.sensitiveNote)}</textarea>
+                    <label style="display:flex;gap:8px;align-items:flex-start;font-size:11.5px;color:#461928;">
+                      <input type="checkbox" data-dew-sum-field="sensitiveClinicalConsent"${sum.sensitiveClinicalConsent ? ' checked' : ''}>
+                      <span><strong>Separate informed consent:</strong> ${
+                        isCaptureActive
+                          ? 'Attach this private note strictly to the restricted doctor-only clinical desk (hidden from reception; excluded from WhatsApp).'
+                          : 'Direct digital doctor handoff is currently OFF — please share this detail privately in person with Dr. Cheena Langer (it will NOT be forwarded digitally).'
+                      }</span>
+                    </label>
+                  </div>`
+                : ''
+            }
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" data-dew-sum-clear-all="${turnIdx}" style="font-size:11.5px;background:none;border:none;color:#545c59;cursor:pointer;text-decoration:underline;">Clear entire summary</button>
+            </div>
+          </div>
+        </details>
 
         <label class="v31-dew-booking-consent">
           <input type="checkbox" data-dew-bk-field="consent"${d.consent ? ' checked' : ''}>
@@ -714,6 +795,13 @@ export function mountDermaDewAssistant(root) {
 
   function renderThread({ scrollToLatest = true } = {}) {
     if (!threadWrap) return;
+    let lastBookingTurnIdx = -1;
+    for (let i = turns.length - 1; i >= 0; i--) {
+      if (turns[i]?.type === 'dew' && turns[i]?.response?.appointmentCard) {
+        lastBookingTurnIdx = i;
+        break;
+      }
+    }
     threadWrap.innerHTML = turns
       .map((turn, idx) => {
         const isLast = idx === turns.length - 1;
@@ -752,7 +840,7 @@ export function mountDermaDewAssistant(root) {
                 ${speakReplayBtn}
               </div>
               ${renderGuardrailHtml(r.guardrail)}
-              ${renderAppointmentCardHtml(r.appointmentCard, idx)}
+              ${renderAppointmentCardHtml(r.appointmentCard, idx, { isLatestBooking: idx === lastBookingTurnIdx })}
               ${renderPrepChecklistHtml(r.prepChecklist)}
               ${renderPolicyHtml(r.policy, r.reception)}
               ${renderClinicsHtml(r.clinics, r.reception, r.recommendedBranch || '', r.routeMeta || null)}
@@ -1078,6 +1166,25 @@ export function mountDermaDewAssistant(root) {
       return;
     }
 
+    const sumFieldEl = event.target.closest('[data-dew-sum-field]');
+    if (sumFieldEl) {
+      const cardWrap = sumFieldEl.closest('[data-dew-booking-card]');
+      const turnIdx = Number(cardWrap?.dataset.dewBookingCard);
+      const key = sumFieldEl.dataset.dewSumField;
+      const val = sumFieldEl.type === 'checkbox' ? sumFieldEl.checked : sumFieldEl.value;
+      const updatedSnap = engine.updateSummaryField({ [key]: val });
+      if (turns[turnIdx]?.response?.appointmentCard) {
+        turns[turnIdx].response.appointmentCard = {
+          ...updatedSnap,
+          editing: turns[turnIdx].response.appointmentCard.editing,
+          showSummaryEditor: true,
+        };
+        const pre = cardWrap.querySelector('.v31-dew-booking-preview pre');
+        if (pre) pre.textContent = (updatedSnap.previewLines || []).join('\n');
+      }
+      return;
+    }
+
     const fieldEl = event.target.closest('[data-dew-bk-field]');
     if (!fieldEl) return;
     const cardWrap = fieldEl.closest('[data-dew-booking-card]');
@@ -1093,7 +1200,18 @@ export function mountDermaDewAssistant(root) {
       turns[turnIdx].response.appointmentCard = {
         ...updatedSnap,
         editing: turns[turnIdx].response.appointmentCard.editing,
+        showSummaryEditor: Boolean(cardWrap.querySelector('[data-dew-summary-box]')?.open),
       };
+      // Dynamically re-filter preferred time options when branch changes!
+      if (key === 'clinic') {
+        const timeSel = cardWrap.querySelector('select[data-dew-bk-field="time"]');
+        if (timeSel && Array.isArray(updatedSnap.branchTimeOptions)) {
+          const curTime = updatedSnap.draft.time || 'Any available time';
+          timeSel.innerHTML = updatedSnap.branchTimeOptions
+            .map(t => `<option value="${esc(t)}"${curTime === t ? ' selected' : ''}>${esc(t)}</option>`)
+            .join('');
+        }
+      }
       // Refresh preview text & schedule warning live without losing focus
       const pre = cardWrap.querySelector('.v31-dew-booking-preview pre');
       if (pre) pre.textContent = (updatedSnap.previewLines || []).join('\n');
@@ -1114,6 +1232,23 @@ export function mountDermaDewAssistant(root) {
   });
 
   threadWrap?.addEventListener('input', event => {
+    const sumInp = event.target.closest('[data-dew-sum-field]');
+    if (sumInp && sumInp.type !== 'checkbox') {
+      const cardWrap = sumInp.closest('[data-dew-booking-card]');
+      const turnIdx = Number(cardWrap?.dataset.dewBookingCard);
+      const updatedSnap = engine.updateSummaryField({ [sumInp.dataset.dewSumField]: sumInp.value });
+      if (turns[turnIdx]?.response?.appointmentCard) {
+        turns[turnIdx].response.appointmentCard = {
+          ...updatedSnap,
+          editing: turns[turnIdx].response.appointmentCard.editing,
+          showSummaryEditor: true,
+        };
+        const pre = cardWrap.querySelector('.v31-dew-booking-preview pre');
+        if (pre) pre.textContent = (updatedSnap.previewLines || []).join('\n');
+      }
+      return;
+    }
+
     const fieldEl = event.target.closest('input[data-dew-bk-field]');
     if (!fieldEl || fieldEl.type === 'checkbox' || fieldEl.type === 'date') return;
     const cardWrap = fieldEl.closest('[data-dew-booking-card]');
@@ -1136,6 +1271,29 @@ export function mountDermaDewAssistant(root) {
   });
 
   threadWrap?.addEventListener('click', event => {
+    const clearSumFieldBtn = event.target.closest('[data-dew-sum-clear]');
+    if (clearSumFieldBtn) {
+      const cardWrap = clearSumFieldBtn.closest('[data-dew-booking-card]');
+      const idx = Number(cardWrap?.dataset.dewBookingCard);
+      const snap = engine.clearSummaryField(clearSumFieldBtn.dataset.dewSumClear);
+      if (turns[idx]?.response?.appointmentCard) {
+        turns[idx].response.appointmentCard = { ...snap, editing: true, showSummaryEditor: true };
+        renderThread({ scrollToLatest: false });
+      }
+      return;
+    }
+
+    const clearAllSumBtn = event.target.closest('[data-dew-sum-clear-all]');
+    if (clearAllSumBtn) {
+      const idx = Number(clearAllSumBtn.dataset.dewSumClearAll);
+      const snap = engine.clearEntireSummary();
+      if (turns[idx]?.response?.appointmentCard) {
+        turns[idx].response.appointmentCard = { ...snap, editing: true, showSummaryEditor: true };
+        renderThread({ scrollToLatest: false });
+      }
+      return;
+    }
+
     const toggleEditBtn = event.target.closest('[data-dew-booking-toggle-edit]');
     if (toggleEditBtn) {
       const idx = Number(toggleEditBtn.dataset.dewBookingToggleEdit);
@@ -1272,13 +1430,38 @@ export function mountDermaDewAssistant(root) {
         handoff_status: 'prepared_not_confirmed',
       });
 
-      const res = core.openWhatsAppRequest(check.normalised, 'derma_dew_concierge');
+      const res = core.openWhatsAppRequest(
+        { ...check.normalised, consultationSummary: snap.consultationSummary },
+        'derma_dew_concierge'
+      );
       if (res.debounced) return;
+      const submittedSnap = engine.markDeliveryStatus('submitted_request');
+      const badgeEl = cardWrap?.querySelector(`[data-dew-delivery-badge="${idx}"]`);
+      if (badgeEl) badgeEl.textContent = submittedSnap.deliveryStatusLabel;
+      if (cardWrap) cardWrap.dataset.dewDeliveryStatus = 'submitted_request';
+
       if (statusEl) {
         statusEl.hidden = false;
         statusEl.innerHTML = res.opened
-          ? `WhatsApp opened with your prepared appointment request. <strong>Please review and tap Send in WhatsApp</strong> — reception will confirm availability. <a href="${esc(res.url)}" target="_blank" rel="noopener noreferrer">Open WhatsApp link again</a>`
+          ? `<strong>Submitted via WhatsApp (not yet confirmed):</strong> WhatsApp opened with your prepared appointment request. <strong>Please review and tap Send in WhatsApp</strong> — reception will confirm availability. <a href="${esc(res.url)}" target="_blank" rel="noopener noreferrer">Open WhatsApp link again</a>`
           : `Your browser blocked the new tab — tap here to continue: <a href="${esc(res.url)}" target="_blank" rel="noopener noreferrer"><strong>Open official WhatsApp chat with prepared message</strong></a>. Sending the message requests an appointment; reception confirms it.`;
+      }
+      if (res.receptionPromise && typeof res.receptionPromise.then === 'function') {
+        res.receptionPromise.then(serverData => {
+          if (!serverData || !serverData.referenceCode) return;
+          const recSnap = engine.markDeliveryStatus('received_request', {
+            referenceCode: serverData.referenceCode,
+            doctorHandoff: serverData.doctorHandoffStatus || 'none',
+          });
+          if (badgeEl) badgeEl.textContent = `${recSnap.deliveryStatusLabel} · Ref ${serverData.referenceCode}`;
+          if (cardWrap) cardWrap.dataset.dewDeliveryStatus = 'received_request';
+          if (statusEl) {
+            const handoffLine = serverData.doctorHandoffReceived
+              ? ' Restricted patient-approved consultation summary received (awaiting physician review — not yet doctor-reviewed).'
+              : '';
+            statusEl.innerHTML = `<strong>Received by clinic (Ref ${esc(serverData.referenceCode)}):</strong> Request recorded as pending reception confirmation.${handoffLine} <a href="${esc(res.url)}" target="_blank" rel="noopener noreferrer">Open WhatsApp chat</a>`;
+          }
+        });
       }
       drawerRig?.setState('celebrate', { autoReturnMs: 2600 });
       setMoodLabel('celebrate');

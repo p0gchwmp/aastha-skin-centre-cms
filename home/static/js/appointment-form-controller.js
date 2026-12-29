@@ -148,6 +148,23 @@
     // Optional gated reception intake (STRICTLY OFF by default unless server flag enabled!)
     let receptionPromise = null;
     if (document.body?.dataset.receptionCaptureEnabled === "true") {
+      const rawSum = draft.consultationSummary && typeof draft.consultationSummary === "object"
+        ? draft.consultationSummary
+        : null;
+      const summaryPayload = rawSum
+        ? {
+            patientApproved: Boolean(rawSum.includeSummaryInWhatsApp || rawSum.patientApproved),
+            primaryReason: String(rawSum.primaryReason || d.concern || "").trim().slice(0, 200),
+            symptomsAndDuration: String(rawSum.symptomsAndDuration || "").trim().slice(0, 800),
+            priorTreatments: String(rawSum.priorTreatments || "").trim().slice(0, 800),
+            questionsForDoctor: String(rawSum.questionsForDoctor || "").trim().slice(0, 800),
+            sensitiveClinicalNote: rawSum.sensitiveClinicalConsent
+              ? String(rawSum.sensitiveNote || rawSum.sensitiveClinicalNote || "").trim().slice(0, 800)
+              : "",
+            sensitiveClinicalConsent: Boolean(rawSum.sensitiveClinicalConsent),
+          }
+        : null;
+
       receptionPromise = fetch("/__appointment-request/submit/", {
         method: "POST",
         credentials: "same-origin",
@@ -166,7 +183,8 @@
           source: source === "derma_dew_concierge" ? "derma_dew" : "website_form",
           whatsappPrepared: true,
           consent: true,
-          idempotencyKey
+          idempotencyKey,
+          ...(summaryPayload ? { consultationSummary: summaryPayload } : {}),
         })
       })
         .then(r => (r.ok ? r.json() : null))
@@ -184,6 +202,32 @@
   }
 
   const FORM_TRANSFER_KEY = "aastha_dew_form_transfer_v1";
+  const SENSITIVE_STORAGE_GUARD_RE =
+    /\b(hiv\+?|hiv\s*positive|hiv\s*status|aids\b|antiretroviral|cd4|viral\s*load|hepatitis\s*[abc]|hbv|hcv|std|sti|syphilis|gonorrh\w*|chlamydia|genital\s+herpes|tuberculosis|cancer|chemo(?:therapy)?|immunocompromised|immunosuppress\w*|lupus|autoimmune|bipolar|schizophrenia|psychiatric|lithium)\b|(?:एचआईवी|एड्स|हेपेटाइटिस|कैंसर)/i;
+
+  function filterPageFormTimesByClinic(form) {
+    const clinicSel = form?.querySelector('[name="clinic"], [name="branch"]');
+    const timeSel = form?.querySelector('[name="time"], [name="preferred_time"]');
+    if (!clinicSel || !timeSel || timeSel.tagName !== "SELECT") return;
+    const branchLow = String(clinicSel.value || "").toLowerCase();
+    const isKaran = branchLow.includes("karan") || branchLow.includes("amphalla");
+    const isPaloura = branchLow.includes("paloura");
+    for (const opt of [...timeSel.options]) {
+      const txt = `${opt.value} ${opt.textContent}`.toLowerCase();
+      const isAny = !opt.value || txt.includes("any") || txt.includes("flexible");
+      const isMorningOrAfternoon = /morning|afternoon|11|12|1\s*pm|2\s*pm|3\s*pm/.test(txt);
+      const isEvening = /evening|6\s*pm|7\s*pm|8\s*pm/.test(txt);
+      let allow = true;
+      if (isKaran && isEvening && !isAny) allow = false;
+      if (isPaloura && isMorningOrAfternoon && !isAny) allow = false;
+      opt.hidden = !allow;
+      opt.disabled = !allow;
+    }
+    const selOpt = timeSel.options[timeSel.selectedIndex];
+    if (selOpt && selOpt.disabled) {
+      timeSel.value = timeSel.options[0]?.value || "";
+    }
+  }
 
   function selectOptionSmart(selectEl, rawVal) {
     if (!selectEl || !rawVal) return false;
@@ -241,7 +285,10 @@
     }
     if (draft.clinic) {
       const el = form.querySelector('[name="clinic"], [name="branch"]');
-      if (selectOptionSmart(el, draft.clinic)) filledFields.push("clinic");
+      if (selectOptionSmart(el, draft.clinic)) {
+        filledFields.push("clinic");
+        filterPageFormTimesByClinic(form);
+      }
     }
     if (draft.date && /^\d{4}-\d{2}-\d{2}$/.test(draft.date)) {
       const el = form.querySelector('[name="date"], [name="preferred_date"], [data-appointment-date]');
@@ -307,6 +354,9 @@
   function stageFormTransfer(draft = {}) {
     try {
       if (typeof sessionStorage === "undefined") return false;
+      const rawMsg = String(draft.message || "").trim();
+      // STRICT PRIVACY: NEVER write sensitive medical disclosures (e.g. HIV status) into browser sessionStorage!
+      const safeMsg = SENSITIVE_STORAGE_GUARD_RE.test(rawMsg) ? "" : rawMsg;
       const payload = {
         ts: Date.now(),
         name: String(draft.name || "").trim(),
@@ -315,7 +365,7 @@
         date: String(draft.date || "").trim(),
         time: String(draft.time || "").trim(),
         concern: String(draft.concern || "").trim(),
-        message: String(draft.message || "").trim(),
+        message: safeMsg,
       };
       sessionStorage.setItem(FORM_TRANSFER_KEY, JSON.stringify(payload));
       return true;
@@ -402,8 +452,12 @@
       date.min = getTodayIST();
     }
 
+    const clinicSel = form.querySelector('[name="clinic"], [name="branch"]');
+    clinicSel?.addEventListener("change", () => filterPageFormTimesByClinic(form));
+
     prefillNonSensitiveFromQuery(form);
     consumeStagedFormTransfer(form);
+    filterPageFormTimesByClinic(form);
   };
 
   document.querySelectorAll(FORM_SELECTOR).forEach(initialiseForm);

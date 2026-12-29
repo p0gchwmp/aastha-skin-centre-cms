@@ -27,7 +27,7 @@ from .models import (
 )
 from .studio_image_operations import StudioPortraitCrop
 from .studio_v4_insights import build_insights_summary
-from .studio_v4_reception import reception_dashboard_view
+from .studio_v4_reception import doctor_clinical_handoff_view, reception_dashboard_view
 
 
 @hooks.register("register_image_operations")
@@ -188,7 +188,26 @@ def register_website_insights_urls():
         path("website-insights/", website_insights, name="aastha_website_insights"),
         path("visual-editor/", visual_editor_studio, name="aastha_visual_editor"),
         path("reception-requests/", reception_dashboard_view, name="aastha_reception_dashboard"),
+        path("doctor-handoff/", doctor_clinical_handoff_view, name="aastha_doctor_handoff"),
     ]
+
+
+class DoctorHandoffMenuItem(MenuItem):
+    def is_shown(self, request):
+        return bool(
+            request.user.is_superuser
+            or request.user.has_perm("home.view_doctor_clinical_handoff")
+        )
+
+
+@hooks.register("register_admin_menu_item")
+def register_doctor_handoff_menu_item():
+    return DoctorHandoffMenuItem(
+        "Doctor handoff",
+        reverse("aastha_doctor_handoff"),
+        icon_name="lock",
+        order=13,
+    )
 
 
 @hooks.register("register_admin_menu_item")
