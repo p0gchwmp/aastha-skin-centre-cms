@@ -23,7 +23,7 @@ import {
   SENSITIVE_MEDICAL_CONDITION_RE,
   extractConsultationContextFromUtterance,
 } from './studio-v4-dew-booking.js';
-import { createConversationOrchestrator } from './studio-v4-dew-orchestrator.js';
+import { createConversationOrchestrator, isClientCardCompatible } from './studio-v4-dew-orchestrator.js';
 import { trackDewEvent } from './studio-v4-dew-analytics.js';
 import {
   detectRegionalLanguage,
@@ -2003,6 +2003,7 @@ export function createDewEngine({
             startingLocation: orchestrator.snapshot().startingLocation,
             hasBookingDraft: bookingMachine.hasActiveDraft(),
           },
+          memory: orchestrator.snapshot().patientMemory,
           history: history
             .slice(-6)
             .filter(h => h?.text && !CLIENT_PII_RE.test(h.text) && !SENSITIVE_MEDICAL_CONDITION_RE.test(h.text))
@@ -2030,8 +2031,16 @@ export function createDewEngine({
         fallbackReason: '',
         externalTransmitted: true,
         usage: data.usage || null,
+        ragMeta: data.ragMeta || null,
+        validationFlags: data.validationFlags || [],
       };
-      const cards = Array.isArray(data.cards) ? data.cards : [];
+      if (data.ragMeta) {
+        orchestrator.updatePatientMemory(query, data.ragMeta);
+      }
+      const memNow = orchestrator.snapshot().patientMemory;
+      const cards = (Array.isArray(data.cards) ? data.cards : []).filter(c =>
+        isClientCardCompatible(c.url, c.title, memNow.activeTopic, memNow.excludedTopics)
+      );
       const suggestBooking = Boolean(data.suggestBooking);
       const followUps = [];
       if (suggestBooking) {
@@ -2190,8 +2199,11 @@ export function createDewEngine({
         }
       }
 
-      // 0b. Preserve voluntarily provided consultation context (symptoms/duration, prior products, questions, sensitive context)
-      //     strictly in RAM across turns — NEVER written to browser storage or external AI when sensitive!
+      // 0b. Preserve voluntarily provided consultation context AND structured non-PII patient memory
+      //     (active clinical topic, scalp/skin type, negations like "no allergy or sensitivity")!
+      if (trimmed && !intent) {
+        orchestrator.updatePatientMemory(trimmed);
+      }
       const extractedCtx = trimmed && !intent ? extractConsultationContextFromUtterance(trimmed) : {};
       if (Object.keys(extractedCtx).length) {
         orchestrator.recordConsultationContext(extractedCtx);
@@ -2539,6 +2551,48 @@ export function createDewEngine({
           };
         }
 
+        // Check Education Library (Wagtail-managed + clinically reviewable general education) on active topic
+        // BEFORE falling back to generic keyword search — guarantees topic continuity & zero irrelevant cards!
+        const memSnap = orchestrator.snapshot().patientMemory;
+        const isAdminOrCasualQuery = /\b(fee|fees|cost|500|follow[\s-]?up|timing|timings|hours|open|phone|call|address|dr\.?\s*cheena|cheena|langer|publication|christmas|diwali|holi|joke|capital|thank|thanks|bye|hello|hi)\b/i.test(trimmed);
+        if (!response && !intent && !isAdminOrCasualQuery && memSnap.activeTopic && Array.isArray(index?.knowledgeEntries)) {
+          const topicEdu = index.knowledgeEntries.find(e => e.topic === memSnap.activeTopic);
+          if (topicEdu && topicEdu.answer) {
+            const onTopicCards = [];
+            if (topicEdu.url && topicEdu.url.startsWith('/') && isClientCardCompatible(topicEdu.url, topicEdu.title, memSnap.activeTopic, memSnap.excludedTopics)) {
+              const matchedGuide = (index.treatments || []).find(t => t.url === topicEdu.url) ||
+                (index.journal || []).find(j => j.url === topicEdu.url);
+              if (matchedGuide) {
+                onTopicCards.push({
+                  badge: matchedGuide.shortTitle ? 'Guide' : 'Journal',
+                  title: matchedGuide.shortTitle || matchedGuide.title,
+                  meta: matchedGuide.summary || '',
+                  url: matchedGuide.url,
+                });
+              }
+            }
+            const factAckBits = [];
+            if (memSnap.patientFacts?.scalpType) factAckBits.push(`${memSnap.patientFacts.scalpType} scalp`);
+            if (memSnap.patientFacts?.skinType) factAckBits.push(`${memSnap.patientFacts.skinType} skin`);
+            if (memSnap.patientFacts?.noAllergy || memSnap.patientFacts?.noSensitivity) {
+              factAckBits.push('no known allergy or sensitivity');
+            }
+            const ackPrefix = factAckBits.length
+              ? `Noted (${factAckBits.join(', ')}) — `
+              : '';
+            response = {
+              mood: 'happy',
+              lang: effectiveLang,
+              text: `${ackPrefix}${topicEdu.answer}`,
+              cards: onTopicCards,
+              followUps: [
+                { label: 'When to see a dermatologist', query: 'When should I see a dermatologist?' },
+                { label: 'Prepare an appointment request', query: 'Prepare an appointment request' },
+              ],
+            };
+          }
+        }
+
         // Check empathetic vague dermatology expressions before generic search
         const empathetic = !response && !intent && trimmed ? handleEmpatheticDermatologyConcern(trimmed, index, isHi) : null;
         if (empathetic) {
@@ -2557,6 +2611,15 @@ export function createDewEngine({
             lang: effectiveLang,
             confidence,
           });
+          // Apply strict client-side topic & negation card filter on generic search results too!
+          if (response && Array.isArray(response.cards) && (memSnap.activeTopic || memSnap.excludedTopics.length)) {
+            response = {
+              ...response,
+              cards: response.cards.filter(c =>
+                isClientCardCompatible(c.url, c.title, memSnap.activeTopic, memSnap.excludedTopics)
+              ),
+            };
+          }
         }
         if (lastMeta.privacyNotice && !response.guardrail) {
           response = {

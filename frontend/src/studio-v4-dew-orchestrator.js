@@ -140,6 +140,142 @@ export function normaliseOrchestrationText(rawText) {
 // Intent Classifiers (explicit precedence & disambiguation)
 // ---------------------------------------------------------------------------
 
+const CLIENT_TOPIC_RULES = [
+  {
+    id: 'dandruff_scalp',
+    re: /\b(dandruff|seborrh(?:oe|e)ic\s+dermatitis|flaky\s+scalp|scalp\s+flakes?|oily\s+scalp|itchy\s+scalp|dry\s+scalp|anti[\s-]?dandruff|dandruff\s+shampoo|medicated\s+shampoo|ketoconazole|zinc\s+pyrithione|selenium\s+sulfide|piroctone\s+olamine|rusi|roosi)\b|रूसी|डैंड्रफ/i,
+    allowed: ['dandruff', 'seborrheic-dermatitis', 'scalp', 'hair-scalp'],
+    blocked: ['acne', 'scar', 'acanthosis', 'black-neck', 'skin-cancer', 'cancer', 'melasma', 'vitiligo', 'dpn', 'keratosis', 'skin-allergy', 'child'],
+  },
+  {
+    id: 'hair_fall',
+    re: /\b(hair\s*fall|hair\s*loss|alopecia|balding|thinning\s+hair|hair\s+shedding|hair\s+transplant|prp\s+hair|gfc\s+hair|baal\s+jhad|wal\s*tshun)\b|बाल\s*झड़/i,
+    allowed: ['hair-fall', 'hair-loss', 'alopecia', 'prp', 'gfc', 'hair-transplant', 'hair-scalp'],
+    blocked: ['acne', 'acanthosis', 'skin-cancer', 'melasma', 'vitiligo', 'skin-allergy', 'dandruff'],
+  },
+  {
+    id: 'acne_scars',
+    re: /\b(acne|pimples?|zits?|breakouts?|blackheads?|whiteheads?|acne\s+scars?|post[\s-]?acne|mnrf|muhase|daane)\b|मुंहासे|पिंपल्स/i,
+    allowed: ['acne', 'scar', 'mnrf', 'co2', 'peel', 'oily-skin'],
+    blocked: ['dandruff', 'skin-cancer', 'vitiligo', 'hair-transplant', 'skin-allergy'],
+  },
+  {
+    id: 'oily_dry_skin',
+    re: /\b(oily\s+skin|dry\s+skin|combination\s+skin|skin\s+barrier|face\s+wash|cleanser|flaky\s+skin)\b|रूखी\s*त्वचा|तैलीय\s*त्वचा/i,
+    allowed: ['oily-skin', 'dry-skin', 'eczema', 'acne', 'moistur', 'skincare'],
+    blocked: ['skin-cancer', 'acanthosis', 'hair-transplant', 'dandruff', 'wart'],
+  },
+  {
+    id: 'sunscreen_moisturizer',
+    re: /\b(sunscreen|sunblock|spf\s*\d*|pa\+|sun\s+protection|moisturis\w*|moisturiz\w*|ceramides?|hyaluronic\s+acid)\b|सनस्क्रीन|मॉइस्चराइजर/i,
+    allowed: ['sun', 'melasma', 'pigment', 'oily-skin', 'eczema', 'moistur'],
+    blocked: ['skin-cancer', 'acanthosis', 'hair-transplant', 'dandruff', 'wart'],
+  },
+  {
+    id: 'pigmentation_melasma',
+    re: /\b(melasma|melazma|pigmentation|hyperpigmentation|dark\s+spots?|dark\s+circles?|black\s+neck|acanthosis|freckles?|tanning|jhaiya|dhabbe)\b|झाइयां|पिगमेंटेशन/i,
+    allowed: ['melasma', 'pigment', 'freckle', 'sun-damage', 'dark-circle', 'dark-lip', 'black-neck', 'acanthosis', 'peel', 'q-switched'],
+    blocked: ['dandruff', 'hair-transplant', 'skin-cancer', 'skin-allergy', 'wart'],
+  },
+  {
+    id: 'itching_allergy_eczema',
+    re: /\b(eczema|atopic\s+dermatitis|contact\s+dermatitis|skin\s+allergy|allergic\s+rash|hives|urticaria|itching|itchy\s+skin|rosacea|lichen\s+planus|khujli|khurak|kharish)\b|खुजली|एलर्जी|एक्जिमा/i,
+    allowed: ['allergy', 'eczema', 'urticaria', 'itching', 'rosacea', 'lichen'],
+    blocked: ['dandruff', 'hair-transplant', 'acanthosis', 'skin-cancer', 'botulinum'],
+  },
+  {
+    id: 'fungal_infections',
+    re: /\b(fungal|ringworm|tinea|jock\s+itch|athlete'?s?\s+foot|scabies|molluscum|daad|dad\b)\b|दाद|फंगल/i,
+    allowed: ['fungal', 'ringworm', 'tinea', 'scabies', 'molluscum', 'infection'],
+    blocked: ['dandruff', 'acne', 'melasma', 'hair-transplant', 'skin-cancer'],
+  },
+  {
+    id: 'ingredients_education',
+    re: /\b(niacinamide|salicylic\s+acid|retinol|retinoid|adapalene|tretinoin|azelaic\s+acid|glycolic\s+acid|vitamin\s+c\s+serum|benzoyl\s+peroxide|kojic\s+acid|aha\b|bha\b|active\s+ingredients?)\b/i,
+    allowed: ['acne', 'melasma', 'pigment', 'oily-skin', 'peel', 'dandruff'],
+    blocked: ['skin-cancer', 'hair-transplant', 'acanthosis', 'wart'],
+  },
+  {
+    id: 'prep_aftercare_myths',
+    re: /\b(aftercare|post[\s-]?treatment|before\s+(?:my\s+)?(?:laser|peel)|myth|myths|misconception|lemon\s+on\s+face|toothpaste\s+on\s+pimple|shaving\s+make\s+hair\s+thicker|when\s+should\s+i\s+see\s+a\s+dermatologist)\b/i,
+    allowed: ['laser', 'peel', 'acne', 'melasma', 'book-appointment', 'blog'],
+    blocked: ['skin-cancer', 'acanthosis'],
+  },
+];
+
+const CLIENT_NEGATION_STRIP_RE =
+  /\b(?:no|not|without|never\s+had|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?[a-z]+(?:\s+(?:or|and)\s+[a-z]+)?\b/gi;
+
+export function extractNegationsAndMemory(rawText, prevMemory = {}) {
+  const text = String(rawText || '').trim();
+  const facts = { ...(prevMemory.patientFacts || {}) };
+  const excluded = new Set(prevMemory.excludedTopics || []);
+
+  if (/\b(?:no|not|without|never\s+had|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:known\s+)?(?:skin\s+|scalp\s+)?allerg(?:y|ies)\b/i.test(text)) {
+    facts.noAllergy = true;
+    excluded.add('itching_allergy_eczema');
+  }
+  if (/\b(?:no|not|without|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:known\s+)?(?:scalp\s+|skin\s+)?sensitiv(?:ity|ities|e)\b|\bnot\s+sensitive\b|\bno\s+(?:known\s+)?allerg(?:y|ies)\s+(?:or|and)\s+sensitivit(?:y|ies)\b/i.test(text)) {
+    facts.noSensitivity = true;
+    excluded.add('itching_allergy_eczema');
+  }
+  if (/\b(?:no|not|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:itching|itch|itchiness)\b/i.test(text)) {
+    facts.noItching = true;
+    excluded.add('itching_allergy_eczema');
+  }
+  if (/\b(?:no|not|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:acne|pimples?)\b/i.test(text)) {
+    facts.noAcne = true;
+    excluded.add('acne_scars');
+  }
+  if (/\b(?:no|not|don'?t\s+have|do\s+not\s+have)\s+(?:any\s+)?(?:hair\s*fall|hair\s*loss)\b/i.test(text)) {
+    facts.noHairFall = true;
+    excluded.add('hair_fall');
+  }
+  if (/\boily\s+scalp\b/i.test(text)) facts.scalpType = 'oily';
+  else if (/\bdry\s+scalp\b/i.test(text)) facts.scalpType = 'dry';
+  if (/\boily\s+skin\b/i.test(text) && !/\bnot\s+oily\b/i.test(text)) facts.skinType = 'oily';
+  else if (/\bdry\s+skin\b/i.test(text) && !/\bnot\s+dry\b/i.test(text)) facts.skinType = 'dry';
+  else if (/\bcombination\s+skin\b/i.test(text)) facts.skinType = 'combination';
+
+  const positiveText = text.replace(CLIENT_NEGATION_STRIP_RE, ' ').replace(/\s+/g, ' ').trim();
+  const prevTopic = prevMemory.activeTopic || '';
+  let activeTopic = prevTopic;
+  const wordCount = positiveText ? positiveText.split(/\s+/).length : 0;
+  const isShortAttrOnly = wordCount <= 3 && /^(?:oily|dry|normal|sensitive)\s+(?:scalp|skin)$/i.test(positiveText);
+  if (!(prevTopic && isShortAttrOnly)) {
+    for (const rule of CLIENT_TOPIC_RULES) {
+      if (excluded.has(rule.id)) continue;
+      if (rule.re.test(positiveText)) {
+        if (prevTopic && rule.id === 'ingredients_education' && wordCount <= 6) break;
+        activeTopic = rule.id;
+        break;
+      }
+    }
+  }
+  return {
+    activeTopic,
+    patientFacts: facts,
+    excludedTopics: [...excluded],
+    positiveText,
+  };
+}
+
+export function isClientCardCompatible(url, title, activeTopic, excludedTopics = []) {
+  const hay = `${url || ''} ${title || ''}`.toLowerCase();
+  for (const ex of excludedTopics || []) {
+    const rule = CLIENT_TOPIC_RULES.find(r => r.id === ex);
+    if (rule && rule.allowed.some(s => hay.includes(s))) return false;
+  }
+  if (!activeTopic) return true;
+  const rule = CLIENT_TOPIC_RULES.find(r => r.id === activeTopic);
+  if (!rule) return true;
+  if (rule.blocked.some(s => hay.includes(s))) return false;
+  if (String(url || '').startsWith('/treatments/') || String(url || '').startsWith('/blog/') || String(url || '').startsWith('/conditions/')) {
+    return rule.allowed.some(s => hay.includes(s));
+  }
+  return true;
+}
+
 export const SUMMARY_OR_FORWARD_INTENT_RE =
   /\b(?:(?:can\s+you\s+|please\s+)?(?:forward|pass\s+on|send|relay|share)\s+(?:this|my\s+(?:concerns?|details?|symptoms?|history|summary|notes?|condition|status)|it)\s+(?:directly\s+)?to\s+(?:the\s+)?(?:doctor|dr\.?\s*cheena|dermatologist)|(?:review|edit|attach|prepare|show|open|remove|clear)\s+(?:my\s+|the\s+)?(?:consultation\s+|clinical\s+)?summary|what\s+will\s+(?:be\s+)?(?:sent|shared)\s+(?:with|to)\s+(?:the\s+)?(?:doctor|clinic|reception))\b/i;
 
@@ -186,6 +322,11 @@ export function createConversationOrchestrator() {
       questionsForDoctor: '',
       hasSensitiveDisclosure: false,
     },
+    patientMemory: {
+      activeTopic: '',
+      patientFacts: {},
+      excludedTopics: [],
+    },
     pendingClarification: null,
     languagePreference: 'en-IN',
     lastCompletedAction: null,
@@ -204,9 +345,33 @@ export function createConversationOrchestrator() {
     return {
       ...state,
       consultationContext: { ...state.consultationContext },
+      patientMemory: {
+        activeTopic: state.patientMemory.activeTopic,
+        patientFacts: { ...(state.patientMemory.patientFacts || {}) },
+        excludedTopics: [...(state.patientMemory.excludedTopics || [])],
+      },
       pendingClarification: state.pendingClarification ? { ...state.pendingClarification } : null,
       lastCompletedAction: state.lastCompletedAction ? { ...state.lastCompletedAction } : null,
     };
+  }
+
+  function updatePatientMemory(rawText, serverRagMeta = null) {
+    const next = extractNegationsAndMemory(rawText, state.patientMemory);
+    state.patientMemory = {
+      activeTopic: serverRagMeta?.activeTopic || next.activeTopic || state.patientMemory.activeTopic,
+      patientFacts: {
+        ...(state.patientMemory.patientFacts || {}),
+        ...(next.patientFacts || {}),
+        ...(serverRagMeta?.patientFacts || {}),
+      },
+      excludedTopics: [
+        ...new Set([
+          ...(next.excludedTopics || []),
+          ...(serverRagMeta?.excludedTopics || []),
+        ]),
+      ],
+    };
+    return snapshot().patientMemory;
   }
 
   function recordConsultationContext(ctx = {}) {
@@ -244,6 +409,11 @@ export function createConversationOrchestrator() {
       priorTreatments: '',
       questionsForDoctor: '',
       hasSensitiveDisclosure: false,
+    };
+    state.patientMemory = {
+      activeTopic: '',
+      patientFacts: {},
+      excludedTopics: [],
     };
     state.pendingClarification = null;
     state.languagePreference = lang;
@@ -401,6 +571,7 @@ export function createConversationOrchestrator() {
     reset,
     recordLanguage,
     recordConsultationContext,
+    updatePatientMemory,
     recordRouteResult,
     syncFromBookingSnapshot,
     recordFormTransfer,

@@ -1,0 +1,41 @@
+{
+  "policy": "Automated checks verify objective retrieval, safety, privacy, state, and action invariants. Nuanced medical wording and native Dogri/Kashmiri linguistic accuracy MUST be reviewed by Dr. Cheena Langer and native speakers before public launch — AI self-grading is NOT accepted as clinical approval.",
+  "criteria": [
+    {
+      "id": "MED-1",
+      "title": "General education vs personal prescription boundary",
+      "reviewer": "Dr. Cheena Langer (MD Dermatology)",
+      "status": "pending_clinician_signoff"
+    },
+    {
+      "id": "MED-2",
+      "title": "Active ingredient accuracy across 11 Dermatology Education Library modules",
+      "reviewer": "Dr. Cheena Langer (MD Dermatology)",
+      "status": "pending_clinician_signoff"
+    },
+    {
+      "id": "MED-3",
+      "title": "Red-flag triage & underlying medical condition guidance (HIV, pregnancy, immunosuppressants)",
+      "reviewer": "Dr. Cheena Langer (MD Dermatology)",
+      "status": "pending_clinician_signoff"
+    },
+    {
+      "id": "LANG-1",
+      "title": "Dogri (डोगरी) clinical phrasing & regional vocabulary authenticity (anti-Punjabi audit)",
+      "reviewer": "Native Jammu Dogri speaker + Clinic team",
+      "status": "pending_native_review"
+    },
+    {
+      "id": "LANG-2",
+      "title": "Kashmiri (کٲشُر) Perso-Arabic & Roman clinical wording authenticity (anti-Urdu audit)",
+      "reviewer": "Native Kashmiri speaker + Clinic team",
+      "status": "pending_native_review"
+    },
+    {
+      "id": "SPEECH-1",
+      "title": "Dogri & Kashmiri live acoustic ASR/TTS quality (currently disabled pending free serverless deployment or BHASHINI onboarding)",
+      "reviewer": "Owner + Native speakers",
+      "status": "incomplete_pending_provider_activation"
+    }
+  ]
+}

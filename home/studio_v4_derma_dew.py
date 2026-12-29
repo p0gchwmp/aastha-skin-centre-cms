@@ -22,6 +22,7 @@ from home.models import (
     SiteSettings,
     TreatmentPage,
 )
+from home.studio_v4_education_library import merge_wagtail_and_education_library
 from home.studio_v4_jammu_knowledge import get_live_localities, get_live_regional_terms
 from home.templatetags.editorial_studio_v4 import v4_doctor_work
 
@@ -320,9 +321,17 @@ def build_derma_dew_payload(request):
     whatsapp_digits = re.sub(r"\D", "", whatsapp_raw or primary_digits)[-10:]
 
     knowledge_entries = []
+    withdrawn_slugs = set()
     try:
+        # Track entries explicitly deactivated or archived by Dr. Cheena Langer so they are withdrawn
+        withdrawn_slugs = set(
+            DermaDewKnowledgeEntry.objects.filter(is_active=False).values_list("slug", flat=True)
+        ) | set(
+            DermaDewKnowledgeEntry.objects.filter(review_status="archived").values_list("slug", flat=True)
+        )
         for entry in (
             DermaDewKnowledgeEntry.objects.filter(live=True, is_active=True)
+            .exclude(review_status="archived")
             .select_related("linked_page", "reviewed_by")
             .order_by("sort_order", "title")
         ):
@@ -342,6 +351,7 @@ def build_derma_dew_payload(request):
             })
     except Exception:
         knowledge_entries = []
+    knowledge_entries = merge_wagtail_and_education_library(knowledge_entries, withdrawn_slugs=withdrawn_slugs)
 
     faqs = []
     try:

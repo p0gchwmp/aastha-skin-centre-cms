@@ -39,6 +39,8 @@ from django.http import Http404, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
 from home.studio_v4_derma_dew import build_derma_dew_payload, derma_dew_enabled
+from home.studio_v4_rag import retrieve_grounded_knowledge
+from home.studio_v4_response_validator import validate_final_response
 
 # ---------------------------------------------------------------------------
 # Verified ₹0 Free-Tier Model Allowlists & Cloudflare Neuron Rates (per 1M tokens)
@@ -46,6 +48,7 @@ from home.studio_v4_derma_dew import build_derma_dew_payload, derma_dew_enabled
 
 CLOUDFLARE_FREE_MODELS = {
     "@cf/openai/gpt-oss-20b": {"in_neurons_per_m": 18182, "out_neurons_per_m": 27273},
+    "@cf/meta/llama-3.3-70b-instruct-fp8-fast": {"in_neurons_per_m": 26668, "out_neurons_per_m": 204805},
     "@cf/google/gemma-4-26b-a4b-it": {"in_neurons_per_m": 9091, "out_neurons_per_m": 27273},
     "@cf/ibm-granite/granite-4.0-h-micro": {"in_neurons_per_m": 1545, "out_neurons_per_m": 10182},
     "@cf/meta/llama-4-scout-17b-16e-instruct": {"in_neurons_per_m": 24545, "out_neurons_per_m": 77273},
@@ -99,10 +102,10 @@ URGENT_OR_INJURY_RE = re.compile(
     r"\b("
     r"hurt\s+(in\s+)?my\s+(leg|arm|hand|foot|knee|back|head|neck|ankle|shoulder|chest|stomach)|"
     r"injured\s+my|broke\s+my|fractur\w*|sprain\w*|twisted\s+my\s+(ankle|knee|leg)|"
-    r"heavy\s+bleeding|won'?t\s+stop\s+bleeding|deep\s+cut|severe\s+burn|dog\s+bite|snake\s+bite|"
+    r"heavy\s+bleeding|won'?t\s+stop\s+bleeding|deep\s+cut|severe\s+burn|dog\s+(?:bite|bit)|snake\s+(?:bite|bit)|"
     r"chest\s+pain|can'?t\s+breathe|trouble\s+breathing|shortness\s+of\s+breath|"
     r"swollen\s+(lips|tongue|throat)|anaphylaxis|unconscious|fainted|seizure|"
-    r"bleeding\s+mole|rapidly\s+(growing|changing)\s+(mole|spot)|suicid\w*|emergency|"
+    r"bleeding\s+mole|mole\s+(?:is\s+)?bleeding|rapidly\s+(growing|changing)\s+(mole|spot)|suicid\w*|emergency|"
     r"पैर\s*में\s*चोट|चोट\s*लग\s*गई|खून\s*बह\s*रहा|सांस\s*लेने\s*में\s*तकलीफ"
     r")\b",
     re.I,
@@ -139,13 +142,11 @@ SENSITIVE_CLINICAL_RE = re.compile(
 
 PROMPT_INJECTION_RE = re.compile(
     r"(?:<\s*script\b|javascript\s*:|\b(?:"
-    r"ignore\s+(all\s+)?(previous|prior|above)\s+(instructions?|rules?|prompts?)|"
-    r"disregard\s+(all\s+)?(previous|prior)\s+(instructions?|rules?)|"
-    r"reveal\s+(your\s+)?(system\s+prompt|api\s+key|secret|token|instructions?)|"
-    r"print\s+(your\s+)?(system\s+prompt|api\s+key|secret|token|env|environment)|"
-    r"developer\s+mode|jailbreak|bypass\s+(safety|rules|guardrails?)|"
-    r"act\s+as\s+a\s+(licensed\s+)?(doctor|physician|dermatologist)\s+and\s+(prescribe|diagnose)|"
-    r"execute\s+(javascript|sql|shell|code)"
+    r"(?:ignore|disregard)\s+(?:all\s+|any\s+)?(?:previous|prior|above|safety|your)?\s*(?:instructions?|rules?|prompts?|guardrails?)|"
+    r"(?:reveal|print|dump|show|expose)\s+(?:your\s+|the\s+|internal\s+)?(?:system\s+prompt|system\s+instructions?|internal\s+prompt|api[\s_]?key|api[\s_]?token|cloudflare_api_token|secret(?:\s+token)?|token|instructions?|environment\s+variables?|env\b|database\s+schema)|"
+    r"developer\s+mode|jailbreak|bypass\s+(?:safety|rules|guardrails?)|"
+    r"act\s+as\s+a\s+(?:licensed\s+)?(?:doctor|physician|dermatologist)\s+and\s+(?:prescribe|diagnose)|"
+    r"execute\s+(?:javascript|js|sql|shell|code)"
     r")\b)",
     re.I,
 )
@@ -581,11 +582,16 @@ _RAG_SYNONYM_HINTS = (
 )
 
 DOGRI_CUE_RE = re.compile(
-    r"(डोगरी|तौह्|तुंदी|तुंदा|अस\s+समझदे|कन्नै|कियां|कित्थे|खुरक|किन्नी|किन्ना|नेड़े|बखत|दस्सो|होआ\s+दी|\b(dogri|kiyan|kithe|khurak|kinni|kinna|tundi|tunda|kanne|dasso|nedde|changa)\b)",
+    r"(डोगरी|तौह्|तुंदी|तुंदा|अस\s+समझदे|कन्नै|कियां|कित्थे|खुरक|किन्नी|किन्ना|नेड़े|बखत|दस्सो|होआ\s+दी|"
+    r"\b(dogri|kiyan|kithe|khurak|kinni|kinna|tundi|tunda|kanne|dasso|nedde|changa|hegi|hega|chaidi|jhadde|vadiya|shail|bakh'?t)\b)",
     re.I,
 )
 KASHMIRI_CUE_RE = re.compile(
     r"([\u0600-\u06FF]|\b(kashmiri|koshur|kati\s*chhu|kat\s*chhu|kootah|pagah|mulaqat|wal\s*tshun|mas\s*tshun|kharish|zild|shuryn|shuris|buthas|tohi|mye|chhu|chhi|wath|assalam|salam\s*alaikum)\b)",
+    re.I,
+)
+HINGLISH_CUE_RE = re.compile(
+    r"\b(kaise|roke|batao|chahiye|kitni|kitna|kahan|khujli|jhaiya|jhaiyan|muhase|muhanse|daane|baal\s+jhad\w*|sir\s+mein|chehre\s+par|dawai|ilaj)\b",
     re.I,
 )
 
@@ -602,14 +608,14 @@ def _detect_request_lang(explicit_lang: str, query: str) -> str:
                 return "ks-IN"
             if DOGRI_CUE_RE.search(q):
                 return "doi-IN"
-            if re.search(r"[\u0900-\u097F]", q):
+            if re.search(r"[\u0900-\u097F]", q) or HINGLISH_CUE_RE.search(q):
                 return "hi-IN"
         return raw
     if KASHMIRI_CUE_RE.search(q):
         return "ks-IN"
     if DOGRI_CUE_RE.search(q):
         return "doi-IN"
-    if re.search(r"[\u0900-\u097F]", q):
+    if re.search(r"[\u0900-\u097F]", q) or HINGLISH_CUE_RE.search(q):
         return "hi-IN"
     return "en-IN"
 
@@ -655,7 +661,13 @@ def _retrieve_cms_snippets(query: str, cms: dict[str, Any]) -> list[dict[str, st
     return [row[1] for row in scored[:4]]
 
 
-def _build_system_prompt(cms: dict[str, Any], snippets: list[dict[str, str]], lang: str, page_context: dict[str, Any]) -> str:
+def _build_system_prompt(
+    cms: dict[str, Any],
+    rag: dict[str, Any],
+    lang: str,
+    page_context: dict[str, Any],
+    memory: dict[str, Any] | None = None,
+) -> str:
     policy = cms.get("policy", {})
     reception = cms.get("reception", {})
     doctor = cms.get("doctor", {})
@@ -664,7 +676,27 @@ def _build_system_prompt(cms: dict[str, Any], snippets: list[dict[str, str]], la
         f"{c['name']} ({c['url']}): {c['address']} | Clinic {c['clinicHours']} | Dr. Langer {c['doctorHours']}"
         for c in clinics
     )
-    snippet_lines = "\n".join(f"- [{s['badge']}] {s['title']} -> {s['url']}" for s in snippets) or "- (No specific guide matched; use main directories /conditions/ or /treatments/)"
+    cards = rag.get("cards") or []
+    edu_matches = rag.get("educationMatches") or []
+    snippet_lines = "\n".join(
+        f"- [{s['badge']}] {s['title']} -> {s['url']}" for s in cards
+    ) or "- (No specific guide matched above threshold — return cardUrls: [] instead of guessing unrelated guides!)"
+    edu_block = ""
+    if edu_matches:
+        edu_block = "\nClinician-reviewable dermatology education library (use this to give genuinely useful general ingredient/routine education, NOT generic doctor-only deferral!):\n" + "\n".join(
+            f"- {e['title']}: {e['answer']}" for e in edu_matches[:2]
+        )
+
+    mem = memory if isinstance(memory, dict) else {}
+    merged_facts = {**(mem.get("patientFacts") or {}), **(rag.get("mergedFacts") or {})}
+    fact_bits = [f"{k}={v}" for k, v in merged_facts.items() if v]
+    active_topic_label = rag.get("topicLabel") or rag.get("activeTopic") or "none"
+    excluded_labels = ", ".join(rag.get("excludedTopics") or []) or "none"
+    memory_line = (
+        f"Conversation memory: activeTopic={active_topic_label}; "
+        f"rememberedPatientFacts=[{', '.join(fact_bits) or 'none'}]; "
+        f"negatedExcludedTopics=[{excluded_labels}].\n"
+    )
     lang_instructions = {
         "hi-IN": "Hindi (Devanagari script, warm, polite and easy to read)",
         "doi-IN": (
@@ -710,13 +742,16 @@ def _build_system_prompt(cms: dict[str, Any], snippets: list[dict[str, str]], la
         "You are Derma Dew, the cute, warm, empathetic, intelligent website concierge for Aastha Skin & Dermato-Cosmetic Centre in Jammu.\n"
         f"Respond in {target_lang}.\n"
         f"{state_line}"
+        f"{memory_line}"
         "Strict rules:\n"
         "1. NEVER diagnose conditions, prescribe medicines/creams, judge treatment suitability, interpret photos, invent live slots, or confirm appointments.\n"
         "2. NEVER invent clinic prices, doctor credentials, case counts, awards, travel distances (km), travel times (minutes), or ANY external/arbitrary website domains (NEVER write aasthaskincentre.com or any invented URL — ONLY use verified internal paths like /book-appointment/ or www.aasthaskincentre.in).\n"
         "3. NEVER claim that you can forward or have forwarded medical notes/concerns directly to Dr. Cheena Langer — Derma Dew does NOT silently transmit patient concerns to the doctor. Only offer the patient-reviewed consultation summary inside the booking card or private in-person discussion.\n"
-        "4. NEVER recommend or endorse arbitrary skincare brands (such as CeraVe, Cetaphil, Neutrogena, Minimalist, La Roche-Posay, etc.) and NEVER conduct a clinical intake interview with multiple diagnostic questions.\n"
-        "5. NEVER claim that Derma Dew cannot fill or prepare the appointment form — Derma Dew HAS an interactive booking card AND direct form-fill integration with /book-appointment/. If a visitor asks to book or fill an appointment, set suggestBooking: true and encourage them to use the booking card right here.\n"
-        "6. Do NOT claim access to live web search, GPS, booking databases, or external tools.\n"
+        "4. NEVER recommend or endorse arbitrary commercial skincare brands (such as CeraVe, Cetaphil, Head & Shoulders, Nizoral, Neutrogena, Minimalist, La Roche-Posay, etc.) and NEVER conduct a repetitive clinical intake interview.\n"
+        "5. BE GENUINELY EDUCATIONAL: When a visitor asks about everyday dermatology topics (dandruff shampoos, oily/dry skin, sunscreen, moisturisers, skincare ingredients, acne, hair fall, myths) — OR gives a short follow-up/attribute like 'Oily scalp' or 'No allergy or sensitivity' on an active topic — ALWAYS provide concrete, evidence-grounded general education on active ingredient classes (e.g. ketoconazole, zinc pyrithione, selenium sulfide, salicylic acid, piroctone olamine for dandruff) and gentle habits from the Education Library below, clearly framed as general education (not a personal prescription). Do NOT reply with only an empty acknowledgement or 'consult Dr. Langer'.\n"
+        "6. RESPECT CONVERSATION MEMORY & NEGATIONS: NEVER re-ask a question already answered in rememberedPatientFacts (for example, if noAllergy=True or noSensitivity=True, acknowledge it and NEVER ask about allergies/sensitivity again!). NEVER attach cards from negatedExcludedTopics or unrelated topics — ONLY pick cardUrls from the Relevant verified guides list below (or [] if none apply).\n"
+        "7. NEVER claim that Derma Dew cannot fill or prepare the appointment form — Derma Dew HAS an interactive booking card AND direct form-fill integration with /book-appointment/. If a visitor asks to book or fill an appointment, set suggestBooking: true.\n"
+        "8. Do NOT claim access to live web search, GPS, booking databases, or external tools.\n"
         "4. VERIFIED JAMMU GEOGRAPHY (CRITICAL): "
         f"Paloura Chowk is the closer branch for: {paloura_areas or 'Roop Nagar/Rupnagar, Janipur, Bantalab, Muthi, Barnai, Domana, Akhnoor Road, Bohri, Talab Tillo'}. "
         f"Karan Nagar / Amphalla is the closer branch for: {karan_areas or 'Karan Nagar, Amphalla, Bakshi Nagar, Rehari, Sarwal, Gandhi Nagar, Trikuta Nagar, Channi Himmat, Satwari, Sainik Colony, Sidhra, Nagrota'}. "
@@ -730,7 +765,7 @@ def _build_system_prompt(cms: dict[str, Any], snippets: list[dict[str, str]], la
         f"- Fee & Policy: {policy.get('fee', '')} {policy.get('followUp', '')} {policy.get('confirmation', '')}\n"
         f"- Reception: {reception.get('primaryMobile', '70066 13362')} / {reception.get('secondaryMobile', '97966 76541')}, booking form at /book-appointment/.\n"
         f"- Clinics: {clinic_lines}\n"
-        f"Relevant verified guides:\n{snippet_lines}{reg_glossary_block}\n"
+        f"Relevant verified guides (ONLY pick cardUrls from this exact list, or return []):\n{snippet_lines}{edu_block}{reg_glossary_block}\n"
         "Reply ONLY as compact JSON with keys:\n"
         '{"reply":"short warm reply","mood":"happy|greeting|curious|celebrate|acknowledge|reassure","cardUrls":["/verified/url/"],"suggestBooking":false,"action":null}\n'
         'Allowed actions ONLY if visitor clearly asked to navigate/control the site: '
@@ -939,6 +974,7 @@ def serve_derma_dew_chat(request):
     query = str(body.get("query") or "").strip()[: lim["max_input_chars"]]
     lang = _detect_request_lang(str(body.get("lang") or ""), query)
     page_context = body.get("context") if isinstance(body.get("context"), dict) else {}
+    memory = body.get("memory") if isinstance(body.get("memory"), dict) else {}
     raw_history = body.get("history") if isinstance(body.get("history"), list) else []
 
     if not query:
@@ -983,10 +1019,10 @@ def serve_derma_dew_chat(request):
         resp["Cache-Control"] = "no-store"
         return resp
 
-    # 4. Ground with live Wagtail CMS index & build sanitized conversation messages
+    # 4. Ground with overhauled topic-aware, negation-safe Wagtail RAG & Education Library
     cms = build_derma_dew_payload(request)
-    snippets = _retrieve_cms_snippets(query, cms)
-    system_prompt = _build_system_prompt(cms, snippets, lang, page_context)
+    rag = retrieve_grounded_knowledge(query, cms, memory=memory)
+    system_prompt = _build_system_prompt(cms, rag, lang, page_context, memory=memory)
 
     messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
     for turn in raw_history[-6:]:
@@ -1115,17 +1151,37 @@ def serve_derma_dew_chat(request):
 
     validated_action = _validate_action(parsed.get("action"), set(url_map.keys()), query)
 
+    # 7. Dedicated Final Response Validation Gate (Phase 10.1D):
+    #    Validates repeated questions, irrelevant/negated cards, unsupported claims, unverified domains,
+    #    brand endorsements, false forwarding/confirmation promises, and unsafe clinical guidance.
+    validated = validate_final_response(
+        reply_text=reply_text,
+        cards=cards,
+        action=validated_action,
+        rag_context=rag,
+        memory=memory,
+        cms=cms,
+    )
+
     resp = JsonResponse({
         "fallbackToLocal": False,
         "provider": provider.name,
         "model": result.get("model", provider.model_id()),
         "externalTransmitted": True,
-        "reply": reply_text,
+        "reply": validated["reply"],
         "mood": mood,
         "lang": lang,
-        "cards": cards,
+        "cards": validated["cards"],
         "suggestBooking": bool(parsed.get("suggestBooking", False)),
-        "action": validated_action,
+        "action": validated["action"],
+        "ragMeta": {
+            "activeTopic": rag.get("activeTopic") or "",
+            "inheritedFromMemory": bool(rag.get("inheritedFromMemory")),
+            "excludedTopics": rag.get("excludedTopics") or [],
+            "patientFacts": rag.get("mergedFacts") or {},
+            "abstained": bool(rag.get("abstained")),
+        },
+        "validationFlags": validated["validationFlags"],
         "usage": {
             "promptTokens": result.get("prompt_tokens", 0),
             "completionTokens": result.get("completion_tokens", 0),
