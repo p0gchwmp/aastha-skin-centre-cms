@@ -210,7 +210,7 @@ class Phase103SEORegressionTests(WagtailPageTestCase):
         )
         self.assertEqual(
             resolve_page_title(self.post, self.settings_obj),
-            "Whiteheads | Aastha Skin Centre",
+            "Whiteheads (Closed Comedones): Care Guide | Aastha",
         )
         self.assertNotIn("| Aastha Skin | Aastha", resolve_page_title(self.blog, self.settings_obj))
 
