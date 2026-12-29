@@ -683,8 +683,13 @@ def _build_system_prompt(
     ) or "- (No specific guide matched above threshold — return cardUrls: [] instead of guessing unrelated guides!)"
     edu_block = ""
     if edu_matches:
-        edu_block = "\nClinician-reviewable dermatology education library (use this to give genuinely useful general ingredient/routine education, NOT generic doctor-only deferral!):\n" + "\n".join(
-            f"- {e['title']}: {e['answer']}" for e in edu_matches[:2]
+        def _edu_label(e: dict[str, Any]) -> str:
+            if e.get("reviewStatus") == "approved":
+                return f"[Clinician-Approved] {e['title']}: {e['answer']}"
+            return f"[Private Preview — Pending Clinician Review; share only as general educational context, never claim clinic endorsement] {e['title']}: {e['answer']}"
+
+        edu_block = "\nDermatology education reference (use this to give genuinely useful general ingredient/routine education, NOT generic doctor-only deferral!):\n" + "\n".join(
+            f"- {_edu_label(e)}" for e in edu_matches[:2]
         )
 
     mem = memory if isinstance(memory, dict) else {}

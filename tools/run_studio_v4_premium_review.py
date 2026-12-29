@@ -53,6 +53,7 @@ def run():
         settings.STUDIO_V4_HOLD_CLINICAL_RESULTS = True
         settings.STUDIO_V4_MEDICAL_ART_REVIEW = False
         settings.STUDIO_V4_DERMA_DEW = args.derma_dew
+        settings.AASTHA_ALLOW_UNREVIEWED_EDUCATION = bool(args.derma_dew)
         settings.EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
         import django
         from django.core.management import call_command

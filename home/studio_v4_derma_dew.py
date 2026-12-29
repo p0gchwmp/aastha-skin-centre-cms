@@ -320,6 +320,7 @@ def build_derma_dew_payload(request):
     primary_digits = re.sub(r"\D", "", primary_raw or "7006613362")[-10:]
     whatsapp_digits = re.sub(r"\D", "", whatsapp_raw or primary_digits)[-10:]
 
+    allow_unreviewed_education = bool(getattr(settings, "AASTHA_ALLOW_UNREVIEWED_EDUCATION", False))
     knowledge_entries = []
     withdrawn_slugs = set()
     try:
@@ -329,9 +330,13 @@ def build_derma_dew_payload(request):
         ) | set(
             DermaDewKnowledgeEntry.objects.filter(review_status="archived").values_list("slug", flat=True)
         )
+        # Strict clinician governance: only live, active, explicitly APPROVED entries are publicly authoritative
         for entry in (
-            DermaDewKnowledgeEntry.objects.filter(live=True, is_active=True)
-            .exclude(review_status="archived")
+            DermaDewKnowledgeEntry.objects.filter(
+                live=True,
+                is_active=True,
+                review_status="approved",
+            )
             .select_related("linked_page", "reviewed_by")
             .order_by("sort_order", "title")
         ):
@@ -347,11 +352,17 @@ def build_derma_dew_payload(request):
                 "citation": entry.source_citation or (entry.linked_page.title if entry.linked_page else "Aastha Skin Centre CMS"),
                 "url": linked_url,
                 "reviewStatus": entry.review_status,
+                "isPubliclyAuthoritative": True,
+                "reviewedBy": entry.reviewed_by.name if entry.reviewed_by else "",
                 "sourceType": "authoritative_cms_fact",
             })
     except Exception:
         knowledge_entries = []
-    knowledge_entries = merge_wagtail_and_education_library(knowledge_entries, withdrawn_slugs=withdrawn_slugs)
+    knowledge_entries = merge_wagtail_and_education_library(
+        knowledge_entries,
+        withdrawn_slugs=withdrawn_slugs,
+        include_unreviewed_baseline=allow_unreviewed_education,
+    )
 
     faqs = []
     try:
@@ -386,6 +397,9 @@ def build_derma_dew_payload(request):
             "liveClinics": len(clinics),
             "liveDoctors": len(doctors),
             "liveKnowledgeEntries": len(knowledge_entries),
+            "approvedEducationEntries": sum(1 for e in knowledge_entries if e.get("reviewStatus") == "approved"),
+            "pendingReviewEducationEntries": sum(1 for e in knowledge_entries if e.get("reviewStatus") == "pending_clinician_review"),
+            "unreviewedEducationAllowed": allow_unreviewed_education,
             "liveFaqs": len(faqs),
             "liveLocalities": len(localities),
             "liveRegionalTerms": len(regional_terms),

@@ -1,0 +1,119 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Clinical Education Review Queue — Dr. Cheena Langer{% endblock %}
+{% block extra_css %}
+  {{ block.super }}
+  <style>
+    .cer-shell { padding: 20px; max-width: 1240px; display: grid; gap: 16px; }
+    .cer-banner { background: #f8f3ee; border: 1px solid #d5c4b8; border-radius: 12px; padding: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; align-items: center; }
+    .cer-kicker { margin: 0 0 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #154537; font-weight: 700; }
+    .cer-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .cer-kpi { background: #fff; border: 1px solid #d7cfc2; border-radius: 10px; padding: 12px 14px; }
+    .cer-kpi small { display: block; color: #545c59; font-size: 12px; }
+    .cer-kpi strong { font-size: 24px; font-weight: 700; color: #1c2220; }
+    .cer-card { background: #fff; border: 1px solid #d7cfc2; border-radius: 12px; padding: 18px; display: grid; gap: 12px; }
+    .cer-card--approved { border-left: 4px solid #154537; }
+    .cer-card--pending { border-left: 4px solid #b67028; }
+    .cer-card--rejected { border-left: 4px solid #7c2c3f; opacity: 0.86; }
+    .cer-badge { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .cer-badge--approved { background: #e8f3ec; color: #154537; border: 1px solid #b5d1bf; }
+    .cer-badge--pending { background: #fbf1e2; color: #7d470d; border: 1px solid #e7c99d; }
+    .cer-badge--rejected { background: #f9e6ec; color: #6a253d; border: 1px solid #ddb3c1; }
+    .cer-field { display: grid; gap: 4px; }
+    .cer-field label { font-size: 12px; font-weight: 600; color: #36403d; }
+    .cer-field input[type="text"], .cer-field textarea { width: 100%; border: 1px solid #c9c2b5; border-radius: 8px; padding: 8px 10px; font-size: 13px; background: #fcfbf8; color: #1a211f; }
+    .cer-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding-top: 6px; border-top: 1px solid #ebe5da; }
+    .cer-btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  </style>
+{% endblock %}
+{% block content %}
+  {% include "wagtailadmin/shared/header.html" with title="Clinical Education Review Queue" icon="doc-full-inverse" %}
+  <main class="cer-shell">
+    <section class="cer-banner">
+      <div style="max-width:780px;">
+        <p class="cer-kicker">DERMA DEW CLINICAL GOVERNANCE · DR. CHEENA LANGER REVIEW QUEUE</p>
+        <h2 style="margin:0 0 6px;">Approve, edit, or reject dermatology patient education modules</h2>
+        <p style="margin:0;color:#414846;font-size:13px;">
+          Production safety gate: <strong>{% if allow_unreviewed %}Private preview mode (unreviewed drafts shown only in this local review){% else %}STRICT APPROVAL REQUIRED (unapproved drafts are excluded from live Derma Dew){% endif %}</strong>.
+          No baseline education module becomes publicly authoritative until explicitly approved here or in Wagtail Snippets.
+        </p>
+      </div>
+      <div class="cer-btn-row">
+        {% if counts.unseeded > 0 %}
+          <form method="post" style="margin:0;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="seed_baseline">
+            <button type="submit" class="button">Load all {{ counts.baseline_total }} baseline modules as Drafts</button>
+          </form>
+        {% endif %}
+        <a href="/admin/snippets/home/dermadewknowledgeentry/" class="button button-secondary">Open Wagtail Snippets</a>
+      </div>
+    </section>
+
+    <section class="cer-kpis">
+      <div class="cer-kpi"><small>Approved &amp; live in Derma Dew</small><strong style="color:#154537;">{{ counts.approved }} / {{ counts.total }}</strong></div>
+      <div class="cer-kpi"><small>Pending clinician review</small><strong style="color:#8a4f12;">{{ counts.pending }}</strong></div>
+      <div class="cer-kpi"><small>Rejected / withdrawn</small><strong style="color:#6a253d;">{{ counts.rejected }}</strong></div>
+      <div class="cer-kpi"><small>Public authority gate</small><strong>{% if allow_unreviewed %}Preview{% else %}Strict{% endif %}</strong></div>
+    </section>
+
+    <section style="display:grid;gap:14px;">
+      {% for item in queue_items %}
+        <article class="cer-card cer-card--{{ item.status }}">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <strong>{{ item.title }}</strong>
+              {% if item.status == "approved" %}
+                <span class="cer-badge cer-badge--approved">Approved — Publicly Authoritative</span>
+              {% elif item.status == "rejected" %}
+                <span class="cer-badge cer-badge--rejected">Rejected / Withdrawn</span>
+              {% else %}
+                <span class="cer-badge cer-badge--pending">Pending Clinician Review (Not Live in Production)</span>
+              {% endif %}
+            </div>
+            <small style="color:#5c6360;">
+              Slug: <code>{{ item.slug }}</code> · Topic: <code>{{ item.topic }}</code>
+              {% if item.reviewed_by %} · Reviewed by {{ item.reviewed_by }}{% endif %}
+            </small>
+          </div>
+
+          <form method="post" style="display:grid;gap:10px;">
+            {% csrf_token %}
+            <input type="hidden" name="slug" value="{{ item.slug }}">
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="cer-field">
+                <label for="title-{{ item.slug }}">Module title</label>
+                <input id="title-{{ item.slug }}" type="text" name="title" value="{{ item.title }}">
+              </div>
+              <div class="cer-field">
+                <label for="cit-{{ item.slug }}">Source citation</label>
+                <input id="cit-{{ item.slug }}" type="text" name="source_citation" value="{{ item.source_citation }}">
+              </div>
+            </div>
+
+            <div class="cer-field">
+              <label for="ans-{{ item.slug }}">Clinically reviewed patient education copy (no individualised diagnosis or commercial brand endorsements)</label>
+              <textarea id="ans-{{ item.slug }}" name="approved_answer" rows="4">{{ item.approved_answer }}</textarea>
+            </div>
+
+            <div class="cer-field">
+              <label for="syn-{{ item.slug }}">Patient search terms &amp; synonyms (comma-separated)</label>
+              <input id="syn-{{ item.slug }}" type="text" name="synonyms_csv" value="{{ item.synonyms_csv }}">
+            </div>
+
+            <div class="cer-actions">
+              <div class="cer-btn-row">
+                <button type="submit" name="action" value="approve" class="button">Approve &amp; Publish</button>
+                <button type="submit" name="action" value="save_draft" class="button button-secondary">Save Edits (Keep Pending)</button>
+                <button type="submit" name="action" value="reject" class="button no">Reject / Withdraw</button>
+              </div>
+              {% if item.pk %}
+                <a href="/admin/snippets/home/dermadewknowledgeentry/edit/{{ item.pk }}/" class="button button-small button-secondary">Full Wagtail editor &amp; revisions</a>
+              {% endif %}
+            </div>
+          </form>
+        </article>
+      {% endfor %}
+    </section>
+  </main>
+{% endblock %}

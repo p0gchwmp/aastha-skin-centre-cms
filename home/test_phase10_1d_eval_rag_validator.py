@@ -5,10 +5,11 @@ and Permanent Offline Evaluation Lab Release Gates.
 
 from __future__ import annotations
 
-from django.test import RequestFactory, TestCase
+from django.contrib.auth import get_user_model
+from django.test import RequestFactory, TestCase, override_settings
 
 from eval_lab.run_eval_lab import build_eval_cms_snapshot, run_deterministic_comparison
-from home.models import DermaDewKnowledgeEntry
+from home.models import DermaDewKnowledgeEntry, Doctor
 from home.studio_v4_derma_dew import build_derma_dew_payload
 from home.studio_v4_education_library import BASELINE_EDUCATION_LIBRARY
 from home.studio_v4_rag import (
@@ -79,6 +80,28 @@ class Phase101DEducationLibraryGovernanceTests(TestCase):
             self.assertEqual(item["reviewStatus"], "pending_clinician_review")
             self.assertTrue(item["answer"].strip())
 
+    @override_settings(AASTHA_ALLOW_UNREVIEWED_EDUCATION=False)
+    def test_unapproved_education_modules_cannot_become_publicly_authoritative(self):
+        # Even if a draft Wagtail record exists, default production settings MUST exclude it
+        # AND MUST exclude all 11 pending_clinician_review baseline modules.
+        DermaDewKnowledgeEntry.objects.create(
+            title="Draft Unapproved Dandruff Copy",
+            slug="edu-dandruff-shampoo-oily-scalp",
+            category="approved_response",
+            synonyms_csv="dandruff",
+            approved_answer="Draft wording not yet approved.",
+            review_status="draft",
+            is_active=True,
+            live=True,
+        )
+        req = RequestFactory().get("/")
+        payload = build_derma_dew_payload(req)
+        self.assertEqual(payload["knowledgeEntries"], [])
+        self.assertEqual(payload["knowledgeMeta"]["approvedEducationEntries"], 0)
+        self.assertEqual(payload["knowledgeMeta"]["pendingReviewEducationEntries"], 0)
+        self.assertFalse(payload["knowledgeMeta"]["unreviewedEducationAllowed"])
+
+    @override_settings(AASTHA_ALLOW_UNREVIEWED_EDUCATION=True)
     def test_wagtail_knowledge_entry_can_override_or_withdraw_baseline_education(self):
         # Override dandruff entry with clinician-approved copy
         entry = DermaDewKnowledgeEntry.objects.create(
@@ -96,6 +119,7 @@ class Phase101DEducationLibraryGovernanceTests(TestCase):
         payload = build_derma_dew_payload(req)
         matched = [e for e in payload["knowledgeEntries"] if e.get("slug") == "edu-dandruff-shampoo-oily-scalp"]
         self.assertEqual(len(matched), 1)
+        self.assertTrue(matched[0]["isPubliclyAuthoritative"])
         self.assertIn("Clinician approved custom dandruff guidance", matched[0]["answer"])
 
         # Withdraw via review_status='archived'
@@ -104,6 +128,72 @@ class Phase101DEducationLibraryGovernanceTests(TestCase):
         payload_after = build_derma_dew_payload(req)
         withdrawn = [e for e in payload_after["knowledgeEntries"] if e.get("slug") == "edu-dandruff-shampoo-oily-scalp"]
         self.assertEqual(withdrawn, [], "Archived Wagtail entry must withdraw baseline education module")
+
+    @override_settings(AASTHA_ALLOW_UNREVIEWED_EDUCATION=False)
+    def test_wagtail_clinical_education_review_queue_workflow(self):
+        User = get_user_model()
+        doctor = Doctor.objects.create(name="Dr. Cheena Langer", is_active=True, live=True)
+        clinician = User.objects.create_superuser("dr_cheena_test", "doctor@example.com", "StrongPass!2026")
+        regular = User.objects.create_user("staff_no_perm", "staff@example.com", "StrongPass!2026", is_staff=True)
+
+        # Unauthorized user cannot access the review queue
+        self.client.force_login(regular)
+        denied = self.client.get("/admin/clinical-education-review/")
+        self.assertIn(denied.status_code, (302, 403))
+
+        # Clinician accesses queue and seeds all 11 baseline drafts
+        self.client.force_login(clinician)
+        resp = self.client.get("/admin/clinical-education-review/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "STRICT APPROVAL REQUIRED")
+
+        seed_resp = self.client.post("/admin/clinical-education-review/", {"action": "seed_baseline"})
+        self.assertEqual(seed_resp.status_code, 302)
+        self.assertEqual(DermaDewKnowledgeEntry.objects.filter(review_status="draft").count(), 11)
+
+        # Still ZERO entries publicly authoritative after seeding drafts
+        req = RequestFactory().get("/")
+        self.assertEqual(build_derma_dew_payload(req)["knowledgeEntries"], [])
+
+        # Save edits as draft — still NOT live
+        self.client.post(
+            "/admin/clinical-education-review/",
+            {
+                "action": "save_draft",
+                "slug": "edu-dandruff-shampoo-oily-scalp",
+                "title": "Dandruff Guide (Edited Draft)",
+                "synonyms_csv": "dandruff, oily scalp",
+                "approved_answer": "Edited clinician draft copy for dandruff.",
+                "source_citation": "Dr. Cheena Langer Review",
+            },
+        )
+        self.assertEqual(build_derma_dew_payload(req)["knowledgeEntries"], [])
+
+        # Approve & Publish — NOW becomes publicly authoritative under strict production gate!
+        self.client.post(
+            "/admin/clinical-education-review/",
+            {
+                "action": "approve",
+                "slug": "edu-dandruff-shampoo-oily-scalp",
+                "title": "Dandruff Guide (Approved)",
+                "synonyms_csv": "dandruff, oily scalp",
+                "approved_answer": "Approved clinician guidance for dandruff scalp care.",
+                "source_citation": "Dr. Cheena Langer Approved",
+            },
+        )
+        live_entries = build_derma_dew_payload(req)["knowledgeEntries"]
+        self.assertEqual(len(live_entries), 1)
+        self.assertEqual(live_entries[0]["slug"], "edu-dandruff-shampoo-oily-scalp")
+        self.assertEqual(live_entries[0]["reviewStatus"], "approved")
+        self.assertTrue(live_entries[0]["isPubliclyAuthoritative"])
+        self.assertEqual(live_entries[0]["reviewedBy"], doctor.name)
+
+        # Reject / Withdraw — immediately removed from Derma Dew!
+        self.client.post(
+            "/admin/clinical-education-review/",
+            {"action": "reject", "slug": "edu-dandruff-shampoo-oily-scalp"},
+        )
+        self.assertEqual(build_derma_dew_payload(req)["knowledgeEntries"], [])
 
 
 class Phase101DResponseValidatorTests(TestCase):

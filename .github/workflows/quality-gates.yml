@@ -9,6 +9,7 @@ on:
       - "aastha_cms/**"
       - "seo_support/**"
       - "tools/**"
+      - "eval_lab/**"
       - ".github/workflows/quality-gates.yml"
   push:
     branches:
@@ -21,6 +22,7 @@ on:
       - "aastha_cms/**"
       - "seo_support/**"
       - "tools/**"
+      - "eval_lab/**"
       - "build.sh"
       - "requirements.txt"
       - "lighthouserc.cjs"
@@ -132,6 +134,17 @@ jobs:
             home.test_domain_cutover \
             home.test_google_measurement_readiness \
             2>&1 | tee audit-artifacts/editorial-v37-test.log
+
+      - name: Run mandatory Derma Dew Evaluation Lab & clinical governance gate
+        shell: bash
+        run: |
+          set -o pipefail
+          python eval_lab/run_eval_lab.py --mode gate --output audit-artifacts/derma-dew-eval-gate.json 2>&1 | tee audit-artifacts/derma-dew-eval-gate.log
+          python manage.py test \
+            home.test_phase10_1d_eval_rag_validator \
+            home.test_derma_dew_ai \
+            home.test_consultation_summary_handoff \
+            2>&1 | tee audit-artifacts/derma-dew-tests.log
 
       - name: Start compressed local CMS
         run: |

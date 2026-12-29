@@ -275,18 +275,44 @@ BASELINE_EDUCATION_LIBRARY: list[dict[str, Any]] = [
 def merge_wagtail_and_education_library(
     wagtail_entries: list[dict[str, Any]],
     withdrawn_slugs: set[str] | None = None,
+    *,
+    include_unreviewed_baseline: bool = False,
 ) -> list[dict[str, Any]]:
     """Merges live Wagtail `DermaDewKnowledgeEntry` records with baseline education entries.
 
-    - Any Wagtail entry with the same slug overrides the baseline entry (editor control!).
-    - Any slug explicitly deactivated or archived in Wagtail (`withdrawn_slugs`) is excluded!
+    Clinical governance rule (Phase 10.1D Release Freeze):
+    - Only Wagtail entries explicitly marked `reviewStatus == "approved"` are publicly authoritative.
+    - When `include_unreviewed_baseline=False` (the production default), NONE of the 11
+      `pending_clinician_review` baseline templates are emitted into live assistant knowledge,
+      and any unapproved/draft Wagtail entries are excluded.
+    - When `include_unreviewed_baseline=True` (private clinician/owner preview or offline eval),
+      unreviewed baseline entries are included strictly tagged `isPubliclyAuthoritative=False`
+      and `reviewStatus="pending_clinician_review"`, unless overridden or withdrawn in Wagtail.
     """
     withdrawn = set(withdrawn_slugs or ())
-    override_slugs = {str(e.get("slug") or "") for e in wagtail_entries}
-    merged = list(wagtail_entries)
+    merged: list[dict[str, Any]] = []
+    override_slugs: set[str] = set()
+
+    for entry in wagtail_entries:
+        slug = str(entry.get("slug") or "")
+        status = str(entry.get("reviewStatus") or "draft")
+        if slug in withdrawn or status == "archived":
+            continue
+        if not include_unreviewed_baseline and status != "approved":
+            continue
+        item = dict(entry)
+        item["isPubliclyAuthoritative"] = status == "approved"
+        override_slugs.add(slug)
+        merged.append(item)
+
+    if not include_unreviewed_baseline:
+        return merged
+
     for base in BASELINE_EDUCATION_LIBRARY:
         slug = base["slug"]
         if slug in withdrawn or slug in override_slugs:
             continue
-        merged.append(dict(base))
+        item = dict(base)
+        item["isPubliclyAuthoritative"] = False
+        merged.append(item)
     return merged

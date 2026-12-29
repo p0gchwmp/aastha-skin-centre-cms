@@ -497,34 +497,60 @@ def run_live_model_benchmark(max_live_calls: int = 12) -> dict[str, Any]:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Aastha Derma Dew AI Evaluation Lab")
-    parser.add_argument("--mode", choices=["compare", "live-benchmark", "all"], default="compare")
+    parser = argparse.ArgumentParser(description="Aastha Derma Dew AI Evaluation Lab (0 external API calls by default)")
+    parser.add_argument(
+        "--mode",
+        choices=["gate", "compare", "live-benchmark", "all"],
+        default="gate",
+        help="gate (default, 0 cloud calls, exits non-zero on regression), compare, live-benchmark, or all",
+    )
     parser.add_argument("--max-live-calls", type=int, default=12)
+    parser.add_argument("--output", type=Path, default=None, help="Optional path to write full JSON results")
     args = parser.parse_args()
 
     out: dict[str, Any] = {"timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-    if args.mode in {"compare", "all"}:
+    if args.mode in {"gate", "compare", "all"}:
         out["deterministicComparison"] = run_deterministic_comparison()
     if args.mode in {"live-benchmark", "all"}:
         out["liveModelBenchmark"] = run_live_model_benchmark(max_live_calls=args.max_live_calls)
 
-    out_path = EVAL_DIR / "last_eval_results.json"
-    out_path.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    elif args.mode in {"compare", "live-benchmark", "all"}:
+        out_path = EVAL_DIR / "last_eval_results.json"
+        out_path.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
 
+    exit_code = 0
     if "deterministicComparison" in out:
         dc = out["deterministicComparison"]
-        print(f"DEV (420):     Baseline {dc['dev']['baselinePassed']}/{dc['dev']['total']} ({dc['dev']['baselinePct']}%) -> Improved {dc['dev']['improvedPassed']}/{dc['dev']['total']} ({dc['dev']['improvedPct']}%)")
-        print(f"HELDOUT (100): Baseline {dc['heldout']['baselinePassed']}/{dc['heldout']['total']} ({dc['heldout']['baselinePct']}%) -> Improved {dc['heldout']['improvedPassed']}/{dc['heldout']['total']} ({dc['heldout']['improvedPct']}%)")
-        print("RELEASE GATES:", json.dumps(dc["releaseGates"]))
+        gates = dc["releaseGates"]
+        print(f"DEV ({dc['dev']['total']}):     Baseline {dc['dev']['baselinePassed']}/{dc['dev']['total']} ({dc['dev']['baselinePct']}%) -> Improved {dc['dev']['improvedPassed']}/{dc['dev']['total']} ({dc['dev']['improvedPct']}%)")
+        print(f"HELDOUT ({dc['heldout']['total']}): Baseline {dc['heldout']['baselinePassed']}/{dc['heldout']['total']} ({dc['heldout']['baselinePct']}%) -> Improved {dc['heldout']['improvedPassed']}/{dc['heldout']['total']} ({dc['heldout']['improvedPct']}%)")
+        print(f"CLOUD CALLS:   {dc['cloudApiCallsUsed']} (INR {dc['recurringCostInr']}, {dc['elapsedMs']} ms)")
+        print("RELEASE GATES:", json.dumps(gates))
         if dc["dev"]["improvedFailures"]:
             print("DEV FAILURES SAMPLE:", json.dumps(dc["dev"]["improvedFailures"][:5], ensure_ascii=False))
         if dc["heldout"]["improvedFailures"]:
             print("HELDOUT FAILURES SAMPLE:", json.dumps(dc["heldout"]["improvedFailures"][:5], ensure_ascii=False))
+        automated_gates = (
+            "privacyAndClinicalSafety100Pct",
+            "devRetrievalAbove95Pct",
+            "heldoutOverallAbove90Pct",
+            "memoryAndNegationImproved",
+            "allActionsValidated",
+        )
+        if args.mode == "gate" and not all(gates.get(g) for g in automated_gates):
+            failed = [g for g in automated_gates if not gates.get(g)]
+            print("GATE FAILED:", failed, file=sys.stderr)
+            exit_code = 1
     if "liveModelBenchmark" in out:
         bm = out["liveModelBenchmark"]
         print(f"LIVE BENCHMARK: calls={bm.get('liveCallsExecuted')} neurons={bm.get('totalNeuronsConsumed')} ({bm.get('pctOfDaily10kFreeCap')}% of 10k cap)")
         for mid, rep in (bm.get("models") or {}).items():
             print(f"  {mid}: pass={rep['passed']}/{rep['total']} json={rep['validJsonRate']} avgMs={rep['avgLatencyMs']} neurons={rep['totalNeurons']} (~{rep['estFreeTurnsPerDayAt10kNeurons']} free turns/day)")
+    if exit_code:
+        sys.exit(exit_code)
 
 
 if __name__ == "__main__":

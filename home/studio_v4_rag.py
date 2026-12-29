@@ -84,7 +84,7 @@ TOPIC_DEFINITIONS: dict[str, dict[str, Any]] = {
             r"\b(oily\s+skin|dry\s+(?:flaky\s+)?(?:facial\s+)?skin|combination\s+skin|dehydrated\s+skin|"
             r"flaky\s+(?:facial\s+)?skin|winter\s+flaking\s+face|skin\s+barrier|tight\s+and\s+rough|"
             r"face\s+gets\s+shiny|face\s+wash|syndet\s+cleanser|cleanser|excess\s+oil|sebum|greasy\s+face|"
-            r"rough\s+skin|chapped\s+skin|petroleum\s+jelly.*dry|urea.*ceramides|non[\s-]?comedogenic\s+gel\s+moistur)\b|रूखी\s*त्वचा|तैलीय\s*त्वचा",
+            r"rough\s+skin|chapped\s+skin|petroleum\s+jelly.*dry|urea.*ceramides|non[\s-]?comedogenic\s+gel\s+moisturi[sz]\w*)\b|रूखी\s*त्वचा|तैलीय\s*त्वचा",
             re.I,
         ),
         "allowed_slugs": ("oily-skin", "dry-skin", "eczema", "acne", "moistur", "barrier", "skincare"),
@@ -145,7 +145,7 @@ TOPIC_DEFINITIONS: dict[str, dict[str, Any]] = {
     "psoriasis_vitiligo": {
         "label": "Psoriasis & Vitiligo",
         "patterns": re.compile(
-            r"\b(psoriasis|vitiligo|leukoderma|safed\s+daag|(?:pale\s+|chalk[\s-])?white\s+(?:patches?|spots?)|"
+            r"\b(psoriasis|vitiligo|leukoderma|safed\s+daag|(?:pale\s+|chalk[\s-])?white\s+(?:patch(?:es)?|spots?)|"
             r"depigmented|silvery\s+(?:thick\s+)?scales?|red\s+scaly\s+plaques?)\b|सफेद\s*दाग|सोरायसिस",
             re.I,
         ),

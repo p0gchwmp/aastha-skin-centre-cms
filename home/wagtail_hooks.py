@@ -26,6 +26,7 @@ from .models import (
     TreatmentPage,
 )
 from .studio_image_operations import StudioPortraitCrop
+from .studio_v4_education_review import clinical_education_review_view
 from .studio_v4_insights import build_insights_summary
 from .studio_v4_reception import doctor_clinical_handoff_view, reception_dashboard_view
 
@@ -107,6 +108,7 @@ class WebsiteControlPanel(Component):
             <a href="/admin/images/">Upload or manage images</a>
             <a href="/admin/snippets/home/doctor/">Edit doctor profile and photograph</a>
             <a href="/admin/snippets/home/cliniclocation/">Edit clinic locations and photographs</a>
+            <a href="/admin/clinical-education-review/">Review &amp; approve Derma Dew clinical education</a>
             <a href="/admin/snippets/home/dermadewknowledgeentry/">Manage Derma Dew knowledge &amp; synonyms</a>
             <a href="/admin/snippets/home/clinicfaq/">Manage structured clinic FAQs</a>
             <a href="/admin/snippets/home/reusablesection/add/">Create a reusable section</a>
@@ -189,7 +191,27 @@ def register_website_insights_urls():
         path("visual-editor/", visual_editor_studio, name="aastha_visual_editor"),
         path("reception-requests/", reception_dashboard_view, name="aastha_reception_dashboard"),
         path("doctor-handoff/", doctor_clinical_handoff_view, name="aastha_doctor_handoff"),
+        path("clinical-education-review/", clinical_education_review_view, name="aastha_clinical_education_review"),
     ]
+
+
+class ClinicalEducationReviewMenuItem(MenuItem):
+    def is_shown(self, request):
+        return bool(
+            request.user.is_superuser
+            or request.user.has_perm("home.view_doctor_clinical_handoff")
+            or request.user.has_perm("home.change_dermadewknowledgeentry")
+        )
+
+
+@hooks.register("register_admin_menu_item")
+def register_clinical_education_review_menu_item():
+    return ClinicalEducationReviewMenuItem(
+        "Clinical education review",
+        reverse("aastha_clinical_education_review"),
+        icon_name="doc-full-inverse",
+        order=14,
+    )
 
 
 class DoctorHandoffMenuItem(MenuItem):
