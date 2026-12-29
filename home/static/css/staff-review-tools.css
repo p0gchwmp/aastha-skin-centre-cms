@@ -69,7 +69,7 @@
   left: 50%;
   transform: translate(-50%, -50%);
   width: min(560px, calc(100vw - 24px));
-  max-height: min(88vh, 760px);
+  max-height: min(92vh, 840px);
   display: flex;
   flex-direction: column;
   background: #fbf9f4;
@@ -83,7 +83,8 @@
 }
 
 .sr-dialog[hidden],
-.sr-backdrop[hidden] {
+.sr-backdrop[hidden],
+.sr-dialog [hidden] {
   display: none !important;
 }
 
