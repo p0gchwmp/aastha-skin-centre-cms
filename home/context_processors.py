@@ -69,8 +69,13 @@ def site_collections(request):
         "studio_v4_enabled": studio_v4_renderer_enabled(request),
         "studio_v4_release": studio_v4_release_enabled(),
         "studio_v4_premium": (
-            getattr(settings, "STUDIO_V4_PREMIUM_REVIEW", False)
-            and host in {"127.0.0.1", "localhost", "testserver"}
+            (
+                getattr(settings, "STUDIO_V4_PREMIUM_MOTION", False)
+                or (
+                    getattr(settings, "STUDIO_V4_PREMIUM_REVIEW", False)
+                    and host in {"127.0.0.1", "localhost", "testserver"}
+                )
+            )
             and studio_v4_renderer_enabled(request)
         ),
         "editorial_prototype": (

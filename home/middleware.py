@@ -2,11 +2,50 @@
 
 from __future__ import annotations
 
+import base64
+import hmac
+
 from django.conf import settings as django_settings
 from django.http import Http404, HttpResponse
 
 from .local_search import is_held_public_area_path
 from .models import SiteSettings
+
+
+class StagingAccessRestrictionMiddleware:
+    """Optional HTTP Basic Auth gate for hosted staging environments.
+
+    Strictly opt-in: inactive unless BOTH STAGING_BASIC_AUTH_USER and
+    STAGING_BASIC_AUTH_PASSWORD are configured in server environment variables.
+    Always leaves /healthz/ open for Render health checks.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        expected_user = getattr(django_settings, "STAGING_BASIC_AUTH_USER", "") or ""
+        expected_pass = getattr(django_settings, "STAGING_BASIC_AUTH_PASSWORD", "") or ""
+        if not (expected_user and expected_pass):
+            return self.get_response(request)
+        if request.path_info.rstrip("/") == "/healthz":
+            return self.get_response(request)
+
+        auth_header = request.META.get("HTTP_AUTHORIZATION", "")
+        if auth_header.startswith("Basic "):
+            try:
+                decoded = base64.b64decode(auth_header[6:].strip()).decode("utf-8")
+                user, _, password = decoded.partition(":")
+                if hmac.compare_digest(user, expected_user) and hmac.compare_digest(password, expected_pass):
+                    return self.get_response(request)
+            except Exception:
+                pass
+
+        response = HttpResponse("Staging authentication required.", status=401)
+        response["WWW-Authenticate"] = 'Basic realm="Aastha Staging Preview"'
+        response["X-Robots-Tag"] = "noindex, nofollow"
+        response["Cache-Control"] = "no-store"
+        return response
 
 
 class StagingRobotsMiddleware:
@@ -48,6 +87,10 @@ class StudioV4ClinicalAssetHoldMiddleware:
         if path.startswith(static_prefix + "images/studio-v4-avatar/") and not (
             getattr(django_settings, "STUDIO_V4_RELEASE", False)
             and getattr(django_settings, "STUDIO_V4_DERMA_DEW", False)
+        ):
+            return HttpResponse(status=404, headers={"Cache-Control": "no-store"})
+        if path.startswith(static_prefix + "images/studio-v4-contextual/") and not getattr(
+            django_settings, "STUDIO_V4_CONTEXTUAL_PHOTOS", False
         ):
             return HttpResponse(status=404, headers={"Cache-Control": "no-store"})
         return self.get_response(request)

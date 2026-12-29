@@ -10,3 +10,5 @@ STORAGES["staticfiles"]["BACKEND"] = "whitenoise.storage.CompressedManifestStati
 
 if os.environ.get("AASTHA_ARTIFACT_INCLUDE_DERMA_DEW") == "1":
     STATICFILES_DIRS = [*STATICFILES_DIRS, BASE_DIR / "tools/studio_v4_character_static"]
+if os.environ.get("AASTHA_ARTIFACT_INCLUDE_CONTEXTUAL_PHOTOS") == "1":
+    STATICFILES_DIRS = [*STATICFILES_DIRS, BASE_DIR / "tools/studio_v4_contextual_static"]

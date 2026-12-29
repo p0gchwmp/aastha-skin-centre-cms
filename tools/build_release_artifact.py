@@ -16,6 +16,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 HELD_NAMES = {"clinical-results", "creative-lab", "creative-lab-glass"}
 DERMA_DIR = "studio-v4-avatar"
+CONTEXTUAL_DIR = "studio-v4-contextual"
 
 
 def digest(path):
@@ -28,8 +29,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--static-root", type=Path, default=ROOT / "staticfiles")
     parser.add_argument("--include-derma-dew", action="store_true",
-                        help="Build a distinct artifact after character rights approval.")
+                        help="Build a distinct artifact including Derma Dew character assets.")
+    parser.add_argument("--include-contextual-photos", action="store_true",
+                        help="Include the 300 packaged contextual WebP renditions for staging/approved release.")
+    parser.add_argument("--staging-bundle", action="store_true",
+                        help="Shorthand for hosted staging: includes Derma Dew + contextual photography.")
+    parser.add_argument("--skip-pip-install", action="store_true",
+                        help="Skip pip install when running inside a pre-provisioned local virtualenv.")
     args = parser.parse_args()
+    include_derma_dew = bool(args.include_derma_dew or args.staging_bundle)
+    include_contextual = bool(args.include_contextual_photos or args.staging_bundle)
     output = args.static_root.absolute()
     identity = output.with_name(output.name + ".release.json")
     if output.exists() or output.is_symlink() or identity.exists() or identity.is_symlink():
@@ -52,6 +61,7 @@ def main():
         if key.upper() not in {
             "DATABASE_URL", "SECRET_KEY", "DJANGO_SETTINGS_MODULE", "MEDIA_ROOT",
             "PYTHONPATH", "AASTHA_STUDIO_V4", "AASTHA_STUDIO_V4_DERMA_DEW",
+            "AASTHA_STUDIO_V4_CONTEXTUAL_PHOTOS", "AASTHA_STUDIO_V4_PREMIUM_MOTION",
         } and not key.upper().startswith(("DJANGO_SUPERUSER_", "PG"))
     }
     commands = []
@@ -66,7 +76,8 @@ def main():
         env.update(
             DJANGO_SETTINGS_MODULE="aastha_cms.settings.artifact",
             AASTHA_ARTIFACT_STATIC_ROOT=str(collected),
-            AASTHA_ARTIFACT_INCLUDE_DERMA_DEW="1" if args.include_derma_dew else "0",
+            AASTHA_ARTIFACT_INCLUDE_DERMA_DEW="1" if include_derma_dew else "0",
+            AASTHA_ARTIFACT_INCLUDE_CONTEXTUAL_PHOTOS="1" if include_contextual else "0",
         )
 
         def run(executable, *parameters):
@@ -75,7 +86,8 @@ def main():
             print(">", " ".join(display), flush=True)
             subprocess.run([executable, *parameters], cwd=checkout, env=env, check=True)
 
-        run(python, "-m", "pip", "install", "-r", "requirements.txt")
+        if not args.skip_pip_install:
+            run(python, "-m", "pip", "install", "-r", "requirements.txt")
         run(python, "tools/build_visual_cue_assets.py")
         run(python, "tools/build_studio_v4_renditions.py", "--release")
         run(python, "tools/verify_exact_page_snapshots.py")
@@ -84,7 +96,11 @@ def main():
         for script in sorted((checkout / "home/static/js").glob("editorial-v37*.js")):
             run("node", "--check", script.relative_to(checkout).as_posix())
         run("node", "--check", "home/static/js/appointment-form-controller.js")
-        excluded = sorted(HELD_NAMES | (set() if args.include_derma_dew else {DERMA_DIR}))
+        excluded = sorted(
+            HELD_NAMES
+            | (set() if include_derma_dew else {DERMA_DIR})
+            | (set() if include_contextual else {CONTEXTUAL_DIR})
+        )
         run(python, "manage.py", "collectstatic", "--no-input", "--verbosity", "0",
             *(f"--ignore={name}" for name in excluded))
 
@@ -101,7 +117,8 @@ def main():
             "manifestSha256": manifest,
             "artifactSha256": sha256(json.dumps(files, sort_keys=True).encode()).hexdigest(),
             "files": files,
-            "dermaDewIncluded": args.include_derma_dew,
+            "dermaDewIncluded": include_derma_dew,
+            "contextualPhotosIncluded": include_contextual,
             "excludedStaticDirectories": excluded,
             "commands": commands,
             "python": sys.version.split()[0],

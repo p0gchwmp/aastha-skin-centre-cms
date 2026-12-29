@@ -3,6 +3,7 @@ from .base import *
 DEBUG = False
 SECRET_KEY = os.environ["SECRET_KEY"]
 MIDDLEWARE[1:1] = [
+    "home.middleware.StagingAccessRestrictionMiddleware",
     "home.middleware.HeldPublicAreaMiddleware",
     "home.middleware.StudioV4ClinicalAssetHoldMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -51,7 +52,11 @@ except ImportError:
 
 # Public renderer switches are owned by the deployment environment.
 STUDIO_V4_RELEASE = os.environ.get("AASTHA_STUDIO_V4") == "1"
+STUDIO_V4_PREMIUM_MOTION = os.environ.get("AASTHA_STUDIO_V4_PREMIUM_MOTION") == "1"
+STUDIO_V4_CONTEXTUAL_PHOTOS = os.environ.get("AASTHA_STUDIO_V4_CONTEXTUAL_PHOTOS") == "1"
 STUDIO_V4_DERMA_DEW = os.environ.get("AASTHA_STUDIO_V4_DERMA_DEW") == "1"
+STAGING_BASIC_AUTH_USER = os.environ.get("STAGING_BASIC_AUTH_USER", "").strip()
+STAGING_BASIC_AUTH_PASSWORD = os.environ.get("STAGING_BASIC_AUTH_PASSWORD", "").strip()
 COMPLETE_LOCAL_REVIEW = False
 FLAGSHIP_LOCAL_REVIEW = False
 EDITORIAL_PROTOTYPE_QUERIES = False
@@ -64,3 +69,5 @@ AASTHA_REQUIRE_GUARDED_CMS_INITIALIZATION = True
 
 if STUDIO_V4_DERMA_DEW:
     STATICFILES_DIRS = [*STATICFILES_DIRS, BASE_DIR / "tools/studio_v4_character_static"]
+if STUDIO_V4_CONTEXTUAL_PHOTOS:
+    STATICFILES_DIRS = [*STATICFILES_DIRS, BASE_DIR / "tools/studio_v4_contextual_static"]

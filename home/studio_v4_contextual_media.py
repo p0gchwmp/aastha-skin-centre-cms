@@ -17,8 +17,22 @@ from pathlib import Path
 
 from django.conf import settings
 from django.http import FileResponse, Http404
+from django.templatetags.static import static
 
 from home.studio_v4_cinematic import enabled as cinematic_enabled
+
+DEFAULT_CONTEXTUAL_PHOTO_DIR = (
+    Path(__file__).resolve().parents[1] / "tools/studio_v4_contextual_static/images/studio-v4-contextual"
+)
+
+
+def contextual_photos_enabled(request=None):
+    """True when hosted contextual photos are explicitly enabled via env flag OR in loopback review."""
+    if request and request.path.startswith("/admin/"):
+        return False
+    if getattr(settings, "STUDIO_V4_CONTEXTUAL_PHOTOS", False):
+        return True
+    return bool(cinematic_enabled(request))
 
 WIDTHS = (360, 640, 960, 1280)
 
@@ -526,6 +540,15 @@ def contextual_photo(key):
     data = PHOTOS.get(key)
     if not data:
         return None
+    use_static = bool(getattr(settings, "STUDIO_V4_CONTEXTUAL_PHOTOS", False))
+    if use_static:
+        src = static(f"images/studio-v4-contextual/{key}-640.webp")
+        srcset = ", ".join(
+            f"{static(f'images/studio-v4-contextual/{key}-{w}.webp')} {w}w" for w in WIDTHS
+        )
+    else:
+        src = f"/__contextual-photo/{key}-640.webp"
+        srcset = ", ".join(f"/__contextual-photo/{key}-{w}.webp {w}w" for w in WIDTHS)
     return {
         "key": key,
         "title": data["title"],
@@ -534,8 +557,8 @@ def contextual_photo(key):
         "height": data["height"],
         "object_position": data["object_position"],
         "is_diagram": bool(data.get("is_diagram", False)),
-        "src": f"/__contextual-photo/{key}-640.webp",
-        "srcset": ", ".join(f"/__contextual-photo/{key}-{w}.webp {w}w" for w in WIDTHS),
+        "src": src,
+        "srcset": srcset,
     }
 
 
@@ -563,17 +586,22 @@ def guide_photo(page_or_slug, fallback_subject=None):
 
 
 def serve_contextual_photo(request, key, width):
-    if not cinematic_enabled(request) or key not in PHOTOS or width not in WIDTHS:
+    if not contextual_photos_enabled(request) or key not in PHOTOS or width not in WIDTHS:
         raise Http404
-    root = Path(
-        getattr(
-            settings,
-            "STUDIO_V4_CONTEXTUAL_PHOTO_ROOT",
-            Path(__file__).resolve().parents[1] / "audit-artifacts/meaningful-imagery-review/renditions",
-        )
-    )
-    file = root / f"{key}-{width}.webp"
-    if not file.is_file():
+    configured = getattr(settings, "STUDIO_V4_CONTEXTUAL_PHOTO_ROOT", None)
+    candidates = [
+        Path(configured) if configured else None,
+        DEFAULT_CONTEXTUAL_PHOTO_DIR,
+        Path(__file__).resolve().parents[1] / "audit-artifacts/meaningful-imagery-review/renditions",
+    ]
+    file = None
+    for root in candidates:
+        if root is not None:
+            cand = root / f"{key}-{width}.webp"
+            if cand.is_file():
+                file = cand
+                break
+    if file is None:
         raise Http404
     response = FileResponse(file.open("rb"), content_type="image/webp")
     response["Cache-Control"] = "private, max-age=3600"

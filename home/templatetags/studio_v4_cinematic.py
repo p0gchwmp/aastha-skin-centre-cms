@@ -3,7 +3,7 @@ import re
 from django import template
 from home.complete_preview import studio_v4_release_enabled
 from home.studio_v4_cinematic import enabled, editorial_image
-from home.studio_v4_contextual_media import subject_photo, guide_photo
+from home.studio_v4_contextual_media import contextual_photos_enabled, subject_photo, guide_photo
 from django.conf import settings
 
 register = template.Library()
@@ -57,12 +57,12 @@ def v5_cinematic(context):
 
 @register.simple_tag(takes_context=True)
 def v5_editorial(context, key):
-    return subject_photo(key) if enabled(context.get("request")) else None
+    return subject_photo(key) if contextual_photos_enabled(context.get("request")) else None
 
 
 @register.simple_tag(takes_context=True)
 def v5_guide_photo(context, page, fallback_key=None):
-    return guide_photo(page, fallback_key) if enabled(context.get("request")) else None
+    return guide_photo(page, fallback_key) if contextual_photos_enabled(context.get("request")) else None
 
 
 @register.simple_tag
@@ -75,7 +75,7 @@ def v5_directory_lead(groups):
 
 @register.simple_tag(takes_context=True)
 def v5_cover(context):
-    if not enabled(context.get('request')):
+    if not contextual_photos_enabled(context.get('request')):
         return None
     family = context.get('complete_family')
     page = context.get('page')
