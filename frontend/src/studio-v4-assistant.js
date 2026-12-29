@@ -650,8 +650,8 @@ export function mountDermaDewAssistant(root) {
           <button type="button" class="v21-dew-pill v21-dew-pill--ghost" data-dew-booking-copy="${turnIdx}">
             Copy message
           </button>
-          <a class="v21-dew-pill v21-dew-pill--ghost" href="${esc(card.prefilledFormUrl || '/book-appointment/')}" data-dew-open-full-form>
-            Open full form
+          <a class="v21-dew-pill v21-dew-pill--ghost" href="${esc(card.prefilledFormUrl || '/book-appointment/')}" data-dew-open-full-form="${turnIdx}">
+            Fill &amp; open full form
           </a>
           <button type="button" class="v21-dew-pill v21-dew-pill--ghost" data-dew-booking-cancel="${turnIdx}">
             Cancel request
@@ -1193,6 +1193,26 @@ export function mountDermaDewAssistant(root) {
       return;
     }
 
+    const fullFormLink = event.target.closest('[data-dew-open-full-form]');
+    if (fullFormLink) {
+      const snap = engine.getBookingSnapshot();
+      const core = getSharedAppointmentCore();
+      const existingForm = document.querySelector('[data-appointment-form]');
+      if (existingForm && typeof core.fillPageForm === 'function') {
+        event.preventDefault();
+        core.fillPageForm(snap.draft, { scrollIntoView: true, showNotice: true });
+        closeSheet();
+        return;
+      }
+      // Stage strictly ephemeral same-tab transfer (deleted on read; ZERO PII in URL!)
+      if (typeof core.stageFormTransfer === 'function') {
+        core.stageFormTransfer(snap.draft);
+      }
+      const freshUrl = snap.prefilledFormUrl || '/book-appointment/';
+      fullFormLink.setAttribute('href', freshUrl);
+      return;
+    }
+
     const cancelBkBtn = event.target.closest('[data-dew-booking-cancel]');
     if (cancelBkBtn) {
       submitConversation({ query: 'Cancel my appointment request', label: 'Cancel request' });
@@ -1392,6 +1412,8 @@ export function mountDermaDewAssistant(root) {
     hasMicConsent: () => micSessionConsent,
     getLastEngineMeta: () => engine.getLastMeta(),
     getBookingSnapshot: () => engine.getBookingSnapshot(),
+    getOrchestratorState: () => engine.getOrchestratorState(),
+    resetChat: () => initOpeningConversation({ clearBooking: true }),
     getAnalyticsLog: () => (Array.isArray(window.__aasthaDewAnalyticsLog) ? [...window.__aasthaDewAnalyticsLog] : []),
     setLang: l => {
       activeLang = ['en-IN', 'hi-IN', 'doi-IN', 'ks-IN'].includes(l) ? l : 'en-IN';
@@ -1403,5 +1425,6 @@ export function mountDermaDewAssistant(root) {
       syncSpeakToggleUi();
     },
     getTextScale: () => actionExecutor.getTextScale(),
+    isMotionPaused: () => root.classList.contains('is-paused'),
   };
 }

@@ -14,6 +14,7 @@
  */
 
 import { normaliseMultilingualText } from './studio-v4-dew-nlp.js';
+import { normaliseOrchestrationText } from './studio-v4-dew-orchestrator.js';
 
 export const CANONICAL_CONCERNS = [
   'Acne or pimples',
@@ -582,7 +583,7 @@ export function buildPrefilledBookingPageUrl(draft = {}) {
 // ---------------------------------------------------------------------------
 
 const BOOKING_START_RE =
-  /(?:\b(?:book\s+(?:me\s+)?(?:an?\s+)?(?:appointment|consultation|visit|slot)|schedule\s+(?:an?\s+)?(?:appointment|consultation|visit)|make\s+(?:an?\s+)?appointment|request\s+(?:an?\s+)?(?:appointment|consultation)|prepare\s+(?:my\s+|the\s+|that\s+)?(?:appointment\s+)?(?:message|request)|appointment\s+(?:tomorrow|today|next|for\s+me|in\s+paloura|at\s+karan|at\s+\d|chaidi|chahidi|chahiye|chahida|karun|karna|lena|chhu|chhi)|(?:need|want|would\s+like)\s+(?:an?\s+)?(?:appointment|consultation|visit|to\s+see\s+(?:the\s+)?(?:doctor|dr\.?\s*cheena|dermatologist))|(?:dr\.?|doctor)\s*(?:cheena|langer)?\s*(?:di|da|se|nal|naal|kanne|kannai|nish)?\s*(?:appointment|milna|mulaqat|visit|checkup)|set\s+up\s+(?:an?\s+)?appointment|(?:i\s+)?(?:want|would\s+like)\s+to\s+(?:come|visit)\s+(?:tomorrow|today|day\s+after|next|on\s+\w+|this\s+\w+|at\s+\d|in\s+the\s+(?:morning|afternoon|evening))|(?:when\s+(?:can\s+i\s+see|is)\s+(?:the\s+)?(?:doctor|dr\.?\s*cheena)(?:\s+available)?)|(?:number\s+lana|kado\s+aana|kado\s+mil\s+sakde|mulaqat\s+karun|doctor\s+nish\s+gasun|checkup\s+karwana|dikhaana\s+hai|dikhana\s+hai))\b|अपॉइंटमेंट\s*(?:बुक|लेना|बनाओ|तैयार|चाहिदा|चाहिदी|चाहिए)|डॉक्टर\s*(?:चीना\s*)?(?:कन्नै|से)\s*मिलना|नंबर\s*लाना|ملاقات|اپائنٹمنٹ|ڈاکٹر\s*(?:صٲبس|چینا)?\s*نِش\s*گژھُن)/i;
+  /(?:\b(?:book\s+(?:me\s+)?(?:an?\s+)?(?:appointment|consultation|visit|slot)|book\s+(?:at|in|for)\s+(?:karan\s*nagar|paloura(?:\s+chowk)?|amphalla|clinic|branch)|schedule\s+(?:an?\s+)?(?:appointment|consultation|visit|slot)|reserve\s+(?:an?\s+)?(?:appointment|slot)|make\s+(?:an?\s+)?appointment|request\s+(?:an?\s+)?(?:appointment|consultation|slot)|prepare\s+(?:an?\s+|my\s+|the\s+|that\s+)?(?:appointment|booking|consultation|slot|message|request)|(?:appointment|slot)\s+(?:book|at|in|for|tomorrow|today|next|for\s+me|in\s+paloura|at\s+karan|at\s+\d|please|chaidi|chahidi|chahiye|chahida|karun|karna|lena|chhu|chhi)|(?:need|want|would\s+like)\s+(?:an?\s+)?(?:appointment|consultation|visit|slot|to\s+see\s+(?:the\s+)?(?:doctor|dr\.?\s*cheena|dermatologist))|(?:dr\.?|doctor)\s*(?:cheena|langer)?\s*(?:di|da|se|nal|naal|kanne|kannai|nish|seth)?\s*(?:appointment|milna|mulaqat|visit|checkup|slot)|set\s+up\s+(?:an?\s+)?appointment|(?:i\s+)?(?:want|would\s+like)\s+to\s+(?:come|visit)\s+(?:tomorrow|today|day\s+after|next|on\s+\w+|this\s+\w+|at\s+\d|in\s+the\s+(?:morning|afternoon|evening))|(?:when\s+(?:can\s+i\s+see|is)\s+(?:the\s+)?(?:doctor|dr\.?\s*cheena)(?:\s+available)?)|(?:number\s+lana|kado\s+aana|kado\s+mil\s+sakde|mulaqat\s+karun|doctor\s+nish\s+gasun|checkup\s+karwana|dikhaana\s+hai|dikhana\s+hai|book\s+it|book\s+there))\b|अपॉइंटमेंट\s*(?:बुक|लेना|बनाओ|तैयार|चाहिदा|चाहिदी|चाहिए)|डॉक्टर\s*(?:चीना\s*)?(?:कन्नै|से)\s*मिलना|नंबर\s*लाना|ملاقات|اپائنٹمنٹ|ڈاکٹر\s*(?:صٲبس|چینا)?\s*نِش\s*گژھُن)/i;
 
 const PREPARE_CONTINUE_RE =
   /\b(prepare\s+(that|the|my|this)?\s*(appointment\s+)?(message|request|draft)(\s+for\s+me)?|continue\s+(my\s+|the\s+)?(booking|appointment|request|draft)|resume\s+(my\s+|the\s+)?(booking|appointment|draft)|draft\s+(that|the|my)\s*(message|request)|write\s+(that|the|my)\s*(whatsapp\s+)?message)\b/i;
@@ -749,10 +750,11 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
    * Returns a full Derma Dew response object if handled by the booking workflow,
    * OR returns `null` if the visitor asked an unrelated question (preserving the draft!).
    */
-  function handleUtterance(rawText, { lang = 'en-IN', inputMode = 'chat', fromVoice = false, nowDate = new Date(), cmsClinics = null } = {}) {
+  function handleUtterance(rawText, { lang = 'en-IN', inputMode = 'chat', fromVoice = false, nowDate = new Date(), cmsClinics = null, carriedClinic = '', forceBooking = false } = {}) {
     if (Array.isArray(cmsClinics) && cmsClinics.length) lastCmsClinics = cmsClinics;
-    const text = String(rawText || '').trim();
-    if (!text) return null;
+    const raw = String(rawText || '').trim();
+    if (!raw) return null;
+    const text = normaliseOrchestrationText(raw);
     const isHi = lang === 'hi-IN' || /[\u0900-\u097F]/.test(text);
 
     // 1. Cancel active request
@@ -839,7 +841,7 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
       !/\b(capital|muslim|christian|hindu|christmas|diwali|holi|joke|weather|hurt|pain|bleed|diagnos|prescrib|fee|cost|500|follow[\s-]?up|dr\.?\s*cheena|publication|journal|scroll|pause|bigger)\b/i.test(text) &&
       (Boolean(parsedDate) || Boolean(parsedTime) || Boolean(parsedBranch) || Boolean(parsedPersonal.name) || Boolean(parsedPersonal.mobile));
 
-    if (!isStart && !isPrepareContinue && !isEdit && !looksLikeBookingSlotReply) {
+    if (!forceBooking && !isStart && !isPrepareContinue && !isEdit && !looksLikeBookingSlotReply) {
       // Unrelated question — DO NOT consume it; preserve existing draft for later!
       return null;
     }
@@ -850,14 +852,15 @@ export function createBookingStateMachine({ onAnalytics = () => {} } = {}) {
       if (!wasStartedTracked) {
         wasStartedTracked = true;
         onAnalytics('dew_appointment_draft_started', {
-          clinic_branch: parsedBranch || draft.clinic || 'not_selected',
+          clinic_branch: parsedBranch || carriedClinic || draft.clinic || 'not_selected',
           input_mode: fromVoice ? 'voice' : inputMode,
         });
       }
     }
 
-    // Merge ONLY newly supplied fields (never ask visitor to repeat what they already gave!)
+    // Merge ONLY newly supplied fields (and carry over selected clinic from routing if not yet set!)
     if (parsedBranch) draft.clinic = parsedBranch;
+    else if (!draft.clinic && carriedClinic) draft.clinic = carriedClinic;
     if (parsedDate) draft.date = parsedDate.isoDate;
     if (parsedConcern) draft.concern = parsedConcern;
     if (parsedPersonal.name) draft.name = parsedPersonal.name;

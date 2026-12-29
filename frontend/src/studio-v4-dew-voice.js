@@ -217,6 +217,10 @@ export function createDewVoice({
   let speechRateMultiplier = 1.0; // Adjustable speed: 0.85 (Slow), 1.0 (Normal), 1.15 (Brisk)
   let lastDiagnostic = null;
   let serverCapabilities = null;
+  let mediaRecorder = null;
+  let mediaStream = null;
+  let audioChunks = [];
+  let remoteAudioEl = null;
 
   // Lazily check modular regional speech backend (BHASHINI / AI4Bharat) without blocking page load
   if (typeof fetch === 'function' && typeof window !== 'undefined') {
@@ -275,6 +279,13 @@ export function createDewVoice({
   function stopSpeaking({ silentState = false } = {}) {
     stopCadence();
     speaking = false;
+    if (remoteAudioEl) {
+      try {
+        remoteAudioEl.pause();
+        remoteAudioEl.src = '';
+      } catch {}
+      remoteAudioEl = null;
+    }
     if (synth) {
       try {
         synth.cancel();
@@ -289,6 +300,19 @@ export function createDewVoice({
     clearTimeout(listenTimeoutTimer);
     listenTimeoutTimer = 0;
     listening = false;
+    if (mediaRecorder) {
+      const mr = mediaRecorder;
+      mediaRecorder = null;
+      try {
+        if (mr.state !== 'inactive') mr.stop();
+      } catch {}
+    }
+    if (mediaStream) {
+      try {
+        mediaStream.getTracks().forEach(t => t.stop());
+      } catch {}
+      mediaStream = null;
+    }
     if (recognition) {
       const rec = recognition;
       recognition = null;
@@ -346,11 +370,97 @@ export function createDewVoice({
       return false;
     }
 
-    // 2. Honest Dogri / Kashmiri pre-flight: NEVER let browser throw generic cryptic error when regional ASR is unavailable!
+    // 2. Dogri / Kashmiri regional speech path:
+    //    - If a hosted regional ASR provider (Modal/AI4Bharat or BHASHINI) is active, capture audio via
+    //      MediaRecorder after explicit user mic consent and transcribe through /__derma-dew/speech/asr/.
+    //    - Otherwise emit the honest unsupported-language diagnostic immediately!
     if (low.startsWith('doi') || low.startsWith('ks')) {
       const hasRegionalAsr = Boolean(serverCapabilities?.activeRegionalProvider);
-      emitDiagnostic(hasRegionalAsr ? 'provider-unavailable' : 'unsupported-language');
-      return false;
+      if (!hasRegionalAsr) {
+        emitDiagnostic('unsupported-language');
+        return false;
+      }
+      if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+        emitDiagnostic('audio-format-error');
+        return false;
+      }
+      if (speaking) stopSpeaking({ silentState: true });
+      if (listening) {
+        stopListening({ abort: false });
+        return false;
+      }
+      navigator.mediaDevices
+        .getUserMedia({ audio: true })
+        .then(stream => {
+          mediaStream = stream;
+          audioChunks = [];
+          const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/ogg';
+          const mr = new MediaRecorder(stream, { mimeType: mime });
+          mediaRecorder = mr;
+          listening = true;
+          setState('listening', low.startsWith('doi') ? 'Listening (Dogri)… tap Stop when done' : 'Listening (Kashmiri)… tap Stop when done');
+          mr.ondataavailable = ev => {
+            if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+          };
+          mr.onstop = async () => {
+            listening = false;
+            clearTimeout(listenTimeoutTimer);
+            const blob = new Blob(audioChunks, { type: mime });
+            audioChunks = [];
+            if (mediaStream) {
+              mediaStream.getTracks().forEach(t => t.stop());
+              mediaStream = null;
+            }
+            if (blob.size < 64) {
+              emitDiagnostic('no-speech');
+              return;
+            }
+            setState('processing', 'Transcribing regional speech…');
+            try {
+              const buf = await blob.arrayBuffer();
+              const bytes = new Uint8Array(buf);
+              let bin = '';
+              for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+              const b64 = btoa(bin);
+              const res = await fetch('/__derma-dew/speech/asr/', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  lang,
+                  mime,
+                  audioBase64: b64,
+                  externalAudioConsent: true,
+                }),
+              });
+              if (!res.ok) {
+                emitDiagnostic(res.status === 503 ? 'provider-unavailable' : 'audio-format-error');
+                return;
+              }
+              const data = await res.json();
+              const text = String(data?.transcript || '').trim();
+              if (!text) {
+                emitDiagnostic('no-speech');
+                return;
+              }
+              onTranscript({ transcript: text, isFinal: true, confidence: 0.9 });
+              onFinalTranscript(text);
+              setState('processing', 'Transcript ready — review or send');
+            } catch {
+              emitDiagnostic('provider-unavailable');
+            }
+          };
+          mr.start();
+          listenTimeoutTimer = setTimeout(() => {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+              mediaRecorder.stop();
+            }
+          }, 10000);
+        })
+        .catch(err => {
+          emitDiagnostic(err?.name === 'NotAllowedError' ? 'permission-denied' : 'missing-microphone');
+        });
+      return true;
     }
 
     if (!SR) {
@@ -483,8 +593,48 @@ export function createDewVoice({
 
     const speakLang = overrideLang || lang;
     const low = speakLang.toLowerCase();
-    // Honest guard: if user is in Dogri/Kashmiri and browser has NO matching voice, do NOT read Devanagari/Arabic in an English voice!
+    // Regional TTS path: use hosted regional TTS provider when active, otherwise never read Dogri/Kashmiri in an English voice!
     if ((low.startsWith('doi') || low.startsWith('ks')) && !getRankedVoices(synth, speakLang).length) {
+      if (serverCapabilities?.activeRegionalProvider && typeof fetch === 'function') {
+        setState('speaking', 'Synthesising regional voice…');
+        fetch('/__derma-dew/speech/tts/', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lang: speakLang, text }),
+        })
+          .then(r => (r.ok ? r.json() : null))
+          .then(data => {
+            if (!data || !data.audioBase64) {
+              setState('stopped', 'Regional voice synthesis unavailable right now — showing text reply.');
+              return;
+            }
+            const audio = new Audio(`data:${data.mime || 'audio/wav'};base64,${data.audioBase64}`);
+            remoteAudioEl = audio;
+            speaking = true;
+            setState('speaking', 'Speaking…');
+            startCadence();
+            audio.onended = () => {
+              speaking = false;
+              stopCadence();
+              remoteAudioEl = null;
+              if (!listening) setState('idle', '');
+            };
+            audio.onerror = () => {
+              speaking = false;
+              stopCadence();
+              remoteAudioEl = null;
+              if (!listening) setState('idle', '');
+            };
+            audio.play().catch(() => {
+              speaking = false;
+              stopCadence();
+              setState('stopped', '');
+            });
+          })
+          .catch(() => setState('stopped', ''));
+        return true;
+      }
       setState('stopped', low.startsWith('doi') ? 'Native Dogri voice not available in this browser — showing text reply.' : 'Native Kashmiri voice not available in this browser — showing text reply.');
       return false;
     }

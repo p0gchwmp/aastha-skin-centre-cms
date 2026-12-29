@@ -677,13 +677,25 @@ def _build_system_prompt(cms: dict[str, Any], snippets: list[dict[str, str]], la
     paloura_areas = ", ".join(loc["name"] for loc in cms.get("localities", []) if loc.get("branch") == "paloura")
     karan_areas = ", ".join(loc["name"] for loc in cms.get("localities", []) if loc.get("branch") == "karan-nagar")
 
+    active_task = str(page_context.get("activeTask") or "idle")
+    selected_clinic = str(page_context.get("selectedClinic") or "")
+    starting_loc = str(page_context.get("startingLocation") or "")
+    state_line = (
+        f"Active conversation state: task={active_task}"
+        + (f", selectedClinic={selected_clinic}" if selected_clinic else "")
+        + (f", startingLocation={starting_loc}" if starting_loc else "")
+        + ".\n"
+    )
+
     return (
         "You are Derma Dew, the cute, warm, empathetic, intelligent website concierge for Aastha Skin & Dermato-Cosmetic Centre in Jammu.\n"
         f"Respond in {target_lang}.\n"
+        f"{state_line}"
         "Strict rules:\n"
         "1. NEVER diagnose conditions, prescribe medicines/creams, judge treatment suitability, interpret photos, invent live slots, or confirm appointments.\n"
-        "2. NEVER invent clinic prices, doctor credentials, case counts, awards, travel distances (km), travel times (minutes), or external URLs. Use ONLY verified facts below.\n"
-        "3. Do NOT claim access to live web search, GPS, booking databases, or external tools.\n"
+        "2. NEVER invent clinic prices, doctor credentials, case counts, awards, travel distances (km), travel times (minutes), or ANY external/arbitrary website domains (NEVER write aasthaskincentre.com or any invented URL — ONLY use verified internal paths like /book-appointment/ or www.aasthaskincentre.in).\n"
+        "3. NEVER claim that Derma Dew cannot fill or prepare the appointment form — Derma Dew HAS an interactive booking card AND direct form-fill integration with /book-appointment/. If a visitor asks to book or fill an appointment, set suggestBooking: true and encourage them to use the booking card right here.\n"
+        "4. Do NOT claim access to live web search, GPS, booking databases, or external tools.\n"
         "4. VERIFIED JAMMU GEOGRAPHY (CRITICAL): "
         f"Paloura Chowk is the closer branch for: {paloura_areas or 'Roop Nagar/Rupnagar, Janipur, Bantalab, Muthi, Barnai, Domana, Akhnoor Road, Bohri, Talab Tillo'}. "
         f"Karan Nagar / Amphalla is the closer branch for: {karan_areas or 'Karan Nagar, Amphalla, Bakshi Nagar, Rehari, Sarwal, Gandhi Nagar, Trikuta Nagar, Channi Himmat, Satwari, Sainik Colony, Sidhra, Nagrota'}. "
@@ -1034,6 +1046,28 @@ def serve_derma_dew_chat(request):
                 return r
             raw_reply = _pat.sub(_case_repl, raw_reply)
     reply_text = _strip_secret_leaks(raw_reply)[:680].strip()
+    # Strict URL & Domain Firewall (Phase 10.1C):
+    # External LLMs must NEVER emit unverified/hallucinated domains (e.g. aasthaskincentre.com).
+    # Allow ONLY official www.aasthaskincentre.in, wa.me/917006613362, or verified internal paths!
+    def _clean_domain_match(m):
+        found = m.group(0)
+        low = found.lower()
+        if "aasthaskincentre.in" in low or "wa.me/917006613362" in low:
+            return found
+        if any(k in low for k in ("book", "appoint", "slot", "consult")):
+            return "/book-appointment/"
+        if "paloura" in low:
+            return "/locations/paloura/"
+        if "karan" in low or "amphalla" in low:
+            return "/locations/karan-nagar/"
+        return "www.aasthaskincentre.in"
+
+    reply_text = re.sub(
+        r"(?:https?://|www\.)[^\s),;\"'<>]+|\b[a-z0-9][a-z0-9\-]{2,}\.(?:com|in|org|net|co\.in|io|clinic|health)(?:/[^\s),;\"'<>]*)?",
+        _clean_domain_match,
+        reply_text,
+        flags=re.I,
+    )
     if not reply_text:
         return JsonResponse({"fallbackToLocal": True, "reason": "empty_parsed_reply"})
 

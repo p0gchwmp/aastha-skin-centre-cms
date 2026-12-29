@@ -183,13 +183,172 @@
     };
   }
 
+  const FORM_TRANSFER_KEY = "aastha_dew_form_transfer_v1";
+
+  function selectOptionSmart(selectEl, rawVal) {
+    if (!selectEl || !rawVal) return false;
+    const target = String(rawVal).trim().toLowerCase();
+    const opts = [...selectEl.options];
+    let match = opts.find(
+      o => o.value.trim().toLowerCase() === target || o.textContent.trim().toLowerCase() === target
+    );
+    if (!match) {
+      // Partial / bucket match (e.g. "11:30 AM" -> "Morning", "6:30 PM" -> "Evening", "Karan Nagar" -> "Karan Nagar / Amphalla")
+      let bucket = target;
+      if (/1[01]:|10\s*am|11\s*am/.test(target)) bucket = "morning";
+      else if (/12:|1:|2:|3:|12\s*pm|1\s*pm|2\s*pm/.test(target)) bucket = "afternoon";
+      else if (/6:|7:|8:|6\s*pm|7\s*pm|8\s*pm/.test(target)) bucket = "evening";
+      match = opts.find(
+        o =>
+          o.value.toLowerCase().includes(bucket) ||
+          o.textContent.toLowerCase().includes(bucket) ||
+          (target.length >= 4 && (o.value.toLowerCase().includes(target) || o.textContent.toLowerCase().includes(target)))
+      );
+    }
+    if (match) {
+      selectEl.value = match.value;
+      selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Populates the live `[data-appointment-form]` DOM fields directly without auto-submitting.
+   * Returns `{ found, filledFields, missingFields }`.
+   */
+  function fillPageForm(draft = {}, { scrollIntoView = true, showNotice = true } = {}) {
+    const form = document.querySelector(FORM_SELECTOR);
+    if (!form) return { found: false, filledFields: [], missingFields: [] };
+    const filledFields = [];
+
+    if (draft.name) {
+      const el = form.querySelector('[name="name"]');
+      if (el) {
+        el.value = String(draft.name).trim();
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        filledFields.push("name");
+      }
+    }
+    if (draft.mobile) {
+      const el = form.querySelector('[name="mobile"]');
+      const cleanMob = digits(draft.mobile).slice(0, 10);
+      if (el && cleanMob) {
+        el.value = cleanMob;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        filledFields.push("mobile");
+      }
+    }
+    if (draft.clinic) {
+      const el = form.querySelector('[name="clinic"], [name="branch"]');
+      if (selectOptionSmart(el, draft.clinic)) filledFields.push("clinic");
+    }
+    if (draft.date && /^\d{4}-\d{2}-\d{2}$/.test(draft.date)) {
+      const el = form.querySelector('[name="date"], [name="preferred_date"], [data-appointment-date]');
+      if (el && (!el.min || draft.date >= el.min)) {
+        el.value = draft.date;
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+        filledFields.push("date");
+      }
+    }
+    if (draft.time) {
+      const el = form.querySelector('[name="time"], [name="preferred_time"]');
+      if (el) {
+        if (el.tagName === "SELECT" ? selectOptionSmart(el, draft.time) : ((el.value = draft.time), true)) {
+          filledFields.push("time");
+        }
+      }
+    }
+    if (draft.concern) {
+      const el = form.querySelector('[name="concern"]');
+      if (el && (el.tagName === "SELECT" ? selectOptionSmart(el, draft.concern) : ((el.value = draft.concern), true))) {
+        filledFields.push("concern");
+      }
+    }
+    if (draft.message) {
+      const el = form.querySelector('[name="message"], [name="notes"]');
+      if (el) {
+        el.value = String(draft.message).trim();
+        filledFields.push("message");
+      }
+    }
+
+    const missingFields = [];
+    const curName = form.querySelector('[name="name"]')?.value?.trim() || "";
+    const curMobile = digits(form.querySelector('[name="mobile"]')?.value || "");
+    const curClinic = form.querySelector('[name="clinic"], [name="branch"]')?.value?.trim() || "";
+    if (curName.length < 2) missingFields.push("name");
+    if (!/^\d{10}$/.test(curMobile)) missingFields.push("mobile");
+    if (!curClinic) missingFields.push("clinic");
+
+    if (showNotice && filledFields.length) {
+      const status = form.querySelector("[data-form-status]");
+      if (status) {
+        status.hidden = false;
+        status.textContent = missingFields.length
+          ? `Derma Dew pre-filled ${filledFields.join(", ")} for you. Please complete ${missingFields.join(", ")}, review, and submit when ready.`
+          : "Derma Dew transferred your details into this form. Please review everything and submit when ready.";
+      }
+    }
+
+    if (scrollIntoView) {
+      try {
+        form.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (_) {}
+    }
+    return { found: true, filledFields, missingFields };
+  }
+
+  /**
+   * Ephemeral same-tab transfer to `/book-appointment/` so details fill automatically on arrival
+   * WITHOUT placing personal data or medical concerns into the URL query string.
+   * Immediately deleted from sessionStorage once consumed.
+   */
+  function stageFormTransfer(draft = {}) {
+    try {
+      if (typeof sessionStorage === "undefined") return false;
+      const payload = {
+        ts: Date.now(),
+        name: String(draft.name || "").trim(),
+        mobile: digits(draft.mobile).slice(0, 10),
+        clinic: String(draft.clinic || "").trim(),
+        date: String(draft.date || "").trim(),
+        time: String(draft.time || "").trim(),
+        concern: String(draft.concern || "").trim(),
+        message: String(draft.message || "").trim(),
+      };
+      sessionStorage.setItem(FORM_TRANSFER_KEY, JSON.stringify(payload));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function consumeStagedFormTransfer(form) {
+    try {
+      if (typeof sessionStorage === "undefined") return false;
+      const raw = sessionStorage.getItem(FORM_TRANSFER_KEY);
+      if (!raw) return false;
+      sessionStorage.removeItem(FORM_TRANSFER_KEY); // Immediately clear after single read
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return false;
+      if (parsed.ts && Date.now() - parsed.ts > 5 * 60 * 1000) return false; // 5-minute TTL
+      fillPageForm(parsed, { scrollIntoView: false, showNotice: true });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   window.AasthaAppointmentCore = {
     getTodayIST,
     validateDraft,
     buildMessageLines,
     buildWhatsAppUrl,
     getOfficialWhatsAppBase,
-    openWhatsAppRequest
+    openWhatsAppRequest,
+    fillPageForm,
+    stageFormTransfer,
   };
 
   function prefillNonSensitiveFromQuery(form) {
@@ -244,6 +403,7 @@
     }
 
     prefillNonSensitiveFromQuery(form);
+    consumeStagedFormTransfer(form);
   };
 
   document.querySelectorAll(FORM_SELECTOR).forEach(initialiseForm);

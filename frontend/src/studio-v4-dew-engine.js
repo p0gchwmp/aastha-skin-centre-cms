@@ -16,7 +16,8 @@ import {
   editDistance,
   fuzzyWordMatch,
 } from './studio-v4-dew-nlp.js';
-import { createBookingStateMachine, extractConcern } from './studio-v4-dew-booking.js';
+import { createBookingStateMachine, extractConcern, getSharedAppointmentCore } from './studio-v4-dew-booking.js';
+import { createConversationOrchestrator } from './studio-v4-dew-orchestrator.js';
 import { trackDewEvent } from './studio-v4-dew-analytics.js';
 import {
   detectRegionalLanguage,
@@ -1924,9 +1925,15 @@ export function createDewEngine({
   let lastMeta = { provider: provider.name || 'deterministic', fallbackReason: '', externalTransmitted: false };
   const sessionId = `dew-${Math.random().toString(36).slice(2, 10)}`;
   const history = [];
+  const orchestrator = createConversationOrchestrator();
   const bookingMachine = createBookingStateMachine({
     onAnalytics: (eventName, params) => trackDewEvent(eventName, params),
   });
+  // Restore carried clinic into orchestrator if logistics were persisted across same-tab navigation
+  const _initSnap = bookingMachine.getSnapshot();
+  if (_initSnap.state !== 'idle') {
+    orchestrator.syncFromBookingSnapshot(_initSnap, 'restored_session_draft');
+  }
 
   async function ensureIndex() {
     if (cachedIndex) return cachedIndex;
@@ -1980,6 +1987,10 @@ export function createDewEngine({
             pageFamily: context.pageFamily || 'home',
             pagePath: context.pagePath || '/',
             pageTitle: context.pageTitle || 'Aastha Skin Centre',
+            activeTask: orchestrator.snapshot().activeTask,
+            selectedClinic: orchestrator.snapshot().selectedClinic,
+            startingLocation: orchestrator.snapshot().startingLocation,
+            hasBookingDraft: bookingMachine.hasActiveDraft(),
           },
           history: history.slice(-6).map(h => ({ role: h.role, text: h.text })),
         }),
@@ -2057,13 +2068,26 @@ export function createDewEngine({
     getLastMeta: () => ({ ...lastMeta }),
     getHistory: () => [...history],
     getBookingSnapshot: () => bookingMachine.getSnapshot(),
+    getOrchestratorState: () => orchestrator.snapshot(),
     hasActiveBookingDraft: () => bookingMachine.hasActiveDraft(),
-    updateBookingField: patch => bookingMachine.updateField(patch),
-    startBookingDraft: opts => bookingMachine.startFromContext(opts),
-    cancelBookingDraft: () => bookingMachine.cancel(),
+    updateBookingField: patch => {
+      const snap = bookingMachine.updateField(patch);
+      orchestrator.syncFromBookingSnapshot(snap, 'field_edited');
+      return snap;
+    },
+    startBookingDraft: opts => {
+      const snap = bookingMachine.startFromContext(opts);
+      orchestrator.syncFromBookingSnapshot(snap, 'started_from_context');
+      return snap;
+    },
+    cancelBookingDraft: () => {
+      bookingMachine.cancel();
+      orchestrator.syncFromBookingSnapshot(bookingMachine.getSnapshot(), 'booking_cancelled');
+    },
     reset({ clearBooking = true } = {}) {
       history.length = 0;
       if (clearBooking) bookingMachine.cancel();
+      orchestrator.reset({ keepLanguage: true });
     },
 
     async routeByCoordinates({ lat, lon, mode = 'driving', timingPreference = '', lang = 'en-IN' } = {}) {
@@ -2077,6 +2101,11 @@ export function createDewEngine({
         });
         if (r.ok) {
           const data = await r.json();
+          orchestrator.recordRouteResult({
+            origin: 'Shared device location',
+            recommendedBranch: data.recommendedBranch || '',
+            mode: data.mode || mode,
+          });
           lastMeta = { provider: 'live-online-routing', fallbackReason: data.routingMode, externalTransmitted: false };
           return formatLiveRouteResponse(data, index, lang, '');
         }
@@ -2100,12 +2129,15 @@ export function createDewEngine({
       const trimmed = String(query || '').trim();
       const langDetect = detectRegionalLanguage(trimmed, lang);
       const effectiveLang = langDetect.lang || lang || 'en-IN';
+      orchestrator.recordLanguage(effectiveLang);
       const isHi = effectiveLang === 'hi-IN';
 
       // -1. Explicit language switch command ("Speak in Dogri", "Switch to Kashmiri", "हिंदी में बोलो", "Switch to English")
+      // Preserves active task, selected clinic, starting location, and booking draft!
       if (trimmed && !intent) {
         const sw = detectLanguageSwitchCommand(trimmed);
         if (sw) {
+          orchestrator.recordLanguage(sw.lang);
           lastMeta = { provider: 'deterministic-language-switch', fallbackReason: 'language_switch_local', externalTransmitted: false, privacyNotice: '' };
           const swResp = {
             mood: 'happy',
@@ -2128,22 +2160,114 @@ export function createDewEngine({
         }
       }
 
-      // 1. Dedicated Deterministic Booking State Machine (STRICTLY LOCAL — personal booking data never leaves device!)
-      // Always runs before locality lookup when a booking draft is active OR when the visitor uses booking/date/time phrasing
-      // (while skipping pure locality questions like "I am coming from Rupnagar, which clinic suits me?").
-      const isPureLocalityQuestion =
-        !bookingMachine.hasActiveDraft() &&
-        /\b(which\s+(clinic|branch)|closer|nearer|nearest|suits?\s+me|coming\s+from|come\s+from|directions?|open\s+maps?|show\s+(me\s+)?(the\s+)?route)\b/i.test(
-          trimmed
-        );
+      // 1. CENTRAL ORCHESTRATOR PRECEDENCE (Phase 10.1C)
+      //    Normalises typos/elongations ("boook" -> "book") and resolves active-task follow-ups cleanly.
+      const plan =
+        trimmed && !intent
+          ? orchestrator.classifyTurn(trimmed, { hasActiveBookingDraft: bookingMachine.hasActiveDraft() })
+          : { kind: 'normal', normalisedText: trimmed, carriedClinic: orchestrator.snapshot().selectedClinic };
+
+      // 1a. Form-Fill / Transfer Intent ("Can you not fill it?", "Fill the form for me", "Transfer my details")
+      //     NEVER falls through to external AI, NEVER claims inability to fill!
+      if (plan.kind === 'form_fill') {
+        const preSnap = bookingMachine.hasActiveDraft()
+          ? bookingMachine.getSnapshot()
+          : bookingMachine.startFromContext({ clinic: plan.carriedClinic || '', inputMode: fromVoice ? 'voice' : 'chat' });
+        if (plan.carriedClinic && !preSnap.draft.clinic) {
+          bookingMachine.updateField({ clinic: plan.carriedClinic });
+        }
+        const snap = bookingMachine.getSnapshot();
+        const d = snap.draft;
+        const core = getSharedAppointmentCore();
+        const onBookingPage = typeof document !== 'undefined' && Boolean(document.querySelector('[data-appointment-form]'));
+
+        let fillResult = { found: false, filledFields: [], missingFields: [] };
+        if (onBookingPage && typeof core.fillPageForm === 'function') {
+          fillResult = core.fillPageForm(d, { scrollIntoView: true, showNotice: true });
+        } else if (typeof core.stageFormTransfer === 'function') {
+          core.stageFormTransfer(d);
+        }
+
+        const alreadyFilled = [];
+        if (d.clinic) alreadyFilled.push(`Branch: ${d.clinic}`);
+        if (snap.readableDate) alreadyFilled.push(`Date: ${snap.readableDate}`);
+        if (d.time) alreadyFilled.push(`Time: ${d.time}`);
+        if (d.concern) alreadyFilled.push(`Reason: ${d.concern}`);
+        if (d.name) alreadyFilled.push(`Name: ${d.name}`);
+        if (d.mobile) alreadyFilled.push(`Mobile: ${d.mobile}`);
+
+        const missing = [];
+        if (!d.clinic) missing.push('preferred clinic branch');
+        if (!d.date) missing.push('preferred date');
+        if (!d.time) missing.push('preferred timing');
+        if (!d.name) missing.push('your full name');
+        if (!/^\d{10}$/.test(String(d.mobile || '').replace(/\D/g, ''))) missing.push('your 10-digit mobile number');
+
+        orchestrator.syncFromBookingSnapshot(snap, 'form_fill_ready');
+        orchestrator.recordFormTransfer({ onBookingPage, filledFields: fillResult.filledFields.length ? fillResult.filledFields : alreadyFilled });
+        lastMeta = {
+          provider: 'deterministic-orchestrator-form-fill',
+          fallbackReason: onBookingPage ? 'filled_live_page_form' : 'filled_inline_and_staged_transfer',
+          externalTransmitted: false,
+          privacyNotice: '',
+        };
+
+        const text = onBookingPage
+          ? alreadyFilled.length
+            ? `Yes, I can! I've just filled ${alreadyFilled.join(' · ')} straight into the appointment form on this page for you. ${missing.length ? `Just add ${missing.join(', ')} (or tell me here and I'll fill them too), review, and submit when ready — reception confirms every slot.` : 'Everything is filled — please review the form and submit when ready!'}`
+            : `Yes, I can fill the appointment form on this page right now! Tell me your preferred Jammu branch (Karan Nagar 11 AM–3 PM or Paloura 6 PM–8 PM), date/time, name, and 10-digit mobile — or enter them in the card below and I'll populate the form immediately.`
+          : alreadyFilled.length
+            ? `Yes, I can! I've pre-filled what we already have (${alreadyFilled.join(' · ')}) into your booking card below and staged it for our full booking form. ${missing.length ? `Tell me ${missing.join(', ')} here (or type them below), then tap “Fill & open full form” to transfer everything into /book-appointment/ automatically — or tap “Continue to WhatsApp” directly!` : 'Tap “Fill & open full form” to transfer everything straight into /book-appointment/, or tap “Continue to WhatsApp” now!'}`
+            : `Yes, I can fill it for you! I've opened your interactive booking card below — tell me your preferred branch (Karan Nagar or Paloura Chowk), date/time, name, and 10-digit mobile, and tap “Fill & open full form” to transfer everything automatically into /book-appointment/ (your personal details stay private on your device).`;
+
+        const resp = {
+          mood: 'happy',
+          lang: effectiveLang,
+          localBookingOnly: true,
+          text,
+          appointmentCard: { ...snap, editing: true },
+          followUps: [
+            ...(d.clinic === 'Karan Nagar' && !d.time
+              ? [
+                  { label: 'Tomorrow at 11:30 AM', query: 'Tomorrow at 11:30 AM' },
+                  { label: 'Tomorrow at 2:00 PM', query: 'Tomorrow at 2:00 PM' },
+                ]
+              : d.clinic === 'Paloura Chowk' && !d.time
+                ? [
+                    { label: 'Tomorrow at 6:30 PM', query: 'Tomorrow at 6:30 PM' },
+                    { label: 'Tomorrow at 7:00 PM', query: 'Tomorrow at 7:00 PM' },
+                  ]
+                : []),
+            { label: 'Read my appointment request', query: 'read my appointment request' },
+          ].slice(0, 3),
+        };
+        history.push({ role: 'dew', text: resp.text });
+        return resp;
+      }
+
+      // 1b. Dedicated Deterministic Booking State Machine (STRICTLY LOCAL — personal booking data never leaves device!)
+      //     Takes explicit precedence over geographical routing whenever `plan.kind` is 'booking' or 'resume_booking'
+      //     OR when a booking draft is already active!
+      const isPureLocalityQuestion = plan.kind === 'routing' && !bookingMachine.hasActiveDraft();
       if (trimmed && !intent && !isPureLocalityQuestion) {
-        const bookingResp = bookingMachine.handleUtterance(trimmed, {
+        const bookingResp = bookingMachine.handleUtterance(plan.normalisedText || trimmed, {
           lang: effectiveLang,
           inputMode: fromVoice ? 'voice' : 'chat',
           fromVoice,
           cmsClinics: index?.clinics || null,
+          carriedClinic: plan.carriedClinic || orchestrator.snapshot().selectedClinic || '',
+          forceBooking: plan.kind === 'booking' || plan.kind === 'resume_booking',
         });
         if (bookingResp) {
+          const snap = bookingMachine.getSnapshot();
+          orchestrator.syncFromBookingSnapshot(snap, plan.kind === 'resume_booking' ? 'booking_resumed' : 'booking_updated');
+          // If already on /book-appointment/, keep the live DOM form synced automatically!
+          if (typeof document !== 'undefined' && document.querySelector('[data-appointment-form]')) {
+            const core = getSharedAppointmentCore();
+            if (typeof core.fillPageForm === 'function' && snap.state !== 'idle') {
+              core.fillPageForm(snap.draft, { scrollIntoView: false, showNotice: true });
+            }
+          }
           lastMeta = {
             provider: 'deterministic-booking-state-machine',
             fallbackReason: 'booking_local_only',
@@ -2155,9 +2279,9 @@ export function createDewEngine({
         }
       }
 
-      // 1b. Live Online Geographical Routing & CMS Offline Fallback
+      // 1c. Live Online Geographical Routing & CMS Offline Fallback
       if (trimmed && !intent) {
-        const liveReq = extractLiveRoutingRequest(trimmed, index);
+        const liveReq = extractLiveRoutingRequest(plan.normalisedText || trimmed, index);
         if (liveReq && liveReq.place) {
           try {
             const ctrl = new AbortController();
@@ -2177,6 +2301,11 @@ export function createDewEngine({
             if (r.ok) {
               const routeData = await r.json();
               const routeResp = formatLiveRouteResponse(routeData, index, effectiveLang, trimmed);
+              orchestrator.recordRouteResult({
+                origin: routeData?.origin?.query || liveReq.place,
+                recommendedBranch: routeResp.recommendedBranch || routeData?.recommendedBranch || '',
+                mode: routeData?.mode || liveReq.mode,
+              });
               if (liveReq.wantsDirections && routeResp.recommendedBranch) {
                 routeResp.action = { type: 'openDirections', branch: routeResp.recommendedBranch };
               }
@@ -2192,9 +2321,13 @@ export function createDewEngine({
           } catch {}
         }
 
-        const locMatch = matchJammuLocality(trimmed, index);
+        const locMatch = matchJammuLocality(plan.normalisedText || trimmed, index);
         if (locMatch) {
           const locResp = buildLocalityRecommendationResponse(locMatch, index, effectiveLang, trimmed);
+          orchestrator.recordRouteResult({
+            origin: locMatch.locality?.name || locMatch.rawOrigin || '',
+            recommendedBranch: locResp.recommendedBranch || '',
+          });
           lastMeta = {
             provider: 'deterministic-jammu-locality-cms',
             fallbackReason: 'verified_locality_cms',

@@ -143,6 +143,15 @@ export function extractLiveRoutingRequest(rawText, cmsIndex = null) {
   const text = String(rawText || '').trim();
   if (!text) return null;
 
+  // Defensive Precedence Guard (Phase 10.1C):
+  // NEVER interpret a booking destination ("Boook a slot at Karan Nagar", "Prepare appointment at Paloura")
+  // as a travel origin unless the visitor explicitly states a travel origin ("coming from X", "live in X", "which clinic is closer").
+  const deElongated = text.replace(/([a-zA-Z])\1{2,}/g, '$1$1');
+  const looksLikeBookingDest =
+    /\b(bo+k|booking|slot|slots|appointment|schedule|reserve|prepare\s+(?:an?\s+|my\s+)?appointment|fill\s+(?:it|the\s+form))\b/i.test(deElongated) &&
+    !/\b(coming\s+from|come\s+from|travelling\s+from|traveling\s+from|live\s+in|living\s+in|staying\s+in|how\s+far\s+from|which\s+(?:clinic|branch)\s+(?:is\s+)?(?:closer|nearer|nearest|suits?))\b/i.test(deElongated);
+  if (looksLikeBookingDest) return null;
+
   const prefersEvening = /\b(evening|sham|shaam|6\s*pm|7\s*pm|8\s*pm|after\s*work)\b|शाम|شام/i.test(text);
   const prefersDaytime = /\b(morning|afternoon|daytime|day\s*time|noon|11\s*am|12\s*pm|1\s*pm|2\s*pm|3\s*pm)\b|सुबह|दोपहर|सवेरे|صُبح/i.test(text);
   const timingPreference = prefersEvening ? 'evening' : prefersDaytime ? 'daytime' : '';

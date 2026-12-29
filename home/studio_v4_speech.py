@@ -199,7 +199,8 @@ def get_speech_capabilities_payload() -> dict[str, Any]:
             "ai4bharatIndicSpeech": {
                 "enabled": ai4b.is_enabled(),
                 "models": ["ai4bharat/indic-conformer-600m-multilingual (MIT)", "bodhan-ai/indic-speak (Bodhan AI Open Model License, doi/ks Preview)"],
-                "hostingGate": "Requires independent cloud endpoint (INDIC_SPEECH_ENDPOINT_URL); never relies on owner's personal PC.",
+                "serverlessDeployStub": "deploy/modal_indic_speech.py",
+                "hostingGate": "Deploy deploy/modal_indic_speech.py on Modal Starter free tier ($30/mo free credits, no credit card upfront, commercial permitted, scales to zero, never relies on owner's PC) and set INDIC_SPEECH_ENDPOINT_URL + INDIC_SPEECH_API_TOKEN.",
             },
         },
     }
